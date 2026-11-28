@@ -22,3 +22,4 @@ export { GenericCrudTableComponent } from './crud/table.component';
 export type { CrudField, CrudValue, CrudValues } from './crud/form-model';
 export type { CrudColumn, CrudAction, CrudSort } from './crud/table-model';
 export * from '../grid';
+export * from './utilities';

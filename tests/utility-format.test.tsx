@@ -1,0 +1,16 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import React from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { BaftMaskedInput, maskDigits, formatBaftNumber, formatBaftTimestamp } from '../react/utilities';
+test('localized input masks preserve phone prefixes, precision and in-progress caret',()=>{
+  assert.deepEqual(maskDigits('۰۹١٢-345678901', 'mobile'),{raw:'09123456789',display:'09123456789',caret:11});
+  assert.deepEqual(maskDigits('12,۳۴56','grouped',4),{raw:'123456',display:'123,456',caret:3});
+  assert.equal(maskDigits('00012345678901234567890','integer').raw,'00012345678901234567890');
+  assert.match(renderToStaticMarkup(<BaftMaskedInput aria-label="price" value="۱۲۳۴" mask="grouped" onValueChange={()=>{}}/>), /value="1,234"/);
+});
+test('display helpers distinguish missing values from zero and format instants in an explicit zone',()=>{
+  assert.equal(formatBaftNumber(null),''); assert.equal(formatBaftNumber(0),'۰'); assert.equal(formatBaftNumber(12345n),'۱۲٬۳۴۵');
+  assert.equal(formatBaftTimestamp(NaN),''); const instant=Date.UTC(2024,2,20,21,0);
+  assert.notEqual(formatBaftTimestamp(instant,'UTC'),formatBaftTimestamp(instant));
+});

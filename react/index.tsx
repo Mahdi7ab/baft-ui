@@ -268,3 +268,4 @@ export * from './navigation';
 export * from './patterns';
 export * from './crud';
 export * from '../grid';
+export * from './utilities';
