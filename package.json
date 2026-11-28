@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "ngc -p angular/tsconfig.json && tsc -p react/tsconfig.json && vite build examples --base=./ --outDir ../dist/demo",
+    "build": "ngc -p angular/tsconfig.json && tsc -p react/tsconfig.json && tsc -p examples/tsconfig.json && vite build examples --base=./ --outDir ../dist/demo",
     "dev": "vite examples",
     "test": "tsx --test tests/*.test.tsx"
   },
