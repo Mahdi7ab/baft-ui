@@ -11,3 +11,6 @@
 .ui-nav small { color: var(--ui-text-muted); display: block; }
 .ui-nav img { inline-size: 2.5rem; block-size: 2.5rem; object-fit: cover; border-radius: var(--ui-radius-sm); }
 .ui-nav-notice { display: grid; gap: var(--ui-space-1); text-align: start; }
+.ui-nav-dialog { inline-size: min(32rem, 90vw); max-block-size: 80vh; }
+.ui-nav-dialog::backdrop { background: rgb(15 23 42 / .45); }
+.ui-nav-dialog p { white-space: pre-line; }
