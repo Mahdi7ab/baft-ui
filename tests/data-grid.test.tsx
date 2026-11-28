@@ -46,18 +46,25 @@ test('Angular compiles a standalone consumer with typed rows, cell and detail te
   const path = (file: string) => resolve(file).replaceAll('\\', '/');
   try {
     await cp(path('angular/data-grid'), join(temp, 'angular/data-grid'), {recursive: true});
+    await mkdir(join(temp, 'grid'));
+    for (const file of ['core.ts','columns.ts','tree.ts','virtual.ts']) await cp(path('grid/' + file), join(temp, 'grid',file));
     await mkdir(join(temp, 'styles'));
     await cp(path('styles/data-grid.css'), join(temp, 'styles/data-grid.css'));
     await writeFile(join(temp, 'consumer.ts'), `
       import { Component } from '@angular/core';
-      import { UiDataGridComponent } from './angular/data-grid/ui-data-grid.component';
+      import {defaultQuery, type BaftGridSelection} from './grid/core';
+      import {BaftDataGridComponent, type UiGridExportRequest} from './angular/data-grid/ui-data-grid.component';
       import { UiGridColumnDirective, UiGridDetailRowDirective } from './angular/data-grid/ui-grid-templates.directive';
-      @Component({standalone:true, imports:[UiDataGridComponent, UiGridColumnDirective, UiGridDetailRowDirective],
+      @Component({standalone:true, imports:[BaftDataGridComponent, UiGridColumnDirective, UiGridDetailRowDirective],
         template:\`<app-data-grid [rows]="rows" [rowKey]="key" [(expandedRow)]="expanded">
           <ng-template uiGridColumn="id" header="ID" [width]="80" let-row>{{ row.id }}</ng-template>
           <ng-template uiGridDetailRow let-row>Details: {{ row.id }}</ng-template>
-        </app-data-grid>\`})
+        </app-data-grid><baft-data-grid [rows]="rows" [rowKey]="key" [columns]="columns" sortable filterable paginated selectable configurable exportable mode="server" [totalRows]="42" [(query)]="query" [(selection)]="selection" [(columnPreferences)]="prefs" [tree]="tree" [virtual]="virtual" [toolbar]="tools" footer="Summary" (exportRequest)="receive($event)" /><ng-template #tools let-selection>{{selection.keys.length}}</ng-template>\`})
       export class Consumer {
+        query = defaultQuery(4); selection: BaftGridSelection = {all:false,keys:[]}; prefs = {};
+        virtual = {rowHeight:36, viewportHeight:240}; tree = {parentKey: (_row:{id:number}) => null};
+        columns = [{field:'id',header:'ID',footer:(page:readonly {id:number}[]) => page.length}];
+        receive(req:UiGridExportRequest<{id:number}>) { return req.pageRows[0]?.id; }
         rows = [{id: 1}]; key = (row: {id: number}) => row.id; expanded: {id: number} | null = null;
       }
     `);

@@ -1,53 +1,23 @@
-import { ChangeDetectionStrategy, Component, computed, contentChild, contentChildren, effect, input, model } from '@angular/core';
+import { booleanAttribute, ChangeDetectionStrategy, Component, ElementRef, viewChild, computed, contentChild, contentChildren, effect, input, model, output, signal, untracked } from '@angular/core';
+import type { TemplateRef } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
+import { defaultQuery, nextSort, toggleKey, columnValue, type BaftGridQuery, type BaftGridSelection, type BaftGridKey } from '../../grid/core';
+import { resolveGridColumns, setGridColumnVisible, clampGridWidth, type GridColumnPreferences, type GridLayoutColumn, type GridPin } from '../../grid/columns';
+import { LazyChildren, type TreeRow } from '../../grid/tree';
+import { viewportWindow, type ViewportOptions } from '../../grid/virtual';
+import { gridPage, selectPage, type UiGridTree } from './grid-page';
 import { UiGridColumnDirective, UiGridDetailRowDirective } from './ui-grid-templates.directive';
+export type { UiGridTree } from './grid-page';
 
-export interface UiGridColumn<T> {
-  field: string;
-  header: string;
-  /** Pixel baseline, or omit for intrinsic size. */
-  width?: number;
-  fixed?: boolean;
-  value?: (row: T) => unknown;
+export interface UiGridColumn<T> extends GridLayoutColumn { header: string; value?: (row: T) => unknown; sortable?: boolean; filterable?: boolean; footer?: string | number | ((rows: readonly T[]) => string | number); }
+export interface UiGridExportRequest<T> {
+  scope: 'page' | 'all' | 'selected'; format: string; query: BaftGridQuery; selection: BaftGridSelection;
+  rows: readonly T[]; fields: readonly string[]; pageRows: readonly T[]; columns: readonly UiGridColumn<T>[];
 }
-
 @Component({
-  selector: 'app-data-grid', standalone: true, imports: [NgTemplateOutlet],
+  selector: 'app-data-grid, baft-data-grid', standalone: true, imports: [NgTemplateOutlet],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  styleUrl: '../../styles/data-grid.css',
-  template: `<div class="ui-data-grid"><table role="table" [attr.aria-label]="label()" [attr.aria-busy]="loading()" [style.grid-template-columns]="tracks()">
-    <thead role="rowgroup"><tr role="row">
-      @if (detail()) { <th role="columnheader" scope="col" aria-label="جزئیات"></th> }
-      @for (c of resolved(); track c.field) { <th role="columnheader" scope="col">{{ c.header }}</th> }
-    </tr></thead>
-    <tbody role="rowgroup">
-      @if (state() !== null) {
-        <tr role="row"><td role="cell" class="ui-grid-span" [attr.colspan]="span()"><div [attr.role]="loadError() ? 'alert' : 'status'">{{ state() }}</div></td></tr>
-      } @else {
-        @for (row of rows(); track rowKey()(row)) {
-          <tr role="row">
-            @if (detail()) { <td role="cell" class="ui-grid-toggle-cell">
-              @if (!detailRowDisabled()?.(row)) {
-                <button type="button" [attr.aria-expanded]="expandedRow() === row" [attr.aria-controls]="expandedRow() === row ? detailId : null"
-                  [attr.aria-label]="(expandedRow() === row ? 'بستن جزئیات ' : 'باز کردن جزئیات ') + (detailRowLabel()?.(row) ?? rowKey()(row))"
-                  (click)="expandedRow.set(expandedRow() === row ? null : row)"><span aria-hidden="true">{{ expandedRow() === row ? '−' : '+' }}</span></button>
-              }
-            </td> }
-            @for (c of resolved(); track c.field) {
-              <td role="cell">@if (c.template) {
-                <ng-container [ngTemplateOutlet]="c.template" [ngTemplateOutletContext]="{ $implicit: row }" />
-              } @else { {{ cell(row, c) }} }</td>
-            }
-          </tr>
-          @if (detail(); as d) { @if (expandedRow() === row && !detailRowDisabled()?.(row)) {
-            <tr role="row"><td role="cell" class="ui-grid-span ui-grid-detail" [attr.colspan]="span()" [id]="detailId">
-              <ng-container [ngTemplateOutlet]="d.template" [ngTemplateOutletContext]="{ $implicit: row }" />
-            </td></tr>
-          } }
-        }
-      }
-    </tbody>
-  </table></div>`,
+  styleUrl: '../../styles/data-grid.css', templateUrl: './ui-data-grid.component.html',
 })
 export class UiDataGridComponent<T extends object> {
   private static nextId = 0;
@@ -56,7 +26,7 @@ export class UiDataGridComponent<T extends object> {
   readonly rowKey = input.required<(row: T) => string | number>();
   readonly columns = input<readonly UiGridColumn<T>[]>([]);
   readonly label = input('جدول داده‌ها');
-  readonly loading = input(false);
+  readonly loading = input(false, {transform:booleanAttribute});
   readonly loadError = input<string | null>(null);
   readonly loadingText = input('در حال دریافت اطلاعات');
   readonly emptyText = input('هنوز اطلاعاتی وجود ندارد');
@@ -65,27 +35,125 @@ export class UiDataGridComponent<T extends object> {
   readonly detailRowLabel = input<(row: T) => string>();
   readonly detail = contentChild<UiGridDetailRowDirective<T>>(UiGridDetailRowDirective);
   private readonly projected = contentChildren<UiGridColumnDirective<T>>(UiGridColumnDirective);
-  protected readonly resolved = computed(() => [
-    ...this.columns().map(c => ({...c, template: null})),
-    ...this.projected().map(c => ({ field: c.uiGridColumn(), header: c.header(), width: c.width(), fixed: c.fixed(), template: c.template })),
+
+  readonly sortable = input(false, {transform:booleanAttribute});
+  readonly filterable = input(false, {transform:booleanAttribute});
+  readonly paginated = input(false, {transform:booleanAttribute});
+  readonly selectable = input(false, {transform:booleanAttribute});
+  readonly configurable = input(false, {transform:booleanAttribute});
+  readonly exportable = input(false, {transform:booleanAttribute});
+  readonly exportFormats = input<readonly string[]>(['csv','xlsx']);
+  readonly mode = input<'client' | 'server'>('client');
+  readonly query = model<BaftGridQuery>(defaultQuery());
+  readonly totalRows = input<number>();
+  readonly selection = model<BaftGridSelection>({all:false, keys:[]});
+  readonly columnPreferences = model<GridColumnPreferences>({});
+  readonly toolbar = input<TemplateRef<{$implicit:BaftGridSelection}>>();
+  readonly footer = input<string>();
+  readonly exportRequest = output<UiGridExportRequest<T>>();
+  readonly tree = input<UiGridTree<T>>();
+  readonly expandedKeys = model<ReadonlySet<BaftGridKey>>(new Set());
+  readonly virtual = input<Omit<ViewportOptions, 'scrollTop' | 'variableHeight'>>();
+  private readonly viewport = viewChild<ElementRef<HTMLDivElement>>('viewport');
+  protected readonly scrollTop = signal(0);
+  protected readonly schema = computed<readonly (UiGridColumn<T> & {template: TemplateRef<{$implicit:T}> | null})[]>(() => [
+    ...this.columns().map(c => ({...c, template:null})),
+    ...this.projected().map(c => ({field:c.uiGridColumn(), header:c.header(), width:c.width(), fixed:c.fixed(), template:c.template})),
   ]);
-  protected readonly tracks = computed(() => {
-    const columns = this.resolved();
-    const widths = columns.map(c => Number.isFinite(c.width) && c.width! > 0 ? c.width : undefined);
-    const hasAuto = widths.includes(undefined);
-    const tracks = columns.map((c, i) => widths[i] === undefined ? 'minmax(max-content, auto)' : !hasAuto && !c.fixed ? `minmax(${widths[i]}px, auto)` : `${widths[i]}px`);
-    if (this.detail()) tracks.unshift('3rem');
-    return tracks.join(' ');
+  protected readonly resolved = computed(() => resolveGridColumns(this.schema(), this.columnPreferences()));
+  protected readonly layout = computed(() => new Map(this.resolved().map(c=>[c.field,c])));
+  protected readonly hasFooters = computed(() => this.resolved().some(c=>c.footer !== undefined));
+  protected readonly pageRows = computed(() => this.page().items.map(i=>i.row));
+  protected footerValue(c:UiGridColumn<T>) { return typeof c.footer === 'function' ? c.footer(this.pageRows()) : c.footer; }
+  protected readonly utility = computed(() => Number(!!this.detail()) + Number(this.selectable()) + Number(!!this.tree()));
+  protected readonly tracks = computed(() => [...Array<string>(this.utility()).fill('3rem'), ...this.resolved().map(c => c.track)].join(' '));
+  protected readonly span = computed(() => Math.max(1, this.resolved().length + this.utility()));
+  // A new base snapshot has its own cache: completions from an old source cannot populate this one.
+  private readonly lazy = computed(() => { this.rows(); this.tree(); return new LazyChildren<T>(); });
+  private readonly revision = signal(0);
+  protected readonly page = computed(() => {
+    const tree = this.tree(); this.revision();
+    const cache = this.lazy();
+    return gridPage<T>({ rows:tree ? [...this.rows(), ...cache.loadedRows()] : this.rows(), columns:this.schema(),
+      query:this.query(), rowKey:this.rowKey(), server:this.mode() === 'server', totalRows:this.totalRows(), paginated:this.paginated(),
+      expandedKeys:this.expandedKeys(), tree:tree && {...tree, hasChildren:r => cache.state(this.rowKey()(r)).status !== 'loaded' && !!tree.hasChildren?.(r)}});
   });
-  protected readonly span = computed(() => Math.max(1, this.resolved().length + Number(!!this.detail())));
-  protected readonly state = computed(() => this.loadError() || (this.loading() ? this.loadingText() : !this.rows().length ? this.emptyText() : null));
-  protected cell(row: T, column: UiGridColumn<T>) {
-    return column.value ? column.value(row) : (row as Record<string, unknown>)[column.field];
+  protected readonly pageCount = computed(() => Math.max(1, Math.ceil(this.page().total / Math.max(1,this.query().pageSize))));
+  protected readonly state = computed(() => this.loadError() || (this.loading() ? this.loadingText() : !this.page().items.length ? this.emptyText() : null));
+  protected readonly window = computed(() => { const v = this.virtual(); return viewportWindow(this.page().items.length,
+    v && {...v, scrollTop:this.scrollTop(), variableHeight:!!this.detail() && this.expandedRow() !== null}); });
+  protected readonly items = computed(() => this.page().items.slice(this.window().start, this.window().end));
+  protected readonly rowHeight = computed(() => this.window().virtualized ? this.virtual()!.rowHeight : null);
+  protected readonly keySet = computed(() => new Set(this.selection().keys));
+  protected selected(key: BaftGridKey) { return this.selection().all !== this.keySet().has(key); }
+  protected readonly pageChecked = computed(() => this.page().items.filter(i => this.selected(i.key)).length);
+  protected readonly allPage = computed(() => !!this.page().items.length && this.pageChecked() === this.page().items.length);
+  protected togglePage() { this.selection.set(selectPage(this.selection(), this.page().items.map(r => r.key), !this.allPage())); }
+  protected toggle(key: BaftGridKey) { this.selection.update(s => toggleKey(s,key)); }
+  protected sort(field: string) { this.query.update(q => nextSort(q,field)); }
+  protected filter(field: string, value: string) {
+    this.query.update(q => ({...q, page:0, filters:{...q.filters,[field]:value}}));
+  }
+  protected readonly sizes = computed(() => [...new Set([10,30,50,100,this.query().pageSize])].sort((a,b)=>a-b));
+  protected changeSize(pageSize: number) { this.query.update(q => ({...q,page:0,pageSize})); }
+  protected go(index: number) { this.query.update(q => ({...q,page:Math.max(0,Math.min(this.pageCount()-1,index))})); }
+  protected show(field: string, visible: boolean) { this.columnPreferences.update(p => setGridColumnVisible(this.schema(),p,field,visible)); }
+  protected resize(c: UiGridColumn<T>, width: number) {
+    const value = clampGridWidth(width,c);
+    this.columnPreferences.update(p => {
+      const widths = {...p.widths};
+      if (value === undefined) delete widths[c.field]; else widths[c.field] = value;
+      return {...p,widths};
+    });
+  }
+  protected pin(field: string, value: string) { const pin: GridPin | null = value === 'start' || value === 'end' ? value : null;
+    this.columnPreferences.update(p => ({...p,pinned:{...p.pinned,[field]:pin}})); }
+  protected export(scope: string, format: string) {
+    if ((scope !== 'all' && scope !== 'selected' && scope !== 'page') || !this.exportFormats().includes(format)) return;
+    const materialized = scope === 'page' ? this.pageRows() : this.page().matching;
+    this.exportRequest.emit({scope,format,rows:scope === 'selected' ? materialized.filter(r=>this.selected(this.rowKey()(r))) : materialized,fields:this.resolved().map(c=>c.field),query:this.query(),selection:this.selection(),columns:this.resolved(),pageRows:this.pageRows()});
+  }
+  protected cell(row:T,c:UiGridColumn<T>) { return columnValue(row,c); }
+  protected lazyState(key:BaftGridKey) { this.revision(); return this.lazy().state(key).status; }
+  protected load(item:TreeRow<T>) {
+    const cache=this.lazy(), load=this.tree()?.loadChildren; if (!load) return;
+    const result=cache.request(item.key,()=>load(item.row)); this.revision.update(n=>n+1);
+    void result.then(changed=>{ if(changed && this.lazy()===cache) this.revision.update(n=>n+1); });
+  }
+  protected expand(item:TreeRow<T>) {
+    const next=new Set(this.expandedKeys());
+    if (item.expanded) { next.delete(item.key); if(this.lazyState(item.key)==='loading') this.lazy().invalidate(item.key); }
+    else { next.add(item.key); }
+    this.expandedKeys.set(next);
   }
   constructor() {
     effect(() => {
-      const row = this.expandedRow();
-      if (row !== null && (!this.detail() || this.state() !== null || !this.rows().includes(row) || this.detailRowDisabled()?.(row))) this.expandedRow.set(null);
+      const row=this.expandedRow();
+      if (row!==null && (!this.detail() || this.state()!==null || !this.page().items.some(i=>i.row===row) || this.detailRowDisabled()?.(row))) this.expandedRow.set(null);
+    });
+    effect(() => {
+      const tree=this.tree(), page=this.page(), cache=this.lazy(); if (!tree?.loadChildren) return;
+      const source = [...this.rows(), ...cache.loadedRows()];
+      const parents = new Set(source.map(tree.parentKey));
+      const expandedKeys = this.expandedKeys();
+      for (const row of source) {
+        const key = this.rowKey()(row);
+        if (!expandedKeys.has(key) && cache.state(key).status === 'loading') cache.invalidate(key);
+      }
+      untracked(()=>{for(const item of page.items) if(item.expanded && this.expandedKeys().has(item.key) && !parents.has(item.key) && cache.state(item.key).status==='idle') this.load(item);});
+    });
+    effect(() => {
+      this.query();
+      const viewport = this.viewport()?.nativeElement;
+      if (viewport) viewport.scrollTop = 0;
+      this.scrollTop.set(0);
+    });
+    let previous: string | undefined;
+    effect(() => {
+      const current=JSON.stringify(Object.entries(this.query().filters).filter(([,v])=>v.trim()).sort(([a],[b])=>a.localeCompare(b)));
+      if(previous!==undefined && current!==previous && (untracked(this.selection).all || untracked(this.selection).keys.length)) this.selection.set({all:false,keys:[]});
+      previous=current;
     });
   }
 }
+export { UiDataGridComponent as BaftDataGridComponent };

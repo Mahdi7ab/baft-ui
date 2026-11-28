@@ -1,0 +1,82 @@
+<div [class.bf-grid-toolbar]="selectable() || configurable() || exportable() || !!toolbar()">
+
+    @if (selectable()) {
+      <span role="status">{{ selection().all ? 'همه نتایج، به‌جز ' + selection().keys.length + ' ردیف' : selection().keys.length + ' ردیف انتخاب شده' }}</span>
+      <button type="button" [disabled]="state() !== null" (click)="selection.set({all:true,keys:[]})">انتخاب همه نتایج</button>
+      <button type="button" (click)="selection.set({all:false,keys:[]})">پاک کردن انتخاب</button>
+    }
+    @if (configurable()) {
+      <details class="bf-grid-settings"><summary>تنظیم ستون‌ها</summary>
+        @for (c of schema(); track c.field) { @let v = layout().get(c.field);
+          <fieldset><legend>{{ c.header || c.field }}</legend>
+            <label><input #showCol type="checkbox" [checked]="!!v" [disabled]="!!v && resolved().length === 1" (change)="show(c.field,showCol.checked)">نمایش</label>
+            <label>عرض <input #width type="number" min="1" [value]="v?.width ?? ''" [disabled]="!v" (change)="resize(c,width.valueAsNumber)"></label>
+            <label>سنجاق <select #edge [disabled]="!v" (change)="pin(c.field,edge.value)">
+              <option value="" [selected]="!v?.pinned">آزاد</option><option value="start" [selected]="v?.pinned === 'start'">ابتدا</option><option value="end" [selected]="v?.pinned === 'end'">انتها</option>
+            </select></label>
+          </fieldset>
+        }
+      </details>
+    }
+    @if (exportable()) {
+      <label>محدوده خروجی <select #scope><option value="page">این صفحه</option>@if (selectable()) {<option value="selected">ردیف‌های انتخابی</option>}<option value="all">همه نتایج</option></select></label>
+      <label>قالب خروجی <select #fmt>@for (f of exportFormats(); track f) {<option [value]="f">{{ f.toUpperCase() }}</option>}</select></label>
+      <button type="button" [disabled]="!!state() || !exportFormats().length" (click)="export(scope.value,fmt.value)">دریافت خروجی</button>
+    }
+    <ng-content select="[baftGridToolbar]" />
+    @if (toolbar(); as tpl) { <ng-container [ngTemplateOutlet]="tpl" [ngTemplateOutletContext]="{$implicit:selection()}" /> }
+</div>
+<div class="ui-data-grid" #viewport [style.max-height.px]="virtual()?.viewportHeight" (scroll)="scrollTop.set(viewport.scrollTop - head.offsetHeight)">
+  <table role="table" [attr.aria-label]="label()" [attr.aria-busy]="loading()" [attr.aria-rowcount]="window().virtualized ? page().items.length + 1 + (hasFooters() ? 1 : 0) + (footer() ? 1 : 0) : null" [style.grid-template-columns]="tracks()">
+    <thead #head role="rowgroup"><tr role="row">
+      @if (selectable()) { <th role="columnheader" scope="col"><input type="checkbox" aria-label="انتخاب ردیف‌های این صفحه" [checked]="allPage()" [indeterminate]="pageChecked() > 0 && !allPage()" [disabled]="state() !== null" (change)="togglePage()"></th> }
+      @if (tree()) { <th role="columnheader" scope="col" aria-label="زیرمجموعه"></th> }
+      @if (detail()) { <th role="columnheader" scope="col" aria-label="جزئیات"></th> }
+      @for (c of resolved(); track c.field) {
+        <th role="columnheader" scope="col" [style.position]="c.pinned ? 'sticky' : null" [style.inset-inline-start.px]="c.pinned === 'start' ? c.pinnedOffset : null" [style.inset-inline-end.px]="c.pinned === 'end' ? c.pinnedOffset : null" [style.z-index]="c.pinned ? 2 : null"
+          [attr.aria-sort]="sortable() && c.sortable !== false && query().sort?.field === c.field ? (query().sort?.direction === 'asc' ? 'ascending' : 'descending') : null">
+          @if (sortable() && c.sortable !== false) { <button type="button" class="bf-grid-sort" (click)="sort(c.field)">{{ c.header || c.field }} @if (query().sort?.field === c.field) {<span aria-hidden="true">{{ query().sort?.direction === 'asc' ? '↑' : '↓' }}</span>}</button> } @else { {{ c.header }} }
+          @if (filterable() && c.filterable !== false) { <input #term type="search" class="bf-grid-filter" [attr.aria-label]="'فیلتر ' + (c.header || c.field)" [value]="query().filters[c.field] || ''" (input)="filter(c.field,term.value)"> }
+        </th>
+      }
+    </tr></thead>
+    <tbody role="rowgroup">
+      @if (state() !== null) { <tr role="row"><td role="cell" class="ui-grid-span" [attr.colspan]="span()"><div [attr.role]="loadError() ? 'alert' : 'status'">{{ state() }}</div></td></tr> }
+      @else {
+        @if (window().before) { <tr class="bf-grid-spacer" aria-hidden="true" [style.height.px]="window().before"><td class="ui-grid-span" [attr.colspan]="span()"></td></tr> }
+        @for (item of items(); track item.key; let index=$index) { @let row = item.row;
+          <tr role="row" [attr.aria-rowindex]="window().virtualized ? window().start + index + 2 : null" [style.height.px]="rowHeight()" [style.grid-template-rows]="rowHeight() ? 'minmax(0,1fr)' : null" [style.overflow]="rowHeight() ? 'clip' : null">
+            @if (selectable()) { <td role="cell"><input type="checkbox" [attr.aria-label]="'انتخاب ' + item.key" [checked]="selected(item.key)" (change)="toggle(item.key)"></td> }
+            @if (tree()) { <td role="cell" class="ui-grid-toggle-cell">
+              @if (item.hasChildren) { <button type="button" [attr.aria-label]="'زیرمجموعه ' + item.key" [attr.aria-expanded]="item.expanded" (click)="expand(item)">{{ item.expanded ? '−' : '+' }}</button> }
+            </td> }
+            @if (detail()) { <td role="cell" class="ui-grid-toggle-cell">
+              @if (!detailRowDisabled()?.(row)) { <button type="button" [attr.aria-expanded]="expandedRow() === row" [attr.aria-controls]="expandedRow() === row ? detailId : null"
+                [attr.aria-label]="(expandedRow() === row ? 'بستن جزئیات ' : 'باز کردن جزئیات ') + (detailRowLabel()?.(row) ?? item.key)" (click)="expandedRow.set(expandedRow() === row ? null : row)">{{ expandedRow() === row ? '−' : '+' }}</button> }
+            </td> }
+            @for (c of resolved(); track c.field; let first=$first) {
+              <td role="cell" [style.padding-inline-start]="first && item.depth ? 'calc(var(--ui-space-4) + ' + item.depth + 'rem)' : null"
+                [style.position]="c.pinned ? 'sticky' : null" [style.inset-inline-start.px]="c.pinned === 'start' ? c.pinnedOffset : null" [style.inset-inline-end.px]="c.pinned === 'end' ? c.pinnedOffset : null" [style.background-color]="c.pinned ? 'var(--ui-surface)' : null" [style.z-index]="c.pinned ? 1 : null">
+                @if (c.template) { <ng-container [ngTemplateOutlet]="c.template" [ngTemplateOutletContext]="{ $implicit: row }" /> } @else { {{ cell(row,c) }} }
+                @if (first && item.expanded) { @if (lazyState(item.key) === 'loading') { <span role="status">در حال دریافت زیرمجموعه</span> }
+                  @if (lazyState(item.key) === 'error') { <button type="button" (click)="load(item)">تلاش دوباره برای دریافت زیرمجموعه</button> } }
+              </td>
+            }
+          </tr>
+          @if (detail(); as d) { @if (expandedRow() === row && !detailRowDisabled()?.(row)) {
+            <tr role="row"><td role="cell" class="ui-grid-span ui-grid-detail" [attr.colspan]="span()" [id]="detailId"><ng-container [ngTemplateOutlet]="d.template" [ngTemplateOutletContext]="{ $implicit: row }" /></td></tr>
+          } }
+        }
+        @if (window().after) { <tr class="bf-grid-spacer" aria-hidden="true" [style.height.px]="window().after"><td class="ui-grid-span" [attr.colspan]="span()"></td></tr> }
+      }
+    </tbody>
+    @if (footer() || hasFooters()) { <tfoot role="rowgroup">
+      @if (hasFooters()) { <tr role="row">@if (utility()) {<td role="cell" [attr.colspan]="utility()" [style.grid-column]="'span ' + utility()"></td>} @for (c of resolved(); track c.field) {<td role="cell">{{ footerValue(c) }}</td>}</tr> }
+      @if (footer()) {<tr role="row"><td role="cell" class="ui-grid-span" [attr.colspan]="span()">{{ footer() }}</td></tr>}
+    </tfoot> }
+  </table>
+</div>
+@if (paginated()) {
+  <nav class="bf-grid-pager" [attr.aria-label]="label() + ': صفحه‌بندی'"><label>تعداد در صفحه <select #size (change)="changeSize(+size.value)">@for (n of sizes(); track n) {<option [value]="n" [selected]="query().pageSize === n">{{ n }}</option>}</select></label><button type="button" [disabled]="loading() || page().index <= 0" (click)="go(page().index-1)">قبلی</button>
+    <span aria-live="polite">صفحه {{ page().index + 1 }} از {{ pageCount() }}</span><button type="button" [disabled]="loading() || page().index >= pageCount()-1" (click)="go(page().index+1)">بعدی</button></nav>
+}
