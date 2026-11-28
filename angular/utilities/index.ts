@@ -26,3 +26,4 @@ export class BaftInputMaskDirective implements ControlValueAccessor {
   setDisabledState(disabled:boolean) { this.el.disabled = disabled; }
 }
 export * from './resize';
+export * from './paginator';

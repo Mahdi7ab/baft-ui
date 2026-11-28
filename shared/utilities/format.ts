@@ -17,3 +17,12 @@ export function formatBaftTimestamp(value: Date | number | null | undefined, tim
   if (value == null || !Number.isFinite(new Date(value).getTime())) return '';
   return new Intl.DateTimeFormat('fa-IR-u-ca-persian', {dateStyle:'short', timeStyle:'short', timeZone}).format(value);
 }
+
+/** Localized, inclusive range for a zero-based page; callers can share this with MatPaginatorIntl. */
+export function baftPageRange(page: number, pageSize: number, total: number): string {
+  const integer = (n:number) => Number.isSafeInteger(n) && n > 0 ? n : 0;
+  const length = integer(total), size = integer(pageSize);
+  if (!length || !size) return `۰ از ${amount.format(length)}`;
+  const start = Math.min(integer(page), Math.ceil(length / size) - 1) * size;
+  return `${amount.format(start + 1)}–${amount.format(Math.min(length, start + size))} از ${amount.format(length)}`;
+}

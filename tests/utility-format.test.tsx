@@ -14,3 +14,8 @@ test('display helpers distinguish missing values from zero and format instants i
   assert.equal(formatBaftTimestamp(NaN),''); const instant=Date.UTC(2024,2,20,21,0);
   assert.notEqual(formatBaftTimestamp(instant,'UTC'),formatBaftTimestamp(instant));
 });
+import {baftPageRange} from '../shared/utilities/format';
+test('paginator labels clamp stale pages and distinguish empty data from the final partial page',()=>{
+ assert.equal(baftPageRange(0,20,0),'۰ از ۰');assert.equal(baftPageRange(99,20,24),'۲۱–۲۴ از ۲۴');
+ assert.equal(baftPageRange(-1,10,1200),'۱–۱۰ از ۱٬۲۰۰');
+});
