@@ -1,0 +1,66 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { existsSync } from 'node:fs';
+import { copyFile, mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join, resolve } from 'node:path';
+import { pathToFileURL } from 'node:url';
+import { execFile } from 'node:child_process';
+import { promisify } from 'node:util';
+import { build } from 'esbuild';
+import { readConfiguration, performCompilation, formatDiagnostics } from '@angular/compiler-cli';
+
+const chrome = [process.env.CHROME_BIN, 'C:/Program Files/Google/Chrome/Application/chrome.exe',
+  '/usr/bin/chromium', '/usr/bin/google-chrome', '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'].find(p => p && existsSync(p));
+test('both frameworks inherit live host direction, fit narrow forms, and emit selected values', {skip: !chrome && 'Set CHROME_BIN to run'}, async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'baft-calendar-'));
+  try {
+    const { options } = readConfiguration(resolve('angular/tsconfig.json'));
+    const { diagnostics } = performCompilation({rootNames: [resolve('angular/calendar/index.ts')], options: {...options, compilationMode: 'full', rootDir: resolve('.'), outDir: dir}});
+    assert.equal(formatDiagnostics(diagnostics), '');
+    await build({stdin: {resolveDir: process.cwd(), loader: 'tsx', contents: `
+      import '@angular/compiler';
+      import {createApplication} from '@angular/platform-browser';
+      import {createComponent} from '@angular/core';
+      import * as ng from ${JSON.stringify(join(dir,'angular/calendar/index.js'))};
+      import React from 'react'; import {createRoot} from 'react-dom/client'; import {flushSync} from 'react-dom';
+      import * as react from './react/calendar';
+      (async () => {
+        const app = await createApplication();
+        for (const key of ['BaftDatePicker', 'BaftTimePicker']) {
+          const date = key === 'BaftDatePicker', values = date ? ['1403','12','30'] : ['23','59'];
+          for (const framework of ['Angular','React']) {
+            const host = document.createElement('section'); document.querySelector('main').append(host);
+            const changes = [], onChange = v => changes.push(v);
+            if (framework === 'React') {
+              const Picker = react[key]; flushSync(() => createRoot(host).render(<Picker onChange={onChange}/>));
+            } else {
+              const ref = createComponent(ng[key], {environmentInjector: app.injector, hostElement: host});
+              ref.instance.registerOnChange(onChange); app.attachView(ref.hostView); app.tick();
+            }
+            for (const direction of ['rtl','ltr']) {
+              host.dir = direction;
+              if (host.clientWidth !== 288 || host.scrollWidth > host.clientWidth) throw Error(key+' overflow '+framework);
+              for (const el of host.querySelectorAll('fieldset,select')) {
+                if (getComputedStyle(el).direction !== direction) throw Error(key+' direction '+framework);
+                const box = el.getBoundingClientRect(), bounds = host.getBoundingClientRect();
+                if (box.left < bounds.left || box.right > bounds.right) throw Error(key+' clipped '+framework);
+              }
+            }
+            for (const [i,v] of values.entries()) {
+              const el = host.querySelectorAll('select')[i]; if (el.disabled) throw Error('unavailable option');
+              flushSync(() => { el.value=v; el.dispatchEvent(new Event('change',{bubbles:true})); }); app.tick();
+            }
+            if (changes.join() !== (date?'2025-03-20':'23:59')) throw Error(key+' changed '+changes);
+          }
+        }
+        document.querySelector('output').textContent = 'PASSED';
+      })().catch(e => document.querySelector('output').textContent = e.message);
+    `}, bundle:true, nodePaths:[resolve('node_modules')], outfile:join(dir,'run.js')});
+    for (const name of ['calendar','tokens']) await copyFile(`styles/${name}.css`,join(dir,`${name}.css`));
+    const path = join(dir,'test.html');
+    await writeFile(path,'<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="tokens.css"><link rel="stylesheet" href="calendar.css"><style>body{margin:0}main{width:320px;box-sizing:border-box;padding:0 16px}</style><main></main><output></output><script src="run.js"></script>');
+    const {stdout} = await promisify(execFile)(chrome!, ['--headless',...(process.getuid?.()===0?['--no-sandbox']:[]),'--window-size=320,720','--disable-gpu',`--user-data-dir=${join(dir,'profile')}`,'--virtual-time-budget=6000','--dump-dom',pathToFileURL(path).href],{timeout:45000, maxBuffer:4*1024*1024});
+    assert.equal(stdout.match(/<output>(.*?)<\/output>/)?.[1], 'PASSED');
+  } finally { await rm(dir,{recursive:true,force:true,maxRetries:5,retryDelay:100}); }
+});

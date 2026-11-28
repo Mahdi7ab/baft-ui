@@ -27,7 +27,7 @@ export function Picker({ kind, value, defaultValue, onChange, onBlur, disabled, 
     if (value === undefined) setLocal(result);
     onChange?.(result);
   }
-  return <fieldset className="bf-calendar" dir="rtl" disabled={disabled} onBlur={e => {
+  return <fieldset className="bf-calendar" disabled={disabled} onBlur={e => {
     if (!e.currentTarget.contains(e.relatedTarget)) onBlur?.();
   }}>
     <legend>{label ?? titles[kind]}</legend>

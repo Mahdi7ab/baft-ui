@@ -38,7 +38,7 @@ export abstract class CalendarAccessor implements ControlValueAccessor, Validato
 }
 
 export const template = `
-  <fieldset class="bf-calendar" dir="rtl" [disabled]="disabled() || formDisabled()" (focusout)="leave($event)">
+  <fieldset class="bf-calendar" [disabled]="disabled() || formDisabled()" (focusout)="leave($event)">
     <legend>{{ label() ?? titles[kind] }}</legend>
     <div class="bf-calendar-parts">
       @for (text of labels[kind]; track text; let i = $index) {
