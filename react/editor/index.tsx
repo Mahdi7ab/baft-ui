@@ -24,3 +24,6 @@ export function BaftTextEditor(props: BaftTextEditorProps) {
   });
   return <div ref={host} />;
 }
+
+export type {BaftTextEditorAction, BaftTextEditorLabels} from '../../shared/editor/toolbar';
+export {BAFT_TEXT_EDITOR_DEFAULT_TOOLBAR} from '../../shared/editor/toolbar';

@@ -20,3 +20,4 @@
 .bf-editor-content pre { direction: ltr; background: var(--ui-surface-muted); padding: .75rem; overflow: auto; }
 .bf-editor-footer { padding: .5rem 1rem; border-block-start: 1px solid var(--ui-border); font-size: var(--ui-font-xs, .75rem); color: var(--ui-text-muted); }
 .bf-editor-tools button[aria-pressed=true] { background: var(--ui-surface-muted, #f1f5f9); box-shadow: inset 0 -2px currentColor; }
+.bf-editor-tools svg { display: block; inline-size: 1.25rem; block-size: 1.25rem; margin: auto; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }

@@ -32,6 +32,9 @@ test('React editing and Angular value accessor share safe document and selection
         const root=createRoot(q('#app')), changes=[];
         const initial='<p dir="rtl" onclick="no()"><strong>alpha</strong><a href="data:test"> beta</a><img src="x"><svg><text>ignored</text></svg></p>';
         const render=p=>flushSync(()=>root.render(<BaftTextEditor label="Body" defaultValue={initial} onChange={v=>changes.push(v)} {...p}/>));
+        render({toolbar:['link','strike','link','clear'],labels:{link:'Insert URL',toolbar:'Format',url:'Destination',characters:'letters'}});
+        check([...q('.bf-editor-tools').children].map(b=>b.dataset.action).join()==='link,strike,clear','toolbar order or duplicate');
+        check(q('.bf-editor-tools').getAttribute('aria-label')==='Format' && q('[data-action=link]').title==='Insert URL' && q('label span').textContent==='Destination' && q('.bf-editor-footer').textContent.endsWith('letters'),'custom messages');
         render({}); const area=q('[role=textbox]'), tool=k=>q('[data-command='+k+']');
         check(area.innerHTML==='<p dir="rtl"><strong>alpha</strong> beta</p>' && area.getAttribute('aria-label')==='Body','unsafe initial document or label');
         area.focus(); const sel=getSelection(), r=document.createRange();r.selectNodeContents(area.querySelector('strong')); sel.removeAllRanges();sel.addRange(r);
@@ -48,6 +51,7 @@ test('React editing and Angular value accessor share safe document and selection
         const app=await createApplication(), ref=createComponent(BaftTextEditorComponent,{environmentInjector:app.injector,hostElement:q('#app')});
         const c=ref.injector.get(NG_VALUE_ACCESSOR)[0], values=[];let touches=0;
         c.registerOnChange(v=>values.push(v)); c.registerOnTouched(()=>touches++);c.writeValue('<b>before view</b>');app.attachView(ref.hostView);app.tick();
+        ref.setInput('toolbar',['italic']);ref.setInput('labels',{italic:'Emphasis'});app.tick();check(q('.bf-editor-tools').children.length===1 && q('[data-action=italic]').title==='Emphasis','Angular toolbar inputs');
         const ng=q('[role=textbox]');check(ng.innerHTML==='<b>before view</b>' && !values.length,'CVA write echoed');
         ng.focus();sel.selectAllChildren(ng);document.execCommand('insertText',false,'typed');check(ng.textContent==='typed' && values.at(-1)===ng.innerHTML,'CVA edit');
         q('button').focus();check(!touches,'internal focus touched');q('#outside').focus();check(touches===1,'CVA touched');
@@ -60,4 +64,3 @@ test('React editing and Angular value accessor share safe document and selection
     assert.equal(stdout.match(/<output id="result">(.*?)<\/output>/)?.[1],'PASSED');
   } finally { await rm(dir,{recursive:true,force:true,maxRetries:5,retryDelay:100}); }
 });
-

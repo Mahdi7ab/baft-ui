@@ -1,3 +1,4 @@
+import type {BaftTextEditorAction, BaftTextEditorLabels} from '../../shared/editor/toolbar';
 import {AfterViewInit, booleanAttribute, Component, ElementRef, EventEmitter, forwardRef, inject, Input, OnChanges, OnDestroy, Output, PLATFORM_ID} from '@angular/core';
 import {isPlatformBrowser} from '@angular/common';
 import {ControlValueAccessor, NG_VALUE_ACCESSOR} from '@angular/forms';
@@ -13,6 +14,8 @@ export class BaftTextEditorComponent implements ControlValueAccessor, AfterViewI
   private formDisabled = false;
   private change: (html: string) => void = () => {};
   private touch: () => void = () => {};
+  @Input() toolbar?: readonly BaftTextEditorAction[];
+  @Input() labels?: Partial<BaftTextEditorLabels>;
   @Input() label = '';
   @Input() ariaLabel?: string;
   @Input() placeholder?: string;
@@ -39,3 +42,6 @@ export class BaftTextEditorComponent implements ControlValueAccessor, AfterViewI
   registerOnTouched(fn: () => void) { this.touch = fn; }
   setDisabledState(disabled: boolean) { this.formDisabled = disabled; this.ngOnChanges(); }
 }
+
+export type {BaftTextEditorAction, BaftTextEditorLabels} from '../../shared/editor/toolbar';
+export {BAFT_TEXT_EDITOR_DEFAULT_TOOLBAR} from '../../shared/editor/toolbar';

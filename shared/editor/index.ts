@@ -1,19 +1,12 @@
 import {editorLink, readEditorHtml, writeEditorHtml} from './html';
 
+import {BAFT_TEXT_EDITOR_DEFAULT_TOOLBAR, commandFor, defaultLabels, icons, type BaftTextEditorAction, type BaftTextEditorLabels} from './toolbar';
+
 export interface EditorOptions {
+  toolbar?: readonly BaftTextEditorAction[]; labels?: Partial<BaftTextEditorLabels>;
   label?: string; ariaLabel?: string; placeholder?: string; dir?: 'rtl' | 'ltr';
   readOnly?: boolean; disabled?: boolean; required?: boolean; showToolbar?: boolean; showCharacterCount?: boolean;
 }
-const tools = [
-  ['undo','↶','واگرد'], ['redo','↷','بازانجام'], ['bold','B','ضخیم'], ['italic','I','مورب'],
-  ['underline','U','زیرخط'], ['strikeThrough','S','خط‌خورده'], ['formatBlock','H1','عنوان یک','h1'],
-  ['formatBlock','H2','عنوان دو','h2'], ['insertUnorderedList','• فهرست','فهرست نشانه‌دار'],
-  ['insertOrderedList','۱. فهرست','فهرست شماره‌دار'], ['formatBlock','❝','نقل قول','blockquote'],
-  ['formatBlock','</>','قطعه کد','pre'], ['justifyRight','راست','راست‌چین'], ['justifyCenter','وسط','وسط‌چین'],
-  ['justifyLeft','چپ','چپ‌چین'], ['justifyFull','تراز','تراز دوطرفه'], ['link','پیوند','درج پیوند'],
-  ['unlink','حذف پیوند','حذف پیوند'], ['removeFormat','پاک‌سازی','پاک‌سازی قالب‌بندی'],
-];
-
 /** The native editing host owns its descendants: never reconcile them on input or IME updates. */
 export function mountEditor(host: HTMLElement, change: (html: string) => void, touched: () => void) {
   const doc = host.ownerDocument;
@@ -24,12 +17,13 @@ export function mountEditor(host: HTMLElement, change: (html: string) => void, t
   const shell = add(field,'div','bf-editor-shell'), toolbar = add(shell,'div','bf-editor-tools');
   toolbar.setAttribute('role','group'); toolbar.setAttribute('aria-label','ابزارهای ویرایش متن');
   const panel = add(shell,'div','bf-editor-link'), urlLabel = add(panel,'label');
-  urlLabel.textContent = 'نشانی پیوند'; const url = add(urlLabel,'input'); url.dir = 'ltr'; url.type = 'url';
+  const urlCaption = add(urlLabel,'span'); const url = add(urlLabel,'input'); url.dir = 'ltr'; url.type = 'url';
   const apply = add(panel,'button'), cancel = add(panel,'button'), error = add(panel,'small');
   apply.type = cancel.type = 'button'; apply.textContent = 'اعمال'; cancel.textContent = 'انصراف';
   error.setAttribute('role','alert'); panel.hidden = true;
   const area = add(shell,'div','bf-editor-content'), footer = add(shell,'div','bf-editor-footer');
   area.setAttribute('role','textbox'); area.setAttribute('aria-multiline','true');
+  let messages = defaultLabels;
   let locked = false, last = '', saved: Range | null = null;
   const selection = () => doc.getSelection();
   function localRange() {
@@ -42,7 +36,7 @@ export function mountEditor(host: HTMLElement, change: (html: string) => void, t
     if (!range) { range = doc.createRange(); range.selectNodeContents(area); range.collapse(false); }
     sel.removeAllRanges(); sel.addRange(range); return true;
   }
-  function count() { footer.textContent = `${Array.from(area.innerText || '').length} نویسه`; }
+  function count() { footer.textContent = `${Array.from(area.innerText || '').length} ${messages.characters}`; }
   function emit() {
     if (locked) return;
     const html = readEditorHtml(area); count(); if (html !== last) { last = html; change(html); }
@@ -56,7 +50,7 @@ export function mountEditor(host: HTMLElement, change: (html: string) => void, t
   function applyLink() {
     if (locked) return;
     const href = editorLink(url.value);
-    if (!href) { error.textContent = 'نشانی پیوند معتبر وارد کنید.'; url.setAttribute('aria-invalid','true'); url.focus(); return; }
+    if (!href) { error.textContent = messages.invalidUrl; url.setAttribute('aria-invalid','true'); url.focus(); return; }
     if (!restore()) return;
     if (localRange()?.collapsed) {
       const anchor = doc.createElement('a'); anchor.setAttribute('href',href); anchor.textContent = href;
@@ -69,17 +63,21 @@ export function mountEditor(host: HTMLElement, change: (html: string) => void, t
     if (e.key === 'Escape') { e.preventDefault(); cancel.click(); }
     if (e.key === 'Enter' && e.target === url) { e.preventDefault(); applyLink(); }
   };
-  const buttons = tools.map(([cmd,glyph,title,arg]) => {
+  const buttons = new Map(BAFT_TEXT_EDITOR_DEFAULT_TOOLBAR.map(action => {
+    const [cmd,arg] = commandFor(action);
     const button = add(toolbar,'button'); button.type = 'button'; button.dataset.command = cmd;
-    button.textContent = glyph; button.title = title; button.setAttribute('aria-label',title);
+    button.dataset.action = action;
+    const svg = doc.createElementNS('http://www.w3.org/2000/svg','svg');
+    const path = doc.createElementNS(svg.namespaceURI,'path'); path.setAttribute('d',icons[action]);
+    svg.setAttribute('viewBox','0 0 24 24'); svg.setAttribute('aria-hidden','true'); svg.append(path); button.append(svg);
     button.onmousedown = e => e.preventDefault();
     button.onclick = () => {
       if (locked) return;
       if (cmd === 'link') { openLink(); return; }
       if (restore()) { close(); doc.execCommand(cmd,false,arg); updatePressed(); emit(); }
     };
-    return button;
-  });
+    return [action,button] as const;
+  }));
   const toggles = new Set(['bold','italic','underline','strikeThrough','insertOrderedList','insertUnorderedList']);
   function updatePressed() {
     buttons.forEach(button => {
@@ -94,7 +92,7 @@ export function mountEditor(host: HTMLElement, change: (html: string) => void, t
   label.onclick = () => area.focus(); area.oninput = emit;
   area.onclick = e => { if ((e.target as Element).closest('a')) e.preventDefault(); };
   area.onkeydown = e => {
-    if (!locked && (e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); openLink(); }
+    if (!locked && !toolbar.hidden && toolbar.contains(buttons.get('link')!) && (e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); openLink(); }
   };
   area.onpaste = e => {
     e.preventDefault(); const text = e.clipboardData?.getData('text/plain');
@@ -112,7 +110,18 @@ export function mountEditor(host: HTMLElement, change: (html: string) => void, t
       area.setAttribute('aria-readonly',String(!!o.readOnly)); area.setAttribute('aria-disabled',String(!!o.disabled));
       area.setAttribute('aria-required',String(!!o.required)); area.setAttribute('aria-label',o.label || o.ariaLabel || 'ویرایشگر متن');
       area.dataset.placeholder = o.placeholder ?? 'متن خود را بنویسید…'; area.setAttribute('aria-placeholder',area.dataset.placeholder);
-      buttons.forEach(b => b.disabled = locked);
+      messages = {...defaultLabels,...o.labels};
+      toolbar.setAttribute('aria-label',messages.toolbar); label.title = o.required ? messages.required : '';
+      urlCaption.textContent = messages.url; apply.textContent = messages.apply; cancel.textContent = messages.cancel;
+      if (error.textContent) error.textContent = messages.invalidUrl;
+      const actions = [...new Set(o.toolbar ?? BAFT_TEXT_EDITOR_DEFAULT_TOOLBAR)].filter(key => buttons.has(key));
+      const visible = actions.map(action => buttons.get(action)!);
+      if (visible.length !== toolbar.children.length || visible.some((b,i) => toolbar.children[i] !== b)) toolbar.replaceChildren(...visible);
+      if (!actions.includes('link')) close();
+      buttons.forEach((button,key) => {
+        button.disabled = locked; button.title = messages[key]; button.setAttribute('aria-label',messages[key]);
+      });
+      count();
     },
     write(html: string) {
       if (html !== last) { close(); saved = null; writeEditorHtml(area,html); last = readEditorHtml(area); }
