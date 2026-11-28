@@ -43,7 +43,7 @@ Both entry points expose the reusable views from the panel’s `src/app/componen
 | Dialogs | `ConfirmDialogComponent`, `SetupPrerequisiteDialogComponent`, `SelectPublicProductDialogComponent` | `ConfirmDialog`, `SetupPrerequisiteDialog`, `SelectPublicProductDialog` |
 | Administration and pricing | `PlatformAdminPageShellComponent`, `AuditLogTableComponent`, `PriceTierDisplayComponent` | `PlatformAdminPageShell`, `AuditLogTable`, `PriceTierDisplay` |
 
-Use `DataGrid` for custom cells and expandable detail. Use `GenericCrudTable` for client-side search, sorting and row actions. The workbench order grid accepts Persian, Arabic and Latin digits in its filter. The grid uses CSS subgrid; it is not the private RRG engine and does not implement server pagination, virtualization or personalization.
+Use **Baft Data Grid** for custom cells, sorting, column filters, selection, paging, trees and windowed rendering. The existing `DataGrid` and `UiDataGridComponent` names remain available. See the [grid guide](docs/data-grid.md) for the Angular and React contracts, export scopes and virtualization limits. `GenericCrudTable` remains the simpler editor-oriented option.
 
 Menus and dialogs report intents through Angular outputs or React callbacks. The application owns permissions, fetching, navigation and mutations. Mount a result-bearing dialog when requested and remove it after handling its result. The simple and wizard editors are forms: supply your own modal container if needed.
 
