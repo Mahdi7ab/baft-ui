@@ -1,4 +1,18 @@
+@font-face {
+  font-family: 'Baft Vazir';
+  src: url('./fonts/vazir/Vazir-Variable.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+/* Scope typography by language, not by writing direction. */
+:where([lang]:lang(fa), body:lang(fa), button:lang(fa), input:lang(fa), select:lang(fa), textarea:lang(fa)) {
+  font-family: var(--ui-font-fa);
+}
+
 :root {
+  --ui-font-fa: 'Baft Vazir', Tahoma, sans-serif;
   --ui-font-xs: max(0.75rem, 12px);
   --ui-font-sm: clamp(0.8125rem, calc(0.78rem + 0.1vw), 0.875rem);
   --ui-font-md: clamp(0.875rem, calc(0.85rem + 0.15vw), 1rem);
