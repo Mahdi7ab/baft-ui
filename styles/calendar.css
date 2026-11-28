@@ -1,0 +1,23 @@
+.bf-calendar {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-inline-size: 0;
+  color: var(--ui-text);
+  font: inherit;
+}
+.bf-calendar legend { padding: 0; font-weight: 600; }
+.bf-calendar-parts { display: flex; flex-wrap: wrap; gap: var(--ui-space-3, .6rem); }
+.bf-calendar-parts label { display: grid; gap: .25rem; font-size: var(--ui-font-sm); color: var(--ui-text-muted); }
+.bf-calendar select {
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+  color: var(--ui-text);
+  background-color: var(--ui-surface);
+  min-height: var(--ui-control-main, 2.5rem);
+  padding-inline: .5rem;
+  border: 1px solid var(--ui-border-strong, #c4d0df);
+  border-radius: var(--ui-radius-sm, .5rem);
+}
+.bf-calendar select:focus-visible { outline: 2px solid var(--ui-primary, #2563eb); outline-offset: 2px; }
+.bf-calendar select:disabled { opacity: .6; }
