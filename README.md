@@ -2,12 +2,11 @@
 
 An RTL-first design system extracted from Colony’s dashboard UI. **Baft** means *weave* in Persian: two framework implementations share one set of design tokens.
 
-![React workbench showing a Persian order dashboard](docs/workbench.png)
+[برنامهٔ مرجع بافت](https://mahdi7ab.github.io/baft-ui/)
 
-[Try the live React workbench](https://mahdi7ab.github.io/baft-ui/)
+پوسته و منوی برنامه از `BaftAppShell` استفاده می‌کنند. چهار مسیر مستقل با پیوند مستقیم و پشتیبانی از دکمه‌های عقب و جلو در دسترس است: `#/overview`، `#/orders`، `#/dispatch` و `#/settings`. روی موبایل، منو با دکمهٔ «منوی اصلی» باز می‌شود؛ Escape آن را می‌بندد. اولین پیوند صفحه‌کلید اجازه می‌دهد مستقیم به محتوای صفحه بروید. تنظیمات رنگ و فونت در بخش «تنظیمات» قرار دارند.
 
-## Run the workbench
-
+## Run the reference app
 With Node 24 and npm:
 
 ```sh
