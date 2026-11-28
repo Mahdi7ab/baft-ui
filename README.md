@@ -4,6 +4,8 @@ An RTL-first design system extracted from Colony’s dashboard UI. **Baft** mean
 
 ![React workbench showing a Persian order dashboard](docs/workbench.png)
 
+[Try the live React workbench](https://mahdi7ab.github.io/baft-ui/)
+
 ## Run the workbench
 
 With Node 24 and npm:
@@ -48,4 +50,5 @@ Set `dir="rtl"` or `dir="ltr"` on the surrounding surface. Add `.dark` for both 
 ## Scope
 
 Includes standalone controls and widgets, not Colony’s application code, private dependencies, identity, data grid or backend. Angular components are extracted from the original UI; React components are independent ports. The workbench exercises React. The build also compiles Angular templates, and the React test suite checks server-rendered semantics.
+
 
