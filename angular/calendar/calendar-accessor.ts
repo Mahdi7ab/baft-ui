@@ -1,36 +1,47 @@
-import { booleanAttribute, Directive, input, signal } from '@angular/core';
+import { booleanAttribute, computed, Directive, input, signal, type OnChanges, type SimpleChanges } from '@angular/core';
 import type { AbstractControl, ControlValueAccessor, Validator } from '@angular/forms';
-import { choices, labels, optionText, readValue, selectPart, titles, writeValue, type Parts, type PickerKind } from '../../shared/calendar';
+import type { Parts } from '../../shared/calendar';
+import { decode, edit, encode, fields, fieldText, limits, options, pickerTitles, validation, type CalendarKind, type CalendarValue } from '../../shared/calendar/composition';
 
 @Directive()
-export abstract class CalendarAccessor implements ControlValueAccessor, Validator {
-  abstract readonly kind: PickerKind;
+export abstract class CalendarAccessor implements ControlValueAccessor, Validator, OnChanges {
+  abstract readonly kind: CalendarKind;
   readonly label = input<string>();
+  readonly min = input<string | null>();
+  readonly max = input<string | null>();
   readonly disabled = input(false, { transform: booleanAttribute });
   readonly formDisabled = signal(false);
-  readonly parts = signal<Parts>([]);
-  readonly labels = labels;
-  readonly titles = titles;
-  readonly choices = choices;
-  readonly optionText = optionText;
-  private change: (value: string | null) => void = () => {};
+  readonly bounds = computed(() => limits(this.kind, this.min(), this.max()));
+  private readonly model = signal<unknown>(null);
+  private readonly draft = signal<Parts | null>(null);
+  readonly invalid = computed(() => validation(this.kind, this.model(), this.bounds()));
+  readonly parts = computed(() => this.draft() ?? decode(this.kind, this.invalid() ? null : this.model()));
+  readonly fields = computed(() => fields(this.kind));
+  readonly titles = pickerTitles;
+  readonly options = options;
+  readonly fieldText = fieldText;
+  private change: (value: CalendarValue | null) => void = () => {};
+  private validatorChange = () => {};
   touched: () => void = () => {};
 
-  writeValue(value: unknown) { this.parts.set(readValue(this.kind, value)); }
-  registerOnChange(fn: (value: string | null) => void) { this.change = fn; }
+  writeValue(value: unknown) { this.draft.set(null); this.model.set(value); }
+  registerOnChange(fn: (value: CalendarValue | null) => void) { this.change = fn; }
   registerOnTouched(fn: () => void) { this.touched = fn; }
   setDisabledState(value: boolean) { this.formDisabled.set(value); }
-  validate(control: AbstractControl) {
-    const v = control.value;
-    return v == null || v === '' || writeValue(this.kind, readValue(this.kind, v)) === v
-      ? null : { [this.kind === 'date' ? 'isoDate' : 'time24']: true };
+  registerOnValidatorChange(fn: () => void) { this.validatorChange = fn; }
+  ngOnChanges(changes: SimpleChanges) {
+    if (changes['min'] || changes['max']) { this.draft.set(null); this.validatorChange(); }
   }
+  validate(control: AbstractControl) { return validation(this.kind, control.value, this.bounds()); }
   select(index: number, raw: string) {
     if (this.disabled() || this.formDisabled()) return;
-    const next = selectPart(this.kind, this.parts(), index, raw);
-    this.parts.set(next);
-    const result = writeValue(this.kind, next);
-    if (result !== null || raw === '') this.change(result);
+    const parts = this.parts();
+    const next = edit(this.kind, parts, index, raw, this.bounds());
+    if (next === parts) return;
+    const result = encode(this.kind, next);
+    if (raw && (!result || validation(this.kind, result, this.bounds()))) { this.draft.set(next); return; }
+    this.writeValue(result);
+    this.change(result);
   }
   leave(event: FocusEvent) {
     if (!(event.currentTarget as HTMLElement).contains(event.relatedTarget as Node | null)) this.touched();
@@ -38,15 +49,15 @@ export abstract class CalendarAccessor implements ControlValueAccessor, Validato
 }
 
 export const template = `
-  <fieldset class="bf-calendar" [disabled]="disabled() || formDisabled()" (focusout)="leave($event)">
+  <fieldset class="bf-calendar" [disabled]="disabled() || formDisabled()" [attr.aria-invalid]="invalid() ? 'true' : null" (focusout)="leave($event)">
     <legend>{{ label() ?? titles[kind] }}</legend>
     <div class="bf-calendar-parts">
-      @for (text of labels[kind]; track text; let i = $index) {
-        @let options = choices(kind, parts(), i);
-        <label>{{ text }}<select #field [disabled]="!options.length" (change)="select(i, field.value)">
+      @for (field of fields(); track field.label; let i = $index) {
+        @let available = options(kind, parts(), field, bounds());
+        <label>{{ field.label }}<select #control [disabled]="!available.length" (change)="select(i, control.value)">
           <option value="" [selected]="parts()[i] == null">—</option>
-          @for (n of options; track n) {
-            <option [value]="n" [selected]="parts()[i] === n">{{ optionText(kind, i, n) }}</option>
+          @for (n of available; track n) {
+            <option [value]="n" [selected]="parts()[i] === n">{{ fieldText(field, n) }}</option>
           }
         </select></label>
       }

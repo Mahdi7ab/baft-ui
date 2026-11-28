@@ -38,3 +38,22 @@ test('CVAs distinguish external writes, partial selections, completed edits and 
     }
   }); } finally { injector.destroy(); }
 });
+
+test('range and local datetime CVAs accept complete models only, including edits in reverse group order', async () => {
+  const {BaftDateRangePicker, BaftDateTimePicker} = await import('../angular/calendar');
+  const injector = createEnvironmentInjector([], null!);
+  try { runInInjectionContext(injector, () => {
+    for (const picker of [new BaftDateRangePicker(),new BaftDateTimePicker()]) {
+      const changes: unknown[] = []; picker.registerOnChange(v => changes.push(v));
+      const range = picker.kind === 'range';
+      (range ? ['1404','1','1'] : ['0','0']).forEach((v,i) => picker.select(i+3,v));
+      picker.select(0,'1403'); picker.select(1,'12'); assert.deepEqual(changes,[]);
+      picker.select(2,'30');
+      const expected = range ? {from:'2025-03-20',to:'2025-03-21'} : '2025-03-20T00:00';
+      assert.deepEqual(changes,[expected]);
+      picker.writeValue(expected); picker.setDisabledState(true); picker.select(4,''); assert.equal(changes.length,1);
+      picker.setDisabledState(false); picker.select(4,''); assert.deepEqual(changes,[expected,null]);
+      assert.ok(picker.validate(new FormControl(range ? {from:'2025-03-20'} : '2025-03-20T00:00Z')));
+    }
+  }); } finally { injector.destroy(); }
+});
