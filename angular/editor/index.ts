@@ -14,6 +14,7 @@ export class BaftTextEditorComponent implements ControlValueAccessor, AfterViewI
   private formDisabled = false;
   private change: (html: string) => void = () => {};
   private touch: () => void = () => {};
+  @Input({transform:booleanAttribute}) allowRemoteImages = false;
   @Input() toolbar?: readonly BaftTextEditorAction[];
   @Input() labels?: Partial<BaftTextEditorLabels>;
   @Input() label = '';

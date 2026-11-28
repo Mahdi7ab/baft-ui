@@ -47,6 +47,12 @@ test('React editing and Angular value accessor share safe document and selection
         paste();check(changes.at(-1).includes('&lt;img&gt;') && !area.querySelector('img,h1'),'paste not literal');
         document.execCommand('undo');check(!area.textContent.includes('<img>'),'undo paste');
         render({readOnly:true}); const before=changes.length;paste();tool('bold').click();check(!area.isContentEditable && changes.length===before,'readonly');
+        render({toolbar:['image'],labels:{imageAlt:'Alt text'}});tool('image').click();
+        url.value='blob:no';apply.click();check(url.getAttribute('aria-invalid')==='true','image accepted non-http URL');
+        url.value='https://example.invalid/p.png';q('.bf-editor-link input:not([type=url])').value='A < B';apply.click();
+        const token=area.querySelector('[data-bf-image]');check(token?.textContent==='A < B' && !token.shadowRoot && changes.at(-1).includes('<img src="https://example.invalid/p.png"'),'image model or default preview');
+        render({allowRemoteImages:true});check(token.shadowRoot?.querySelector('img')?.alt==='A < B','opt-in preview');
+        render({readOnly:true});check(!token.shadowRoot.querySelector('img') && tool('image').disabled,'revoke preview or readonly');
         render({value:'fixed'});area.focus();document.execCommand('insertText',false,'other');await new Promise(r=>setTimeout(r,10));check(area.innerHTML==='fixed','controlled value');root.unmount();
         const app=await createApplication(), ref=createComponent(BaftTextEditorComponent,{environmentInjector:app.injector,hostElement:q('#app')});
         const c=ref.injector.get(NG_VALUE_ACCESSOR)[0], values=[];let touches=0;
@@ -56,6 +62,9 @@ test('React editing and Angular value accessor share safe document and selection
         ng.focus();sel.selectAllChildren(ng);document.execCommand('insertText',false,'typed');check(ng.textContent==='typed' && values.at(-1)===ng.innerHTML,'CVA edit');
         q('button').focus();check(!touches,'internal focus touched');q('#outside').focus();check(touches===1,'CVA touched');
         c.setDisabledState(true); check(!ng.isContentEditable && q('button').disabled,'CVA disabled');c.writeValue(null);check(!ng.innerHTML && values.length===1,'CVA reset');
+        c.writeValue('<img src="https://example.invalid/p.png" srcset="/other 2x" onload="no()" alt="ng"><img src="data:test">');
+        const image=ng.querySelector('[data-bf-image]');check(ng.children.length===1 && !image.shadowRoot,'CVA import or default preview');
+        ref.setInput('allowRemoteImages',true);app.tick();const preview=image.shadowRoot.querySelector('img');check(preview.alt==='ng' && !preview.hasAttribute('srcset') && !preview.hasAttribute('onload'),'CVA preview attributes');
         app.destroy();q('#result').textContent='PASSED';
       })().catch(e=>q('#result').textContent='FAILED: '+e.message);
     `},nodePaths:[resolve('node_modules')],bundle:true,outfile:join(dir,'run.js')});
