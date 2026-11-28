@@ -5,7 +5,7 @@ import {BaftChipComponent} from './chip';
 import {addFiles} from '../../shared/fields/files';
 
 @Component({selector:'baft-file-preview', template:`@if (src()) { <img alt="" width="48" height="48" [src]="src()"> }`})
-class BaftFilePreviewComponent {
+export class BaftFilePreviewComponent {
   readonly file = input.required<File>();
   readonly src = signal('');
   constructor() { effect(cleanup => {
