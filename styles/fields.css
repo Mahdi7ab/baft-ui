@@ -20,3 +20,12 @@
 .bf-file-list { list-style: none; display: grid; gap: var(--ui-space-2); margin: 0; padding: 0; }
 .bf-file-list li { display: flex; align-items: center; gap: var(--ui-space-2); }
 .bf-file-list img { object-fit: contain; }
+.bf-option-field :is(input:not([type=checkbox]):not([type=file]),select,button) {
+  border: 1px solid var(--ui-border-strong); border-radius: var(--ui-radius-sm);
+  color: var(--ui-text); background: var(--ui-surface); min-block-size: var(--ui-control-compact);
+  padding-inline: var(--ui-space-2);
+}
+.bf-option-field input[type=checkbox] { accent-color: var(--ui-primary); }
+.bf-option-field button:enabled { cursor: pointer; }
+.bf-option-field button:enabled:hover { background: var(--ui-surface-muted); }
+.bf-option-field :is(input,button,select):disabled { opacity: .65; }
