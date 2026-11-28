@@ -5,7 +5,7 @@ import {groupOptions, setSelected, type BaftFieldKey, type BaftFieldOption} from
 
 @Component({ selector: 'baft-multi-select', standalone: true,
   providers: [{provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => BaftMultiSelectComponent), multi: true}],
-  template: `<fieldset class="bf-field" [disabled]="inactive()"><legend>{{label()}}</legend>
+  template: `<fieldset class="bf-option-field" [disabled]="inactive()"><legend>{{label()}}</legend>
     <label>جستجو <input type="search" #query (input)="search.set(query.value)"></label>
     <button type="button" [disabled]="!enabled().length" (click)="select(enabled(), !all())">{{all() ? 'لغو انتخاب نتایج' : 'انتخاب نتایج'}}</button>
     @for (g of groups(); track g.name) { <fieldset><legend>{{g.name || 'بدون گروه'}}</legend>

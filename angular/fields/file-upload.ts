@@ -15,7 +15,7 @@ export class BaftFilePreviewComponent {
 }
 @Component({selector:'baft-file-upload', standalone:true, imports:[BaftChipComponent, BaftFilePreviewComponent],
   providers:[{provide:NG_VALUE_ACCESSOR,useExisting:forwardRef(() => BaftFileUploadComponent),multi:true}],
-  template:`<fieldset class="bf-field" [disabled]="inactive()"><legend>{{label()}}</legend>
+  template:`<fieldset class="bf-option-field" [disabled]="inactive()"><legend>{{label()}}</legend>
     <label>انتخاب فایل <input type="file" #picker [multiple]="maxFiles() !== 1" [attr.accept]="accept() ?? allowedTypes()?.join(',')" (change)="add(picker)"></label>
     <span role="status">{{error()}}</span>
     <ul class="bf-file-list">@for (f of value(); track f; let i = $index) { <li>

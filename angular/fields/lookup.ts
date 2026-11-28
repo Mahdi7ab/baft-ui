@@ -6,7 +6,7 @@ import {lookupChoices, optionId} from '../../shared/fields/lookup';
 
 @Component({selector:'baft-lookup, baft-entity-picker', standalone:true,
   providers:[{provide:NG_VALUE_ACCESSOR,useExisting:forwardRef(() => BaftLookupComponent),multi:true}],
-  template:`<fieldset class="bf-field" [disabled]="inactive()"><legend>{{label()}}</legend>
+  template:`<fieldset class="bf-option-field" [disabled]="inactive()"><legend>{{label()}}</legend>
     <label>جستجو <input type="search" #query (input)="filter(query.value)"></label>
     <label>انتخاب <select #picker (change)="choose(picker.value)">
       <option value="" [selected]="value() === null">بدون انتخاب</option>

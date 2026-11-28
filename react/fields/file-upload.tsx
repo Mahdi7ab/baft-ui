@@ -16,7 +16,7 @@ export interface BaftFileUploadProps extends BaftFileLimits {
 /** Local selection only. The caller constructs FormData and owns submission. */
 export function BaftFileUpload({label, value, onChange, accept, disabled, ...limits}: BaftFileUploadProps) {
   const [error,setError] = useState('');
-  return <fieldset className="bf-field" disabled={disabled}><legend>{label}</legend>
+  return <fieldset className="bf-option-field" disabled={disabled}><legend>{label}</legend>
     <label>انتخاب فایل <input type="file" multiple={limits.maxFiles !== 1} accept={accept ?? limits.allowedTypes?.join(',')} onChange={e => {
       const result = addFiles(value, Array.from(e.currentTarget.files ?? []), limits);
       e.currentTarget.value = ''; setError(result.errors.join('؛ '));

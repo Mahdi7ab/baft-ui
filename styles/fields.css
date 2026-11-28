@@ -10,13 +10,13 @@
 .bf-chip[data-tone="danger"] { --chip-ink: var(--ui-danger); --chip-fill: var(--ui-danger-surface); }
 .bf-chip[data-appearance="outlined"] { border-color: currentColor; background: transparent; }
 .bf-chip button { border: 0; background: transparent; color: inherit; font: inherit; min-inline-size: 24px; min-block-size: 24px; }
-.bf-chip button:focus-visible, .bf-field :focus-visible { outline: 2px solid var(--ui-primary); outline-offset: 2px; }
-.bf-field { display: grid; gap: var(--ui-space-2); min-inline-size: 0; margin: 0; padding: var(--ui-space-3); border: 1px solid var(--ui-border-strong); border-radius: var(--ui-radius-sm); color: var(--ui-text); }
-.bf-field fieldset { display: grid; min-inline-size: 0; border: 0; padding-inline: 0; }
-.bf-field legend { font-weight: 600; }
-.bf-field label { min-block-size: 24px; overflow-wrap: anywhere; }
-.bf-field :is(button,input,select) { font: inherit; max-inline-size: 100%; box-sizing: border-box; }
-.bf-field button { justify-self: start; min-block-size: var(--ui-control-compact); }
+.bf-chip button:focus-visible, .bf-option-field :focus-visible { outline: 2px solid var(--ui-primary); outline-offset: 2px; }
+.bf-option-field { display: grid; gap: var(--ui-space-2); min-inline-size: 0; margin: 0; padding: var(--ui-space-3); border: 1px solid var(--ui-border-strong); border-radius: var(--ui-radius-sm); color: var(--ui-text); }
+.bf-option-field fieldset { display: grid; min-inline-size: 0; border: 0; padding-inline: 0; }
+.bf-option-field legend { font-weight: 600; }
+.bf-option-field label { min-block-size: 24px; overflow-wrap: anywhere; }
+.bf-option-field :is(button,input,select) { font: inherit; max-inline-size: 100%; box-sizing: border-box; }
+.bf-option-field button { justify-self: start; min-block-size: var(--ui-control-compact); }
 .bf-file-list { list-style: none; display: grid; gap: var(--ui-space-2); margin: 0; padding: 0; }
 .bf-file-list li { display: flex; align-items: center; gap: var(--ui-space-2); }
 .bf-file-list img { object-fit: contain; }

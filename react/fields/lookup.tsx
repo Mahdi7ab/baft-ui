@@ -13,7 +13,7 @@ export function BaftLookup<T extends BaftFieldOption>({label, options, value, di
   const [search,setSearch] = useState('');
   const {matches,choices} = lookupChoices(options,value,search);
   const selectedId = optionId(value);
-  return <fieldset className="bf-field" disabled={disabled}><legend>{label}</legend>
+  return <fieldset className="bf-option-field" disabled={disabled}><legend>{label}</legend>
     <label>جستجو <input type="search" value={search} onChange={e => {setSearch(e.target.value); onSearch?.(e.target.value);}}/></label>
     <label>انتخاب <select value={selectedId} onChange={e => {
       const entity = choices.find(o => optionId(o.key) === e.target.value) ?? null;

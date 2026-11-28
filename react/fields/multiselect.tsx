@@ -9,7 +9,7 @@ export function BaftMultiSelect({label, options, value, onChange, disabled, name
   const [search,setSearch] = useState('');
   const groups = groupOptions(options, search), visible = groups.flatMap(g => g.items);
   const all = visible.filter(o => !o.disabled).every(o => value.includes(o.key));
-  return <fieldset className="bf-field" disabled={disabled}><legend>{label}</legend>
+  return <fieldset className="bf-option-field" disabled={disabled}><legend>{label}</legend>
     <label>جستجو <input type="search" value={search} onChange={e => setSearch(e.target.value)} /></label>
     <button type="button" disabled={!visible.some(o => !o.disabled)} onClick={() => onChange(setSelected(value, visible, !all))}>{all && visible.length ? 'لغو انتخاب نتایج' : 'انتخاب نتایج'}</button>
     {groups.map(g => <fieldset key={g.name}><legend>{g.name || 'بدون گروه'}</legend>{g.items.map(o =>
