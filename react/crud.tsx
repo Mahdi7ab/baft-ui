@@ -64,3 +64,31 @@ function FormEditor({fields, values, onValuesChange, onSave, onCancel, busy, wiz
 }
 export function CrudSimpleForm(props: CrudFormProps) { return <FormEditor {...props} wizard={false} />; }
 export function CrudWizard(props: CrudFormProps) { return <FormEditor {...props} wizard />; }
+
+import { cellText, cycleSort, tableRows, type CrudColumn, type CrudAction, type CrudSort } from '../angular/crud/table-model';
+export type { CrudColumn, CrudAction, CrudSort };
+export interface GenericCrudTableProps<T> {
+  rows: readonly T[];
+  columns: readonly CrudColumn<T>[];
+  rowKey: (row: T) => string | number;
+  title?: string;
+  description?: string;
+  loading?: boolean;
+  error?: string;
+  actions?: readonly CrudAction<T>[];
+  onAction?: (id: string, row: T) => void;
+  onAdd?: () => void;
+  toolbar?: React.ReactNode;
+}
+export function GenericCrudTable<T>({rows, columns, rowKey, title, description, loading, error, actions = [], onAction, onAdd, toolbar}: GenericCrudTableProps<T>) {
+  const [query, search] = useState(''), [sort, order] = useState<CrudSort | null>(null);
+  const visible = columns.filter(c => c.showOnTable !== false), data = tableRows(rows, visible, query, sort);
+  return <section className="baft-crud" aria-busy={!!loading}>
+    {title && <h2>{title}</h2>}{description && <p>{description}</p>}
+    <div className="baft-crud-tools"><label>Search<input type="search" value={query} onChange={e => search(e.target.value)} /></label>{toolbar}{onAdd && <button type="button" onClick={onAdd}>Add</button>}</div>
+    {error ? <p role="alert">{error}</p> : loading ? <p role="status">Loading…</p> : !data.length ? <p role="status">{query ? 'No matching records' : 'No records'}</p> :
+    <div className="baft-crud-scroll"><table aria-label={title || 'Records'}><thead><tr>{visible.map(c => <th key={c.key} scope="col" aria-sort={sort?.key === c.key ? sort.descending ? 'descending' : 'ascending' : undefined}><button type="button" onClick={() => order(cycleSort(sort,c.key))}>{c.header ?? c.key}{sort?.key === c.key && (sort.descending ? ' ↓' : ' ↑')}</button></th>)}
+    {!!actions.length && <th scope="col">Actions</th>}</tr></thead><tbody>{data.map(row => <tr key={rowKey(row)}>{visible.map(c => <td key={c.key}>{cellText(row,c)}</td>)}
+    {!!actions.length && <td><div className="baft-crud-actions">{actions.filter(a => !a.visible || a.visible(row)).map(a => <button key={a.id} type="button" disabled={!onAction || a.disabled?.(row)} onClick={() => onAction?.(a.id,row)}>{a.label}</button>)}</div></td>}</tr>)}</tbody></table></div>}
+  </section>;
+}

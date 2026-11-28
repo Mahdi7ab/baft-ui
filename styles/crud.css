@@ -12,3 +12,10 @@
 .baft-crud footer { display: flex; flex-wrap: wrap; justify-content: end; gap: var(--ui-space-2); margin-block-start: var(--ui-space-6); }
 .baft-crud button[type=submit] { background: var(--ui-primary); color: var(--ui-on-primary); }
 .baft-crud :disabled { opacity: .65; }
+.baft-crud .baft-crud-tools, .baft-crud .baft-crud-actions { display: flex; flex-wrap: wrap; align-items: end; gap: var(--ui-space-2); }
+.baft-crud .baft-crud-tools { margin-block-end: var(--ui-space-4); }
+.baft-crud .baft-crud-scroll { max-inline-size: 100%; overflow-x: auto; }
+.baft-crud table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.baft-crud :is(th,td) { text-align: start; padding: var(--ui-space-2) var(--ui-space-3); border-block-end: 1px solid var(--ui-border); }
+.baft-crud th { background: var(--ui-surface-muted); }
+.baft-crud th button { border: none; background: transparent; color: inherit; font-weight: inherit; padding-inline: 0; }

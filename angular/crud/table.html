@@ -1,0 +1,18 @@
+<section class="baft-crud" [attr.aria-busy]="loading()">
+  @if (title()) {<h2>{{title()}}</h2>} @if (description()) {<p>{{description()}}</p>}
+  <div class="baft-crud-tools"><label>Search<input type="search" [value]="query()" (input)="query.set($any($event.target).value)"></label>
+    <ng-content></ng-content>@if (showAdd()) {<button type="button" (click)="add.emit()">Add</button>}
+  </div>
+  @if (error()) {<p role="alert">{{error()}}</p>} @else if (loading()) {<p role="status">Loading…</p>}
+  @else if (!data().length) {<p role="status">{{query() ? 'No matching records' : 'No records'}}</p>}
+  @else {<div class="baft-crud-scroll"><table [attr.aria-label]="title() || 'Records'"><thead><tr>
+    @for (c of visible(); track c.key) {<th scope="col" [attr.aria-sort]="sort()?.key === c.key ? (sort()?.descending ? 'descending' : 'ascending') : null">
+      <button type="button" (click)="order(c.key)">{{c.header ?? c.key}}{{sort()?.key === c.key ? (sort()?.descending ? ' ↓' : ' ↑') : ''}}</button></th>}
+    @if (actions().length) {<th scope="col">Actions</th>}
+  </tr></thead><tbody>@for (row of data(); track rowKey()(row)) {<tr>
+    @for (c of visible(); track c.key) {<td>{{text(row,c)}}</td>}
+    @if (actions().length) {<td><div class="baft-crud-actions">@for (a of actions(); track a.id) {
+      @if (!a.visible || a.visible(row)) {<button type="button" [disabled]="a.disabled?.(row)" (click)="action.emit({id:a.id,row:row})">{{a.label}}</button>}
+    }</div></td>}
+  </tr>}</tbody></table></div>}
+</section>
