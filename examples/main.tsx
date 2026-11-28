@@ -15,6 +15,8 @@ import {
 import "../styles/tokens.css";
 import "../styles/react.css";
 import "./workbench.css";
+import { OrderGrid } from "./order-grid";
+import "../styles/data-grid.css";
 function Workbench() {
   const [dark, theme] = useState(false),
     [rtl, dir] = useState(true),
@@ -97,6 +99,7 @@ function Workbench() {
             />
           </WidgetShell>
         </section>
+        <div dir={rtl ? "rtl" : "ltr"} lang="fa"><OrderGrid filter={filter} marked={marked} state={state} /></div>
         <footer>React implementation · Local sample data only</footer>
       </article>
     </main>

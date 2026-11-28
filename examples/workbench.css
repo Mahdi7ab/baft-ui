@@ -67,3 +67,6 @@ footer {
     grid-template-columns: 1fr;
   }
 }
+
+.order-grid { margin-block-start: var(--ui-space-8); }
+.order-grid h2 { margin: 0 0 var(--ui-space-3); font-size: var(--ui-font-xl); }
