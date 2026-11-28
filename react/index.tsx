@@ -90,6 +90,7 @@ export function Choice({
 }
 export function FormField({
   label,
+  labelAction,
   id,
   hint,
   error,
@@ -97,6 +98,7 @@ export function FormField({
   children,
 }: {
   label: string;
+  labelAction?: React.ReactNode;
   id?: string;
   hint?: string;
   error?: string;
@@ -112,10 +114,10 @@ export function FormField({
   const key = id ?? generated;
   return (
     <div className="bf-field">
-      <label htmlFor={key}>
+      <div className="bf-field-heading"><label htmlFor={key}>
         {label}
         {required && <span aria-hidden="true"> *</span>}
-      </label>
+      </label>{labelAction}</div>
       {children({
         id: key,
         required,

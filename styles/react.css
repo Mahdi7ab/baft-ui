@@ -323,3 +323,5 @@ input[app-choice] {
   cursor: not-allowed;
   color: var(--ui-text-muted);
 }
+
+.bf-field-heading { display: flex; align-items: baseline; flex-wrap: wrap; gap: var(--ui-space-2); }
