@@ -1,0 +1,95 @@
+baft-record-details,
+baft-timeline {
+  display: block;
+  min-inline-size: 0;
+}
+
+.bf-record-details,
+.bf-timeline {
+  min-inline-size: 0;
+  color: var(--ui-text);
+  line-height: var(--ui-line-normal);
+  overflow-wrap: anywhere;
+  text-align: start;
+}
+
+.bf-record-details-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  gap: 0 var(--ui-space-4);
+  margin: 0;
+}
+
+.bf-record-details-field {
+  min-inline-size: 0;
+  padding-block: var(--ui-space-2);
+  border-block-end: 1px solid var(--ui-border);
+}
+
+.bf-record-details-field > dt,
+.bf-timeline-event > time,
+.bf-record-views-empty {
+  color: var(--ui-text-muted);
+  font-size: var(--ui-font-sm);
+}
+
+.bf-record-details-field > dd {
+  margin: 0;
+  font-weight: 600;
+}
+
+.bf-timeline-events {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.bf-timeline-event {
+  position: relative;
+  padding-inline-start: var(--ui-space-6);
+}
+
+.bf-timeline-event:not(:last-child) {
+  padding-block-end: var(--ui-space-4);
+}
+
+.bf-timeline-event::before,
+.bf-timeline-event:not(:last-child)::after {
+  content: '';
+  position: absolute;
+}
+
+.bf-timeline-event::before {
+  inset-block-start: .55em;
+  inset-inline-start: 0;
+  inline-size: .5em;
+  block-size: .5em;
+  border-radius: 50%;
+  background: var(--ui-text-subtle);
+}
+
+.bf-timeline-event:not(:last-child)::after {
+  inset-block-start: 1.05em;
+  inset-block-end: -.55em;
+  inset-inline-start: calc(.25em - .5px);
+  border-inline-start: 1px solid var(--ui-border-strong);
+}
+
+.bf-timeline-title {
+  margin: 0;
+  font-weight: 600;
+}
+
+.bf-timeline-event > time {
+  display: block;
+  font-variant-numeric: tabular-nums;
+}
+
+.bf-timeline-description {
+  margin: var(--ui-space-1) 0 0;
+}
+
+.bf-record-views-empty {
+  margin: 0;
+  padding-block: var(--ui-space-2);
+}
