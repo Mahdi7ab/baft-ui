@@ -16,3 +16,14 @@ test('time supports uncontrolled initialization and whole-field disablement', ()
   for (const text of ['۲۳', '۰۹']) assert.ok(html.includes(`selected="">${text}</option>`));
   assert.match(html, /name="time" value="23:09"/);
 });
+
+test('composed React controls preserve bounded timezone-free native form values', async () => {
+  const { BaftDateRangePicker, BaftDateTimePicker } = await import('../react/calendar');
+  const range = renderToStaticMarkup(<BaftDateRangePicker name="trip" min="2025-03-20" max="2025-03-21" defaultValue={{from:'2025-03-20',to:'2025-03-21'}} />);
+  assert.match(range,/name="trip.from" value="2025-03-20"/);
+  assert.match(range,/name="trip.to" value="2025-03-21"/);
+  assert.doesNotMatch(range,/value="1402"/);
+  const invalid = renderToStaticMarkup(<BaftDateTimePicker name="when" min="2025-03-21T09:00" value="2025-03-21T08:59" />);
+  assert.match(invalid,/aria-invalid="true"/);
+  assert.match(invalid,/name="when" value=""/);
+});
