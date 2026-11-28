@@ -264,3 +264,6 @@ export function ActionCard({
 }
 export { WorkspaceMenu } from "./workspace-menu";
 export * from "./data-grid";
+export * from './navigation';
+export * from './patterns';
+export * from './crud';

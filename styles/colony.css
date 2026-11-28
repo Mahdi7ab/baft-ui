@@ -1,0 +1,9 @@
+/* Shared, opt-in stylesheet for the extracted Colony component families. */
+@import './navigation.css';
+@import './crud.css';
+@import './data-grid.css';
+@import './pattern-admin.css';
+@import './pattern-audit.css';
+@import './pattern-dialog.css';
+@import './pattern-price-tier.css';
+@import './pattern-catalog.css';

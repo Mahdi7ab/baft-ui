@@ -16,7 +16,7 @@ import "../styles/tokens.css";
 import "../styles/react.css";
 import "./workbench.css";
 import { OrderGrid } from "./order-grid";
-import "../styles/data-grid.css";
+import "../styles/colony.css";
 function Workbench() {
   const [dark, theme] = useState(false),
     [rtl, dir] = useState(true),
