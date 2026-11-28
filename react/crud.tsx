@@ -21,3 +21,46 @@ function NumericInput({value, onValueChange, allowNegative, onBlur, ...props}: N
 }
 export function GroupedNumberInput(props: NumericInputProps) { return <NumericInput {...props} allowNegative />; }
 export function PriceInput(props: NumericInputProps) { return <NumericInput {...props} allowNegative={false} />; }
+
+import { advanceForm, fieldIssue, formPages, formValues, type CrudField, type CrudValue, type CrudValues } from '../angular/crud/form-model';
+export type { CrudField, CrudValue, CrudValues };
+export interface CrudFormProps {
+  fields: readonly CrudField[];
+  values: CrudValues;
+  onValuesChange: (values: CrudValues) => void;
+  onSave: (values: CrudValues) => void;
+  onCancel?: () => void;
+  busy?: boolean;
+}
+function FormEditor({fields, values, onValuesChange, onSave, onCancel, busy, wizard}: CrudFormProps & {wizard: boolean}) {
+  const [step, move] = useState(0), [errors, showErrors] = useState(false);
+  const id = React.useId(), draft = formValues(fields, values), pages = formPages(fields, draft, wizard);
+  const index = Math.min(step, pages.length - 1), page = pages[index];
+  return <form className="baft-crud" noValidate onSubmit={e => {
+    e.preventDefault(); if (busy) return;
+    const next = advanceForm(pages, index, draft);
+    move(next.index); showErrors(next.errors); if (next.save) onSave(draft);
+  }}>
+    {wizard && <p aria-live="polite">Step {index+1} of {pages.length}: {page.find(f => f.stepTitle)?.stepTitle}</p>}
+    <fieldset disabled={busy} className="baft-crud-fields">
+      {page.map(f => {
+        const value = draft[f.key], issue = errors ? fieldIssue(f, value) : '';
+        const change = (v: CrudValue) => onValuesChange({...draft, [f.key]: v});
+        const fid = `${id}-${encodeURIComponent(f.key)}`;
+        const attrs = {id: fid, disabled: f.readonly, required: f.required, 'aria-invalid': !!issue, 'aria-describedby': issue || f.hint ? `${fid}-help` : undefined};
+        const Numeric = f.type === 'price' ? PriceInput : GroupedNumberInput;
+        return <div key={f.key}><label htmlFor={fid}>{f.header ?? f.key}{f.required && ' *'}</label>
+          {f.type === 'textarea' ? <textarea {...attrs} value={String(value ?? '')} onChange={e => change(e.target.value)} />
+          : f.type === 'select' ? <select {...attrs} value={f.options?.findIndex(o => o.value === value) ?? -1} onChange={e => change(f.options?.[Number(e.target.value)]?.value ?? null)}><option value={-1}>Choose…</option>{f.options?.map((o,i) => <option key={i} value={i}>{o.label}</option>)}</select>
+          : f.type === 'toggle' ? <input {...attrs} type="checkbox" checked={value === true} onChange={e => change(e.target.checked)} />
+          : f.type === 'number' || f.type === 'price' ? <Numeric {...attrs} value={typeof value === 'number' ? value : null} onValueChange={change} />
+          : <input {...attrs} type={f.type === 'date' ? 'date' : 'text'} value={String(value ?? '')} onChange={e => change(e.target.value)} />}
+          {(issue || f.hint) && <small id={`${fid}-help`} role={issue ? 'alert' : undefined}>{issue || f.hint}</small>}</div>;
+      })}
+    </fieldset><footer>{onCancel && <button type="button" disabled={busy} onClick={onCancel}>Cancel</button>}
+    {index > 0 && <button type="button" disabled={busy} onClick={() => {move(index-1); showErrors(false);}}>Back</button>}
+    <button type="submit" disabled={busy}>{index+1 === pages.length ? 'Save' : 'Next'}</button></footer>
+  </form>;
+}
+export function CrudSimpleForm(props: CrudFormProps) { return <FormEditor {...props} wizard={false} />; }
+export function CrudWizard(props: CrudFormProps) { return <FormEditor {...props} wizard />; }

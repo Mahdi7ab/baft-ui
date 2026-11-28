@@ -1,0 +1,22 @@
+<form class="baft-crud" novalidate (ngSubmit)="submit()">
+  @if (wizard) { <p aria-live="polite">Step {{index()+1}} of {{pages().length}}: {{title()}}</p> }
+  <fieldset class="baft-crud-fields" [disabled]="busy()">
+    @for (f of page(); track f.key) {
+      <div><label>{{f.header ?? f.key}}{{f.required ? ' *' : ''}}
+      @switch (f.type) {
+        @case ('textarea') { <textarea [disabled]="!!f.readonly" [attr.aria-required]="!!f.required" [attr.aria-invalid]="!!issue(f)" [value]="draft()[f.key] ?? ''" (input)="change(f, $any($event.target).value)"></textarea> }
+        @case ('select') { <select [disabled]="!!f.readonly" [attr.aria-required]="!!f.required" [attr.aria-invalid]="!!issue(f)" [name]="f.key" [ngModel]="draft()[f.key]" (ngModelChange)="change(f,$event)"><option [ngValue]="null">Choose…</option>@for (o of f.options; track $index) {<option [ngValue]="o.value">{{o.label}}</option>}</select> }
+        @case ('toggle') { <input [disabled]="!!f.readonly" [attr.aria-required]="!!f.required" [attr.aria-invalid]="!!issue(f)" type="checkbox" [checked]="draft()[f.key] === true" (change)="change(f,$any($event.target).checked)"> }
+        @case ('number') { <input [disabled]="!!f.readonly" [attr.aria-required]="!!f.required" [attr.aria-invalid]="!!issue(f)" appGroupedNumber [name]="f.key" [ngModel]="draft()[f.key]" (ngModelChange)="change(f,$event)"> }
+        @case ('price') { <input [disabled]="!!f.readonly" [attr.aria-required]="!!f.required" [attr.aria-invalid]="!!issue(f)" appPriceInput [name]="f.key" [ngModel]="draft()[f.key]" (ngModelChange)="change(f,$event)"> }
+        @default { <input [disabled]="!!f.readonly" [attr.aria-required]="!!f.required" [attr.aria-invalid]="!!issue(f)" [type]="f.type === 'date' ? 'date' : 'text'" [value]="draft()[f.key] ?? ''" (input)="change(f,$any($event.target).value)"> }
+      }
+      </label>@if (issue(f)) { <small role="alert">{{issue(f)}}</small> } @else if (f.hint) { <small>{{f.hint}}</small> }</div>
+    }
+  </fieldset><footer>
+    @if (showCancel()) { <button type="button" [disabled]="busy()" (click)="canceled.emit()">Cancel</button> }
+    @if (index() > 0) { <button type="button" [disabled]="busy()" (click)="back()">Back</button> }
+    <button type="submit" [disabled]="busy()">{{index()+1 === pages().length ? 'Save' : 'Next'}}</button>
+  </footer>
+</form>
+
