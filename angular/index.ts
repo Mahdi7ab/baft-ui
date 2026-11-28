@@ -11,3 +11,4 @@ export { UiStatCardComponent } from './widgets/ui-stat-card.component';
 export { UiActionCardComponent } from './widgets/ui-action-card.component';
 export { UiSelectDirective } from './select/ui-select.directive';
 export { UiChoiceDirective } from './choice/ui-choice.directive';
+export { UiWorkspaceMenuDirective } from './workspace-menu/workspace-menu.directive';
