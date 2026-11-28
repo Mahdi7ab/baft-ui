@@ -27,11 +27,12 @@ export function CartMenu({
         {items.length === 0 ? <p>{emptyLabel}</p> : <>
           {items.map(item => <div className="ui-nav-row" key={item.id}>
             {item.image && <img src={item.image} alt="" />}<span>{item.name}<small>{item.quantity} × {item.price}</small></span>
-            <button type="button" aria-label={`${removeLabel}: ${item.name}`} onClick={() => onRemove?.(item.id)}>{removeLabel}</button>
+            <button type="button" disabled={!onRemove} aria-label={`${removeLabel}: ${item.name}`} onClick={() => onRemove?.(item.id)}>{removeLabel}</button>
           </div>)}
-          <footer className="ui-nav-row"><strong>{total}</strong><button type="button" onClick={onCheckout}>{checkoutLabel}</button></footer>
+          <footer className="ui-nav-row"><strong>{total}</strong><button type="button" disabled={!onCheckout} onClick={onCheckout}>{checkoutLabel}</button></footer>
         </>}
       </div>
     </details>
   );
 }
+

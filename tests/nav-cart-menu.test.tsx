@@ -9,3 +9,7 @@ test('empty cart has no checkout; populated cart retains zero prices and quantit
   const view = html(<CartMenu items={[{id:'p', name:'Pen', quantity:3, price:'$0'}]} total="$0" />);
   assert.match(view, /\(3\)/); assert.match(view, /3 × \$0/); assert.match(view, /حذف: Pen/);
 });
+test('unsupported intents do not expose enabled controls', () => {
+  const view = html(<CartMenu items={[{id:"p",name:"Paper",quantity:1,price:"1"}]}/>);
+  assert.match(view, /disabled=""[^>]*>مشاهده سبد خرید/);
+});
