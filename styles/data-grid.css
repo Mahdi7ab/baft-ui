@@ -1,0 +1,58 @@
+.ui-data-grid {
+  max-inline-size: 100%;
+  overflow: auto;
+  color: var(--ui-text);
+  background: var(--ui-surface);
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius-md);
+  font: inherit;
+  font-size: var(--ui-font-sm);
+}
+.ui-data-grid > table {
+  display: grid;
+  margin: 0;
+  border-spacing: 0;
+  text-align: start;
+  font-variant-numeric: tabular-nums;
+}
+/* Share intrinsic tracks across rows without flattening the accessibility tree. */
+.ui-data-grid > table > :is(thead, tbody),
+.ui-data-grid > table > :is(thead, tbody) > tr {
+  display: grid;
+  grid-template-columns: subgrid;
+  grid-column: 1 / -1;
+}
+.ui-data-grid > table > :is(thead, tbody) > tr > :is(td, th) {
+  box-sizing: border-box;
+  min-inline-size: 0;
+  padding: var(--ui-space-3) var(--ui-space-4);
+  align-content: center;
+  border-block-end: 1px solid var(--ui-border);
+  overflow-wrap: anywhere;
+}
+.ui-data-grid > table > thead > tr > th {
+  min-block-size: var(--ui-table-header);
+  background: var(--ui-surface-muted);
+  text-align: start;
+}
+.ui-data-grid > table > tbody > tr > td { min-block-size: var(--ui-table-row); }
+.ui-data-grid > table > tbody > tr:last-child > td { border-block-end: 0; }
+.ui-data-grid .ui-grid-span {
+  grid-column: 1 / -1;
+  contain: inline-size; /* Long detail content must not size the master columns. */
+  overflow: auto;
+}
+.ui-data-grid .ui-grid-detail { background: var(--ui-surface-muted); }
+.ui-data-grid > table > tbody > tr > .ui-grid-toggle-cell { padding: 0; text-align: center; }
+.ui-grid-toggle-cell > button {
+  inline-size: var(--ui-control-main);
+  block-size: var(--ui-control-main);
+  border: 0;
+  border-radius: var(--ui-radius-sm);
+  background: transparent;
+  color: var(--ui-primary);
+  font: inherit;
+  cursor: pointer;
+}
+.ui-grid-toggle-cell > button:hover { background: var(--ui-surface-muted); }
+.ui-grid-toggle-cell > button:focus-visible { outline: 2px solid var(--ui-primary); outline-offset: -2px; }
