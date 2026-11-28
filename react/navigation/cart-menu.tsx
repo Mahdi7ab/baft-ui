@@ -1,0 +1,37 @@
+import React from 'react';
+export interface CartMenuItem { id: string; name: string; quantity: number; price: string; image?: string; }
+export interface CartMenuProps {
+  items?: readonly CartMenuItem[];
+  total?: string;
+  title?: string;
+  emptyLabel?: string;
+  removeLabel?: string;
+  checkoutLabel?: string;
+  onRemove?: (value: string) => void;
+  onCheckout?: () => void;
+}
+
+export function CartMenu({
+  items = [],
+  total = '',
+  title = 'سبد خرید',
+  emptyLabel = 'سبد خرید خالی است',
+  removeLabel = 'حذف',
+  checkoutLabel = 'مشاهده سبد خرید',
+  onRemove,
+  onCheckout,
+}: CartMenuProps) {
+  return (
+    <details className="ui-nav"><summary>{title} ({items.reduce((n, item) => n + item.quantity, 0)})</summary>
+      <div className="ui-nav-panel ui-nav-stack">
+        {items.length === 0 ? <p>{emptyLabel}</p> : <>
+          {items.map(item => <div className="ui-nav-row" key={item.id}>
+            {item.image && <img src={item.image} alt="" />}<span>{item.name}<small>{item.quantity} × {item.price}</small></span>
+            <button type="button" aria-label={`${removeLabel}: ${item.name}`} onClick={() => onRemove?.(item.id)}>{removeLabel}</button>
+          </div>)}
+          <footer className="ui-nav-row"><strong>{total}</strong><button type="button" onClick={onCheckout}>{checkoutLabel}</button></footer>
+        </>}
+      </div>
+    </details>
+  );
+}
