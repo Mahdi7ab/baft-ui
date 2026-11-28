@@ -10,3 +10,4 @@ export function BaftMaskedInput({ mask,value,onValueChange,...props }:BaftMasked
     input.value=next.display; input.setSelectionRange(next.caret,next.caret); onValueChange(next.raw);
   }}/>;
 }
+export * from './resize';

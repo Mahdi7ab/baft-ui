@@ -25,3 +25,4 @@ export class BaftInputMaskDirective implements ControlValueAccessor {
   registerOnTouched(fn: ()=>void) { this.touched = fn; }
   setDisabledState(disabled:boolean) { this.el.disabled = disabled; }
 }
+export * from './resize';
