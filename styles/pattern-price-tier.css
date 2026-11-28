@@ -1,0 +1,5 @@
+.baft-pattern-tiers { border-block-start: 1px solid var(--ui-border-strong); padding-block: var(--ui-space-2); font-size: var(--ui-font-sm); color: var(--ui-text); }
+.baft-pattern-tiers dl { margin: 0; }
+.baft-pattern-tiers dl div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--ui-space-2); }
+.baft-pattern-tiers dt, .baft-pattern-tiers small { color: var(--ui-text-muted); }
+.baft-pattern-tiers dd { margin: 0; font-weight: bold; }
