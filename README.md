@@ -67,6 +67,10 @@ Menus and dialogs report intents through Angular outputs or React callbacks. The
 </app-form-field>
 ```
 
+## Persian typography
+
+Persian surfaces (`lang="fa"`) use the bundled Vazir variable font. Override `--ui-font-fa` to change it for Angular and React, or try the font selector in the workbench. [راهنمای تغییر فونت فارسی](docs/persian-font.fa.md)
+
 ## Design decisions
 
 Set `dir="rtl"` or `dir="ltr"` on the surrounding surface. Add `.dark` for both adapters. Color, spacing, radii, control heights, typography and shadows are CSS custom properties. For semantic colors override `--ui-primary` **with** `--ui-on-primary`. Status badges always include a label. Controls preserve native keyboard semantics; loading buttons suppress duplicate activation. Format amounts in the caller so that zero stays distinct from missing data. React status messages default to Persian; pass `stateTitle` and `retryLabel` to localize them.

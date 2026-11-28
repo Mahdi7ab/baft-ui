@@ -21,12 +21,13 @@ import { OrderGrid } from "./order-grid";
 import "../styles/colony.css";
 function Workbench() {
   const [dark, theme] = useState(false),
+    [systemFont, setSystemFont] = useState(false),
     [rtl, dir] = useState(true),
     [state, set] = useState<State>("ready"),
     [filter, search] = useState(""),
     [marked, mark] = useState(false);
   return (
-    <main className={dark ? "dark" : ""}>
+    <main className={dark ? "dark" : ""} style={systemFont ? {"--ui-font-fa": "system-ui, sans-serif"} as React.CSSProperties : undefined}>
       <article>
         <header className="intro">
           <h1>
@@ -52,6 +53,13 @@ function Workbench() {
           >
             Right to left
           </Button>
+          <label lang="fa" dir="rtl">
+            فونت فارسی
+            <Select value={systemFont ? 'system' : 'vazir'} onChange={e => setSystemFont(e.target.value === 'system')}>
+              <option value="vazir">وزیر</option>
+              <option value="system">فونت سیستم</option>
+            </Select>
+          </label>
           <label>
             Preview state{" "}
             <Select
