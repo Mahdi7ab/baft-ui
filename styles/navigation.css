@@ -15,3 +15,4 @@
 .ui-nav-dialog::backdrop { background: rgb(15 23 42 / .45); }
 .ui-nav-dialog p { white-space: pre-line; }
 .ui-nav-shortcuts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(8rem, 100%), 1fr)); gap: var(--ui-space-2); align-items: stretch; }
+.ui-nav-guide > .ui-nav-panel { inset-block-end: calc(100% + var(--ui-space-2)); }
