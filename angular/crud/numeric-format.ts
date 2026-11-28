@@ -37,7 +37,14 @@ export function formatGroupedNumber(
   options: { allowNegative?: boolean; allowDecimal?: boolean } = {},
 ): string {
   if (value === null || value === undefined || value === '') return '';
-  return normalizeNumericInput(String(value), options).display;
+  // Number#toString uses exponent notation for small fractions; the input
+  // parser intentionally accepts digits, not exponents, while editing.
+  if (typeof value === 'number') {
+    if (!Number.isFinite(value)) return '';
+    const signed = options.allowNegative === false ? Math.abs(value) : value;
+    return signed.toLocaleString('en-US', {maximumFractionDigits: options.allowDecimal === false ? 0 : 10});
+  }
+  return normalizeNumericInput(value, options).display;
 }
 
 export function restoreNumericCaret(input: HTMLInputElement, oldValue: string, oldCaret: number): void {
@@ -70,3 +77,4 @@ function toEnglishDigits(value: string): string {
     .replace(/[\u06f0-\u06f9]/g, (digit) => String(digit.charCodeAt(0) - 0x06f0))
     .replace(/[\u0660-\u0669]/g, (digit) => String(digit.charCodeAt(0) - 0x0660));
 }
+
