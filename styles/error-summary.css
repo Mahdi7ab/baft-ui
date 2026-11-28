@@ -1,0 +1,56 @@
+.bf-error-summary {
+  box-sizing: border-box;
+  padding: var(--ui-space-4);
+  border: 1px solid var(--ui-danger-border);
+  border-radius: var(--ui-radius-sm);
+  background: var(--ui-danger-surface);
+  color: var(--ui-danger);
+  line-height: var(--ui-line-normal);
+  overflow-wrap: anywhere;
+}
+
+.bf-error-summary__heading {
+  margin: 0 0 var(--ui-space-2);
+  font-size: var(--ui-font-lg);
+  line-height: var(--ui-line-tight);
+}
+
+.bf-error-summary__list {
+  margin: 0;
+  padding: 0;
+  padding-inline-start: 1.5em;
+  list-style: disc;
+}
+
+.bf-error-summary__action {
+  min-block-size: 1.5rem;
+  max-inline-size: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  text-decoration: underline;
+  text-underline-offset: .18em;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.bf-error-summary__action:hover { text-decoration-thickness: .14em; }
+
+.bf-error-summary:focus,
+.bf-error-summary__action:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+
+.bf-error-summary__status {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
