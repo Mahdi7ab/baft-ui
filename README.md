@@ -29,6 +29,24 @@ Open the local URL printed by Vite. Switch between light/dark, change text direc
 | Dashboard widgets | `UiWidgetShellComponent`, `UiStatCardComponent` | `WidgetShell`, `StatCard` |
 | Status and feedback | `UiStatusBadgeComponent`, `UiDataStateComponent` | `StatusBadge`, `DataState` |
 
+### Colony component families
+
+Both entry points expose the reusable views from the panel’s `src/app/components` tree. Load `styles/colony.css` after the tokens and your framework’s base stylesheet.
+
+| Pattern | Angular exports | React exports |
+| --- | --- | --- |
+| Grid and detail rows | `UiDataGridComponent`, `UiGridColumnDirective`, `UiGridDetailRowDirective` | `DataGrid` (`render` on columns, `renderDetail` on the grid) |
+| Cart and notifications | `UiCartMenuComponent`, `UiNotificationMenuComponent`, `UiNotificationDetailsDialogComponent` | `CartMenu`, `NotificationMenu`, `NotificationDetailsDialog` |
+| Navigation and guidance | `UiQuickAccessMenuComponent`, `UiGlobalSearchComponent`, `UiSmartGuideAssistantComponent`, `UiWorkspaceMenuDirective` | `QuickAccessMenu`, `GlobalSearch`, `SmartGuideAssistant`, `WorkspaceMenu` |
+| CRUD editors | `GenericCrudTableComponent`, `CrudSimpleFormComponent`, `CrudWizardComponent` | `GenericCrudTable`, `CrudSimpleForm`, `CrudWizard` |
+| Localized numbers | `GroupedNumberInputDirective`, `PriceInputDirective` | `GroupedNumberInput`, `PriceInput` |
+| Dialogs | `ConfirmDialogComponent`, `SetupPrerequisiteDialogComponent`, `SelectPublicProductDialogComponent` | `ConfirmDialog`, `SetupPrerequisiteDialog`, `SelectPublicProductDialog` |
+| Administration and pricing | `PlatformAdminPageShellComponent`, `AuditLogTableComponent`, `PriceTierDisplayComponent` | `PlatformAdminPageShell`, `AuditLogTable`, `PriceTierDisplay` |
+
+Use `DataGrid` for custom cells and expandable detail. Use `GenericCrudTable` for client-side search, sorting and row actions. The workbench order grid accepts Persian, Arabic and Latin digits in its filter. The grid uses CSS subgrid; it is not the private RRG engine and does not implement server pagination, virtualization or personalization.
+
+Menus and dialogs report intents through Angular outputs or React callbacks. The application owns permissions, fetching, navigation and mutations. Mount a result-bearing dialog when requested and remove it after handling its result. The simple and wizard editors are forms: supply your own modal container if needed.
+
 **Angular**: import standalone components from `angular/index.ts` into a consumer component. Load `styles/tokens.css` and `styles/angular-controls.css` globally. Angular Material widgets use `MatIcon`; supply a Material icon font if using ligature icons. `app-select` and `app-choice` preserve native forms behavior. **React**: import from `react/index.tsx` and load `styles/tokens.css` and `styles/react.css`. These are source entry points; no npm package is published. Framework APIs intentionally follow native conventions rather than matching prop for prop. Angular uses RouterLink; React action cards accept a standard `href`.
 
 ```tsx
@@ -49,6 +67,4 @@ Set `dir="rtl"` or `dir="ltr"` on the surrounding surface. Add `.dark` for both 
 
 ## Scope
 
-Includes standalone controls and widgets, not Colony’s application code, private dependencies, identity, data grid or backend. Angular components are extracted from the original UI; React components are independent ports. The workbench exercises React. The build also compiles Angular templates, and the React test suite checks server-rendered semantics.
-
-
+Includes reusable components and supporting UI directives. Business pages, application services, proprietary integrations, identity and backend code stay in Colony. These adapters preserve UI patterns, not every application workflow or service contract. The workbench exercises React; the build compiles Angular templates and checks React consumers.
