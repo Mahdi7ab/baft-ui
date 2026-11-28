@@ -31,9 +31,9 @@ export function NotificationMenu({
   return (
     <details className="ui-nav"><summary>{title} {unreadCount > 0 && <strong>{unreadCount > 99 ? '۹۹+' : unreadCount}</strong>}</summary>
       <div className="ui-nav-panel ui-nav-stack">
-        {unreadCount > 0 && <button type="button" onClick={onMarkAllRead}>{markAllLabel}</button>}
+        {unreadCount > 0 && <button type="button" disabled={!onMarkAllRead} onClick={onMarkAllRead}>{markAllLabel}</button>}
         {loading ? <p role="status">{loadingLabel}</p> : items.length ? items.map(item =>
-          <button type="button" className="ui-nav-notice" key={item.id} onClick={() => onSelectItem?.(item)}>
+          <button type="button" disabled={!onSelectItem} className="ui-nav-notice" key={item.id} onClick={() => onSelectItem?.(item)}>
             <small>{item.workspaceName} {item.time}</small><strong>{item.title}</strong>
             {!item.isRead && <small>{unreadLabel}</small>}<span>{item.message}</span>
           </button>) : <p>{emptyLabel}</p>}
@@ -41,3 +41,4 @@ export function NotificationMenu({
     </details>
   );
 }
+

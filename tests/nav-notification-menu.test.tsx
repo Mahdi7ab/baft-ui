@@ -11,3 +11,7 @@ test('loading replaces rows; total unread count can exceed loaded page', () => {
   for (const text of ['۹۹+', 'خوانده نشده', 'Shipment', 'Arrived']) assert.ok(view.includes(text));
   assert.doesNotMatch(html(<NotificationMenu/>), /<button/);
 });
+test('unsupported intents do not expose enabled controls', () => {
+  const view = html(<NotificationMenu items={[{id:"1",title:"New",message:"Hello",isRead:false}]}/>);
+  assert.match(view, /disabled="" class="ui-nav-notice"/);
+});
