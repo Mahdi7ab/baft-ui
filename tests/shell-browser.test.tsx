@@ -57,4 +57,3 @@ for (const framework of ['angular','react']) test(`${framework} shell: slots, ro
     assert.equal(stdout.match(/<output id="result">(.*?)<\/output>/)?.[1],'passed');
   } finally {await rm(dir,{recursive:true,force:true,maxRetries:5,retryDelay:100});}
 });
-

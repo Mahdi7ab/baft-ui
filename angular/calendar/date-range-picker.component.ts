@@ -13,4 +13,3 @@ import { CalendarAccessor, template } from './calendar-accessor';
 export class BaftDateRangePicker extends CalendarAccessor {
   readonly kind = 'range';
 }
-

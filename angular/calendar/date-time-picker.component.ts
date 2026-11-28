@@ -13,4 +13,3 @@ import { CalendarAccessor, template } from './calendar-accessor';
 export class BaftDateTimePicker extends CalendarAccessor {
   readonly kind = 'datetime';
 }
-

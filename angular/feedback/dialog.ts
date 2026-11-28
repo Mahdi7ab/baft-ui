@@ -36,4 +36,3 @@ export class MessageBoxComponent {
   protected readonly fallback = okAction;
   readonly result = output<string | null>();
 }
-
