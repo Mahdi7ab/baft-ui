@@ -1,0 +1,5 @@
+.baft-pattern-audit { overflow: auto; max-height: min(32rem,65vh); color: var(--ui-text); }
+.baft-pattern-audit table { border-collapse: collapse; width: 100%; background: var(--ui-surface); }
+.baft-pattern-audit :is(th,td) { padding: var(--ui-space-3); text-align: start; border-block-end: 1px solid var(--ui-border); }
+.baft-pattern-audit thead th { position: sticky; top: 0; background: var(--ui-surface-muted); }
+.baft-pattern-audit small { display: block; width: fit-content; color: var(--ui-text-muted); }
