@@ -19,7 +19,10 @@ import { DispatchControls } from './dispatch-controls';
 import '../styles/components.css';
 import { OrderGrid } from "./order-grid";
 import "../styles/colony.css";
+import {palettes, normalizePalette, readPalette, savePalette} from './palettes';
+
 function Workbench() {
+  const [palette, setPalette] = useState(readPalette);
   const [dark, theme] = useState(false),
     [systemFont, setSystemFont] = useState(false),
     [rtl, dir] = useState(true),
@@ -27,7 +30,7 @@ function Workbench() {
     [filter, search] = useState(""),
     [marked, mark] = useState(false);
   return (
-    <main className={dark ? "dark" : ""} style={systemFont ? {"--ui-font-fa": "system-ui, sans-serif"} as React.CSSProperties : undefined}>
+    <main data-palette={palette} className={dark ? "dark" : ""} style={systemFont ? {"--ui-font-fa": "system-ui, sans-serif"} as React.CSSProperties : undefined}>
       <article>
         <header className="intro">
           <h1>
@@ -53,6 +56,16 @@ function Workbench() {
           >
             Right to left
           </Button>
+          <label lang="fa" dir="rtl">
+            تم رنگی
+            <Select value={palette} onChange={event => {
+              const next = normalizePalette(event.target.value);
+              setPalette(next);
+              savePalette(next);
+            }}>
+              {Object.entries(palettes).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+            </Select>
+          </label>
           <label lang="fa" dir="rtl">
             فونت فارسی
             <Select value={systemFont ? 'system' : 'vazir'} onChange={e => setSystemFont(e.target.value === 'system')}>

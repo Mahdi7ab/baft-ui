@@ -89,3 +89,48 @@
   --ui-shadow-md: 0 10px 28px rgb(0 0 0 / 0.22);
 }
 
+[data-palette="jade"] {
+  --ui-primary: #116750;
+  --ui-primary-hover: #09513f;
+  --ui-on-primary: #ffffff;
+  --ui-page: #f3f8f5;
+  --ui-surface-muted: #e8f2ec;
+}
+[data-palette="jade"]:is(.dark, [data-theme="dark"]) {
+  --ui-primary: #72d7b0;
+  --ui-primary-hover: #96e8c7;
+  --ui-on-primary: #092c22;
+  --ui-page: #0e1916;
+  --ui-surface: #172620;
+  --ui-surface-muted: #20342c;
+}
+[data-palette="plum"] {
+  --ui-primary: #794293;
+  --ui-primary-hover: #622c7c;
+  --ui-on-primary: #ffffff;
+  --ui-page: #f9f6fb;
+  --ui-surface-muted: #f1ebf5;
+}
+[data-palette="plum"]:is(.dark, [data-theme="dark"]) {
+  --ui-primary: #d8a6ee;
+  --ui-primary-hover: #e6bff6;
+  --ui-on-primary: #32143e;
+  --ui-page: #1b1520;
+  --ui-surface: #271e2d;
+  --ui-surface-muted: #34283d;
+}
+[data-palette="clay"] {
+  --ui-primary: #984829;
+  --ui-primary-hover: #7e361c;
+  --ui-on-primary: #ffffff;
+  --ui-page: #fbf7f3;
+  --ui-surface-muted: #f5ede6;
+}
+[data-palette="clay"]:is(.dark, [data-theme="dark"]) {
+  --ui-primary: #f8ae87;
+  --ui-primary-hover: #ffbf9f;
+  --ui-on-primary: #391b10;
+  --ui-page: #201712;
+  --ui-surface: #2e211a;
+  --ui-surface-muted: #3b2b22;
+}
