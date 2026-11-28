@@ -1,0 +1,16 @@
+.bf-notice-outlet {
+  position: fixed; inset-block-end: 1rem; inset-inline-end: 1rem; z-index: 1000;
+  display: grid; gap: var(--ui-space-2); inline-size: min(26rem, calc(100% - 2rem));
+  max-block-size: calc(100dvh - 2rem); overflow: auto; pointer-events: none;
+}
+.bf-notice {
+  pointer-events: auto; display: flex; align-items: center; gap: var(--ui-space-2);
+  padding: var(--ui-space-3); border: 1px solid var(--ui-border); border-inline-start: .25rem solid var(--ui-info);
+  background: var(--ui-surface); color: var(--ui-text); border-radius: var(--ui-radius-sm); box-shadow: var(--ui-shadow-sm);
+}
+.bf-notice[data-variant="error"] { border-inline-start-color: var(--ui-danger); }
+.bf-notice[data-variant="success"] { border-inline-start-color: var(--ui-success); }
+.bf-notice[data-variant="warning"] { border-inline-start-color: var(--ui-warning); }
+.bf-notice > div { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.bf-notice strong, .bf-notice span { display: block; }
+.bf-notice button { font: inherit; color: inherit; background: var(--ui-surface-muted); border: 1px solid var(--ui-border-strong); border-radius: var(--ui-radius-sm); min-inline-size: 2rem; min-block-size: 2rem; }
