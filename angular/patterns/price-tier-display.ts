@@ -5,7 +5,7 @@ export interface PriceTier { minQuantity: number; unitPrice: number }
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (tiers().length) {
-      <section class="baft-pattern-tiers" dir="rtl"><strong>فروش پلکانی</strong><dl>
+      <section class="baft-pattern-tiers"><strong>فروش پلکانی</strong><dl>
         @for (t of visible(); track t.minQuantity) {
           <div><dt>از {{number.format(t.minQuantity)}} {{unitName() || 'واحد'}}</dt><dd>{{formatPrice()(t.unitPrice)}}</dd></div>
         }

@@ -2,7 +2,7 @@ import { afterNextRender, Component, ElementRef, input, output, viewChild } from
 
 /** Mount to open; the owner removes the component after handling its result. */
 @Component({selector: 'baft-dialog-frame', standalone: true, template: `
-  <dialog #dialog dir="rtl" class="baft-pattern-dialog" [attr.aria-label]="heading()"
+  <dialog #dialog class="baft-pattern-dialog" [attr.aria-label]="heading()"
     (cancel)="$event.preventDefault(); dismissed.emit()">
     <h2>{{heading()}}</h2><ng-content />
   </dialog>`})

@@ -10,7 +10,7 @@ export function DialogFrame({ title, onDismiss, children }: {
     dialog.showModal();
     return () => dialog.close();
   }, []);
-  return <dialog ref={ref} className="baft-pattern-dialog" dir="rtl" aria-label={title}
+  return <dialog ref={ref} className="baft-pattern-dialog" aria-label={title}
     onCancel={event => { event.preventDefault(); onDismiss(); }}>
     <h2>{title}</h2>{children}
   </dialog>;

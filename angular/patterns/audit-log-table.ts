@@ -27,7 +27,7 @@ function level(value: string) { return value === 'error' ? 'خطا' : value === 
     @if (isLoading()) { <p role="status">در حال دریافت آخرین فعالیت‌ها…</p> }
     @else if (hasError()) { <div role="alert">دریافت فعالیت‌ها با خطا مواجه شد. @if (retryable()) { <button type="button" (click)="retryRequested.emit()">تلاش دوباره</button> }</div> }
     @else if (!entries().length) { <p role="status">{{emptyMessage()}}</p> }
-    @else { <div class="baft-pattern-audit" dir="rtl"><table aria-label="گزارش آخرین فعالیت کاربران"><thead><tr>
+    @else { <div class="baft-pattern-audit"><table aria-label="گزارش آخرین فعالیت کاربران"><thead><tr>
       <th>کاربر</th><th>عملیات</th>@if (showLevel()) { <th>سطح</th> }@if (managementMode()) { <th>فضای کاری</th><th>نتیجه</th> }<th>زمان</th>
     </tr></thead><tbody>@for (e of entries(); track e.id) { <tr>
       <th scope="row">{{e.actorDisplayName || 'کاربر سیستم'}}<small dir="ltr">{{e.actorPhoneNumber}}</small></th>

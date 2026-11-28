@@ -28,7 +28,7 @@ export function AuditLogTable({entries=[],isLoading,hasError,managementMode,show
   if (isLoading) return <p role="status">در حال دریافت آخرین فعالیت‌ها…</p>;
   if (hasError) return <div role="alert">دریافت فعالیت‌ها با خطا مواجه شد. {onRetry && <button type="button" onClick={onRetry}>تلاش دوباره</button>}</div>;
   if (!entries.length) return <p role="status">{emptyMessage}</p>;
-  return <div className="baft-pattern-audit" dir="rtl"><table aria-label="گزارش آخرین فعالیت کاربران"><thead><tr>
+  return <div className="baft-pattern-audit"><table aria-label="گزارش آخرین فعالیت کاربران"><thead><tr>
     <th>کاربر</th><th>عملیات</th>{showLevel && <th>سطح</th>}{managementMode && <><th>فضای کاری</th><th>نتیجه</th></>}<th>زمان</th>
   </tr></thead><tbody>{entries.map(e => <tr key={e.id}>
     <th scope="row">{e.actorDisplayName || 'کاربر سیستم'}<small dir="ltr">{e.actorPhoneNumber}</small></th>
