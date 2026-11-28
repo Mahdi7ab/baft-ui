@@ -18,8 +18,9 @@ export function QuickAccessMenu({
       <div className="ui-nav-panel ui-nav-shortcuts">{items.map(item => {
         const content = <>{item.icon && <span aria-hidden="true">{item.icon} </span>}{item.label}</>;
         return item.href && !item.disabled ? <a key={item.id} href={item.href}>{content}</a> :
-          <button type="button" key={item.id} disabled={item.disabled} onClick={() => onAction?.(item)}>{content}</button>;
+          <button type="button" key={item.id} disabled={item.disabled || !onAction} onClick={() => onAction?.(item)}>{content}</button>;
       })}{!items.length && <p>{emptyLabel}</p>}</div>
     </details>
   );
 }
+
