@@ -3,7 +3,7 @@ import {editorImage,imageToken} from './images';
 export {editorLink} from './url';
 
 /** Only these elements are reconstructed. No input element or arbitrary attribute is adopted. */
-const allowed = new Set('p div br strong b em i u s strike h1 h2 h3 ul ol li blockquote pre code a'.split(' '));
+const allowed = new Set('p div br strong b em i u s strike h1 h2 h3 ul ol li blockquote pre code a table thead tbody tfoot tr th td caption'.split(' '));
 const discard = new Set('script style template iframe object embed noscript textarea title'.split(' '));
 
 function copyChildren(source: Node, dest: Node, doc: Document, writing: boolean) {

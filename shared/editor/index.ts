@@ -1,3 +1,4 @@
+import {editTable, insertTable, selectedCell, tableActions} from './table';
 import {editorImage, imageToken, imagePreviews} from './images';
 import {editorLink, readEditorHtml, writeEditorHtml} from './html';
 
@@ -18,6 +19,7 @@ export function mountEditor(host: HTMLElement, change: (html: string) => void, t
   const field = add(host,'div','bf-editor'), label = add(field,'div','bf-editor-label');
   const shell = add(field,'div','bf-editor-shell'), toolbar = add(shell,'div','bf-editor-tools');
   toolbar.setAttribute('role','group'); toolbar.setAttribute('aria-label','ابزارهای ویرایش متن');
+  const tableTools = add(shell,'div','bf-editor-table-tools'); tableTools.setAttribute('role','group'); tableTools.hidden = true;
   const panel = add(shell,'div','bf-editor-link'), urlLabel = add(panel,'label');
   const urlCaption = add(urlLabel,'span'); const url = add(urlLabel,'input'); url.dir = 'ltr'; url.type = 'url';
   const altLabel = add(panel,'label'), altCaption = add(altLabel,'span'), alt = add(altLabel,'input');
@@ -83,12 +85,30 @@ export function mountEditor(host: HTMLElement, change: (html: string) => void, t
     button.onclick = () => {
       if (locked) return;
       if (cmd === 'link' || cmd === 'image') { openResource(cmd); return; }
+      if (cmd === 'table') {
+        if (restore() && !selectedCell(area,localRange())) { close(); insertTable(area); updatePressed(); emit(); }
+        return;
+      }
       if (restore()) { close(); doc.execCommand(cmd,false,arg); updatePressed(); emit(); }
     };
     return [action,button] as const;
   }));
+  const tableButtons = tableActions.map(action => {
+    const button = add(tableTools,'button'); button.type = 'button'; button.dataset.action = action;
+    button.onmousedown = e => e.preventDefault();
+    button.onclick = () => {
+      if (locked || tableTools.hidden || !restore()) return;
+      const cell = selectedCell(area,localRange()); if (!cell) return;
+      editTable(cell,action); updatePressed(); emit();
+    };
+    return {action,button};
+  });
   const toggles = new Set(['bold','italic','underline','strikeThrough','insertOrderedList','insertUnorderedList']);
   function updatePressed() {
+    const cell = selectedCell(area,localRange() ?? (field.contains(doc.activeElement) ? saved : null));
+    const tableButton = buttons.get('table')!;
+    tableButton.disabled = locked || !!cell;
+    tableTools.hidden = !cell || toolbar.hidden || !toolbar.contains(tableButton);
     buttons.forEach(button => {
       const cmd = button.dataset.command!;
       if (toggles.has(cmd)) button.setAttribute('aria-pressed',String(!!localRange() && doc.queryCommandState(cmd)));
@@ -132,11 +152,13 @@ export function mountEditor(host: HTMLElement, change: (html: string) => void, t
       buttons.forEach((button,key) => {
         button.disabled = locked; button.title = messages[key]; button.setAttribute('aria-label',messages[key]);
       });
-      count();
+      tableTools.setAttribute('aria-label',messages.table);
+      for (const {action,button} of tableButtons) { button.disabled = locked; button.textContent = messages[action]; }
+      updatePressed(); count();
     },
     write(html: string) {
       if (html !== last) { close(); saved = null; writeEditorHtml(area,html); last = readEditorHtml(area); previews(remote); }
-      count();
+      updatePressed(); count();
     },
     destroy() { previews(false); doc.removeEventListener('selectionchange',updatePressed); field.remove(); },
   };

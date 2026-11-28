@@ -6,7 +6,7 @@ export const defaultLabels = {
   orderedList: 'فهرست شماره‌دار', blockquote: 'نقل‌قول', codeBlock: 'قطعه کد',
   alignRight: 'راست‌چین', alignCenter: 'وسط‌چین', alignLeft: 'چپ‌چین', justify: 'تراز دوطرفه',
   link: 'درج یا ویرایش پیوند', unlink: 'حذف پیوند',
-  image: 'درج تصویر', clear: 'حذف قالب‌بندی', url: 'نشانی', imageAlt: 'متن جایگزین تصویر', apply: 'اعمال', cancel: 'انصراف',
+  image: 'درج تصویر', table: 'درج جدول', clear: 'حذف قالب‌بندی', url: 'نشانی', imageAlt: 'متن جایگزین تصویر', apply: 'اعمال', cancel: 'انصراف',
   invalidUrl: 'نشانی معتبر و مجاز وارد کنید.', addRow: 'افزودن ردیف', addColumn: 'افزودن ستون',
   deleteRow: 'حذف ردیف', deleteColumn: 'حذف ستون', deleteTable: 'حذف جدول',
 };
@@ -30,6 +30,7 @@ export const icons = {
   link: 'm10 13 4-4m-6 6-2 2a4 4 0 0 1-6-6l5-5a4 4 0 0 1 6 0m2 3 2-2a4 4 0 0 1 6 6l-5 5a4 4 0 0 1-6 0',
   unlink: 'm3 3 18 18M8 15l-2 2a4 4 0 0 1-6-6l3-3m10 1 2-2a4 4 0 0 1 6 6l-3 3',
   image: 'M3 3h18v18H3zM3 17l6-6 4 4 3-3 5 5M15 7h1',
+  table: 'M3 3h18v18H3zm0 6h18M3 15h18M9 3v18M15 3v18',
   clear: 'm8 3 12 0M14 3 8 17m-4-3 7 7m5-6 6 6m0-6-6 6',
 };
 export type BaftTextEditorAction = keyof typeof icons;

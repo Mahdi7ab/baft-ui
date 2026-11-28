@@ -53,6 +53,14 @@ test('React editing and Angular value accessor share safe document and selection
         const token=area.querySelector('[data-bf-image]');check(token?.textContent==='A < B' && !token.shadowRoot && changes.at(-1).includes('<img src="https://example.invalid/p.png"'),'image model or default preview');
         render({allowRemoteImages:true});check(token.shadowRoot?.querySelector('img')?.alt==='A < B','opt-in preview');
         render({readOnly:true});check(!token.shadowRoot.querySelector('img') && tool('image').disabled,'revoke preview or readonly');
+        render({toolbar:['table'],labels:{addRow:'Another row'}});area.focus();sel.selectAllChildren(area);sel.collapseToEnd();tool('table').click();
+        const table=area.querySelector('table'), act=k=>q('.bf-editor-table-tools [data-action='+k+']');
+        check(table.rows.length===3 && table.querySelectorAll('th').length===3 && !q('.bf-editor-table-tools').hidden,'insert header table');
+        check(act('addRow').textContent==='Another row','table labels');act('addRow').click();act('addColumn').click();
+        check(table.rows.length===4 && [...table.rows].every(r=>r.cells.length===4) && table.rows[0].cells[1].tagName==='TH','add row/column');
+        act('deleteRow').click();act('deleteColumn').click();check(table.rows.length===3 && table.rows[0].cells.length===3 && changes.at(-1).includes('<table>'),'remove row/column');
+        render({readOnly:true});act('deleteTable').click();check(table.isConnected && act('deleteTable').disabled,'readonly table');
+        render({});act('deleteTable').click();check(!area.querySelector('table') && !changes.at(-1).includes('<table>'),'delete table');
         render({value:'fixed'});area.focus();document.execCommand('insertText',false,'other');await new Promise(r=>setTimeout(r,10));check(area.innerHTML==='fixed','controlled value');root.unmount();
         const app=await createApplication(), ref=createComponent(BaftTextEditorComponent,{environmentInjector:app.injector,hostElement:q('#app')});
         const c=ref.injector.get(NG_VALUE_ACCESSOR)[0], values=[];let touches=0;
@@ -65,6 +73,10 @@ test('React editing and Angular value accessor share safe document and selection
         c.writeValue('<img src="https://example.invalid/p.png" srcset="/other 2x" onload="no()" alt="ng"><img src="data:test">');
         const image=ng.querySelector('[data-bf-image]');check(ng.children.length===1 && !image.shadowRoot,'CVA import or default preview');
         ref.setInput('allowRemoteImages',true);app.tick();const preview=image.shadowRoot.querySelector('img');check(preview.alt==='ng' && !preview.hasAttribute('srcset') && !preview.hasAttribute('onload'),'CVA preview attributes');
+        c.writeValue('<table style="background:red"><tbody><tr><td colspan="9" onclick="no()">cell</td></tr></tbody></table>');
+        check(ng.innerHTML==='<table><tbody><tr><td>cell</td></tr></tbody></table>','table attribute filtering');
+        c.setDisabledState(false);ref.setInput('toolbar',['table']);app.tick();ng.focus();sel.selectAllChildren(ng.querySelector('td'));sel.collapseToStart();document.dispatchEvent(new Event('selectionchange'));
+        q('[data-action=deleteColumn]').click();check(!ng.querySelector('table') && !values.at(-1).includes('table'),'last column should remove table via CVA');
         app.destroy();q('#result').textContent='PASSED';
       })().catch(e=>q('#result').textContent='FAILED: '+e.message);
     `},nodePaths:[resolve('node_modules')],bundle:true,outfile:join(dir,'run.js')});
