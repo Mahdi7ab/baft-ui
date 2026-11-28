@@ -67,6 +67,16 @@ Menus and dialogs report intents through Angular outputs or React callbacks. The
 </app-form-field>
 ```
 
+## تم رنگی
+
+در تنظیمات صفحهٔ اصلی، «تم رنگی» را روی آبی (پیش‌فرض)، یشمی، آلویی یا سفالی بگذارید. انتخاب رنگ در همین مرورگر ذخیره می‌شود و مستقل از کلید حالت تاریک است. رنگ‌های معنایی خطا، هشدار و موفقیت تغییر نمی‌کنند.
+
+در Angular و React کافی است `styles/tokens.css` را بارگیری و `data-palette` را روی ظرف برنامه تنظیم کنید (`blue`، `jade`، `plum` یا `clay`). برای حالت تاریک، `data-theme="dark"` یا کلاس `dark` را روی **همان عنصر** بگذارید:
+
+```html
+<main lang="fa" dir="rtl" data-palette="jade" data-theme="dark">…</main>
+```
+
 ## Persian typography
 
 Persian surfaces (`lang="fa"`) use the bundled Vazir variable font. Override `--ui-font-fa` to change it for Angular and React, or try the font selector in the workbench. [راهنمای تغییر فونت فارسی](docs/persian-font.fa.md)
