@@ -1,0 +1,13 @@
+.bf-chip {
+  --chip-ink: var(--ui-info); --chip-fill: var(--ui-info-surface);
+  display: inline-flex; align-items: center; gap: var(--ui-space-1); max-inline-size: 100%;
+  padding-inline: var(--ui-space-2); border: 1px solid transparent; border-radius: 2em;
+  color: var(--chip-ink); background: var(--chip-fill); overflow-wrap: anywhere;
+}
+.bf-chip[data-tone="secondary"] { --chip-ink: var(--ui-text); --chip-fill: var(--ui-surface-muted); }
+.bf-chip[data-tone="success"] { --chip-ink: var(--ui-success); --chip-fill: var(--ui-success-surface); }
+.bf-chip[data-tone="warning"] { --chip-ink: var(--ui-warning); --chip-fill: var(--ui-warning-surface); }
+.bf-chip[data-tone="danger"] { --chip-ink: var(--ui-danger); --chip-fill: var(--ui-danger-surface); }
+.bf-chip[data-appearance="outlined"] { border-color: currentColor; background: transparent; }
+.bf-chip button { border: 0; background: transparent; color: inherit; font: inherit; min-inline-size: 24px; min-block-size: 24px; }
+.bf-chip button:focus-visible, .bf-field :focus-visible { outline: 2px solid var(--ui-primary); outline-offset: 2px; }
