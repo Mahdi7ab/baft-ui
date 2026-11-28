@@ -12,3 +12,7 @@ test('query and loading gate grouped results; empty groups are omitted', () => {
   assert.match(view, /Products/); assert.match(view, /Paper/); assert.doesNotMatch(view, /Vendors/);
   assert.match(html(<GlobalSearch query="x"/>), /نتیجه‌ای یافت نشد/);
 });
+test('unsupported intents do not expose enabled controls', () => {
+  const view = html(<GlobalSearch query="pa" groups={[{id:"p",label:"Products",results:[{id:"1",label:"Paper"}]}]}/>);
+  assert.match(view, /disabled="">Paper/);
+});

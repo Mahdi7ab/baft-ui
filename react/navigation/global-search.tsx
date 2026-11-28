@@ -35,16 +35,17 @@ export function GlobalSearch({
     <section role="search" className="ui-nav" aria-label={label}
       onKeyDown={e => { if (e.key === 'Escape') onOpenChange?.(false); }}
       onBlur={e => { if (!e.currentTarget.contains(e.relatedTarget)) onOpenChange?.(false); }}>
-      <div className="ui-nav-row"><input type="search" aria-label={label} placeholder={label} value={query}
+      <div className="ui-nav-row"><input type="search" readOnly={!onQueryChange} aria-label={label} placeholder={label} value={query}
         onFocus={() => onOpenChange?.(true)} onChange={e => { onQueryChange?.(e.target.value); onOpenChange?.(true); }} />
-        {query && <button type="button" onClick={() => onQueryChange?.('')}>{clearLabel}</button>}
+        {query && onQueryChange && <button type="button" onClick={() => onQueryChange?.('')}>{clearLabel}</button>}
       </div>
       {open && <div className="ui-nav-panel ui-nav-stack">{loading ? <p role="status">{loadingLabel}</p> : !query.trim() ? <p>{prompt}</p> :
         groups.some(g => g.results.length) ? groups.filter(g => g.results.length).map(g =>
           <section key={g.id} className="ui-nav-stack"><strong>{g.label}</strong>{g.results.map(result =>
-            <button type="button" key={result.id} onClick={() => onSelectResult?.({groupId:g.id, result})}>
+            <button type="button" disabled={!onSelectResult} key={result.id} onClick={() => onSelectResult?.({groupId:g.id, result})}>
               {result.label}<small>{result.detail} {result.value}</small>
             </button>)}</section>) : <p role="status">{emptyLabel}</p>}</div>}
     </section>
   );
 }
+
