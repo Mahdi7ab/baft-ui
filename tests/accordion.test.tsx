@@ -84,7 +84,7 @@ test('standalone Angular compiles and both adapters toggle through native browse
           return result.result.value;
         }
         await waitFor(async () => (await evaluate('document.readyState === "complete"')) || undefined);
-        await waitFor(async () => await evaluate('window.accordionReady === true') || undefined);
+        await waitFor(async () => await evaluate('window.accordionReady') || undefined);
         const {root: documentNode} = await send('DOM.getDocument', {});
         for (const [index, framework] of ['React', 'Angular'].entries()) {
           const run = (expression: string) => evaluate(`window.accordions.${framework}.${expression}`);
