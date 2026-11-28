@@ -1,0 +1,5 @@
+.bf-tabs { display: flex; gap: var(--ui-space-1); overflow-x: auto; padding: .25rem; background: var(--ui-surface-muted); border-radius: var(--ui-radius-md); }
+.bf-tabs button, .bf-stepbar button { font: inherit; color: var(--ui-text); background: transparent; border: 0; border-radius: var(--ui-radius-sm); min-block-size: var(--ui-control-main); padding-inline: var(--ui-space-3); cursor: pointer; }
+.bf-tabs button[aria-selected="true"], .bf-stepbar button[aria-current="step"] { background: var(--ui-primary); color: var(--ui-on-primary); }
+.bf-tabs button:disabled, .bf-stepbar button:disabled { cursor: default; opacity: .65; }
+.bf-tabs button:focus-visible, .bf-stepbar button:focus-visible, .bf-avatar:focus-visible, .bf-breadcrumb a:focus-visible { outline: 2px solid var(--ui-primary); outline-offset: 2px; }
