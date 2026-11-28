@@ -1,7 +1,7 @@
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import {
-  Button,
+  BaftAppShell, Button,
   FormField,
   Input,
   Choice,
@@ -21,7 +21,21 @@ import { OrderGrid } from "./order-grid";
 import "../styles/colony.css";
 import {palettes, normalizePalette, readPalette, savePalette} from './palettes';
 
-function Workbench() {
+import {groups, pages, pageFromHash} from './routes';
+
+function ReferenceApp() {
+  const [page, navigate] = useState(() => pageFromHash(location.hash));
+  const heading = useRef<HTMLHeadingElement>(null);
+  const previous = useRef(page);
+  useEffect(() => {
+    const changed = () => navigate(pageFromHash(location.hash));
+    window.addEventListener('hashchange', changed);
+    return () => window.removeEventListener('hashchange', changed);
+  }, []);
+  useEffect(() => {
+    document.title = `${pages[page]} | برنامهٔ مرجع بافت`;
+    if (previous.current !== page) { heading.current?.focus(); previous.current = page; }
+  }, [page]);
   const [palette, setPalette] = useState(readPalette);
   const [dark, theme] = useState(false),
     [systemFont, setSystemFont] = useState(false),
@@ -30,31 +44,29 @@ function Workbench() {
     [filter, search] = useState(""),
     [marked, mark] = useState(false);
   return (
-    <main data-palette={palette} className={dark ? "dark" : ""} style={systemFont ? {"--ui-font-fa": "system-ui, sans-serif"} as React.CSSProperties : undefined}>
-      <article>
-        <header className="intro">
-          <h1>
-            Baft UI<span lang="fa">بافت</span>
-          </h1>
-          <p>
-            A component workbench for Persian dashboards. Angular and React
-            share the same design tokens.
-          </p>
-        </header>
-        <div className="settings">
-          <Button
-            variant="secondary"
-            onClick={() => theme(!dark)}
-            aria-pressed={dark}
-          >
-            Dark theme
-          </Button>
+    <div className="ref-app" lang="fa" dir={rtl ? 'rtl' : 'ltr'} style={systemFont ? {"--ui-font-fa": "system-ui, sans-serif"} as React.CSSProperties : undefined}>
+      <BaftAppShell groups={groups} currentRoute={`#/${page}`} navigationLabel="منوی اصلی" palette={palette}
+        theme={dark ? 'dark' : 'light'} onThemeChange={value => theme(value === 'dark')}
+        brand={<strong className="ref-brand">بافت <span>میز عملیات سفارش</span></strong>}>
+        <article className="ref-content">
+          <h1 ref={heading} tabIndex={-1}>{pages[page]}</h1>
+          {page === 'overview' && <>
+            <p className="ref-lead">سفارش‌ها را بررسی کنید و زمان تحویل آن‌ها را هماهنگ کنید.</p>
+            <StatCard title="سفارش‌های نمونه" value="۴" unit="سفارش" state={state} onRetry={() => set('ready')}>
+              <StatusBadge label="دادهٔ آزمایشی" tone="info" />
+            </StatCard>
+            <div className="ref-shortcuts">
+              <ActionCard href="#/orders" title="پیگیری سفارش‌ها" description="جست‌وجو، مشاهدهٔ جزئیات و دریافت خروجی" />
+              <ActionCard href="#/dispatch" title="هماهنگی ارسال" description="انتخاب زمان تحویل، مقصد و اطلاعات تماس" />
+            </div>
+          </>}
+          {page === 'settings' && <WidgetShell title="ظاهر و پیش‌نمایش"><div className="settings">
           <Button
             variant="secondary"
             onClick={() => dir(!rtl)}
             aria-pressed={rtl}
           >
-            Right to left
+            چیدمان راست‌به‌چپ
           </Button>
           <label lang="fa" dir="rtl">
             تم رنگی
@@ -74,28 +86,19 @@ function Workbench() {
             </Select>
           </label>
           <label>
-            Preview state{" "}
+            وضعیت داده‌ها
             <Select
               value={state}
               onChange={(e) => set(e.target.value as State)}
             >
               {["ready", "loading", "empty", "error"].map((s) => (
-                <option key={s}>{s}</option>
+                <option key={s} value={s}>{{ready:'آماده',loading:'در حال بارگذاری',empty:'خالی',error:'خطا'}[s]}</option>
               ))}
             </Select>
           </label>
-        </div>
-        <section className="preview" dir={rtl ? "rtl" : "ltr"} lang="fa">
-          <StatCard
-            title="سفارش‌های آماده"
-            value="۱۲"
-            unit="سفارش"
-            state={state}
-            onRetry={() => set("ready")}
-          >
-            <StatusBadge label="آمادهٔ ارسال" tone="success" />
-          </StatCard>
-          <WidgetShell title="پیگیری سفارش">
+          </div></WidgetShell>}
+          {page === 'orders' && <>
+          <WidgetShell title="فیلتر سفارش‌ها">
             <FormField label="شماره سفارش" hint="برای نمونه ۱۰۲۴ را وارد کنید.">
               {(props) => (
                 <Input
@@ -121,11 +124,11 @@ function Workbench() {
               }}
             />
           </WidgetShell>
-        </section>
-        <div dir={rtl ? "rtl" : "ltr"} lang="fa"><OrderGrid filter={filter} marked={marked} state={state} /><DispatchControls /></div>
-        <footer>React implementation · Local sample data only</footer>
-      </article>
-    </main>
+          <OrderGrid filter={filter} marked={marked} state={state} /></>}
+          <div hidden={page !== 'dispatch'}><DispatchControls /></div>
+        </article>
+      </BaftAppShell>
+    </div>
   );
 }
-createRoot(document.getElementById("root")!).render(<Workbench />);
+createRoot(document.getElementById('root')!).render(<ReferenceApp />);
