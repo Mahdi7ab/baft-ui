@@ -27,16 +27,20 @@ test('both frameworks inherit live host direction, fit narrow forms, and emit se
       import * as react from './react/calendar';
       (async () => {
         const app = await createApplication();
-        for (const key of ['BaftDatePicker', 'BaftTimePicker']) {
-          const date = key === 'BaftDatePicker', values = date ? ['1403','12','30'] : ['23','59'];
+        for (const [key, values, min, max, expected] of [
+          ['BaftDatePicker',['1403','12','30'],'2025-03-19','2025-03-21','2025-03-20'],
+          ['BaftTimePicker',['23','59'],'23:58','23:59','23:59'],
+          ['BaftDateRangePicker',['1403','12','30','1404','1','1'],'2025-03-20','2025-03-21',{from:'2025-03-20',to:'2025-03-21'}],
+          ['BaftDateTimePicker',['1403','12','30','23','59'],'2025-03-20T23:58','2025-03-20T23:59','2025-03-20T23:59'],
+        ]) {
           for (const framework of ['Angular','React']) {
             const host = document.createElement('section'); document.querySelector('main').append(host);
             const changes = [], onChange = v => changes.push(v);
             if (framework === 'React') {
-              const Picker = react[key]; flushSync(() => createRoot(host).render(<Picker onChange={onChange}/>));
+              const Picker = react[key]; flushSync(() => createRoot(host).render(<Picker min={min} max={max} onChange={onChange}/>));
             } else {
               const ref = createComponent(ng[key], {environmentInjector: app.injector, hostElement: host});
-              ref.instance.registerOnChange(onChange); app.attachView(ref.hostView); app.tick();
+              ref.setInput('min',min); ref.setInput('max',max); ref.instance.registerOnChange(onChange); app.attachView(ref.hostView); app.tick();
             }
             for (const direction of ['rtl','ltr']) {
               host.dir = direction;
@@ -47,11 +51,12 @@ test('both frameworks inherit live host direction, fit narrow forms, and emit se
                 if (box.left < bounds.left || box.right > bounds.right) throw Error(key+' clipped '+framework);
               }
             }
+            if (host.querySelector('select').options.length > 3) throw Error('lower/upper bound ignored '+framework);
             for (const [i,v] of values.entries()) {
               const el = host.querySelectorAll('select')[i]; if (el.disabled) throw Error('unavailable option');
               flushSync(() => { el.value=v; el.dispatchEvent(new Event('change',{bubbles:true})); }); app.tick();
             }
-            if (changes.join() !== (date?'2025-03-20':'23:59')) throw Error(key+' changed '+changes);
+            if (JSON.stringify(changes) !== JSON.stringify([expected])) throw Error(key+' changed '+changes);
           }
         }
         document.querySelector('output').textContent = 'PASSED';
