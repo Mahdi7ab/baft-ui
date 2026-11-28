@@ -14,3 +14,4 @@
 .ui-nav-dialog { inline-size: min(32rem, 90vw); max-block-size: 80vh; }
 .ui-nav-dialog::backdrop { background: rgb(15 23 42 / .45); }
 .ui-nav-dialog p { white-space: pre-line; }
+.ui-nav-shortcuts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(8rem, 100%), 1fr)); gap: var(--ui-space-2); align-items: stretch; }

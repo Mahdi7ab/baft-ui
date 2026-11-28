@@ -1,0 +1,25 @@
+import React from 'react';
+export interface QuickAccessItem { id: string; label: string; icon?: string; href?: string; disabled?: boolean; }
+export interface QuickAccessMenuProps {
+  items?: readonly QuickAccessItem[];
+  title?: string;
+  emptyLabel?: string;
+  onAction?: (value: QuickAccessItem) => void;
+}
+
+export function QuickAccessMenu({
+  items = [],
+  title = 'دسترسی سریع',
+  emptyLabel = 'میان‌بری وجود ندارد',
+  onAction,
+}: QuickAccessMenuProps) {
+  return (
+    <details className="ui-nav"><summary>{title}</summary>
+      <div className="ui-nav-panel ui-nav-shortcuts">{items.map(item => {
+        const content = <>{item.icon && <span aria-hidden="true">{item.icon} </span>}{item.label}</>;
+        return item.href && !item.disabled ? <a key={item.id} href={item.href}>{content}</a> :
+          <button type="button" key={item.id} disabled={item.disabled} onClick={() => onAction?.(item)}>{content}</button>;
+      })}{!items.length && <p>{emptyLabel}</p>}</div>
+    </details>
+  );
+}
