@@ -1,0 +1,31 @@
+@import './tokens.css';
+
+.bf-shell { background: var(--ui-page); color: var(--ui-text); }
+.bf-shell-layout { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr); align-content: start; min-block-size: 100vh; min-block-size: 100dvh; }
+.bf-shell-layout[hidden] { display: none; }
+.bf-shell-header, .bf-shell-actions { display: flex; align-items: center; flex-wrap: wrap; gap: var(--ui-space-3); }
+.bf-shell-header { grid-column: 1 / -1; background: var(--ui-surface); padding: var(--ui-space-3) var(--ui-space-4); border-block-end: 1px solid var(--ui-border); }
+.bf-shell-header > *, .bf-shell-actions > * { min-inline-size: 0; max-inline-size: 100%; overflow-wrap: anywhere; }
+.bf-shell-actions { margin-inline-start: auto; }
+.bf-shell-header > .bf-shell-actions > button, .bf-shell-toggle { font: inherit; color: inherit; background: var(--ui-surface); border: 1px solid var(--ui-border-strong); border-radius: var(--ui-radius-sm); min-block-size: var(--ui-control-touch); padding-inline: var(--ui-space-4); cursor: pointer; }
+.bf-shell-side { grid-column: 1; box-sizing: border-box; inline-size: min(18rem,30vw); background: var(--ui-surface); border-inline-end: 1px solid var(--ui-border); padding: var(--ui-space-3); overflow-wrap: anywhere; }
+.bf-shell-side summary, .bf-shell-side a { box-sizing: border-box; min-block-size: var(--ui-control-touch); padding: var(--ui-space-3); cursor: pointer; }
+.bf-shell-side a { display: block; margin-inline-start: var(--ui-space-3); color: inherit; text-decoration: none; border-inline-start: 3px solid transparent; }
+.bf-shell-side a:hover { text-decoration: underline; }
+.bf-shell-side a[aria-current] { background: var(--ui-info-surface); color: var(--ui-info); border-color: currentColor; font-weight: 600; }
+.bf-shell-toggle { display: none; }
+.bf-shell-main { grid-column: 1 / -1; min-inline-size: 0; padding: var(--ui-space-6); }
+.bf-shell-side + .bf-shell-main { grid-column: 2; }
+.bf-shell-progress, .bf-shell-layout > baft-loading-bar { grid-column: 1 / -1; display: block; inline-size: 100%; }
+.bf-shell-progress { block-size: .25rem; border: none; accent-color: var(--ui-primary); }
+.bf-shell-splash { min-block-size: 100vh; min-block-size: 100dvh; display: grid; place-content: center; padding-inline: var(--ui-space-4); background: var(--ui-surface); color: var(--ui-text); }
+.bf-shell-skip { position: absolute; inset-inline-start: var(--ui-space-3); inset-block-start: var(--ui-space-3); z-index: 1; background: var(--ui-surface); color: var(--ui-text); padding: var(--ui-space-2); }
+.bf-shell-skip:not(:focus) { clip-path: inset(50%); inline-size: 1px; block-size: 1px; overflow: hidden; }
+.bf-shell :focus-visible { outline: 2px solid var(--ui-primary); outline-offset: 2px; }
+@media (max-width: 48rem) {
+  .bf-shell-layout { grid-template-columns: minmax(0, 1fr); }
+  .bf-shell-side, .bf-shell-side + .bf-shell-main { grid-column: 1; }
+  .bf-shell-side { inline-size: 100%; border-inline-end: none; border-block-end: 1px solid var(--ui-border); }
+  .bf-shell-toggle { display: inline-block; }
+  .bf-shell-side nav[data-expanded='false'] { display: none; }
+}

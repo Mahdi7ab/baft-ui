@@ -1,0 +1,60 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import {existsSync} from 'node:fs';
+import {mkdtemp, rm, writeFile, copyFile} from 'node:fs/promises';
+import {join, resolve} from 'node:path';
+import {tmpdir} from 'node:os';
+import {pathToFileURL} from 'node:url';
+import {execFile} from 'node:child_process';
+import {promisify} from 'node:util';
+import {build} from 'esbuild';
+import {formatDiagnostics, performCompilation, readConfiguration} from '@angular/compiler-cli';
+
+const chrome = [process.env.CHROME_BIN, 'C:/Program Files/Google/Chrome/Application/chrome.exe', '/usr/bin/chromium', '/usr/bin/google-chrome', '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'].find(p => p && existsSync(p));
+const react = `
+import React from 'react'; import {createRoot} from 'react-dom/client'; import {flushSync} from 'react-dom';
+import {BaftAppShell} from './react/shell';
+const root=createRoot(q('#app')), render=()=>flushSync(()=>root.render(<BaftAppShell {...props} toolbar="Tools" notifications="Inbox" accountActions="Account" splash="Starting" onThemeChange={t=>changed=t}>Body</BaftAppShell>));
+const click=el=>flushSync(()=>el.click()), key=el=>flushSync(()=>el.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true})));
+`;
+const angular = `
+import '@angular/compiler'; import {createApplication} from '@angular/platform-browser'; import {createComponent,reflectComponentType} from '@angular/core';
+import {BaftAppShell} from './angular/shell/index';
+const app=await createApplication(), slots={'*':'Body','[baftShellSplash]':'Starting','[baftShellToolbar]':'Tools','[baftShellNotifications]':'Inbox','[baftShellAccountActions]':'Account'};
+const ref=createComponent(BaftAppShell,{hostElement:q('#app'),environmentInjector:app.injector,projectableNodes:reflectComponentType(BaftAppShell).ngContentSelectors.map(s=>slots[s]?[document.createTextNode(slots[s])]:[])});
+app.attachView(ref.hostView);ref.instance.theme.subscribe(t=>changed=t);
+const render=()=>{Object.entries(props).forEach(([k,v])=>ref.setInput(k,v));app.tick()},click=el=>{el.click();app.tick()},key=el=>{el.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}));app.tick()};
+`;
+for (const framework of ['angular','react']) test(`${framework} shell: slots, route, mobile disclosure/focus, theme and loading states`, {skip: !chrome && 'Set CHROME_BIN to run'}, async()=>{
+  const dir=await mkdtemp(join(tmpdir(),'baft-shell-'));
+  try {
+    if (framework==='angular') {
+      const {options}=readConfiguration(resolve('angular/tsconfig.json'));
+      const result=performCompilation({rootNames:[resolve('angular/shell/index.ts')],options:{...options,compilationMode:'full',rootDir:resolve('.'),outDir:dir}});
+      assert.equal(formatDiagnostics(result.diagnostics),'');
+    }
+    const adapter=framework==='angular'?angular:react;
+    const imports=adapter.split('\n').filter(l=>l.startsWith('import')).join('\n');
+    const setup=adapter.split('\n').filter(l=>!l.startsWith('import')).join('\n');
+    await build({stdin:{resolveDir:framework==='angular'?dir:process.cwd(),loader:'tsx',contents:`${imports}
+      const q=s=>document.querySelector(s), check=(v,s)=>{if(!v)throw Error(s)};
+      (async()=>{let changed; const props={groups:[{label:'Pages',links:[{href:'#home',label:'Home'},{href:'#next',label:'Next'}]}],currentRoute:'#home',loading:true};
+      ${setup}
+      render();const trigger=q('.bf-shell-toggle'), nav=q('nav'), visible=el=>!!el.getClientRects().length;
+      check(q('header').textContent.includes('ToolsInboxAccount') && q('main').textContent==='Body','slots');
+      check(q('progress') && q('main').getAttribute('aria-busy')==='true','loading');
+      click(q('button[aria-pressed]'));check(changed==='dark' && q('[data-theme]').dataset.theme==='dark','theme');
+      check(visible(trigger) && !visible(nav) && document.getElementById(trigger.getAttribute('aria-controls'))===nav,'initial disclosure');
+      click(trigger);check(visible(nav) && nav.querySelector('[aria-current="page"]').textContent==='Home','route');
+      const link=nav.querySelector('a');link.focus();key(link);check(!visible(nav) && document.activeElement===trigger,'escape focus');
+      click(trigger);click(link);check(!visible(nav) && document.activeElement===q('main'),'link focus');
+      props.currentRoute='#next';props.loading=false;props.showSplash=true;render();check(q('[role=status]').textContent.trim()==='Starting' && !visible(q('main')),'splash');
+      props.showSplash=false;render();check(visible(q('main')) && !q('progress') && nav.querySelector('[aria-current]').textContent==='Next','ready');
+      q('#result').textContent='passed';})().catch(e=>q('#result').textContent=e.message);`},nodePaths:[resolve('node_modules')],bundle:true,outfile:join(dir,'test.js')});
+    for (const css of ['shell.css','tokens.css']) await copyFile(resolve('styles',css),join(dir,css));
+    const html=join(dir,'test.html');await writeFile(html,'<!doctype html><meta charset=utf-8><link rel=stylesheet href=shell.css><div id=app dir=rtl></div><output id=result></output><script src=test.js></script>');
+    const {stdout}=await promisify(execFile)(chrome!,['--headless','--disable-gpu','--window-size=520,800',...(process.getuid?.()===0?['--no-sandbox']:[]),`--user-data-dir=${join(dir,'profile')}`,'--virtual-time-budget=5000','--dump-dom',pathToFileURL(html).href],{timeout:45000});
+    assert.equal(stdout.match(/<output id="result">(.*?)<\/output>/)?.[1],'passed');
+  } finally {await rm(dir,{recursive:true,force:true,maxRetries:5,retryDelay:100});}
+});
+
