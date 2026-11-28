@@ -15,6 +15,8 @@ import {
 import "../styles/tokens.css";
 import "../styles/react.css";
 import "./workbench.css";
+import { DispatchControls } from './dispatch-controls';
+import '../styles/components.css';
 import { OrderGrid } from "./order-grid";
 import "../styles/colony.css";
 function Workbench() {
@@ -99,7 +101,7 @@ function Workbench() {
             />
           </WidgetShell>
         </section>
-        <div dir={rtl ? "rtl" : "ltr"} lang="fa"><OrderGrid filter={filter} marked={marked} state={state} /></div>
+        <div dir={rtl ? "rtl" : "ltr"} lang="fa"><OrderGrid filter={filter} marked={marked} state={state} /><DispatchControls /></div>
         <footer>React implementation · Local sample data only</footer>
       </article>
     </main>

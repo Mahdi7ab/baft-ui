@@ -70,3 +70,6 @@ footer {
 
 .order-grid { margin-block-start: var(--ui-space-8); }
 .order-grid h2 { margin: 0 0 var(--ui-space-3); font-size: var(--ui-font-xl); }
+.dispatch-controls { margin-block-start: var(--ui-space-8); }
+.dispatch-controls h2 { font-size: var(--ui-font-xl); }
+.dispatch-options { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: var(--ui-space-4); align-items: start; padding-block: var(--ui-space-3); }
