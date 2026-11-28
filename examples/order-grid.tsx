@@ -1,5 +1,5 @@
 import React from 'react';
-import { BaftDataGrid, StatusBadge, toCsv, type DataGridColumn, type State } from '../react';
+import { BaftAccordion, BaftDataGrid, BaftRecordDetails, StatusBadge, toCsv, type DataGridColumn, type State } from '../react';
 
 type Order = { id: string; recipient: string; quantity: number; marked: boolean; note: string };
 const orders: readonly Order[] = [
@@ -30,6 +30,12 @@ export function OrderGrid({ filter, marked, state }: { filter: string; marked: b
     }} label="سفارش‌ها" rows={rows} columns={columns} rowKey={row => row.id}
       loading={state === 'loading'} loadError={state === 'error' ? 'دریافت سفارش‌ها ناموفق بود.' : null}
       emptyText="سفارشی پیدا نشد." detailRowLabel={row => `سفارش ${row.id}`}
-      renderDetail={row => <p>{row.note}</p>} />
+      renderDetail={row => <>
+        <BaftRecordDetails label={`جزئیات سفارش ${row.id}`} fields={[
+          {label:'شماره سفارش',value:row.id}, {label:'گیرنده',value:row.recipient},
+          {label:'تعداد',value:digits.format(row.quantity)},
+        ]}/>
+        <BaftAccordion label="اطلاعات تحویل" items={[{id:'note',label:'یادداشت تحویل',content:row.note}]}/>
+      </>} />
   </section>;
 }
