@@ -10,3 +10,4 @@
 .ui-nav-row { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: var(--ui-space-2); }
 .ui-nav small { color: var(--ui-text-muted); display: block; }
 .ui-nav img { inline-size: 2.5rem; block-size: 2.5rem; object-fit: cover; border-radius: var(--ui-radius-sm); }
+.ui-nav-notice { display: grid; gap: var(--ui-space-1); text-align: start; }

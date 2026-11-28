@@ -1,0 +1,43 @@
+import React from 'react';
+export interface NotificationItem {
+  id: string; title: string; message: string; isRead: boolean;
+  workspaceName?: string; time?: string; targetUrl?: string;
+}
+export interface NotificationMenuProps {
+  items?: readonly NotificationItem[];
+  unreadCount?: number;
+  loading?: boolean;
+  title?: string;
+  markAllLabel?: string;
+  unreadLabel?: string;
+  emptyLabel?: string;
+  loadingLabel?: string;
+  onSelectItem?: (value: NotificationItem) => void;
+  onMarkAllRead?: () => void;
+}
+
+export function NotificationMenu({
+  items = [],
+  unreadCount = items.filter(item => !item.isRead).length,
+  loading = false,
+  title = 'اعلان‌ها',
+  markAllLabel = 'خواندن همه',
+  unreadLabel = 'خوانده نشده',
+  emptyLabel = 'اعلانی وجود ندارد',
+  loadingLabel = 'در حال بارگذاری…',
+  onSelectItem,
+  onMarkAllRead,
+}: NotificationMenuProps) {
+  return (
+    <details className="ui-nav"><summary>{title} {unreadCount > 0 && <strong>{unreadCount > 99 ? '۹۹+' : unreadCount}</strong>}</summary>
+      <div className="ui-nav-panel ui-nav-stack">
+        {unreadCount > 0 && <button type="button" onClick={onMarkAllRead}>{markAllLabel}</button>}
+        {loading ? <p role="status">{loadingLabel}</p> : items.length ? items.map(item =>
+          <button type="button" className="ui-nav-notice" key={item.id} onClick={() => onSelectItem?.(item)}>
+            <small>{item.workspaceName} {item.time}</small><strong>{item.title}</strong>
+            {!item.isRead && <small>{unreadLabel}</small>}<span>{item.message}</span>
+          </button>) : <p>{emptyLabel}</p>}
+      </div>
+    </details>
+  );
+}
