@@ -17,3 +17,6 @@
 .bf-field label { min-block-size: 24px; overflow-wrap: anywhere; }
 .bf-field :is(button,input,select) { font: inherit; max-inline-size: 100%; box-sizing: border-box; }
 .bf-field button { justify-self: start; min-block-size: var(--ui-control-compact); }
+.bf-file-list { list-style: none; display: grid; gap: var(--ui-space-2); margin: 0; padding: 0; }
+.bf-file-list li { display: flex; align-items: center; gap: var(--ui-space-2); }
+.bf-file-list img { object-fit: contain; }
