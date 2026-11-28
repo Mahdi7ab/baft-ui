@@ -1,0 +1,3 @@
+.bf-skeleton { display: grid; gap: var(--ui-space-3); min-inline-size: 0; padding-block: var(--ui-space-2); }
+.bf-skeleton > span { display: block; block-size: 0.8em; background: var(--ui-border); border-radius: var(--ui-radius-sm); }
+.bf-skeleton > span:last-child { inline-size: 64%; }
