@@ -29,6 +29,10 @@ Open the local URL printed by Vite. Switch between light/dark, change text direc
 | Dashboard widgets | `UiWidgetShellComponent`, `UiStatCardComponent` | `WidgetShell`, `StatCard` |
 | Status and feedback | `UiStatusBadgeComponent`, `UiDataStateComponent` | `StatusBadge`, `DataState` |
 
+### Baft component library
+
+[Component inventory and integration guide](docs/material-components.md): shell, tabs, feedback, Jalali date and time fields, rich text, uploads, lookups and formatting for both frameworks. Load the shared `styles/components.css` for these families. Try the dispatch scheduling section in the workbench.
+
 ### Colony component families
 
 Both entry points expose the reusable views from the panel’s `src/app/components` tree. Load `styles/colony.css` after the tokens and your framework’s base stylesheet.
