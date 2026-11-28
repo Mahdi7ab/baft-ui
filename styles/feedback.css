@@ -16,3 +16,20 @@
 .bf-notice > div { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .bf-notice strong, .bf-notice span { display: block; }
 .bf-notice button { font: inherit; color: inherit; background: var(--ui-surface-muted); border: 1px solid var(--ui-border-strong); border-radius: var(--ui-radius-sm); min-inline-size: 2rem; min-block-size: 2rem; }
+
+.bf-busy-region { position: relative; }
+.bf-busy-status:not(:has(span)) { position: absolute; }
+.bf-busy-region:has(.bf-busy-status > span) { min-block-size: 3rem; }
+.bf-busy-status:has(> span) {
+  position: absolute; inset: 0; display: grid; place-items: center;
+  background: color-mix(in srgb, var(--ui-surface) 80%, transparent); color: var(--ui-text);
+}
+.bf-busy-status span { display: inline-flex; align-items: center; gap: var(--ui-space-2); background: var(--ui-surface); padding: .25em .5em; }
+.bf-busy-status span::before {
+  content: ''; inline-size: 1em; block-size: 1em; border: 2px solid var(--ui-border-strong);
+  border-block-start-color: var(--ui-primary); border-radius: 50%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .bf-busy-status span::before { animation: bf-feedback-turn 1s linear infinite; }
+  @keyframes bf-feedback-turn { to { transform: rotate(1turn); } }
+}
