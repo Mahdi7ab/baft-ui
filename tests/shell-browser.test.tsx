@@ -41,6 +41,11 @@ for (const framework of ['angular','react']) test(`${framework} shell: slots, ro
       (async()=>{let changed; const props={groups:[{label:'Pages',links:[{href:'#home',label:'Home'},{href:'#next',label:'Next'}]}],currentRoute:'#home',loading:true};
       ${setup}
       render();const trigger=q('.bf-shell-toggle'), nav=q('nav'), visible=el=>!!el.getClientRects().length;
+      if ('${framework}' === 'react') {
+        const url = location.href;
+        q('.bf-shell-skip').click();
+        check(location.href === url && document.activeElement === q('main'),'skip without losing hash route');
+      }
       check(q('header').textContent.includes('ToolsInboxAccount') && q('main').textContent==='Body','slots');
       check(q('progress') && q('main').getAttribute('aria-busy')==='true','loading');
       click(q('button[aria-pressed]'));check(changed==='dark' && q('[data-theme]').dataset.theme==='dark','theme');

@@ -14,12 +14,12 @@ export interface BaftAppShellProps {
   /** Exact link href supplied by the host router. Links retain native browser navigation. */
   currentRoute?: string;
   brand?: ReactNode; toolbar?: ReactNode; accountActions?: ReactNode; notifications?: ReactNode; children?: ReactNode;
-  theme?: BaftShellTheme; onThemeChange?: (theme: BaftShellTheme) => void;
+  palette?: string; theme?: BaftShellTheme; onThemeChange?: (theme: BaftShellTheme) => void;
   loading?: boolean; showSplash?: boolean; splash?: ReactNode;
   navigationLabel?: string; themeLabel?: string; loadingLabel?: string; skipLabel?: string;
 }
 export function BaftAppShell({groups = [], currentRoute, brand, toolbar, accountActions, notifications, children,
-  theme, onThemeChange, loading, showSplash, splash, navigationLabel = 'ناوبری', themeLabel = 'حالت تیره',
+  palette, theme, onThemeChange, loading, showSplash, splash, navigationLabel = 'ناوبری', themeLabel = 'حالت تیره',
   loadingLabel = 'در حال بارگذاری', skipLabel = 'رفتن به محتوا'}: BaftAppShellProps) {
   const id = useId(), trigger = useRef<HTMLButtonElement>(null), main = useRef<HTMLElement>(null);
   const [expanded, setExpanded] = useState(false), [localTheme, setLocalTheme] = useState<BaftShellTheme>('light');
@@ -28,10 +28,10 @@ export function BaftAppShell({groups = [], currentRoute, brand, toolbar, account
     if (!expanded || !trigger.current?.getClientRects().length) return;
     setExpanded(false); destination?.focus();
   }
-  return <div className="bf-shell" data-theme={dark ? 'dark' : 'light'}>
+  return <div className="bf-shell" data-palette={palette} data-theme={dark ? 'dark' : 'light'}>
     {showSplash && <BaftSplash>{splash ?? loadingLabel}</BaftSplash>}
     <div className="bf-shell-layout" hidden={showSplash}>
-      <a className="bf-shell-skip" href={'#'+id+'-main'}>{skipLabel}</a>
+      <a className="bf-shell-skip" href={'#'+id+'-main'} onClick={e => { e.preventDefault(); main.current?.focus(); }}>{skipLabel}</a>
       <header className="bf-shell-header">{brand}{toolbar}<div className="bf-shell-actions">{notifications}{accountActions}
         <button type="button" aria-pressed={dark} onClick={() => {
           const next = dark ? 'light' : 'dark'; if (theme === undefined) setLocalTheme(next); onThemeChange?.(next);
