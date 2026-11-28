@@ -1,0 +1,53 @@
+/* Opt-in native controls only. No selectors apply to unmarked table/grid controls. */
+select[app-select] {
+  --ui-control-danger: #b91c1c;
+  display: block;
+  width: 100%;
+  min-width: 0;
+  min-height: var(--ui-control-main);
+  padding: var(--ui-space-2) var(--ui-space-3);
+  border: 1px solid var(--ui-border-strong);
+  border-radius: var(--ui-radius-md);
+  background: var(--ui-surface);
+  color: var(--ui-text);
+  font: inherit;
+  font-size: max(12px, var(--ui-font-sm));
+  line-height: var(--ui-line-normal);
+  appearance: auto;
+  cursor: pointer;
+}
+html.dark select[app-select] { --ui-control-danger: #fca5a5; }
+select[app-select]:hover:not(:disabled) { border-color: var(--ui-text-muted); }
+select[app-select]:disabled { cursor: not-allowed; background: var(--ui-surface-muted); color: var(--ui-text-muted); }
+select[app-select][data-size='sm'] { min-height: var(--ui-control-compact); padding-block: var(--ui-space-1); }
+select[app-select][data-size='lg'] { min-height: var(--ui-control-touch); padding-block: var(--ui-space-3); }
+select[app-select][multiple], select[app-select][size]:not([size='1']) { min-height: 7rem; }
+select[app-select][aria-invalid='true'] { border-color: var(--ui-control-danger); border-width: 2px; }
+/* MatInput/matNativeControl owns the outline, padding, label and focus when projected. */
+select[app-select][matNativeControl] { min-height: 0; padding: 0; border: 0; border-radius: 0; background: transparent; outline: none; color: inherit; font: inherit; }
+input[app-choice] {
+  appearance: auto;
+  accent-color: var(--ui-primary);
+  inline-size: 1.125rem;
+  block-size: 1.125rem;
+  min-inline-size: 18px;
+  min-block-size: 18px;
+  flex: 0 0 auto;
+  margin: 0;
+  vertical-align: middle;
+  cursor: pointer;
+}
+input[app-choice]:disabled { cursor: not-allowed; }
+select[app-select]:not([matNativeControl]):focus-visible, input[app-choice]:focus-visible { outline: 2px solid var(--ui-primary); outline-offset: 3px; }
+@media (prefers-contrast: more) {
+  select[app-select]:not([matNativeControl]) { border-width: 2px; }
+  input[app-choice]:focus-visible { outline-width: 3px; }
+}
+@media (forced-colors: active) {
+  select[app-select] { background: Field; color: FieldText; border-color: FieldText; }
+  select[app-select]:disabled { color: GrayText; border-color: GrayText; }
+  select[app-select][aria-invalid='true'] { border-style: dashed; border-color: FieldText; }
+  select[app-select][matNativeControl] { background: transparent; color: FieldText; }
+  input[app-choice] { forced-color-adjust: auto; accent-color: auto; }
+  select[app-select]:not([matNativeControl]):focus-visible, input[app-choice]:focus-visible { outline-color: Highlight; }
+}
