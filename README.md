@@ -8,7 +8,9 @@ An RTL-first design system extracted from Colony’s dashboard UI. **Baft** mean
 
 از سربرگ هر صفحه، «تنظیمات ظاهر» (`#/settings`) را باز کنید تا پالت رنگی، حالت روشن/تیره، جهت چیدمان و فونت فارسی را تغییر دهید. انتخاب‌ها در همان مرورگر برای همهٔ صفحات سایت اعمال می‌شوند و پس از بازخوانی می‌مانند. فونت پیش‌فرض وزیر است.
 
-## Baft UI برای عامل‌های کدنویسی
+## Baft UI for coding agents · بافت برای عامل‌های کدنویسی
+
+Use the `$baft-ui` skill to build or refactor React, Angular, and Vue 3 interfaces, or extend Baft itself. No MCP server is required. [English installation guide and example prompts](docs/agent-skill.en.md).
 
 با Skill به نام `$baft-ui` می‌توانید از عامل بخواهید یک صفحهٔ React، Angular یا Vue 3 را با بافت بسازد، رابط موجود را مرحله‌ای ریفکتور کند یا خود کامپوننت‌های بافت را توسعه دهد. MCP لازم نیست. [نصب Skill، اتصال سورس و پرامپت‌های نمونه](docs/agent-skill.fa.md).
 
