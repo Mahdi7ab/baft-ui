@@ -4,6 +4,12 @@ body { margin: 0; font-size: 1rem; line-height: 1.65; }
 .ref-content { max-inline-size: 64rem; margin-inline: auto; }
 .ref-content h1 { font-size: var(--ui-font-2xl); margin: 0 0 var(--ui-space-4); }
 .ref-lead { color: var(--ui-text-muted); }
+/* The layout can mirror without changing the reading order of its Persian prose.
+   Keep its alignment at the layout start, not the detected paragraph start. */
+.ref-content :is(p.ref-lead:not(.ref-docs-component-name), .ref-landing-intro, .ref-landing-count, .ref-docs-usage,
+  .ref-docs-copy-status, .ref-docs-api dd p) { unicode-bidi: plaintext; }
+.ref-app[dir='ltr'] .ref-content :is(p.ref-lead:not(.ref-docs-component-name), .ref-landing-intro, .ref-landing-count, .ref-docs-usage,
+  .ref-docs-copy-status, .ref-docs-api dd p) { text-align: left; }
 .ref-content > p a { color: var(--ui-info); text-underline-offset: .2em; }
 .ref-landing {
   display: grid;
@@ -272,7 +278,7 @@ body { margin: 0; font-size: 1rem; line-height: 1.65; }
   padding-block: var(--ui-space-3);
   border-block-end: 1px solid var(--ui-border);
 }
-.ref-docs-api dt { font-weight: 600; }
+.ref-docs-api dt { font-weight: 600; overflow-wrap: anywhere; }
 .ref-docs-api dd { margin: 0; }
 .ref-docs-api dd p { margin: 0; }
 .ref-docs-api-values { color: var(--ui-text-muted); overflow-wrap: anywhere; }

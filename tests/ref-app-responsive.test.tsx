@@ -1,0 +1,161 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import {browser, waitFor, withReferenceBrowser} from './helpers/reference-browser';
+
+const modes = ['light', 'dark'] as const;
+const directions = ['rtl', 'ltr'] as const;
+const viewports = [
+  {width: 320, height: 740, mobile: true},
+  {width: 769, height: 900, mobile: false}, // The first width with a persistent sidebar.
+  {width: 1280, height: 900, mobile: false},
+];
+const routes = [
+  {hash: '#/', ready: '.ref-landing-preview', title: 'بافت UI', prose: '.ref-landing-intro'},
+  {hash: '#/demo', ready: '.ref-order-dashboard', title: 'میز عملیات سفارش', prose: '.ref-demo-intro'},
+  {hash: '#/docs', ready: '.ref-docs-directory', title: 'مستندات', prose: '.ref-docs > .ref-lead'},
+  {hash: '#/docs/components/button', ready: '.ref-docs-example-controls', title: 'دکمه', prose: '.ref-docs-usage'},
+  {hash: '#/docs/components/tabs', ready: '.ref-docs-api', title: 'زبانه‌ها', prose: '.ref-docs-usage'},
+];
+
+// DOM sizes alone can miss text that paints past the box, especially on the left in RTL.
+const readLayout = `(() => {
+  const page = document.documentElement;
+  const app = document.querySelector('.ref-app');
+  const walker = document.createTreeWalker(app, NodeFilter.SHOW_TEXT);
+  const textOutside = [];
+  const range = document.createRange();
+  for (let node; node = walker.nextNode();) {
+    if (!/[\u0600-\u06ff]/.test(node.textContent)) continue;
+    const element = node.parentElement;
+    if (!element.getClientRects().length || element.closest(
+      'pre, textarea, select, .bf-shell-skip, .ref-demo-announcement, .ref-docs-copy-announcement'
+    )) continue;
+    if (getComputedStyle(element).visibility !== 'visible') continue;
+    let left = 0, right = page.clientWidth, top = -Infinity, bottom = Infinity;
+    for (let parent = element; parent && parent !== app; parent = parent.parentElement) {
+      const {overflowX, overflowY} = getComputedStyle(parent);
+      const rect = parent.getBoundingClientRect();
+      // A scrollable ancestor can intentionally place text outside its visible scrollport.
+      if (/^(auto|scroll)$/.test(overflowX) && parent.scrollWidth > parent.clientWidth) {
+        left = -Infinity; right = Infinity;
+      }
+      if (/^(hidden|clip)$/.test(overflowX)) {
+        left = Math.max(left, rect.left + parent.clientLeft);
+        right = Math.min(right, rect.left + parent.clientLeft + parent.clientWidth);
+      }
+      if (/^(hidden|clip)$/.test(overflowY)) {
+        top = Math.max(top, rect.top + parent.clientTop);
+        bottom = Math.min(bottom, rect.top + parent.clientTop + parent.clientHeight);
+      }
+    }
+    range.selectNodeContents(node);
+    if ([...range.getClientRects()].some(rect => rect.width > 0 &&
+      (rect.left < left - 2 || rect.right > right + 2 || rect.top < top - 2 || rect.bottom > bottom + 2))) {
+      textOutside.push(node.textContent.trim());
+    }
+  }
+  return {client: page.clientWidth, scroll: page.scrollWidth, textOutside};
+})()`;
+
+// In a Persian sentence the final period belongs immediately to the left of the last word,
+// even when the layout and paragraph alignment are LTR.
+const proseEndingIsRtl = (selector: string) => `(() => {
+  const paragraph = document.querySelector(${JSON.stringify(selector)});
+  const node = paragraph.lastChild;
+  if (node.nodeType !== Node.TEXT_NODE || !node.textContent.endsWith('.')) return false;
+  const end = node.length;
+  const range = new Range();
+  range.setStart(node, end - 1);
+  range.setEnd(node, end);
+  const period = range.getBoundingClientRect();
+  range.setStart(node, end - 2);
+  range.setEnd(node, end - 1);
+  const letter = range.getBoundingClientRect();
+  return period.left < letter.left && Math.abs(period.right - letter.left) <= 2 && period.top === letter.top;
+})()`;
+
+const readApiOverflow = `Array.from(document.querySelectorAll('.ref-docs-api dt code')).flatMap(code => {
+  const column = code.closest('dt').getBoundingClientRect();
+  const range = new Range();
+  range.selectNodeContents(code);
+  return [...range.getClientRects()].some(rect => rect.left < column.left - 1 || rect.right > column.right + 1)
+    ? [code.textContent] : [];
+})`;
+
+const readCode = (selector: string) => `Array.from(document.querySelectorAll(${JSON.stringify(selector)}), element => {
+  const {direction, textAlign} = getComputedStyle(element);
+  return {direction, textAlign, fits: element.clientWidth > 0 && element.scrollWidth <= element.clientWidth + 1};
+})`;
+
+test('reference app keeps Persian text and LTR code readable across widths, directions and themes',
+  {skip: !browser && 'Set CHROME_BIN to run', timeout: 90_000}, () =>
+    withReferenceBrowser(async ({base, send, evaluate}) => {
+      async function open(hash: string, selector: string, title: string) {
+        const result = await send('Page.navigate', {url: base + hash});
+        assert.ok(!result.errorText, result.errorText);
+        await waitFor(hash, async () => await evaluate(`location.hash === ${JSON.stringify(hash)} &&
+          document.querySelector('main h1')?.textContent === ${JSON.stringify(title)} &&
+          !!document.querySelector(${JSON.stringify(selector)}) && document.fonts.status === 'loaded'`) || undefined);
+      }
+      async function checkLayout(context: string) {
+        const {client, scroll, textOutside} = await evaluate(readLayout);
+        assert.ok(scroll <= client + 1, `${context}: viewport is ${client}px wide but scrolls to ${scroll}px`);
+        assert.deepEqual(textOutside, [], `${context}: Persian text extends past a visible boundary`);
+      }
+      async function checkCode(selector: string, count: number, context: string) {
+        const code = await evaluate(readCode(selector));
+        assert.deepEqual(code, Array.from({length: count}, () => ({direction: 'ltr', textAlign: 'start', fits: true})), context);
+      }
+      for (const viewport of viewports) {
+        await send('Emulation.setDeviceMetricsOverride', {...viewport, deviceScaleFactor: 1});
+        for (const direction of directions) for (const theme of modes) {
+          await open('#/settings', 'select[name="direction"]', 'تنظیمات');
+          await evaluate(`for (const [name, value] of ${JSON.stringify([['direction', direction], ['theme', theme]])}) {
+            const select = document.querySelector('select[name="' + name + '"]');
+            select.value = value;
+            select.dispatchEvent(new Event('change', {bubbles: true}));
+          }`);
+          await waitFor('appearance update', async () => await evaluate(`
+            document.querySelector('.ref-app > .bf-shell').dataset.theme === '${theme}' &&
+            getComputedStyle(document.querySelector('main')).direction === '${direction}'`) || undefined);
+
+          for (const {hash, ready, title, prose} of routes) {
+            const context = `${hash} · ${viewport.width}px · ${direction} · ${theme}`;
+            await open(hash, ready, title);
+            assert.deepEqual(await evaluate(`[
+              innerWidth, getComputedStyle(document.querySelector('main')).direction,
+              getComputedStyle(document.querySelector('.ref-app > .bf-shell')).backgroundColor,
+              document.fonts.check('16px "Baft Vazir"', 'متن فارسی')
+            ]`), [viewport.width, direction, theme === 'light' ? 'rgb(248, 250, 252)' : 'rgb(11, 18, 32)', true], context);
+            if (viewport.mobile && hash !== '#/') {
+              await evaluate(`document.querySelector('.ref-app > .bf-shell .bf-shell-toggle').click()`);
+              await waitFor('mobile menu', async () => await evaluate(`
+                document.querySelector('.ref-app > .bf-shell .bf-shell-toggle').getAttribute('aria-expanded') === 'true'`) || undefined);
+            }
+            await checkLayout(context);
+
+            assert.equal(await evaluate(proseEndingIsRtl(prose)), true, `${context}: Persian punctuation`);
+            if (hash === '#/docs/components/tabs') {
+              assert.deepEqual(await evaluate(readApiOverflow), [], `${context}: API names must fit their columns`);
+            }
+
+            if (hash === '#/docs/components/button') {
+              await evaluate(`document.querySelector('.ref-docs-example [role="tab"]:last-child').click()`);
+              await waitFor('visible source', async () => await evaluate(`
+                document.querySelector('.ref-docs-snippet pre').clientWidth > 0 && document.fonts.status === 'loaded'`) || undefined);
+              await checkCode('.ref-docs-snippet pre', 2, context);
+              await checkLayout(`${context} · Code`);
+
+              if (viewport.mobile) {
+                await evaluate(`Object.defineProperty(navigator, 'clipboard', {configurable: true, value: undefined});
+                  document.querySelectorAll('.ref-docs-snippet button').forEach(button => button.click());`);
+                await waitFor('manual copy', async () => await evaluate(`
+                  document.querySelectorAll('.ref-docs-copy-fallback textarea').length === 2`) || undefined);
+                await checkCode('.ref-docs-copy-fallback textarea', 2, `${context} · manual copy`);
+                await checkLayout(`${context} · manual copy`);
+              }
+            }
+          }
+        }
+      }
+    }));
