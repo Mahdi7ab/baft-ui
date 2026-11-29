@@ -1,5 +1,6 @@
 import {ChangeDetectionStrategy, Component, inject, input, linkedSignal, model} from '@angular/core';
 import {_IdGenerator} from '@angular/cdk/a11y';
+import {BaftMenuComponent} from '../navigation/menu.component';
 import type {BaftShellGroup, BaftShellTheme} from './types';
 export type * from './types';
 
@@ -12,7 +13,7 @@ export class BaftLoadingBar {
   template: `<div class="bf-shell-splash" role="status"><ng-content>در حال بارگذاری…</ng-content></div>`})
 export class BaftSplash {}
 
-@Component({selector: 'baft-app-shell', standalone: true, imports: [BaftLoadingBar, BaftSplash],
+@Component({selector: 'baft-app-shell', standalone: true, imports: [BaftLoadingBar, BaftSplash, BaftMenuComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="bf-shell" [attr.data-theme]="theme()">
@@ -29,16 +30,8 @@ export class BaftSplash {}
           <aside class="bf-shell-side" (keydown.escape)="!$event.defaultPrevented && close(trigger, trigger)">
             <button #trigger type="button" class="bf-shell-toggle" [attr.aria-expanded]="expanded()" [attr.aria-controls]="id+'-nav'"
               (click)="expanded.set(!expanded())">{{ navigationLabel() }}</button>
-            <nav [id]="id+'-nav'" [attr.aria-label]="navigationLabel()" [attr.data-expanded]="expanded()">
-              @for (group of groups(); track group.label) {
-                <details open><summary>{{ group.label }}</summary>
-                  @for (link of group.links; track link.href) {
-                    <a [href]="link.href" [attr.aria-current]="link.href === currentRoute() ? 'page' : null"
-                      (click)="!($event.ctrlKey || $event.metaKey || $event.shiftKey || $event.altKey) && close(trigger, main)">{{ link.label }}</a>
-                  }
-                </details>
-              }
-            </nav>
+            <nav baftMenu [id]="id+'-nav'" [label]="navigationLabel()" [attr.data-expanded]="expanded()"
+              [groups]="groups()" [currentHref]="currentRoute()" (linkClick)="follow($event.event, trigger, main)"></nav>
           </aside>
         }
         <main #main class="bf-shell-main" [id]="id+'-main'" tabindex="-1" [attr.aria-busy]="loading()"><ng-content/></main>
@@ -57,6 +50,11 @@ export class BaftAppShell {
   readonly themeLabel = input('حالت تیره');
   readonly loadingLabel = input('در حال بارگذاری');
   readonly skipLabel = input('رفتن به محتوا');
+  protected follow(event: MouseEvent, trigger: HTMLElement, main: HTMLElement) {
+    if (event.button === 0 && !event.defaultPrevented && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) {
+      this.close(trigger, main);
+    }
+  }
   protected close(trigger: HTMLElement, destination: HTMLElement) {
     if (this.expanded() && trigger.getClientRects().length) {
       this.expanded.set(false); destination.focus();

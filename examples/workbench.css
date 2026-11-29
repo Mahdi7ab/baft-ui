@@ -234,10 +234,10 @@ body { margin: 0; font-size: 1rem; line-height: 1.65; }
 }
 /* Give the shared SVG the app's scheme without changing the browser's UI scheme. */
 .ref-app > .bf-shell[data-theme='dark'] .ref-brand-mark { color-scheme: dark; }
-.ref-site-nav { display: flex; flex-wrap: wrap; gap: var(--ui-space-1); }
-.ref-site-nav a, .ref-appearance-link { display: inline-flex; align-items: center; min-block-size: var(--ui-control-touch); padding-inline: var(--ui-space-2); border-radius: var(--ui-radius-sm); color: var(--ui-text); text-decoration: none; }
-.ref-site-nav a:hover, .ref-appearance-link:hover { text-decoration: underline; text-underline-offset: .2em; }
-.ref-site-nav a[aria-current='page'], .ref-appearance-link[aria-current='page'] { background: var(--ui-surface-muted); color: var(--ui-primary); text-decoration: underline; text-underline-offset: .2em; }
+.ref-site-nav { display: flex; }
+.ref-appearance-link { display: inline-flex; align-items: center; min-block-size: var(--ui-control-touch); padding-inline: var(--ui-space-2); border-radius: var(--ui-radius-sm); color: var(--ui-text); text-decoration: none; }
+.ref-appearance-link:hover { text-decoration: underline; text-underline-offset: .2em; }
+.ref-appearance-link[aria-current='page'] { background: var(--ui-surface-muted); color: var(--ui-primary); text-decoration: underline; text-underline-offset: .2em; }
 .bf-shell-header > .ref-header-search {
   display: flex;
   align-items: center;

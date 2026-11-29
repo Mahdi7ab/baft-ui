@@ -1,11 +1,23 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {activePageHref, dispatchHref, ordersHref, pageHref, routeFromHash, routeTitle, sidebarForRoute, siteLinks} from '../examples/routes';
+import {activePageHref, dispatchHref, ordersHref, pageHref, routeFromHash, routeTitle, sectionHref, sidebarForRoute, siteLinks} from '../examples/routes';
 import {componentCatalog, componentCategories} from '../examples/component-catalog';
 import {actionRequiredStatus, orderStatuses, type OrderStatus} from '../examples/demo-data';
 
 test('the site header links to the three main destinations', () => {
   assert.deepEqual(siteLinks.map(({href}) => routeFromHash(href).page), ['home', 'demo', 'docs']);
+});
+
+test('only nested routes highlight a header section in addition to the exact sidebar page', () => {
+  for (const href of ['#/docs/categories/forms', '#/docs/components/button', '#/docs/icons', '#/gallery']) {
+    assert.equal(sectionHref(routeFromHash(href)), '#/docs');
+  }
+  for (const href of ['#/orders?status=shipped', '#/dispatch', '#/editor']) {
+    assert.equal(sectionHref(routeFromHash(href)), '#/demo');
+  }
+  for (const href of ['#/', '#/demo', '#/docs', '#/settings', '#/missing']) {
+    assert.equal(sectionHref(routeFromHash(href)), undefined);
+  }
 });
 
 test('the demo and docs sidebars stay within their own destinations', () => {
@@ -36,7 +48,8 @@ test('docs navigation derives category counts and sibling permalinks from the ca
   assert.deepEqual(resources.links, [{href: '#/docs/icons', label: routeTitle(icons)}]);
   assert.deepEqual(directory.links, Object.entries(componentCategories).map(([category, label]) => ({
     href: `#/docs/categories/${category}`,
-    label: `${label} (${componentCatalog.filter(component => component.category === category).length.toLocaleString('fa')})`,
+    label,
+    badge: componentCatalog.filter(component => component.category === category).length.toLocaleString('fa'),
   })));
   for (const [category, label] of Object.entries(componentCategories)) {
     const members = componentCatalog.filter(component => component.category === category);

@@ -10,11 +10,18 @@
 .bf-shell-actions { margin-inline-start: auto; }
 .bf-shell-header > .bf-shell-actions > button, .bf-shell-toggle { font: inherit; color: inherit; background: var(--ui-surface); border: 1px solid var(--ui-border-strong); border-radius: var(--ui-radius-sm); min-block-size: var(--ui-control-touch); padding-inline: var(--ui-space-4); cursor: pointer; }
 .bf-shell-side { grid-column: 1; box-sizing: border-box; inline-size: min(18rem,30vw); background: var(--ui-surface); border-inline-end: 1px solid var(--ui-border); padding: var(--ui-space-3); overflow-wrap: anywhere; }
-.bf-shell-side summary, .bf-shell-side a { box-sizing: border-box; min-block-size: var(--ui-control-touch); padding: var(--ui-space-3); cursor: pointer; }
-.bf-shell-side a { display: block; margin-inline-start: var(--ui-space-3); color: inherit; text-decoration: none; border-inline-start: 3px solid transparent; }
-.bf-shell-side a:hover { text-decoration: underline; }
-.bf-shell-side a[aria-current] { background: var(--ui-info-surface); color: var(--ui-info); border-color: currentColor; font-weight: 600; }
 .bf-shell-toggle { display: none; }
+.bf-shell-toggle:hover { background: var(--ui-surface-muted); }
+.bf-shell-toggle::after {
+  content: '';
+  flex: none;
+  inline-size: .45rem;
+  block-size: .45rem;
+  border: solid currentColor;
+  border-width: 0 1.5px 1.5px 0;
+  transform: translateY(-.12rem) rotate(45deg);
+}
+.bf-shell-toggle[aria-expanded="true"]::after { transform: translateY(.12rem) rotate(225deg); }
 .bf-shell-main { grid-column: 1 / -1; min-inline-size: 0; padding: var(--ui-space-6); }
 .bf-shell-side + .bf-shell-main { grid-column: 2; }
 .bf-shell-progress, .bf-shell-layout > baft-loading-bar { grid-column: 1 / -1; display: block; inline-size: 100%; }
@@ -27,6 +34,7 @@
   .bf-shell-layout { grid-template-columns: minmax(0, 1fr); }
   .bf-shell-side, .bf-shell-side + .bf-shell-main { grid-column: 1; }
   .bf-shell-side { inline-size: 100%; border-inline-end: none; border-block-end: 1px solid var(--ui-border); }
-  .bf-shell-toggle { display: inline-block; }
+  .bf-shell-toggle { display: flex; align-items: center; justify-content: space-between; gap: var(--ui-space-3); inline-size: 100%; }
+  .bf-shell-side nav { margin-block-start: var(--ui-space-2); }
   .bf-shell-side nav[data-expanded='false'] { display: none; }
 }

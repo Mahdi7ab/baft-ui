@@ -1,5 +1,6 @@
 import React, {useId, useRef, useState} from 'react';
 import type {ReactNode} from 'react';
+import {BaftMenu} from '../navigation/menu';
 import type {BaftShellGroup, BaftShellTheme} from './types';
 export type * from './types';
 
@@ -48,12 +49,10 @@ export function BaftAppShell({groups = [], currentRoute, brand, toolbar, account
       }}>
         <button type="button" className="bf-shell-toggle" ref={trigger} aria-expanded={expanded} aria-controls={id+'-nav'}
           onClick={() => setExpanded(!expanded)}>{navigationLabel}</button>
-        <nav id={id+'-nav'} aria-label={navigationLabel} data-expanded={expanded}>
-          {groups.map(group => <details key={group.label} open><summary>{group.label}</summary>
-            {group.links.map(link => <a key={link.href} href={link.href} aria-current={link.href === currentRoute ? 'page' : undefined}
-              onClick={e => { if (!e.ctrlKey && !e.metaKey && !e.shiftKey && !e.altKey) close(main.current); }}>{link.label}</a>)}
-          </details>)}
-        </nav>
+        <BaftMenu id={id+'-nav'} label={navigationLabel} data-expanded={expanded} groups={groups} currentHref={currentRoute}
+          onLinkClick={(_, event) => {
+            if (event.button === 0 && !event.defaultPrevented && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) close(main.current);
+          }} />
       </aside>}
       <main className="bf-shell-main" id={id+'-main'} ref={main} tabIndex={-1} aria-busy={!!loading}>{children}</main>
     </div>

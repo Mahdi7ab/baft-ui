@@ -55,7 +55,7 @@ const demoGroups: readonly BaftShellGroup[] = [
 const docsCategoryGroup: BaftShellGroup = {
   label: 'دسته‌های کامپوننت‌ها',
   links: catalogSections.map(({id, label, components}) => ({
-    label: `${label} (${components.length.toLocaleString('fa')})`, href: categoryHref(id),
+    label, badge: components.length.toLocaleString('fa'), href: categoryHref(id),
   })),
 };
 
@@ -81,6 +81,14 @@ export function sidebarForRoute(route: Route) {
     case 'docs':
     case 'docs/icons':
     case 'gallery': return docsSidebar;
+    default: return undefined;
+  }
+}
+
+export function sectionHref(route: Route): string | undefined {
+  switch (route.page) {
+    case 'orders': case 'dispatch': case 'editor': return pageHref('demo');
+    case 'doc-category': case 'doc-component': case 'docs/icons': case 'gallery': return pageHref('docs');
     default: return undefined;
   }
 }

@@ -38,7 +38,10 @@ for (const framework of ['angular','react']) test(`${framework} shell: slots, ro
     const setup=adapter.split('\n').filter(l=>!l.startsWith('import')).join('\n');
     await build({stdin:{resolveDir:framework==='angular'?dir:process.cwd(),loader:'tsx',contents:`${imports}
       const q=s=>document.querySelector(s), check=(v,s)=>{if(!v)throw Error(s)};
-      (async()=>{let changed; const props={groups:[{label:'Pages',links:[{href:'#home',label:'Home'},{href:'#next',label:'Next'}]}],currentRoute:'#home',loading:true};
+      (async()=>{let changed; const props={groups:[
+        {label:'Pages',links:[{href:'#home',label:'Home',badge:'۴'},{href:'#next',label:'Next'}]},
+        {label:'More',defaultOpen:false,links:[{href:'#more',label:'Archive'}]},
+      ],currentRoute:'#home',loading:true};
       ${setup}
       render();const trigger=q('.bf-shell-toggle'), nav=q('nav'), visible=el=>!!el.getClientRects().length;
       if ('${framework}' === 'react') {
@@ -50,18 +53,30 @@ for (const framework of ['angular','react']) test(`${framework} shell: slots, ro
       check(q('progress') && q('main').getAttribute('aria-busy')==='true','loading');
       click(q('button[aria-pressed]'));check(changed==='dark' && q('[data-theme]').dataset.theme==='dark','theme');
       check(visible(trigger) && !visible(nav) && document.getElementById(trigger.getAttribute('aria-controls'))===nav,'initial disclosure');
-      click(trigger);check(visible(nav) && nav.querySelector('[aria-current="page"]').textContent==='Home','route');
+      click(trigger);check(visible(nav) && nav.querySelector('[aria-current="page"] > span').textContent==='Home','route');
+      check(nav.matches('.bf-menu') && nav.querySelectorAll('ul li a').length===3 &&
+        nav.querySelector('.bf-menu-badge').textContent==='۴','shared menu structure');
+      const more=nav.querySelectorAll('details')[1], summary=more.querySelector('summary');
+      check(!more.open,'initially collapsed group');
+      click(summary);check(more.open,'native disclosure opens');
+      click(summary);check(!more.open,'native disclosure closes');
       const link=nav.querySelector('a');link.focus();key(link);check(!visible(nav) && document.activeElement===trigger,'escape focus');
       click(trigger);click(link);check(!visible(nav) && document.activeElement===q('main'),'link focus');
       click(trigger);check(visible(nav),'reopens before host navigation');
+      const pages=nav.querySelector('details');
+      click(pages.querySelector('summary'));check(!pages.open,'a group with the current page can still be collapsed');
       props.currentRoute='#next';render();
+      await new Promise(resolve=>requestAnimationFrame(resolve));
+      check(pages.open,'a new page in a manually collapsed group reveals its destination');
       check(!visible(nav) && trigger.getAttribute('aria-expanded')==='false','host route change closes the mobile navigation');
       props.currentRoute='#home';render();check(!visible(nav),'returning to a previous route stays closed');
       click(trigger);check(visible(nav),'can reopen after route change');
       props.currentRoute='#next';props.loading=false;props.showSplash=true;render();check(q('[role=status]').textContent.trim()==='Starting' && !visible(q('main')),'splash');
       props.showSplash=false;render();check(visible(q('main')) && !q('progress') && nav.querySelector('[aria-current]').textContent==='Next','ready');
+      props.currentRoute='#more';render();
+      click(trigger);check(more.open && nav.querySelector('[aria-current="page"]').hash==='#more','current route reveals its group');
       q('#result').textContent='passed';})().catch(e=>q('#result').textContent=e.message);`},nodePaths:[resolve('node_modules')],bundle:true,outfile:join(dir,'test.js')});
-    for (const css of ['shell.css','tokens.css']) await copyFile(resolve('styles',css),join(dir,css));
+    for (const css of ['shell.css','tokens.css','menu.css']) await copyFile(resolve('styles',css),join(dir,css));
     const html=join(dir,'test.html');await writeFile(html,'<!doctype html><meta charset=utf-8><link rel=stylesheet href=shell.css><div id=app dir=rtl></div><output id=result></output><script src=test.js></script>');
     const {stdout}=await promisify(execFile)(chrome!,['--headless','--disable-gpu','--window-size=520,800',...(process.getuid?.()===0?['--no-sandbox']:[]),`--user-data-dir=${join(dir,'profile')}`,'--virtual-time-budget=5000','--dump-dom',pathToFileURL(html).href],{timeout:45000});
     assert.equal(stdout.match(/<output id="result">(.*?)<\/output>/)?.[1],'passed');

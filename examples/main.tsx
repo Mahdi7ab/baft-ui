@@ -1,6 +1,7 @@
 import React, { lazy, Suspense, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { createRoot } from "react-dom/client";
 import {BaftAppShell} from '../react/shell';
+import {BaftMenu} from '../react/navigation/menu';
 import {
   FormField,
   Input,
@@ -39,7 +40,7 @@ import {OrderDashboard} from './order-dashboard';
 import {useDemoScenario} from './demo-scenario';
 import {DemoDataState, DemoScenarioControls} from './demo-scenario-controls';
 import {scheduleShipment, type OrderOperations, type ShipmentDraft} from './shipment-scheduling';
-import {activePageHref, ordersHref, pageHref, routeFromHash, routeTitle, sidebarForRoute, siteLinks} from './routes';
+import {activePageHref, ordersHref, pageHref, routeFromHash, sectionHref, routeTitle, sidebarForRoute, siteLinks} from './routes';
 
 const DocsMaterialIcons = lazy(() => import('./docs-material-icons'));
 const Gallery = lazy(async () => {
@@ -131,9 +132,8 @@ function ReferenceApp() {
           <span dir="rtl">بافت <bdi lang="en">UI</bdi></span>
         </strong>}
         toolbar={<>
-          <nav aria-label="بخش‌های سایت" className="ref-site-nav">
-            {siteLinks.map(({href, label}) => <a key={href} href={href} aria-current={href === currentHref ? 'page' : undefined}>{label}</a>)}
-          </nav>
+          <BaftMenu label="بخش‌های سایت" className="ref-site-nav" orientation="horizontal" links={siteLinks}
+            currentHref={currentHref} sectionHref={sectionHref(route)} />
           {hasDocsSearch && docsSearch.field}
         </>}
         accountActions={<a className="ref-appearance-link" href={pageHref('settings')} aria-current={page === 'settings' ? 'page' : undefined}>

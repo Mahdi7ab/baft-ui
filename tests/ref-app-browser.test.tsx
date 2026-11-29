@@ -662,8 +662,9 @@ test('reference app restores deep links and history and displays consistent demo
         assert.deepEqual(await evaluate(`Array.from(document.querySelectorAll('${directory}'), a =>
           [a.getAttribute('href'), a.querySelector('strong').textContent, a.querySelector('span').textContent])`),
           docsCategories.map(([category, label], i) => [docsLinks[i], label, `${docsCount(category as ComponentCategory)} کامپوننت`]));
-        assert.deepEqual(await evaluate(`Array.from(document.querySelectorAll('.bf-shell-side nav a'), a => a.textContent)`),
-          [...docsCategories.map(([category, label]) => `${label} (${docsCount(category as ComponentCategory)})`), 'آیکن‌ها']);
+        assert.deepEqual(await evaluate(`Array.from(document.querySelectorAll('.bf-shell-side nav a'), a =>
+          [a.firstElementChild.textContent, a.querySelector('.bf-menu-badge')?.textContent ?? null])`),
+          [...docsCategories.map(([category, label]) => [label, docsCount(category as ComponentCategory)]), ['آیکن‌ها', null]]);
         assert.equal(await evaluate(`document.querySelector('.ref-docs-footer a').getAttribute('href')`), '#/gallery');
         assert.equal(await evaluate(`document.querySelector('.bf-shell-header') === window.demoHeader`), true);
         await expectAppearance('dark', 'jade', 'ltr', 'system-ui, sans-serif');
@@ -699,6 +700,7 @@ test('reference app restores deep links and history and displays consistent demo
         await press('Enter');
         await expectPage(dataGridHref, 'گرید داده', true);
         await expectSidebar('منوی مستندات', docsSidebarLinks('data'), [dataGridHref]);
+        assert.equal(await evaluate(`document.querySelector('.ref-site-nav a[data-menu-section]:not([aria-current])')?.hash`), '#/docs');
         assert.equal(await evaluate(`document.querySelector('${searchField}').value`), '');
         await typeDocsQuery('rrg-ng-grid');
         await expectDocsResults([dataGridHref]);

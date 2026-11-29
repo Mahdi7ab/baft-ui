@@ -1,3 +1,2 @@
-export interface BaftShellLink { label: string; href: string }
-export interface BaftShellGroup { label: string; links: readonly BaftShellLink[] }
+export type {BaftMenuLink as BaftShellLink, BaftMenuGroup as BaftShellGroup} from '../../shared/menu/types';
 export type BaftShellTheme = 'light' | 'dark';
