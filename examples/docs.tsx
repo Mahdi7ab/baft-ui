@@ -1,5 +1,5 @@
-import {lazy, Suspense, useRef, useState, type ComponentType, type MouseEventHandler, type ReactNode} from 'react';
-import {Button, FormField, Input} from '../react/primitives';
+import {lazy, Suspense, useId, useRef, useState, type ComponentType, type MouseEventHandler, type ReactNode} from 'react';
+import {Button, Input} from '../react/primitives';
 import {BaftBreadcrumb} from '../react/presentation/navigation';
 import {
   catalogSections, componentCategories, componentCount, componentsInCategory, formatCatalogCount,
@@ -35,9 +35,15 @@ function ComponentLinks({components, onLinkClick}: {
   </ul>;
 }
 
-function DocsSearch({children}: {children: ReactNode}) {
+export function useDocsSearch(route: string) {
   const input = useRef<HTMLInputElement>(null);
-  const [query, setQuery] = useState('');
+  const resultsRegion = useRef<HTMLDivElement>(null);
+  const resultsId = useId();
+  const [state, setState] = useState({route, query: ''});
+  // Reset before rendering a different route, including browser back/forward.
+  if (state.route !== route) setState({route, query: ''});
+  const query = state.route === route ? state.query : '';
+  const setQuery = (query: string) => setState({route, query});
   const searching = query.trim().length > 0;
   const results = searching ? searchDocs(query) : [];
   function clear() {
@@ -52,32 +58,36 @@ function DocsSearch({children}: {children: ReactNode}) {
       clear();
     }
   };
-  return <>
-    <div className="ref-docs-search" role="search" aria-label="مستندات بافت">
-      <FormField label="جست‌وجوی کامپوننت‌ها">
-        {attrs => <div className="ref-docs-search-controls">
-          <Input {...attrs} ref={input} name="docs-search" type="search" controlSize="lg" autoComplete="off"
-            dir={query ? 'auto' : 'rtl'} placeholder="مثلاً گرید یا Data Grid" value={query}
-            onChange={event => setQuery(event.target.value)} />
-          {query && <Button size="lg" variant="secondary" onClick={clear}>پاک کردن جست‌وجو</Button>}
-        </div>}
-      </FormField>
-    </div>
-    <div className="ref-docs-search-results">
-      {searching && <h2>نتایج جست‌وجو</h2>}
-      <p role="status" aria-atomic="true" className="ref-lead">{searching && (results.length ?
-        `${formatCatalogCount(results.length)} پیدا شد.` : 'کامپوننتی پیدا نشد.')}</p>
-      {searching && (results.length ? <ComponentLinks components={results} onLinkClick={openResult} /> :
-        <p>نام دیگری را امتحان کنید یا جست‌وجو را پاک کنید.</p>)}
-    </div>
-    {!searching && children}
-  </>;
+  const field = <form className="ref-header-search" role="search" aria-label="مستندات بافت" onSubmit={event => {
+    event.preventDefault();
+    // Results are in main, beyond the remaining header and sidebar tab stops.
+    resultsRegion.current?.querySelector<HTMLElement>(results.length ? 'a' : 'h2')?.focus();
+  }}>
+    <Input ref={input} name="docs-search" type="search" controlSize="lg" autoComplete="off"
+      aria-label="جست‌وجوی کامپوننت‌ها" aria-controls={resultsId}
+      dir={query ? 'auto' : 'rtl'} placeholder="جست‌وجوی کامپوننت‌ها" value={query}
+      onChange={event => setQuery(event.target.value)} />
+    {query && <Button variant="secondary" aria-label="پاک کردن جست‌وجو" onClick={clear}>پاک کردن</Button>}
+  </form>;
+  const resultView = <div id={resultsId} ref={resultsRegion} className="ref-docs-search-results">
+    {searching && <h2 tabIndex={-1}>نتایج جست‌وجو</h2>}
+    <p role="status" aria-atomic="true" className="ref-lead">{searching && (results.length ?
+      `${formatCatalogCount(results.length)} پیدا شد.` : 'کامپوننتی پیدا نشد.')}</p>
+    {searching && (results.length ? <ComponentLinks components={results} onLinkClick={openResult} /> :
+      <p>نام دیگری را امتحان کنید یا جست‌وجو را پاک کنید.</p>)}
+  </div>;
+  return {field, searching, resultView};
 }
 
-export function DocsIndex() {
+type DocsSearchView = Pick<ReturnType<typeof useDocsSearch>, 'searching' | 'resultView'>;
+function DocsSearchContent({search, children}: {search: DocsSearchView; children: ReactNode}) {
+  return <>{search.resultView}{!search.searching && children}</>;
+}
+
+export function DocsIndex({search}: {search: DocsSearchView}) {
   return <div className="ref-docs">
     <p className="ref-lead">{formatCatalogCount(componentCount)} در کاتالوگ بافت. یک نام جست‌وجو کنید یا فهرست یک دسته را باز کنید.</p>
-    <DocsSearch>
+    <DocsSearchContent search={search}>
       <section aria-labelledby="docs-categories-title">
         <h2 id="docs-categories-title">دسته‌های کامپوننت‌ها</h2>
         <ul className="ref-docs-directory">
@@ -90,25 +100,25 @@ export function DocsIndex() {
         <a href={pageHref('gallery')}>دیدن نمونه‌های زنده در گالری</a>
         <a href={pageHref('docs/icons')}>مرور و جست‌وجوی آیکن‌ها</a>
       </div>
-    </DocsSearch>
+    </DocsSearchContent>
   </div>;
 }
 
-export function DocsCategory({category}: {category: ComponentCategory}) {
+export function DocsCategory({category, search}: {category: ComponentCategory; search: DocsSearchView}) {
   const components = componentsInCategory(category);
   return <div className="ref-docs">
     <BaftBreadcrumb items={[docsCrumb, categoryCrumb(category)]} />
-    <DocsSearch key={category}>
+    <DocsSearchContent key={category} search={search}>
       <section aria-labelledby="docs-components-title">
         <h2 id="docs-components-title">کامپوننت‌های این دسته</h2>
         <p className="ref-lead">{formatCatalogCount(components.length)}</p>
         <ComponentLinks components={components} />
       </section>
-    </DocsSearch>
+    </DocsSearchContent>
   </div>;
 }
 
-export function DocsComponent({component}: {component: CatalogComponent}) {
+export function DocsComponent({component, search}: {component: CatalogComponent; search: DocsSearchView}) {
   const Guide = guides[component.id];
   const guide = Guide ? <Guide /> : component.category === 'forms' && component.id !== 'button' ?
     <FormGuide id={component.id} /> : component.category === 'editing' && component.id !== 'text-editor' ?
@@ -118,12 +128,12 @@ export function DocsComponent({component}: {component: CatalogComponent}) {
             component.category === 'feedback' ? <FeedbackGuide id={component.id} /> : null;
   return <div className="ref-docs">
     <BaftBreadcrumb items={[docsCrumb, categoryCrumb(component.category), {label: component.nameFa}]} />
-    <DocsSearch key={component.id}>
+    <DocsSearchContent key={component.id} search={search}>
       <p className="ref-lead ref-docs-component-name"><bdi lang="en" dir="ltr">{component.nameEn}</bdi></p>
       {guide ? <Suspense fallback={<p role="status">در حال بارگیری راهنما…</p>}>
         {guide}
       </Suspense> :
         <p>راهنمای این کامپوننت در حال آماده‌سازی است. <a href={pageHref('gallery')}>نمونه‌ها را در گالری ببینید.</a></p>}
-    </DocsSearch>
+    </DocsSearchContent>
   </div>;
 }

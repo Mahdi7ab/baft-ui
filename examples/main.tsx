@@ -31,7 +31,7 @@ import {palettes, normalizePalette} from './palettes';
 import {normalizeDirection, normalizeFont, normalizeTheme, readAppearance, saveAppearancePreference, type AppearancePreferences} from './appearance';
 
 import {GetStarted} from './get-started';
-import {DocsCategory, DocsComponent, DocsIndex} from './docs';
+import {DocsCategory, DocsComponent, DocsIndex, useDocsSearch} from './docs';
 import {AngularQuickStart} from './angular-quick-start';
 import {StudioLanding} from './studio-landing';
 import {orderStatuses, sampleOrders, sampleShipments, type OrderStatus} from './demo-data';
@@ -69,6 +69,8 @@ function ReferenceApp() {
   const hash = useSyncExternalStore(subscribeToHash, readHash);
   const route = routeFromHash(hash);
   const {page} = route;
+  const docsSearch = useDocsSearch(hash);
+  const hasDocsSearch = page === 'docs' || page === 'doc-category' || page === 'doc-component';
   const title = routeTitle(route);
   const currentHref = activePageHref(route);
   const sidebar = sidebarForRoute(route);
@@ -128,9 +130,12 @@ function ReferenceApp() {
           <img className="ref-brand-mark" src={baftMark} alt="" width={32} height={32} />
           <span dir="rtl">بافت <bdi lang="en">UI</bdi></span>
         </strong>}
-        toolbar={<nav aria-label="بخش‌های سایت" className="ref-site-nav">
-          {siteLinks.map(({href, label}) => <a key={href} href={href} aria-current={href === currentHref ? 'page' : undefined}>{label}</a>)}
-        </nav>}
+        toolbar={<>
+          <nav aria-label="بخش‌های سایت" className="ref-site-nav">
+            {siteLinks.map(({href, label}) => <a key={href} href={href} aria-current={href === currentHref ? 'page' : undefined}>{label}</a>)}
+          </nav>
+          {hasDocsSearch && docsSearch.field}
+        </>}
         accountActions={<a className="ref-appearance-link" href={pageHref('settings')} aria-current={page === 'settings' ? 'page' : undefined}>
           تنظیمات ظاهر
         </a>}>
@@ -138,9 +143,9 @@ function ReferenceApp() {
           {page === 'home' ? <StudioLanding headingRef={heading} orders={operations.orders} /> : <h1 ref={heading} tabIndex={-1}>{title}</h1>}
           {page === 'get-started' && <GetStarted />}
           {page === 'get-started/angular' && <AngularQuickStart />}
-          {page === 'docs' && <DocsIndex />}
-          {route.page === 'doc-category' && <DocsCategory category={route.category} />}
-          {route.page === 'doc-component' && <DocsComponent component={route.component} />}
+          {page === 'docs' && <DocsIndex search={docsSearch} />}
+          {route.page === 'doc-category' && <DocsCategory category={route.category} search={docsSearch} />}
+          {route.page === 'doc-component' && <DocsComponent component={route.component} search={docsSearch} />}
           {page === 'not-found' && <>
             <p className="ref-lead">این نشانی به صفحه یا کامپوننتی در بافت نمی‌رسد.</p>
             <p><a href={pageHref('home')}>بازگشت به خانه</a> · <a href={pageHref('docs')}>مستندات</a></p>

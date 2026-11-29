@@ -25,6 +25,7 @@ function mobileReference(run: (page: {
   expectFocus: (selector: string) => Promise<void>;
   tabTo: (selector: string, shift?: boolean) => Promise<void>;
   press: (key: Parameters<typeof pressReferenceKey>[1]) => Promise<void>;
+  typeText: (text: string) => Promise<void>;
 }) => Promise<void>) {
   return withReferenceBrowser(async ({base, send, evaluate}) => {
     await send('Emulation.setDeviceMetricsOverride', {width: 390, height: 740, deviceScaleFactor: 1, mobile: true});
@@ -68,7 +69,8 @@ function mobileReference(run: (page: {
       assert.equal(exposed('navigation').length, Number(expanded), `${name} landmark is exposed only when expanded`);
     }
 
-    await run({open, expectPage, expectMenu, expectFocus, tabTo, press});
+    await run({open, expectPage, expectMenu, expectFocus, tabTo, press,
+      typeText: async text => { await send('Input.insertText', {text}); }});
   });
 }
 
@@ -124,6 +126,26 @@ test('reference app closes the expanded Demo sidebar on header navigation to Doc
     }
     await press('Enter');
     await expectPage('#/docs', 'مستندات');
+    await expectFocus('main h1');
+    await expectMenu('منوی مستندات', false);
+  }));
+
+test('mobile keyboard users can reach component search in the header and open a result directly', browserOptions, () =>
+  mobileReference(async ({open, expectPage, expectMenu, expectFocus, tabTo, press, typeText}) => {
+    const search = '.bf-shell-header input[name="docs-search"]';
+    await open('#/docs/components/button', 'دکمه');
+    for (const selector of ['.bf-shell-skip', headerLink('#/'), headerLink('#/demo'), headerLink('#/docs'), search]) {
+      await tabTo(selector);
+    }
+    await typeText('گرید داده');
+    await tabTo('.ref-header-search button');
+    await press('Enter');
+    await expectFocus(search);
+    await typeText('Data Grid');
+    await press('Enter');
+    await expectFocus('main .ref-docs-search-results a[href="#/docs/components/data-grid"]');
+    await press('Enter');
+    await expectPage('#/docs/components/data-grid', 'گرید داده');
     await expectFocus('main h1');
     await expectMenu('منوی مستندات', false);
   }));

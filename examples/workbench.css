@@ -66,6 +66,7 @@ body { margin: 0; font-size: 1rem; line-height: 1.65; }
 .ref-docs-search { margin-block: var(--ui-space-4) var(--ui-space-6); }
 .ref-docs-search-controls { display: flex; flex-wrap: wrap; gap: var(--ui-space-2); }
 .ref-docs-search-controls .bf-input { flex: 1 1 15rem; inline-size: auto; font-size: 1rem; }
+.ref-docs-search-results > h2 { margin-block-start: var(--ui-space-5); }
 .ref-docs-search-results > p { margin-block: 0 var(--ui-space-3); }
 .ref-docs-search-results > [role='status']:empty { margin: 0; }
 .ref-docs-directory { margin: 0; padding: 0; list-style: none; border-block-start: 1px solid var(--ui-border); }
@@ -237,6 +238,19 @@ body { margin: 0; font-size: 1rem; line-height: 1.65; }
 .ref-site-nav a, .ref-appearance-link { display: inline-flex; align-items: center; min-block-size: var(--ui-control-touch); padding-inline: var(--ui-space-2); border-radius: var(--ui-radius-sm); color: var(--ui-text); text-decoration: none; }
 .ref-site-nav a:hover, .ref-appearance-link:hover { text-decoration: underline; text-underline-offset: .2em; }
 .ref-site-nav a[aria-current='page'], .ref-appearance-link[aria-current='page'] { background: var(--ui-surface-muted); color: var(--ui-primary); text-decoration: underline; text-underline-offset: .2em; }
+.bf-shell-header > .ref-header-search {
+  display: flex;
+  align-items: center;
+  gap: var(--ui-space-2);
+  flex: 1 1 14rem;
+  max-inline-size: 23rem;
+}
+.ref-header-search .bf-input { flex: 1 1 0; font-size: 1rem; }
+.ref-header-search .bf-input::-webkit-search-cancel-button { display: none; }
+.ref-header-search .bf-button { flex: none; min-block-size: var(--ui-control-touch); white-space: nowrap; }
+@media (max-width: 48rem) {
+  .bf-shell-header > .ref-header-search { flex-basis: 100%; max-inline-size: none; }
+}
 .ref-shortcuts, .settings { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: var(--ui-space-4); margin-block: var(--ui-space-4); }
 .ref-content[data-page="demo"] > h1 { font-size: max(1.375rem, var(--ui-font-2xl)); }
 .ref-demo-intro { margin-block: 0 var(--ui-space-4); text-wrap: pretty; }

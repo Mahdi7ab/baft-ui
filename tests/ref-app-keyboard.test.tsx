@@ -98,7 +98,6 @@ test('keyboard journey: Home → Demo → Docs → copy the Button example', bro
     })()`);
 
     const forms = '#/docs/categories/forms', button = '#/docs/components/button';
-    const search = 'main input[name="docs-search"]';
     await tab('.bf-shell-skip', siteLink('#/'), siteLink('#/demo'));
     await press('Enter');
     await expectPage('#/demo', 'میز عملیات سفارش');
@@ -108,17 +107,17 @@ test('keyboard journey: Home → Demo → Docs → copy the Button example', bro
       '.bf-shell-header button[aria-pressed]', '.ref-appearance-link', siteLink('#/docs'));
     await press('Enter');
     await expectPage('#/docs', 'مستندات');
-    await tab(search, mainLink(forms));
+    await tab(mainLink(forms));
     await press('Enter');
     await expectPage(forms, 'فرم و ورود اطلاعات');
-    await tab(mainLink('#/docs'), search, mainLink(button));
+    await tab(mainLink('#/docs'), mainLink(button));
     await press('Enter');
     await expectPage(button, 'دکمه');
     await waitFor('Button example preview tab', async () =>
       await evaluate(`!!document.querySelector('.ref-docs-example [role="tab"][aria-selected="true"]')`) || undefined);
 
     const activeTab = '.ref-docs-example [role="tab"][aria-selected="true"]';
-    await tab(mainLink('#/docs'), mainLink(forms), search, 'main select[name="variant"]', 'main select[name="size"]',
+    await tab(mainLink('#/docs'), mainLink(forms), 'main select[name="variant"]', 'main select[name="size"]',
       'main input[name="disabled"]', 'main input[name="loading"]', 'main input[name="fullWidth"]',
       '.ref-docs-example-controls button', activeTab);
     assert.equal(await evaluate(`document.activeElement.textContent`), 'پیش‌نمایش');

@@ -667,10 +667,10 @@ test('reference app restores deep links and history and displays consistent demo
         assert.equal(await evaluate(`document.querySelector('.ref-docs-footer a').getAttribute('href')`), '#/gallery');
         assert.equal(await evaluate(`document.querySelector('.bf-shell-header') === window.demoHeader`), true);
         await expectAppearance('dark', 'jade', 'ltr', 'system-ui, sans-serif');
-        const searchField = '.ref-docs-search input[name="docs-search"]';
+        const searchField = '.bf-shell-header input[name="docs-search"]';
         const searchResults = '.ref-docs-search-results';
         const searchStatus = `${searchResults} [role="status"]`;
-        const clearSearch = '.ref-docs-search button';
+        const clearSearch = '.ref-header-search button';
         async function typeDocsQuery(query: string) {
           await evaluate(`(() => {
             const input = document.querySelector('${searchField}');
@@ -684,36 +684,45 @@ test('reference app restores deep links and history and displays consistent demo
           assert.equal(await evaluate(`document.querySelector('${searchStatus}').textContent`), expected);
         }
         assert.deepEqual(await evaluate(`(() => {
-          const search = document.querySelector('[role="search"][aria-label="مستندات بافت"]');
-          return [search.querySelector('input').type, search.querySelector('input').labels[0].textContent];
-        })()`), ['search', 'جست‌وجوی کامپوننت‌ها']);
+          const field = document.querySelector('${searchField}');
+          const landmark = field.closest('[role="search"]');
+          return [document.querySelectorAll('input[name="docs-search"]').length, field.type,
+            field.getAttribute('aria-label'), landmark?.getAttribute('aria-label'),
+            document.getElementById(field.getAttribute('aria-controls')) === document.querySelector('main ${searchResults}')];
+        })()`), [1, 'search', 'جست‌وجوی کامپوننت‌ها', 'مستندات بافت', true]);
         for (const query of ['گرید داده', 'گريد داده', 'DATA GRID', 'rrg-ng-grid']) {
           await typeDocsQuery(query);
           await expectDocsResults([dataGridHref]);
         }
-        await press('Tab');
-        assert.equal(await evaluate(`document.activeElement.matches('${clearSearch}')`), true);
-        await press('Tab');
-        assert.equal(await evaluate(`document.activeElement.getAttribute('href')`), dataGridHref);
+        await press('Enter');
+        assert.equal(await evaluate(`document.activeElement.matches('main ${searchResults} a[href="${dataGridHref}"]')`), true);
         await press('Enter');
         await expectPage(dataGridHref, 'گرید داده', true);
         await expectSidebar('منوی مستندات', docsSidebarLinks('data'), [dataGridHref]);
         assert.equal(await evaluate(`document.querySelector('${searchField}').value`), '');
         await typeDocsQuery('rrg-ng-grid');
         await expectDocsResults([dataGridHref]);
-        await press('Tab');
-        await press('Tab');
+        await press('Enter');
         await press('Enter');
         assert.deepEqual(await evaluate(`[location.hash, document.activeElement.matches('${searchField}'),
           document.querySelector('${searchField}').value, !!document.querySelector('.ref-docs-component-name')]`),
           [dataGridHref, true, '', true]);
         await typeDocsQuery('دكمه');
         await expectDocsResults(['#/docs/components/button']);
+        await evaluate('history.back()');
+        await expectPage('#/docs', 'مستندات', true);
+        assert.equal(await evaluate(`document.querySelector('${searchField}').value`), '');
+        await evaluate('history.forward()');
+        await expectPage(dataGridHref, 'گرید داده', true);
+        assert.equal(await evaluate(`document.querySelector('${searchField}').value`), '');
         await clickHeader('#/docs');
         await expectPage('#/docs', 'مستندات', true);
         await evaluate(`document.querySelector('${directory}[href="${dataCategoryHref}"]').click()`);
         await expectPage(dataCategoryHref, 'داده و گردش‌کار', true);
         await expectSidebar('منوی مستندات', docsSidebarLinks('data'), [dataCategoryHref]);
+        await typeDocsQuery('دکمه');
+        await expectDocsResults(['#/docs/components/button']);
+        await evaluate(`document.querySelector('${clearSearch}').click()`);
         assert.equal(await evaluate(`document.querySelector('.ref-docs h2 + .ref-lead').textContent`), `${docsCount('data')} کامپوننت`);
         assert.deepEqual(await evaluate(`Array.from(document.querySelectorAll('${directory}'), a =>
           [a.getAttribute('href'), a.querySelector('strong').textContent, a.querySelector('bdi[lang="en"][dir="ltr"]').textContent])`),
@@ -741,8 +750,11 @@ test('reference app restores deep links and history and displays consistent demo
         await expectPage('#/docs', 'مستندات', true);
         await typeDocsQuery('نام ناشناخته');
         await expectDocsResults([]);
+        await press('Enter');
+        assert.equal(await evaluate(`document.activeElement.matches('${searchResults} h2')`), true);
         assert.equal(await evaluate(`document.querySelector('#docs-categories-title') === null`), true);
         assert.equal(await evaluate(`document.documentElement.scrollWidth === document.documentElement.clientWidth`), true);
+        await evaluate(`document.querySelector('${searchField}').focus()`);
         await press('Tab');
         assert.equal(await evaluate(`document.activeElement.matches('${clearSearch}')`), true);
         await press('Enter');
@@ -844,8 +856,7 @@ test('reference app restores deep links and history and displays consistent demo
         await press('Tab');
         assert.equal(await evaluate(`document.activeElement.matches('.bf-breadcrumb a[href="#/docs"]')`), true);
         await press('Tab');
-        await press('Tab');
-        assert.equal(await evaluate(`document.activeElement.matches('${searchField}')`), true);
+        assert.equal(await evaluate(`document.activeElement.matches('.bf-breadcrumb a[href="#/docs/categories/forms"]')`), true);
         const controls = `${example} .ref-docs-example-controls`;
         const control = (name: string) => `${controls} [name="${name}"]`;
         const previewButton = `${example} .ref-docs-button-example button`;

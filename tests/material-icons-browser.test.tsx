@@ -14,6 +14,8 @@ test('Material Icons is reachable from Docs, renders ligatures, and supports sea
     const names = () => evaluate(`[...document.querySelectorAll('${tile}')].map(button => button.dataset.iconName)`);
     await waitFor('the first icon page', async () => (await names())?.length === 24 || undefined);
     assert.equal(await evaluate('location.hash'), '#/docs/icons');
+    assert.equal(await evaluate(`document.querySelector('input[name="docs-search"]') === null &&
+      !!document.querySelector('main ${input}')`), true);
     assert.equal(await evaluate(`document.activeElement === document.querySelector('main h1')`), true);
     const first = await names();
     assert.equal(first[0], 'search');
