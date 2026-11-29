@@ -25,12 +25,13 @@ function example(Preview: ComponentType, react: string, angular: string): Compon
 
 const guides = {
   'date-picker': {
-    usage: <>تاریخ را در تقویم شمسی انتخاب کنید. نمونه، تاریخ میلادی متناظر را به شکل
+    usage: <>تاریخ را در تقویم شمسی یا تقویم نمایشی دلخواه انتخاب کنید. نمونه، تاریخ میلادی متناظر را به شکل
       {' '}<code dir="ltr">YYYY-MM-DD</code> نشان می‌دهد؛ این مقدار یک تاریخ است، نه یک زمان.</>,
     example: example(DatePicker, DatePickerReact, DatePickerAngular),
     api: [
       {name: 'value / onChange', values: 'string | null / callback', description: 'با کامل شدن انتخاب، تاریخ میلادی را دریافت می‌کنید. پاک کردن انتخاب مقدار null می‌دهد.'},
-      {name: 'min / max', values: 'YYYY-MM-DD', description: 'ابتدا و انتهای مجاز را با قالب میلادی مدل تعیین کنید، نه با رقمی که در فهرست شمسی نشان داده می‌شود.'},
+      {name: 'calendar', values: "'jalali' | 'gregorian' | 'islamic-civil'", description: 'تقویم نمایشی؛ پیش‌فرض شمسی است. قالب مقدار و مرزها همیشه میلادی می‌ماند.'},
+      {name: 'min / max', values: 'YYYY-MM-DD', description: 'ابتدا و انتهای مجاز را با قالب میلادی مدل تعیین کنید، نه با تاریخی که در تقویم نمایشی نشان داده می‌شود.'},
     ],
     accessibility: 'برای گروه سال، ماه و روز، برچسبی بنویسید که هدف انتخاب را مشخص کند. فهرست‌ها مستقل و با صفحه‌کلید قابل استفاده‌اند؛ گزینه‌های روز پس از انتخاب سال و ماه در دسترس قرار می‌گیرند.',
   },
@@ -45,10 +46,11 @@ const guides = {
     accessibility: 'در برچسب گروه بگویید این ساعت مربوط به چه کاری است. ساعت و دقیقه دو فهرست برچسب‌دار هستند و با Tab می‌توان بین آن‌ها حرکت کرد.',
   },
   'date-time-picker': {
-    usage: <>برای زمان‌بندی کاری مثل تحویل سفارش، تاریخ شمسی و ساعت را با هم انتخاب کنید. خروجی نمونه یک رشتهٔ محلی با قالب
-      {' '}<code dir="ltr">YYYY-MM-DDTHH:mm</code> است؛ ساعت به UTC تبدیل نمی‌شود و رشته منطقهٔ زمانی ندارد.</>,
+    usage: <>تاریخ و ساعت را با تقویم شمسی، میلادی یا قمری محاسباتی انتخاب کنید. با عوض کردن تقویم، تاریخِ انتخاب‌شده و ساعت ثابت می‌مانند؛ فقط نمایش عوض می‌شود.
+      مقدار مدل همیشه میلادی و در قالب <bdi dir="ltr"><code className="ref-docs-calendar-format">YYYY-MM-DDTHH:mm</code></bdi> است، بدون ثانیه یا منطقهٔ زمانی.</>,
     example: example(DateTimePicker, DateTimePickerReact, DateTimePickerAngular),
     api: [
+      {name: 'calendar', values: "'jalali' | 'gregorian' | 'islamic-civil'", description: 'تقویم نمایشی؛ پیش‌فرض شمسی است. تغییر تقویم رویداد تغییر مقدار نمی‌دهد و انتخاب ناقص را کنار می‌گذارد. هر سه حالت بازهٔ سال‌های ۱۲۰۰ تا ۱۵۹۹ شمسی را نمایش می‌دهند. حالت قمری محاسباتی است، نه ام‌القری یا رؤیت هلال.'},
       {name: 'value / onChange', values: 'string | null / callback', description: 'پس از انتخاب کامل، تاریخ میلادی و ساعت ۲۴ساعته را در یک رشته می‌دهد. انتخاب ناقص مقدار تازه‌ای منتشر نمی‌کند.'},
       {name: 'min / max', values: 'YYYY-MM-DD | YYYY-MM-DDTHH:mm', description: 'مرز را با تاریخ میلادی یا تاریخ و ساعت محلی مشخص کنید. مرزِ فقط تاریخ، کل آن روز را در بازه نگه می‌دارد.'},
     ],
@@ -60,6 +62,7 @@ const guides = {
     example: example(DateRangePicker, DateRangePickerReact, DateRangePickerAngular),
     api: [
       {name: 'value / onChange', values: 'BaftDateRange | null / callback', description: 'هر دو سر بازه رشتهٔ میلادی YYYY-MM-DD هستند. با انتخاب یک سر، هنوز بازه‌ای منتشر نمی‌شود؛ پاک کردن انتخاب مقدار null می‌دهد.'},
+      {name: 'calendar', values: "'jalali' | 'gregorian' | 'islamic-civil'", description: 'تقویم نمایشی هر دو سر بازه؛ پیش‌فرض شمسی است. قالب خروجی میلادی می‌ماند.'},
       {name: 'min / max', values: 'YYYY-MM-DD', description: 'حدود کل بازه را تعیین می‌کند. تاریخ پایان نمی‌تواند قبل از تاریخ آغاز باشد.'},
     ],
     accessibility: 'برچسب‌های فهرست‌ها مشخص می‌کنند هر گزینه مربوط به آغاز است یا پایان. کنار کنترل توضیح دهید که برای ساختن بازه، هر دو تاریخ لازم‌اند.',

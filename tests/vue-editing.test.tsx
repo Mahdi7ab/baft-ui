@@ -283,7 +283,16 @@ test('the five Vue editing demos expose SFC snippets and mount with live state',
         await nextTick();
         same(output.textContent, '<p>updated note</p>', id + ': live HTML');
       } else {
-        const select = host.querySelector('select'), output = host.querySelector('[role=status] bdi');
+        const select = host.querySelector('.bf-calendar select'), output = host.querySelector('[role=status] bdi');
+        if (id === 'date-time-picker') {
+          const display = host.querySelector('.ref-docs-calendar-setting select'), original = output.textContent;
+          same(select.value, '1404', 'Default demo uses Jalali');
+          display.value = 'gregorian';
+          display.dispatchEvent(new Event('change', {bubbles: true}));
+          await nextTick();
+          same(select.value, '2025', 'Demo can switch to Gregorian');
+          same(output.textContent, original, 'Demo switch preserves the model');
+        }
         check(output.textContent && output.textContent !== 'null', id + ': initial model');
         select.value = '';
         select.dispatchEvent(new Event('change', {bubbles: true}));

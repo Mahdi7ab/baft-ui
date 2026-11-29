@@ -1,16 +1,24 @@
-import {Component} from '@angular/core';
+import {Component, signal} from '@angular/core';
 import {FormControl, ReactiveFormsModule} from '@angular/forms';
-import {BaftDateTimePicker} from '../../angular';
+import {BaftDateTimePicker, UiSelectDirective, type BaftCalendar} from '../../angular';
 
-// Load styles/tokens.css and styles/calendar.css globally in the host application.
+// Load styles/tokens.css, styles/angular-controls.css and styles/calendar.css globally.
 @Component({
   selector: 'app-date-time-picker-example',
   standalone: true,
-  imports: [BaftDateTimePicker, ReactiveFormsModule],
+  imports: [BaftDateTimePicker, ReactiveFormsModule, UiSelectDirective],
   template: `
     <div lang="fa" dir="rtl">
-      <p>تاریخ شمسی و ساعت تحویل را انتخاب کنید. مدل، تاریخ میلادی و ساعت را بدون منطقهٔ زمانی نگه می‌دارد. برای پاک‌کردن، گزینهٔ خالی یکی از فهرست‌ها را انتخاب کنید.</p>
-      <baft-date-time-picker label="تاریخ و ساعت تحویل" [formControl]="dateTime" />
+      <div class="ref-docs-calendar-setting">
+        <label>تقویم نمایشی
+          <select app-select #display [value]="calendar()" (change)="setCalendar(display.value)">
+            <option value="jalali">هجری شمسی</option>
+            <option value="gregorian">میلادی</option>
+            <option value="islamic-civil">هجری قمری (محاسباتی)</option>
+          </select>
+        </label>
+      </div>
+      <baft-date-time-picker label="تاریخ و ساعت تحویل" [calendar]="calendar()" [formControl]="dateTime" />
       <p role="status">
         @if (dateTime.value; as value) {
           مقدار مدل: <bdi dir="ltr">{{ value }}</bdi>
@@ -22,5 +30,10 @@ import {BaftDateTimePicker} from '../../angular';
   `,
 })
 export class DateTimePickerExampleComponent {
+  readonly calendar = signal<BaftCalendar>('jalali');
   readonly dateTime = new FormControl<string | null>('2025-03-21T09:30');
+
+  setCalendar(value: string) {
+    if (value === 'jalali' || value === 'gregorian' || value === 'islamic-civil') this.calendar.set(value);
+  }
 }

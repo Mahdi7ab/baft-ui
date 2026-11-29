@@ -91,6 +91,23 @@ test('every public component has a browsable guide, a rendered preview and code 
               isVisible(frame) && hasSize(frame) && frame.contentDocument?.body && hasExample(frame.contentDocument.body));
           })()`) || undefined);
 
+          if (component.id === 'date-time-picker') {
+            const switcher = 'main .ref-docs-calendar-setting select';
+            const submittedModel = 'main .ref-docs-editing-example [role="status"] bdi';
+            const original = await evaluate(`document.querySelector(${JSON.stringify(submittedModel)}).textContent`);
+            for (const [calendar, year] of [['gregorian', '2025'], ['islamic-civil', '1446'], ['jalali', '1404']]) {
+              await evaluate(`(() => {
+                const select = document.querySelector(${JSON.stringify(switcher)});
+                select.value = ${JSON.stringify(calendar)};
+                select.dispatchEvent(new Event('change', {bubbles: true}));
+              })()`);
+              await waitFor(`calendar demo displays ${calendar}`, async () => await evaluate(`
+                document.querySelector('main .bf-calendar select').value === ${JSON.stringify(year)}
+              `) || undefined);
+              assert.equal(await evaluate(`document.querySelector(${JSON.stringify(submittedModel)}).textContent`), original);
+            }
+          }
+
           const codeOpened = await evaluate(`(() => {
             const list = document.querySelector('main .ref-docs-example > [role="tablist"]');
             const code = list && [...list.querySelectorAll('[role="tab"]')].find(tab => tab.textContent.trim() === 'کد');

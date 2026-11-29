@@ -1,8 +1,9 @@
 import {defineComponent, h, ref, shallowRef, type VNode} from 'vue';
 import {
   BaftDatePicker, BaftDateRangePicker, BaftDateTimePicker, BaftTextEditor, BaftTimePicker,
-  type BaftDateRange, type BaftTextEditorAction,
+  type BaftCalendar, type BaftDateRange, type BaftTextEditorAction,
 } from '../../vue/editing';
+import {FormField, Select} from '../../vue/forms';
 
 const date = '2025-03-21';
 const time = '09:30';
@@ -66,19 +67,46 @@ const time = ref<string | null>('${time}');
 </template>`,
   },
   'date-time-picker': {
-    component: pickerDemo<string>('DateTimePickerDemo', dateTime, (modelValue, update) =>
-      h(BaftDateTimePicker, {label: 'تاریخ و ساعت تحویل', min: date, modelValue, 'onUpdate:modelValue': update})),
+    component: defineComponent({
+      name: 'DateTimePickerDemo',
+      setup() {
+        const calendar = ref<BaftCalendar>('jalali');
+        const value = ref<string | null>(dateTime);
+        return () => h('div', {dir: 'rtl', lang: 'fa'}, [
+          h('div', {class: 'ref-docs-calendar-setting'}, h(FormField, {label: 'تقویم نمایشی'}, {
+            default: (attrs: {id: string}) => h(Select, {...attrs, modelValue: calendar.value,
+              'onUpdate:modelValue': next => { calendar.value = next as BaftCalendar; },
+            }, {default: () => [
+              h('option', {value: 'jalali'}, 'هجری شمسی'),
+              h('option', {value: 'gregorian'}, 'میلادی'),
+              h('option', {value: 'islamic-civil'}, 'هجری قمری (محاسباتی)'),
+            ]}),
+          })),
+          h(BaftDateTimePicker, {label: 'تاریخ و ساعت تحویل', calendar: calendar.value, modelValue: value.value,
+            'onUpdate:modelValue': next => { value.value = next; }}),
+          h('p', {role: 'status'}, ['مقدار مدل: ', h('bdi', {dir: 'ltr'}, value.value ?? 'null')]),
+        ]);
+      },
+    }),
     code: `<script setup lang="ts">
 import {ref} from 'vue';
-import {BaftDateTimePicker} from '../baft-ui/vue';
+import {BaftDateTimePicker, FormField, Select, type BaftCalendar} from '../baft-ui/vue';
 import '../baft-ui/styles/vue.css';
 
+const calendar = ref<BaftCalendar>('jalali');
 const dateTime = ref<string | null>('${dateTime}');
 </script>
 
 <template>
   <div dir="rtl" lang="fa">
-    <BaftDateTimePicker v-model="dateTime" label="تاریخ و ساعت تحویل" min="${date}" />
+    <FormField v-slot="field" label="تقویم نمایشی">
+      <Select v-bind="field" v-model="calendar">
+        <option value="jalali">هجری شمسی</option>
+        <option value="gregorian">میلادی</option>
+        <option value="islamic-civil">هجری قمری (محاسباتی)</option>
+      </Select>
+    </FormField>
+    <BaftDateTimePicker v-model="dateTime" :calendar="calendar" label="تاریخ و ساعت تحویل" />
     <p role="status">مقدار مدل: <bdi dir="ltr">{{ dateTime ?? 'null' }}</bdi></p>
   </div>
 </template>`,

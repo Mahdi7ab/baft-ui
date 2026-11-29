@@ -182,6 +182,10 @@ body { margin: 0; font-size: 1rem; line-height: 1.65; }
 .ref-docs-editing-example [role='status'] { color: var(--ui-text-muted); }
 .ref-docs-editing-example .bf-calendar legend { margin-block-end: var(--ui-space-1); }
 .ref-docs-editing-example .bf-calendar select { min-block-size: var(--ui-control-touch); }
+.ref-docs-calendar-setting { inline-size: min(100%, 16rem); margin-block-end: var(--ui-space-4); }
+.ref-docs-calendar-setting > label { display: grid; gap: var(--ui-space-1); }
+.ref-docs-calendar-setting select { min-block-size: var(--ui-control-touch); }
+.ref-docs-calendar-format { white-space: nowrap; }
 .ref-docs-data-example { padding: var(--ui-space-4); min-inline-size: 0; }
 .ref-docs-data-example .baft-pattern-tiers { margin-block-end: var(--ui-space-3); }
 .ref-docs-navigation-example { padding: var(--ui-space-4); min-inline-size: 0; overflow-wrap: anywhere; }
