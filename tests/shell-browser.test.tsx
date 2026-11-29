@@ -20,6 +20,14 @@ const click=el=>flushSync(()=>el.click()), key=el=>flushSync(()=>el.dispatchEven
 const angular = `
 import '@angular/compiler'; import {createApplication} from '@angular/platform-browser'; import {createComponent,reflectComponentType} from '@angular/core';
 import {BaftAppShell} from './angular/shell/index';
+const originalMatch = window.matchMedia.bind(window);
+let change, override, subscribed;
+window.matchMedia = query => {
+  const media = originalMatch(query);
+  return {get matches() {return override ?? media.matches},
+    addEventListener(type, listener) {if (type === 'change') {change = listener; subscribed = query;}},
+    removeEventListener(type, listener) {if (type === 'change' && listener===change) change = undefined;}};
+};
 const app=await createApplication(), slots={'*':'Body','[baftShellSplash]':'Starting','[baftShellToolbar]':'Tools','[baftShellNotifications]':'Inbox','[baftShellAccountActions]':'Account'};
 const ref=createComponent(BaftAppShell,{hostElement:q('#app'),environmentInjector:app.injector,projectableNodes:reflectComponentType(BaftAppShell).ngContentSelectors.map(s=>slots[s]?[document.createTextNode(slots[s])]:[])});
 app.attachView(ref.hostView);ref.instance.theme.subscribe(t=>changed=t);
@@ -43,7 +51,10 @@ for (const framework of ['angular','react']) test(`${framework} shell: slots, re
         {label:'More',defaultOpen:false,links:[{href:'#more',label:'Archive'}]},
       ],currentRoute:'#home',loading:true,collapsibleNavigation:true,navigationModeLabels:{open:'Open navigation',icons:'Show icons only',closed:'Close navigation'}};
       ${setup}
-      render();const trigger=q('.bf-shell-toggle'), nav=q('nav'), visible=el=>!!el.getClientRects().length;
+      render();
+      await new Promise(resolve=>requestAnimationFrame(resolve));
+      render();
+      const trigger=q('.bf-shell-toggle'), nav=q('nav'), visible=el=>!!el.getClientRects().length;
       if ('${framework}' === 'react') {
         const url = location.href;
         q('.bf-shell-skip').click();
@@ -58,6 +69,13 @@ for (const framework of ['angular','react']) test(`${framework} shell: slots, re
       click(theme);check(changed==='dark' && q('[data-theme]').dataset.theme==='dark','theme');
       check(theme.getAttribute('aria-pressed')==='true' && icon.firstElementChild.getAttribute('d')!==lightPath &&
         theme.textContent.trim()==='حالت تیره','dark icon and pressed state');
+      if ('${framework}' === 'angular') {
+        check(subscribed === '(max-width: 48rem)' && typeof change === 'function','uses the native viewport query');
+        override = innerWidth > 768; change(); render();
+        check(nav.dataset.mode === (override ? 'closed' : 'open'),'responds to media changes');
+        override = undefined; change(); render();
+        check(document.getElementById(trigger.getAttribute('aria-controls'))===nav,'viewport changes preserve ARIA target');
+      }
       if (innerWidth > 768) {
         const side=q('.bf-shell-side'), control=q('.bf-shell-mode-desktop'), home=nav.querySelector('a');
         const width=()=>q('main').getBoundingClientRect().width;
@@ -73,6 +91,7 @@ for (const framework of ['angular','react']) test(`${framework} shell: slots, re
           control.getAttribute('aria-expanded')==='false' && control.getAttribute('aria-label')==='Open navigation','closed removes navigation and offers a reopen action');
         click(control);
         check(visible(nav) && nav.dataset.mode==='open' && width()===openWidth,'desktop reopens to the original width');
+        if ('${framework}' === 'angular') { ref.destroy(); check(change === undefined,'removes the media listener on destruction'); }
         q('#result').textContent='passed'; return;
       }
       check(visible(trigger) && !visible(nav) && document.getElementById(trigger.getAttribute('aria-controls'))===nav,'initial disclosure');
@@ -101,6 +120,10 @@ for (const framework of ['angular','react']) test(`${framework} shell: slots, re
       props.showSplash=false;render();check(visible(q('main')) && !q('progress') && nav.querySelector('[aria-current]').textContent==='Next','ready');
       props.currentRoute='#more';render();
       click(trigger);check(more.open && nav.querySelector('[aria-current="page"]').hash==='#more','current route reveals its group');
+      if ('${framework}' === 'angular') {
+        ref.destroy();
+        check(change === undefined,'removes the media listener on destruction');
+      }
       q('#result').textContent='passed';})().catch(e=>q('#result').textContent=e.message);`},nodePaths:[resolve('node_modules')],bundle:true,outfile:join(dir,'test.js')});
     for (const css of ['shell.css','tokens.css','menu.css']) await copyFile(resolve('styles',css),join(dir,css));
     const html=join(dir,'test.html');await writeFile(html,'<!doctype html><meta charset=utf-8><link rel=stylesheet href=shell.css><div id=app dir=rtl></div><output id=result></output><script src=test.js></script>');

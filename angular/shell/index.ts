@@ -1,8 +1,6 @@
-import {ChangeDetectionStrategy, Component, computed, inject, input, linkedSignal, model, signal} from '@angular/core';
-import {_IdGenerator} from '@angular/cdk/a11y';
-import {BreakpointObserver} from '@angular/cdk/layout';
-import {toSignal} from '@angular/core/rxjs-interop';
-import {map} from 'rxjs';
+import {ChangeDetectionStrategy, Component, computed, input, linkedSignal, model, signal} from '@angular/core';
+import {injectBaftId} from '../utilities/id';
+import {injectMediaQuery} from '../utilities/media-query';
 import {defaultNavigationModeLabels, menuModeIcons, narrowShellQuery, nextMenuMode, themeIcons} from '../../shared/menu/shell';
 import {BaftMenuComponent, baftMenuIcons, type BaftMenuMode} from '../navigation/menu.component';
 import type {BaftShellGroup, BaftShellTheme} from './types';
@@ -66,14 +64,14 @@ export class BaftSplash {}
       </div>
     </div>`})
 export class BaftAppShell {
-  protected readonly id = inject(_IdGenerator).getId('bf-shell-');
+  protected readonly id = injectBaftId('bf-shell-');
   readonly groups = input<readonly BaftShellGroup[]>([]);
   /** The host route also changes for toolbar links and browser history. */
   readonly currentRoute = input<string>();
   protected readonly expanded = linkedSignal({source: this.currentRoute, computation: () => false});
   readonly collapsibleNavigation = input(false);
   readonly navigationModeLabels = input<Readonly<Record<BaftMenuMode, string>>>(defaultNavigationModeLabels);
-  protected readonly narrow = toSignal(inject(BreakpointObserver).observe(narrowShellQuery).pipe(map(state => state.matches)), {initialValue: false});
+  protected readonly narrow = injectMediaQuery(narrowShellQuery);
   protected readonly desktopMode = signal<BaftMenuMode>('open');
   protected readonly mobileIcons = signal(false);
   protected readonly themeIcons = themeIcons;

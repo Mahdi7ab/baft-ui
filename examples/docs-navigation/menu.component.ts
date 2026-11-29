@@ -1,6 +1,7 @@
-import {Component, inject, signal} from '@angular/core';
-import {_IdGenerator} from '@angular/cdk/a11y';
+import {Component, signal} from '@angular/core';
 import {BaftMenuComponent, UiSelectDirective, baftMenuIcons as icons, type BaftMenuGroup, type BaftMenuMode} from '../../angular';
+
+import {injectBaftId} from '../../angular/utilities/id';
 
 // Load styles/tokens.css, styles/angular-controls.css and styles/menu.css globally.
 @Component({
@@ -21,7 +22,7 @@ import {BaftMenuComponent, UiSelectDirective, baftMenuIcons as icons, type BaftM
   `,
 })
 export class MenuDemoComponent {
-  readonly id = inject(_IdGenerator).getId('bf-menu-demo-');
+  readonly id = injectBaftId('bf-menu-demo-');
   readonly mode = signal<BaftMenuMode>('open');
   readonly groups: readonly BaftMenuGroup[] = [
     {label: 'راهنماها', icon: icons.book, links: [
