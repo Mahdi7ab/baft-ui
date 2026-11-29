@@ -1061,6 +1061,128 @@ test('reference app restores deep links and history and displays consistent demo
             .every(rect => rect.left >= bounds.left && rect.right <= bounds.right);
           return [blocks, document.documentElement.scrollWidth === document.documentElement.clientWidth, controlsFit];
         })()`), [[['ltr', true], ['ltr', true]], true, true]);
+        // Exercise all form-guide permalinks in narrow RTL and compare the displayed code to its source.
+        const formPreview = `${example} .ref-docs-form-example`;
+        const formStatus = `${formPreview} [role="status"], ${formPreview} output`;
+        const formText = () => evaluate(`Array.from(document.querySelectorAll('${formStatus}'), item => item.textContent).join(' ')`);
+        const focusForm = (selector: string) => evaluate(`document.querySelector(${JSON.stringify(`${formPreview} ${selector}`)}).focus()`);
+        async function typeForm(selector: string, text: string) {
+          await evaluate(`(() => {
+            const field = document.querySelector(${JSON.stringify(`${formPreview} ${selector}`)});
+            field.focus(); field.select();
+          })()`);
+          await send('Input.insertText', {text});
+        }
+        for (const component of componentCatalog.filter(entry => entry.category === 'forms' && entry.id !== 'button')) {
+          await open(`?direct=forms-${component.id}#/docs/components/${component.id}`, component.nameFa);
+          await waitFor(`${component.id} live form`, async () => await evaluate(`Boolean(document.querySelector('${formPreview} :is(input,textarea,select)'))`) || undefined);
+          await expectExampleTab(0, false);
+          assert.deepEqual(await evaluate(`Array.from(document.querySelectorAll('.ref-docs section h2'), heading => heading.textContent)`),
+            ['نمونه و کد', 'ویژگی‌های اصلی React', 'دسترس‌پذیری'], component.id);
+          switch (component.id) {
+            case 'input':
+              await typeForm('input', 'آرزو رضایی');
+              assert.match(await formText(), /آرزو رضایی/);
+              break;
+            case 'textarea':
+              await typeForm('textarea', 'آزمایش');
+              assert.equal(await evaluate(`document.querySelector('${formPreview} textarea').maxLength`), 120);
+              assert.match(await formText(), /[۶6]/);
+              break;
+            case 'select': {
+              const initial = await formText();
+              await focusForm('select');
+              await press('End');
+              assert.notEqual(await formText(), initial);
+              break;
+            }
+            case 'choice': {
+              const initial = await formText();
+              await focusForm('input[type="checkbox"]');
+              await press(' ');
+              assert.equal(await evaluate(`document.querySelector('${formPreview} input').checked`), true);
+              assert.notEqual(await formText(), initial);
+              break;
+            }
+            case 'form-field':
+              await focusForm('button[type="submit"]');
+              await press('Enter');
+              assert.deepEqual(await evaluate(`(() => {
+                const input = document.querySelector('${formPreview} input');
+                const alert = document.querySelector('${formPreview} [role="alert"]');
+                return [input.getAttribute('aria-invalid'), !!alert && input.getAttribute('aria-describedby').split(' ').includes(alert.id)];
+              })()`), ['true', true]);
+              break;
+            case 'masked-input':
+              await typeForm('input', '۰۹۱۲۳۴۵۶۷۸۹');
+              assert.equal(await evaluate(`document.querySelector('${formPreview} input').value`), '09123456789');
+              assert.match(await formText(), /09123456789/);
+              break;
+            case 'price-input':
+              await typeForm('input', '۱۲۵۰۰۰');
+              assert.equal(await evaluate(`document.querySelector('${formPreview} input').value`), '125,000');
+              assert.match(await formText(), /125000/);
+              break;
+            case 'grouped-number-input':
+              await typeForm('input', '-۱۲۰۰');
+              assert.equal(await evaluate(`document.querySelector('${formPreview} input').value`), '-1,200');
+              assert.match(await formText(), /-1200/);
+              break;
+            case 'file-upload':
+              await evaluate(`(() => {
+                const input = document.querySelector('${formPreview} input[type=file]');
+                function selectFile(name, type) {
+                  const data = new DataTransfer();
+                  data.items.add(new File(['x'], name, {type}));
+                  input.files = data.files;
+                  input.dispatchEvent(new Event('change', {bubbles: true}));
+                }
+                selectFile('not-an-image.txt', 'text/plain');
+              })()`);
+              await waitFor('file rejection', async () => /نوع فایل مجاز نیست/.test(await formText()) || undefined);
+              await evaluate(`(() => {
+                const input = document.querySelector('${formPreview} input[type=file]');
+                const data = new DataTransfer();
+                const png = Uint8Array.from(atob('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jxWcAAAAASUVORK5CYII='), c => c.charCodeAt(0));
+                data.items.add(new File([png], 'sample.png', {type: 'image/png'}));
+                input.files = data.files;
+                input.dispatchEvent(new Event('change', {bubbles: true}));
+              })()`);
+              await waitFor('selected file', async () => await evaluate(`document.querySelector('${formPreview} .bf-file-list li')?.textContent.includes('sample.png')`) || undefined);
+              await focusForm('.bf-file-list button');
+              await press('Enter');
+              assert.equal(await evaluate(`document.querySelectorAll('${formPreview} .bf-file-list li').length`), 0);
+              break;
+            case 'multi-select': {
+              const before = await evaluate(`document.querySelectorAll('${formPreview} input[type=checkbox]:checked').length`);
+              await focusForm('input[type="checkbox"]:enabled:not(:checked)');
+              await press(' ');
+              assert.equal(await evaluate(`document.querySelectorAll('${formPreview} input[type=checkbox]:checked').length`), before + 1);
+              await typeForm('input[type="search"]', 'بدون‌نتیجه');
+              assert.match(await formText(), /نتیجه‌ای یافت نشد/);
+              break;
+            }
+            case 'lookup': {
+              const initial = await formText();
+              await focusForm('select');
+              await press('End');
+              const selection = await formText();
+              assert.notEqual(selection, initial);
+              await typeForm('input[type="search"]', 'بدون‌نتیجه');
+              assert.match(await formText(), /نتیجه‌ای یافت نشد/);
+              assert.ok((await formText()).includes(selection.trim()), 'Filtering preserves the selected entity');
+              break;
+            }
+          }
+          assert.equal(await evaluate('document.documentElement.scrollWidth === document.documentElement.clientWidth'), true, `${component.id} preview fits`);
+          await evaluate(`document.querySelector('${example} [aria-selected="true"]').focus()`);
+          await press('ArrowLeft');
+          await expectExampleTab(1);
+          const expected = await Promise.all(['tsx', 'component.ts'].map(extension =>
+            readFile(join('examples', 'docs-forms', `${component.id}.${extension}`), 'utf8')));
+          assert.deepEqual(await readSnippets(), expected, `${component.id} snippets match source`);
+          assert.equal(await evaluate('document.documentElement.scrollWidth === document.documentElement.clientWidth'), true, `${component.id} code fits`);
+        }
         await send('Emulation.clearDeviceMetricsOverride');
 
         await open(`?direct=action${filteredOrdersHref}`, 'پیگیری سفارش‌ها');

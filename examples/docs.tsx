@@ -15,6 +15,7 @@ const categoryCrumb = (category: ComponentCategory) => ({label: componentCategor
 const guides: Partial<Record<CatalogComponent['id'], ComponentType>> = {
   button: lazy(() => import('./docs-button').then(({ButtonGuide}) => ({default: ButtonGuide}))),
 };
+const FormGuide = lazy(() => import('./docs-forms'));
 
 function ComponentLinks({components, onLinkClick}: {
   components: readonly CatalogComponent[]; onLinkClick?: MouseEventHandler<HTMLAnchorElement>;
@@ -100,12 +101,14 @@ export function DocsCategory({category}: {category: ComponentCategory}) {
 
 export function DocsComponent({component}: {component: CatalogComponent}) {
   const Guide = guides[component.id];
+  const guide = Guide ? <Guide /> : component.category === 'forms' && component.id !== 'button' ?
+    <FormGuide id={component.id} /> : null;
   return <div className="ref-docs">
     <BaftBreadcrumb items={[docsCrumb, categoryCrumb(component.category), {label: component.nameFa}]} />
     <DocsSearch key={component.id}>
       <p className="ref-lead ref-docs-component-name"><bdi lang="en" dir="ltr">{component.nameEn}</bdi></p>
-      {Guide ? <Suspense fallback={<p role="status">در حال بارگیری راهنما…</p>}>
-        <Guide />
+      {guide ? <Suspense fallback={<p role="status">در حال بارگیری راهنما…</p>}>
+        {guide}
       </Suspense> :
         <p>راهنمای این کامپوننت در حال آماده‌سازی است. <a href={pageHref('gallery')}>نمونه‌ها را در گالری ببینید.</a></p>}
     </DocsSearch>

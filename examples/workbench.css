@@ -221,6 +221,13 @@ body { margin: 0; font-size: 1rem; line-height: 1.65; }
   padding: var(--ui-space-6);
 }
 .ref-docs-button-example [role='status'] { color: var(--ui-text-muted); font-variant-numeric: tabular-nums; }
+.ref-docs-form-example { padding: var(--ui-space-4); overflow-wrap: anywhere; }
+.ref-docs-form-example [role='status'] { color: var(--ui-text-muted); }
+.ref-docs-form-example > * { max-inline-size: 34rem; min-inline-size: 0; }
+.ref-docs-form-example .bf-option-field { grid-template-columns: minmax(0, 1fr); }
+.ref-docs-form-example input[type="file"] { inline-size: 100%; }
+.ref-docs-form-example .bf-file-list li > * { min-inline-size: 0; }
+.ref-docs-form-example .bf-file-list img { flex: none; }
 .ref-docs-api { margin: 0; border-block-start: 1px solid var(--ui-border); }
 .ref-docs-api > div {
   display: grid;

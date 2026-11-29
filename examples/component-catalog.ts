@@ -11,8 +11,8 @@ export const componentCategories = {
 
 export type ComponentCategory = keyof typeof componentCategories;
 
-function component<Id extends string, ReactExport extends keyof typeof ReactApi>(
-  id: Id, category: ComponentCategory, nameFa: string, nameEn: string,
+function component<Id extends string, Category extends ComponentCategory, ReactExport extends keyof typeof ReactApi>(
+  id: Id, category: Category, nameFa: string, nameEn: string,
   reactExport: ReactExport, angularExport: string | null, aliases: readonly string[] = [],
 ) {
   return {id, category, nameFa, nameEn, reactExport, angularExport, aliases} as const;
