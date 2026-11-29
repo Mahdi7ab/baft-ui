@@ -6,7 +6,6 @@ import {mkdtemp, readFile, rm} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {setTimeout as delay} from 'node:timers/promises';
-import {createServer} from 'vite';
 
 export const browser = [process.env.CHROME_BIN, 'C:/Program Files/Google/Chrome/Application/chrome.exe',
   '/usr/bin/chromium', '/usr/bin/google-chrome', '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome']
@@ -51,48 +50,56 @@ export async function pressReferenceKey(send: ReturnType<typeof cdp>, key: keyof
   await send('Input.dispatchKeyEvent', {type: 'keyUp', ...params});
 }
 
-export async function withReferenceBrowser<T>(run: (session: {
-  base: string;
+type BrowserSession = {
   send: ReturnType<typeof cdp>;
   evaluate: (expression: string) => Promise<any>;
-}) => Promise<T>): Promise<T> {
+};
+
+// The same headless browser can exercise either Vite's development server or the static build.
+export async function withChromiumBrowser<T>(run: (session: BrowserSession) => Promise<T>): Promise<T> {
   assert.ok(browser, 'Set CHROME_BIN to run the reference app browser tests');
-  const scratch = await mkdtemp(join(tmpdir(), 'baft-ref-browser-'));
-  const profile = join(scratch, 'profile');
+  const profile = await mkdtemp(join(tmpdir(), 'baft-chromium-'));
+  const chrome = spawn(browser, ['--headless', ...(process.getuid?.() === 0 ? ['--no-sandbox'] : []),
+    '--disable-gpu', '--disable-background-networking', '--no-first-run', `--user-data-dir=${profile}`,
+    '--remote-debugging-port=0', 'about:blank'], {stdio: 'ignore', windowsHide: true});
+  const exit = once(chrome, 'exit').catch(() => {});
+  let socket: WebSocket | undefined;
   try {
+    const port = await waitFor('Chrome port', async () => (await readFile(join(profile, 'DevToolsActivePort'), 'utf8')
+      .catch(() => undefined))?.split(/\r?\n/)[0] || undefined);
+    const url = await waitFor('Chrome page', async () => {
+      const tabs: {type: string; webSocketDebuggerUrl: string}[] = await (await fetch(`http://127.0.0.1:${port}/json/list`)).json();
+      return tabs.find(tab => tab.type === 'page')?.webSocketDebuggerUrl;
+    });
+    socket = new WebSocket(url);
+    await once(socket, 'open');
+    const send = cdp(socket);
+    async function evaluate(expression: string) {
+      const result = await send('Runtime.evaluate', {expression, returnByValue: true});
+      if (result.exceptionDetails?.text === 'Execution context was destroyed.') return undefined;
+      assert.ok(!result.exceptionDetails, result.exceptionDetails?.exception?.description ?? result.exceptionDetails?.text);
+      return result.result.value;
+    }
+    return await run({send, evaluate});
+  } finally {
+    socket?.close();
+    chrome.kill();
+    await exit;
+    await rm(profile, {recursive: true, force: true, maxRetries: 10, retryDelay: 100});
+  }
+}
+
+export async function withReferenceBrowser<T>(run: (session: BrowserSession & {base: string}) => Promise<T>): Promise<T> {
+  const scratch = await mkdtemp(join(tmpdir(), 'baft-ref-browser-'));
+  try {
+    const {createServer} = await import('vite');
     const server = await createServer({root: 'examples', base: '/baft-ui/', configFile: false, logLevel: 'silent',
       cacheDir: join(scratch, 'vite'), server: {host: '127.0.0.1', port: 0, watch: null, ws: false}});
     try {
       await server.listen();
       const base = server.resolvedUrls!.local[0];
       assert.equal(new URL(base).pathname, '/baft-ui/');
-      const chrome = spawn(browser, ['--headless', ...(process.getuid?.() === 0 ? ['--no-sandbox'] : []),
-        '--disable-gpu', '--disable-background-networking', '--no-first-run', `--user-data-dir=${profile}`,
-        '--remote-debugging-port=0', 'about:blank'], {stdio: 'ignore', windowsHide: true});
-      const exit = once(chrome, 'exit').catch(() => {});
-      let socket: WebSocket | undefined;
-      try {
-        const port = await waitFor('Chrome port', async () => (await readFile(join(profile, 'DevToolsActivePort'), 'utf8')
-          .catch(() => undefined))?.split(/\r?\n/)[0] || undefined);
-        const url = await waitFor('Chrome page', async () => {
-          const tabs: {type: string; webSocketDebuggerUrl: string}[] = await (await fetch(`http://127.0.0.1:${port}/json/list`)).json();
-          return tabs.find(tab => tab.type === 'page')?.webSocketDebuggerUrl;
-        });
-        socket = new WebSocket(url);
-        await once(socket, 'open');
-        const send = cdp(socket);
-        async function evaluate(expression: string) {
-          const result = await send('Runtime.evaluate', {expression, returnByValue: true});
-          if (result.exceptionDetails?.text === 'Execution context was destroyed.') return undefined;
-          assert.ok(!result.exceptionDetails, result.exceptionDetails?.exception?.description ?? result.exceptionDetails?.text);
-          return result.result.value;
-        }
-        return await run({base, send, evaluate});
-      } finally {
-        socket?.close();
-        chrome.kill();
-        await exit;
-      }
+      return await withChromiumBrowser(session => run({...session, base}));
     } finally {
       await server.close();
     }

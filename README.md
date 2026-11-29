@@ -40,6 +40,15 @@ Open the local URL printed by Vite. Switch between light/dark, change text direc
 
 در صفحهٔ «شروع کار با Angular» (`#/get-started/angular`)، روش وارد کردن سورس و استایل‌های سراسری را همراه با [نمونهٔ مستقل Angular](examples/angular-order-alerts.component.ts) ببینید. `npm run build` قالب همین کامپوننت را با `ngc` بررسی می‌کند.
 
+### Local GitHub Pages smoke test
+
+```sh
+npm run build
+npm run smoke:pages
+```
+
+Each build replaces the generated `dist/demo` output. The smoke test serves only `dist/demo` on loopback under `/baft-ui/`. It opens the landing page, `#/demo` and `#/docs/components/data-grid` as separate document loads, including the lazy Docs example. It requires Chrome or Chromium; set `CHROME_BIN` if it is not detected. The test is separate from `npm test`, which does not require a prior build. Nothing is pushed or published.
+
 ## Components
 
 | Pattern | Angular | React |

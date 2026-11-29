@@ -1,0 +1,110 @@
+import assert from 'node:assert/strict';
+import {once} from 'node:events';
+import {readFile, stat} from 'node:fs/promises';
+import {createServer} from 'node:http';
+import {extname} from 'node:path';
+import test from 'node:test';
+import {waitFor, withChromiumBrowser} from './helpers/reference-browser';
+
+const dist = new URL('../dist/demo/', import.meta.url);
+const mount = '/baft-ui/';
+const types = new Map([
+  ['.html', 'text/html; charset=utf-8'], ['.js', 'text/javascript; charset=utf-8'],
+  ['.css', 'text/css; charset=utf-8'], ['.woff2', 'font/woff2'],
+]);
+
+// Unlike the dev server, expose only files from dist/demo at the Pages project prefix.
+// Root-relative asset URLs and missing chunks must get a real 404, not the app's index.
+async function withPagesServer(run: (base: string) => Promise<void>) {
+  const index = await stat(new URL('index.html', dist)).catch(() => null);
+  assert.ok(index?.isFile(), 'Missing dist/demo/index.html; run npm run build first');
+  const server = createServer(async (request, response) => {
+    const path = new URL(request.url ?? '/', 'http://localhost').pathname;
+    const file = path === mount ? 'index.html' : path.slice(mount.length);
+    if (!path.startsWith(mount) || (file !== 'index.html' && !/^assets\/(?:[\w-]+\/)*[\w.-]+$/.test(file))) {
+      response.writeHead(404).end();
+      return;
+    }
+    const data = await readFile(new URL(file, dist)).catch(() => null);
+    if (data === null) {
+      response.writeHead(404).end();
+      return;
+    }
+    response.writeHead(200, {'Content-Type': types.get(extname(file)) ?? 'application/octet-stream'}).end(data);
+  });
+  server.listen(0, '127.0.0.1');
+  await once(server, 'listening');
+  try {
+    const address = server.address();
+    assert.ok(address && typeof address === 'object');
+    await run(`http://127.0.0.1:${address.port}${mount}`);
+  } finally {
+    await new Promise<void>((resolve, reject) => server.close(error => error ? reject(error) : resolve()));
+  }
+}
+
+const entries = [
+  {name: 'landing', suffix: '', heading: 'بافت UI', selector: '.ref-landing-preview', text: 'فروشگاه آبان'},
+  {name: 'demo', suffix: '#/demo', heading: 'میز عملیات سفارش',
+    selector: '.ref-order-dashboard table[aria-label="صف هماهنگی ارسال"] tbody tr', text: '۱۰۲۴'},
+  {name: 'Docs / Data Grid', suffix: '#/docs/components/data-grid', heading: 'گرید داده',
+    selector: '.ref-docs-data-example table[aria-label="مرسوله‌های نمونه"] tbody', text: 'تهران'},
+] as const;
+
+const readResources = `performance.getEntriesByType('resource').map(({name: url, responseStatus: status}) => ({url, status}))`;
+
+test('GitHub Pages build supports direct entry under /baft-ui/', {timeout: 60_000}, async t => {
+  await withPagesServer(async base => {
+    assert.equal((await fetch(`${base}assets/missing.js`)).status, 404, 'Missing chunks must not fall back to HTML');
+
+    await withChromiumBrowser(async ({send, evaluate}) => {
+      for (const {name, suffix, heading, selector, text} of entries) {
+        await t.test(name, async () => {
+          const url = base + suffix;
+          try {
+            // Leave the app between entries so even a fragment-only difference needs a new document.
+            await send('Page.navigate', {url: 'about:blank'});
+            const {loaderId, errorText} = await send('Page.navigate', {url});
+            assert.equal(errorText, undefined, `Could not open ${url}`);
+            assert.ok(loaderId, `Expected a full document load for ${url}`);
+
+            const state = await waitFor(`the visible ${name} content at ${url}`, () => evaluate(`(() => {
+              const h1 = document.querySelector('main h1');
+              const content = document.querySelector(${JSON.stringify(`main ${selector}`)});
+              if (location.href !== ${JSON.stringify(url)} || !h1?.checkVisibility() || !content?.checkVisibility()) return;
+              return {heading: h1.textContent, content: content.textContent};
+            })()`));
+            assert.equal(state.heading, heading);
+            assert.ok(state.content.includes(text), `${name} should render the sample text ${text}`);
+            assert.equal(await evaluate(`getComputedStyle(document.querySelector('.ref-site-nav')).display`), 'flex',
+              'The built stylesheet must be applied');
+            await waitFor(`the bundled Vazir font on ${name}`, async () => await evaluate(`
+              [...document.fonts].some(font => font.family === 'Baft Vazir' && font.status === 'loaded')`) || undefined);
+
+            const resources: {url: string; status: number}[] = await evaluate(readResources);
+            const assets = new Set<string>();
+            const assetBase = new URL('assets/', base);
+            for (const resource of resources) {
+              const asset = new URL(resource.url);
+              // Chromium probes the origin favicon even though the build does not declare one.
+              if (asset.href === new URL('/favicon.ico', base).href && resource.status === 404) continue;
+              assert.ok(asset.origin === assetBase.origin && asset.pathname.startsWith(assetBase.pathname),
+                `Expected all built resources under ${assetBase.href}, got ${resource.url}`);
+              assert.ok(resource.status >= 200 && resource.status < 400, `${resource.url} returned ${resource.status}`);
+              assets.add(extname(asset.pathname));
+            }
+            for (const extension of ['.js', '.css', '.woff2']) {
+              assert.ok(assets.has(extension), `${name} did not load a built ${extension} asset`);
+            }
+          } catch (cause) {
+            const observed = await evaluate(`({url: location.href, title: document.title,
+              heading: document.querySelector('main h1')?.textContent, resources: ${readResources}})`)
+              .catch(() => undefined);
+            throw Error(`${name} failed at ${url}: ${cause instanceof Error ? cause.message : cause}\n` +
+              `Browser state: ${JSON.stringify(observed)}`, {cause});
+          }
+        });
+      }
+    });
+  });
+});
