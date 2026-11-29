@@ -1,0 +1,99 @@
+import assert from 'node:assert/strict';
+import {mkdtemp, rm, writeFile} from 'node:fs/promises';
+import {tmpdir} from 'node:os';
+import {basename, join, resolve} from 'node:path';
+import {pathToFileURL} from 'node:url';
+import test from 'node:test';
+import {build} from 'esbuild';
+import {formatDiagnostics, performCompilation, readConfiguration} from '@angular/compiler-cli';
+import {browser, waitFor, withChromiumBrowser} from './helpers/reference-browser';
+
+const fixture = `
+import {Component, Directive, signal} from '@angular/core';
+import {createApplication} from '@angular/platform-browser';
+import {FormControl, ReactiveFormsModule} from '@angular/forms';
+import {UiInputComponent, UiSelectDirective} from '../../../angular';
+import {DateTimePickerExampleComponent} from '../../../examples/docs-editing/date-time-picker.component';
+
+// Stand-in for a host field library that also binds aria-invalid; no third-party library in the fixture.
+@Directive({selector: '[matInput], [matNativeControl]', host: {'[attr.aria-invalid]': '"false"'}})
+class HostField {}
+
+@Component({
+  selector: 'app-test', imports: [UiInputComponent, UiSelectDirective, DateTimePickerExampleComponent, ReactiveFormsModule, HostField],
+  template: \`
+    <input id="quantity" type="number" app-input controlSize="sm" [invalid]="invalid()" [formControl]="quantity" />
+    <textarea id="notes" app-input aria-invalid="true"></textarea>
+    <select id="choice" app-select controlSize="lg" [invalid]="invalid()" [formControl]="choice">
+      <option [ngValue]="option">One</option>
+    </select>
+    <input id="projected-input" app-input matInput [invalid]="invalid()" />
+    <select id="projected-select" app-select matNativeControl [invalid]="invalid()"></select>
+    <app-date-time-picker-example />
+  \`,
+})
+class Fixture {
+  readonly invalid = signal(true);
+  quantity = new FormControl<number | null>(3);
+  option = {id: 1};
+  choice = new FormControl<{id: number} | null>(null);
+}
+
+(async () => {
+  const app = await createApplication();
+  const {instance} = app.bootstrap(Fixture);
+  const q = <T extends HTMLElement = HTMLElement>(id: string) => document.querySelector<T>(id)!;
+  const expect = (actual: unknown, expected: unknown, label: string) => {
+    if (actual !== expected) throw new Error(label + ': ' + actual + ' !== ' + expected);
+  };
+  const checkInvalid = (expected: string | null) => {
+    for (const id of ['#quantity', '#choice']) expect(q(id).getAttribute('aria-invalid'), expected, id);
+    for (const id of ['#projected-input', '#projected-select']) expect(q(id).getAttribute('aria-invalid'), 'false', id);
+    expect(q('#notes').getAttribute('aria-invalid'), 'true', 'consumer attribute stays intact');
+  };
+  checkInvalid('true');
+  expect(q('#quantity').dataset['size'], 'sm', 'input size');
+  expect(q('#choice').dataset['size'], 'lg', 'select size');
+  instance.invalid.set(false); app.tick(); checkInvalid(null);
+  instance.invalid.set(true); app.tick(); checkInvalid('true');
+  const input = q<HTMLInputElement>('#quantity');
+  input.value = '24'; input.dispatchEvent(new Event('input'));
+  expect(instance.quantity.value, 24, 'number value accessor');
+  instance.quantity.reset(); expect(input.value, '', 'reset');
+  const select = q<HTMLSelectElement>('#choice');
+  select.selectedIndex = 0; select.dispatchEvent(new Event('change'));
+  expect(instance.choice.value, instance.option, 'object select accessor');
+  const switcher = q<HTMLSelectElement>('app-date-time-picker-example select[app-select]');
+  const model = () => q('app-date-time-picker-example p[role="status"] bdi').textContent;
+  const year = () => q<HTMLSelectElement>('baft-date-time-picker select').value;
+  expect(year(), '1404', 'default Jalali');
+  for (const [calendar, expected] of [['gregorian', '2025'], ['islamic-civil', '1446'], ['jalali', '1404']]) {
+    switcher.value = calendar; switcher.dispatchEvent(new Event('change')); app.tick();
+    expect(year(), expected, calendar); expect(model(), '2025-03-21T09:30', 'same Gregorian model');
+  }
+  q('output').textContent = 'passed';
+})().catch(e => { document.querySelector('output')!.textContent = e.stack; });`;
+
+test('Angular native controls preserve forms, validation ownership and the date-time demo',
+  {skip: !browser && 'Set CHROME_BIN to run', timeout: 60_000}, async () => {
+    const dir = await mkdtemp(join(tmpdir(), 'baft-native-controls-'));
+    const scratch = await mkdtemp(resolve('tests/fixtures/native-controls-'));
+    try {
+      const path = join(scratch, 'fixture.ts');
+      await writeFile(path, "import '@angular/compiler';\n" + fixture);
+      const {options} = readConfiguration(resolve('angular/tsconfig.json'));
+      const {diagnostics} = performCompilation({rootNames: [path], options: {...options, compilationMode: 'full', rootDir: resolve('.'), outDir: dir}});
+      assert.equal(formatDiagnostics(diagnostics), '');
+      await build({entryPoints: [join(dir, 'tests', 'fixtures', basename(scratch), 'fixture.js')],
+        bundle: true, nodePaths: [resolve('node_modules')], outfile: join(dir, 'test.js')});
+      const html = join(dir, 'test.html');
+      await writeFile(html, '<!doctype html><meta charset=utf-8><app-test></app-test><output></output><script src=test.js></script>');
+      await withChromiumBrowser(async ({send, evaluate}) => {
+        await send('Page.navigate', {url: pathToFileURL(html).href});
+        const result = await waitFor('native controls test result', async () => await evaluate("document.querySelector('output')?.textContent") || undefined);
+        assert.equal(result, 'passed');
+      });
+    } finally {
+      for (const path of [scratch, dir]) await rm(path, {recursive: true, force: true, maxRetries: 5, retryDelay: 100});
+    }
+  });
