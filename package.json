@@ -6,6 +6,7 @@
     "build": "ngc -p angular/tsconfig.json && ngc -p examples/tsconfig.angular.json && tsc -p react/tsconfig.json && tsc -p vue/tsconfig.json && tsc -p examples/tsconfig.json && vite build examples --base=./ --outDir ../dist/demo --emptyOutDir",
     "dev": "vite examples",
     "test": "tsx --test tests/*.test.tsx",
+    "test:vue-compat": "node scripts/test-vue-compat.mjs",
     "smoke:pages": "tsx --test tests/pages-smoke.test.ts"
   },
   "dependencies": {

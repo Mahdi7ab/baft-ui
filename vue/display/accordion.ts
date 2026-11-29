@@ -1,4 +1,6 @@
-import {defineComponent, h, useId, type PropType, type SlotsType, type VNodeChild} from 'vue';
+import {defineComponent, h, type PropType, type VNodeChild} from 'vue';
+import {withBaftSlots} from '../typed-slots';
+import {useBaftId} from '../ids';
 import {createAccordionDisclosure} from '../../shared/accordion';
 
 export interface BaftAccordionItem {
@@ -8,7 +10,7 @@ export interface BaftAccordionItem {
   content?: VNodeChild;
 }
 
-export const BaftAccordion = defineComponent({
+export const BaftAccordion = withBaftSlots<{panel?: (scope: {item: BaftAccordionItem}) => VNodeChild}>()(defineComponent({
   name: 'BaftAccordion',
   props: {
     items: {type: Array as PropType<readonly BaftAccordionItem[]>, required: true},
@@ -18,10 +20,10 @@ export const BaftAccordion = defineComponent({
     defaultOpenIds: {type: Array as PropType<readonly string[]>, default: () => []},
   },
   emits: {openChange: (_openIds: string[]) => true},
-  slots: Object as SlotsType<{panel?: (scope: {item: BaftAccordionItem}) => VNodeChild}>,
   setup(props, {emit, slots}) {
-    const name = `bf-accordion-${useId()}`;
-    const disclosure = createAccordionDisclosure(props.items, props.defaultOpenIds, props.multiple);
+    const {id, anchor} = useBaftId();
+    const name = `bf-accordion-${id}`;
+    const disclosure = createAccordionDisclosure(props.items, props.defaultOpenIds, props.multiple ?? false);
 
     function handleToggle(event: Event) {
       const group = (event.currentTarget as HTMLDetailsElement).parentElement;
@@ -32,7 +34,7 @@ export const BaftAccordion = defineComponent({
 
     return () => {
       const label = props.label?.trim() || undefined;
-      return h('div', {class: 'bf-accordion', role: label ? 'group' : undefined, 'aria-label': label},
+      return h('div', {...anchor, class: 'bf-accordion', role: label ? 'group' : undefined, 'aria-label': label},
         props.items.map(item => h('details', {
           class: 'bf-accordion-item', key: item.id, 'data-baft-accordion-id': item.id,
           name: props.multiple ? undefined : name, open: disclosure.isInitiallyOpen(item.id), onToggle: handleToggle,
@@ -48,4 +50,4 @@ export const BaftAccordion = defineComponent({
       );
     };
   },
-});
+}));

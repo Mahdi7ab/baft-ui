@@ -1,0 +1,77 @@
+import {createApp, createSSRApp, createVNode, defineComponent, h, nextTick, ref} from 'vue';
+import {BaftAccordion, BaftDataGrid, BaftTabs, Button, FormField, Input, baftIdPrefix} from '../../vue';
+
+const tabs = [{label: 'First', content: 'First panel'}, {label: 'Second', content: 'Second panel'}];
+const rows = [{id: 2}, {id: 1}];
+const View = defineComponent({
+  setup() {
+    const value = ref(''), append = ref(false);
+    const field = (label: string) => h(FormField, {label, hint: 'Help'}, {
+      default: (fieldAttrs: object) => createVNode(Input, {...fieldAttrs, modelValue: value.value,
+        'onUpdate:modelValue': (text: string | number) => {value.value = String(text);}}),
+    });
+    return () => h('main', [
+      field('First input'), field('Second input'), append.value ? field('Extra input') : null,
+      h('output', value.value), h(Button, {onClick: () => {append.value = true;}}, () => 'Add'),
+      h(BaftTabs, {tabs}), h(BaftAccordion, {items: [{id: 'one', label: 'Details'}]}),
+      h(BaftDataGrid<{id: number}>, {rows, columns: [{field: 'id', header: 'ID'}], rowKey: (row: {id: number}) => row.id,
+        sortable: true, renderDetail: () => 'Record details'}),
+    ]);
+  },
+});
+
+export function ssrApp(prefix: string) {
+  return createSSRApp(View).provide(baftIdPrefix, prefix);
+}
+
+export async function verifyBrowser() {
+  const assert = (ok: unknown, message: string) => {if (!ok) throw Error(message);};
+  const left = document.querySelector<HTMLElement>('#left')!, right = document.querySelector<HTMLElement>('#right')!;
+  const read = (host: HTMLElement) => [...host.querySelectorAll<HTMLElement>('[data-baft-id]')]
+    .map(node => node.dataset.baftId);
+  const original = [...read(left), ...read(right)];
+  const rightInput = right.querySelector('input');
+  const warnings: string[] = [];
+  for (const [host, name] of [[right, 'right'], [left, 'left']] as const) {
+    const app = ssrApp(name);
+    app.config.warnHandler = message => warnings.push(message);
+    app.mount(host);
+  }
+  assert(right.querySelector('input') === rightInput, 'hydrate the original DOM');
+  assert(JSON.stringify([...read(left), ...read(right)]) === JSON.stringify(original), 'preserve each SSR id');
+  assert(warnings.length === 0, warnings.join('\n'));
+
+  const tab = right.querySelectorAll<HTMLButtonElement>('[role=tab]')[1];
+  tab.click();
+  const input = right.querySelector('input')!;
+  input.value = 'شماره';
+  input.dispatchEvent(new Event('input', {bubbles: true}));
+  right.querySelector<HTMLButtonElement>('.bf-button')!.click();
+  right.querySelector<HTMLButtonElement>('.bf-grid-sort')!.click();
+  await nextTick();
+  right.querySelector<HTMLButtonElement>('.ui-grid-toggle-cell button')!.click();
+  await nextTick();
+  assert(right.querySelector('output')?.textContent === 'شماره', 'update v-model after hydration');
+  assert(tab.getAttribute('aria-selected') === 'true', 'select tab after hydration');
+  assert(right.querySelector('tbody td:last-child')?.textContent === '1', 'sort grid after hydration');
+  const details = right.querySelector('.ui-grid-detail');
+  assert(details?.textContent === 'Record details', 'expand grid row after hydration');
+  assert(details?.id === right.querySelector('.ui-data-grid')?.parentElement?.dataset.baftId,
+    'newly expanded grid details use their original server ID');
+
+  for (const selector of ['#client-a', '#client-b']) createApp(View).mount(selector);
+  const ids = [...document.querySelectorAll<HTMLElement>('[id]')].map(node => node.id);
+  assert(ids.length === new Set(ids).size, 'keep IDs unique across SSR and client-only roots');
+  const names = [...document.querySelectorAll('details[name]')].map(node => node.getAttribute('name'));
+  assert(names.length === 4 && new Set(names).size === names.length, 'keep accordion groups separate');
+  for (const host of document.querySelectorAll<HTMLElement>('.fixture')) {
+    for (const [selector, attribute] of [['label[for]', 'for'], ['[aria-controls]', 'aria-controls'],
+      ['[aria-describedby]', 'aria-describedby'], ['[aria-labelledby]', 'aria-labelledby']]) {
+      for (const node of host.querySelectorAll(selector)) {
+        for (const id of (node.getAttribute(attribute) ?? '').split(' ')) {
+          assert(host.contains(document.getElementById(id)), `${attribute} ${id} points outside its app`);
+        }
+      }
+    }
+  }
+}

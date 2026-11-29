@@ -1,4 +1,5 @@
-import {computed, defineComponent, h, mergeProps, ref, useId, type PropType, type VNodeChild} from 'vue';
+import {computed, defineComponent, h, mergeProps, ref, type PropType, type VNodeChild} from 'vue';
+import {useBaftId} from '../ids';
 
 export interface BaftTabItem { label: string; disabled?: boolean; content?: VNodeChild }
 
@@ -16,7 +17,7 @@ export const BaftTabs = defineComponent({
   },
   emits: {'update:selectedIndex': (_index: number) => true},
   setup(props, {attrs, emit}) {
-    const id = useId();
+    const {id, anchor} = useBaftId();
     const tablist = ref<HTMLElement>();
     const local = ref(props.defaultSelectedIndex);
     const enabled = computed(() => props.tabs.flatMap((tab, i) => tab.disabled ? [] : [i]));
@@ -52,7 +53,7 @@ export const BaftTabs = defineComponent({
     return () => {
       const prefix = props.idPrefix ?? id;
       return [
-        h('div', mergeProps(attrs, {ref: tablist, class: 'bf-tabs', role: 'tablist', 'aria-label': props.label}),
+        h('div', mergeProps(attrs, {...anchor, ref: tablist, class: 'bf-tabs', role: 'tablist', 'aria-label': props.label}),
           props.tabs.map((tab, i) => h('button', {
             key: i, type: 'button', role: 'tab', id: `${prefix}-tab-${i}`, 'aria-controls': `${prefix}-panel-${i}`,
             'aria-selected': active.value === i, tabindex: !props.disabled && active.value === i ? 0 : -1,

@@ -1,4 +1,5 @@
-import {defineComponent, h, type PropType, type SlotsType, type VNodeChild} from 'vue';
+import {defineComponent, h, type PropType, type VNodeChild} from 'vue';
+import {withBaftSlots} from '../typed-slots';
 import {DataState, type DataStateValue} from '../feedback/status';
 
 export const ActionCard = defineComponent({
@@ -37,16 +38,15 @@ const shellProps = {
   footer: {type: null as unknown as PropType<VNodeChild>},
 } as const;
 
-const shellSlots = Object as SlotsType<{
+type WidgetSlots = {
   default?: () => VNodeChild;
   actions?: () => VNodeChild;
   footer?: () => VNodeChild;
-}>;
+};
 
-export const WidgetShell = defineComponent({
+export const WidgetShell = withBaftSlots<WidgetSlots>()(defineComponent({
   name: 'WidgetShell',
   props: shellProps,
-  slots: shellSlots,
   setup(props, {slots}) {
     return () => {
       const ready = props.state === 'ready';
@@ -64,16 +64,15 @@ export const WidgetShell = defineComponent({
       ]);
     };
   },
-});
+}));
 
-export const StatCard = defineComponent({
+export const StatCard = withBaftSlots<WidgetSlots>()(defineComponent({
   name: 'StatCard',
   props: {
     ...shellProps,
     value: {type: [String, Number, null] as PropType<string | number | null>, required: true},
     unit: String,
   },
-  slots: shellSlots,
   setup(props, {slots}) {
     return () => {
       const {value, unit, ...shell} = props;
@@ -86,4 +85,4 @@ export const StatCard = defineComponent({
       });
     };
   },
-});
+}));

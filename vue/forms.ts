@@ -1,4 +1,5 @@
-import {cloneVNode, defineComponent, h, isVNode, mergeProps, ref, useId, watchEffect, vModelText, vModelSelect, vModelCheckbox, vModelRadio, withDirectives, type PropType, type VNode} from 'vue';
+import {cloneVNode, defineComponent, h, isVNode, mergeProps, ref, watchEffect, vModelText, vModelSelect, vModelCheckbox, vModelRadio, withDirectives, type PropType, type VNode} from 'vue';
+import {useBaftId} from './ids';
 import {formatGroupedNumber, normalizeNumericInput, restoreNumericCaret} from '../angular/crud/numeric-format';
 import {addFiles} from '../shared/fields/files';
 import {lookupChoices, optionId} from '../shared/fields/lookup';
@@ -84,10 +85,10 @@ export const FormField = defineComponent({
   name: 'BaftFormField',
   props: {label: {type: String, required: true}, id: String, hint: String, error: String, required: Boolean},
   setup(p, {slots}) {
-    const generated = useId();
+    const {id: generated, anchor} = useBaftId();
     return () => {
       const id = p.id ?? generated, hint = `${id}-hint`, error = `${id}-error`;
-      return h('div', {class: 'bf-field'}, [
+      return h('div', {class: 'bf-field', ...anchor}, [
         h('div', {class: 'bf-field-heading'}, [h('label', {for: id}, [p.label,
           p.required ? h('span', {'aria-hidden': 'true'}, ' *') : null]), slots.labelAction?.()]),
         slots.default?.({id, required: p.required, 'aria-describedby': [p.hint && hint, p.error && error].filter(Boolean).join(' ') || undefined,

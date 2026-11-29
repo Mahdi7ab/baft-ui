@@ -1,7 +1,8 @@
 import {
-  computed, defineComponent, h, nextTick, ref, shallowRef, useId, vModelText, withDirectives,
-  type ComponentObjectPropsOptions, type PropType, type Slots,
+  computed, defineComponent, h, nextTick, ref, shallowRef, vModelText, withDirectives,
+  type AllowedComponentProps, type PropType, type Slots, type VNodeProps,
 } from 'vue';
+import {useBaftId} from '../ids';
 import {advanceForm, fieldIssue, formPages, formValues, type CrudField, type CrudValue, type CrudValues} from '../../angular/crud/form-model';
 import {cellText, cycleSort, tableRows, type CrudAction, type CrudColumn, type CrudSort} from '../../angular/crud/table-model';
 import {formatGroupedNumber, normalizeNumericInput, restoreNumericCaret} from '../../angular/crud/numeric-format';
@@ -47,13 +48,13 @@ function formComponent(name: string, wizard: boolean) {
     props: {
       fields: {type: Array as PropType<readonly CrudField[]>, required: true},
       values: Object as PropType<CrudValues>, busy: Boolean,
-      onValuesChange: Function as PropType<CrudFormProps['onValuesChange']>,
-      onCancel: Function as PropType<CrudFormProps['onCancel']>,
+      onValuesChange: Function as PropType<NonNullable<CrudFormProps['onValuesChange']>>,
+      onCancel: Function as PropType<NonNullable<CrudFormProps['onCancel']>>,
     },
     emits: {'update:values': (_values: CrudValues) => true, save: (_values: CrudValues) => true},
     setup(props, {emit}) {
       const local = shallowRef<CrudValues>({}), step = ref(0), errors = ref(false);
-      const id = useId();
+      const {id, anchor} = useBaftId();
       const draft = computed(() => formValues(props.fields, props.values ?? local.value));
       const pages = computed(() => formPages(props.fields, draft.value, wizard));
       const index = computed(() => Math.min(step.value, pages.value.length - 1));
@@ -104,7 +105,7 @@ function formComponent(name: string, wizard: boolean) {
       return () => {
         const page = pages.value[index.value];
         const title = page.find(f => f.stepTitle)?.stepTitle;
-        return h('form', {class: 'baft-crud', novalidate: true, onSubmit: (e: SubmitEvent) => {
+        return h('form', {...anchor, class: 'baft-crud', novalidate: true, onSubmit: (e: SubmitEvent) => {
           e.preventDefault();
           if (props.busy) return;
           const next = advanceForm(pages.value, index.value, draft.value);
@@ -181,15 +182,22 @@ function setupCrudTable<T extends object>(props: GenericCrudTableProps<T>, {slot
   };
 }
 
-function makeCrudTable<T extends object>() {
-  return defineComponent(setupCrudTable<T>, {
-    name: 'GenericCrudTable',
-    props: {
-      rows: {type: Array, required: true}, columns: {type: Array, required: true}, rowKey: {type: Function, required: true},
-      title: String, description: String, loading: Boolean, error: String, actions: Array, onAction: Function, onAdd: Function,
-    } as unknown as ComponentObjectPropsOptions<GenericCrudTableProps<T>>,
-  });
-}
-export const GenericCrudTable = makeCrudTable<object>() as unknown as {
-  new<T extends object>(props: InstanceType<ReturnType<typeof makeCrudTable<T>>>['$props']): InstanceType<ReturnType<typeof makeCrudTable<T>>>;
+const CrudTable = defineComponent({
+  setup: setupCrudTable<object>,
+  name: 'GenericCrudTable',
+  props: {
+    rows: {type: Array as PropType<readonly object[]>, required: true},
+    columns: {type: Array as PropType<readonly CrudColumn<object>[]>, required: true},
+    rowKey: {type: Function as PropType<GenericCrudTableProps<object>['rowKey']>, required: true},
+    title: String, description: String, loading: Boolean, error: String,
+    actions: Array as PropType<readonly CrudAction<object>[]>,
+    onAction: Function as PropType<NonNullable<GenericCrudTableProps<object>['onAction']>>,
+    onAdd: Function as PropType<() => void>,
+  },
+});
+export const GenericCrudTable = CrudTable as unknown as {
+  new<T extends object>(props: GenericCrudTableProps<T> & VNodeProps & AllowedComponentProps):
+    Omit<InstanceType<typeof CrudTable>, '$props'> & {
+      $props: GenericCrudTableProps<T> & VNodeProps & AllowedComponentProps;
+    };
 };

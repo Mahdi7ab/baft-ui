@@ -1,4 +1,4 @@
-import { defineComponent, h, type PropType, type VNodeChild } from 'vue';
+import { createVNode, defineComponent, h, type PropType, type VNodeChild } from 'vue';
 import { ModalFrame } from './dialog';
 
 export interface PriceWarning {
@@ -46,7 +46,7 @@ export const ConfirmDialog = defineComponent({
     const cancel = () => emit('result', false);
     return () => {
       const data = props.data;
-      return h(ModalFrame, { title: data.title, onDismiss: cancel }, {
+      return createVNode(ModalFrame, { title: data.title, onDismiss: cancel }, {
         default: () => [
           h('p', data.message),
           data.thresholdPercent == null ? null : h('p', `آستانهٔ هشدار افزایش قیمت: ${data.thresholdPercent}٪`),
@@ -87,7 +87,7 @@ export const NotificationDetailsDialog = defineComponent({
   setup(props, { emit }) {
     return () => {
       const item = props.item;
-      return h(ModalFrame, {
+      return createVNode(ModalFrame, {
         title: item.title, nativeDismiss: true, frameClass: 'ui-nav ui-nav-panel ui-nav-dialog', onDismiss: () => emit('dismiss'),
       }, {
         default: () => [
@@ -115,7 +115,7 @@ export const SetupPrerequisiteDialog = defineComponent({
   emits: { dismiss: () => true, setup: (_step: string) => true },
   setup(props, { emit }) {
     const dismiss = () => emit('dismiss');
-    return () => h(ModalFrame, { title: props.title || 'مرحله راه‌اندازی تکمیل نشده است', onDismiss: dismiss }, {
+    return () => createVNode(ModalFrame, { title: props.title || 'مرحله راه‌اندازی تکمیل نشده است', onDismiss: dismiss }, {
       default: () => [h('p', props.detail), h('footer', [
         h('button', { type: 'button', onClick: dismiss }, 'بعداً'),
         h('button', { type: 'button', onClick: () => emit('setup', props.requiredStep) }, 'تکمیل راه‌اندازی'),

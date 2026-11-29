@@ -1,4 +1,5 @@
-import {computed, defineComponent, h, nextTick, ref, useId, vModelText, withDirectives, type PropType} from 'vue';
+import {computed, defineComponent, h, nextTick, ref, vModelText, withDirectives, type PropType} from 'vue';
+import {useBaftId} from '../ids';
 
 export interface GuideAction { id: string; label: string; description?: string }
 /** The host owns the one-based tour position and handles advancing or ending it. */
@@ -33,7 +34,8 @@ export const SmartGuideAssistant = defineComponent({
   },
   emits: {'update:open': (_open: boolean) => true, 'update:command': (_value: string) => true},
   setup(props, {emit}) {
-    const panelId = `${useId()}-guide`;
+    const {id, anchor} = useBaftId();
+    const panelId = `${id}-guide`;
     const localOpen = ref(false);
     const localCommand = ref('');
     const dismissed = ref(false);
@@ -74,7 +76,7 @@ export const SmartGuideAssistant = defineComponent({
     }
 
     return () => h('div', {
-      class: 'ui-nav ui-nav-guide', onKeydown: (event: KeyboardEvent) => {
+      ...anchor, class: 'ui-nav ui-nav-guide', onKeydown: (event: KeyboardEvent) => {
         if (event.key !== 'Escape' || event.defaultPrevented || event.isComposing || !open.value) return;
         event.preventDefault();
         setOpen(false);

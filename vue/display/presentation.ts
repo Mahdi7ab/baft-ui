@@ -1,4 +1,5 @@
-import {defineComponent, h, ref, type PropType, type SlotsType, type VNodeChild} from 'vue';
+import {defineComponent, h, ref, type PropType, type VNodeChild} from 'vue';
+import {withBaftSlots} from '../typed-slots';
 import type {BaftChipAppearance, BaftChipTone} from '../../shared/fields/chip';
 
 export const BaftKeyHint = defineComponent({
@@ -109,14 +110,13 @@ export const BaftChip = defineComponent({
 
 export type StatusBadgeTone = 'neutral' | 'success' | 'warning' | 'danger' | 'info';
 
-export const StatusBadge = defineComponent({
+export const StatusBadge = withBaftSlots<{icon?: () => VNodeChild}>()(defineComponent({
   name: 'StatusBadge',
   props: {
     label: {type: String, required: true},
     tone: {type: String as PropType<StatusBadgeTone>, default: 'neutral'},
     icon: {type: null as unknown as PropType<VNodeChild>},
   },
-  slots: Object as SlotsType<{icon?: () => VNodeChild}>,
   setup(props, {slots}) {
     return () => {
       const icon = slots.icon?.() ?? props.icon;
@@ -125,7 +125,7 @@ export const StatusBadge = defineComponent({
       ]);
     };
   },
-});
+}));
 
 export const BaftCard = defineComponent({
   name: 'BaftCard',

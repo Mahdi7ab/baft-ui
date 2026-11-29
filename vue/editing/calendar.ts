@@ -1,4 +1,5 @@
-import {computed, defineComponent, h, shallowRef, useId, watch, type PropType} from 'vue';
+import {computed, defineComponent, h, shallowRef, watch, type PropType} from 'vue';
+import {useBaftId} from '../ids';
 import type {Parts} from '../../shared/calendar';
 import {
   decode, edit, encode, fields, fieldText, limits, options, pickerTitles, validation,
@@ -10,8 +11,8 @@ function calendarPicker<T extends CalendarValue>(name: string, kind: CalendarKin
   return defineComponent({
     name,
     props: {
-      modelValue: valueType,
-      defaultValue: valueType,
+      modelValue: {type: valueType},
+      defaultValue: {type: valueType},
       name: String,
       label: String,
       min: String as PropType<string | null>,
@@ -22,11 +23,13 @@ function calendarPicker<T extends CalendarValue>(name: string, kind: CalendarKin
     },
     emits: {'update:modelValue': (_value: T | null) => true, blur: () => true},
     setup(props, {emit}) {
-      const errorId = `${useId()}-error`;
-      const local = shallowRef<CalendarValue | null>(props.defaultValue ?? null);
+      const {id, anchor} = useBaftId();
+      const errorId = `${id}-error`;
+      // Older Vue declarations do not unwrap generic PropType consistently in setup.
+      const local = shallowRef<CalendarValue | null>((props.defaultValue as T | null | undefined) ?? null);
       const draft = shallowRef<Parts | null>(null);
       const controlled = computed(() => props.modelValue !== undefined);
-      const model = computed(() => props.modelValue === undefined ? local.value : props.modelValue);
+      const model = computed(() => controlled.value ? props.modelValue as T | null : local.value);
       const bounds = computed(() => limits(kind, props.min, props.max));
       const invalid = computed(() => validation(kind, model.value, bounds.value));
       const parts = computed(() => draft.value ?? decode(kind, invalid.value ? null : model.value));
@@ -62,7 +65,7 @@ function calendarPicker<T extends CalendarValue>(name: string, kind: CalendarKin
       }
 
       return () => h('fieldset', {
-        class: 'bf-calendar',
+        ...anchor, class: 'bf-calendar',
         disabled: props.disabled,
         'aria-invalid': Boolean(invalid.value || props.error) || undefined,
         onFocusout(event: FocusEvent) {

@@ -5,3 +5,4 @@ export * from './editing';
 export * from './feedback';
 export * from './navigation';
 export * from './data';
+export {baftIdPrefix} from './ids';

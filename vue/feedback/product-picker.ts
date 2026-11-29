@@ -1,4 +1,4 @@
-import { computed, defineComponent, h, nextTick, ref, shallowRef } from 'vue';
+import { computed, createVNode, defineComponent, h, nextTick, ref, shallowRef, type PropType, type VNodeProps, type AllowedComponentProps } from 'vue';
 import { catalogView, type PublicProduct } from './catalog';
 import { ModalFrame } from './dialog';
 
@@ -15,7 +15,7 @@ export interface SelectPublicProductDialogProps<T extends PublicProduct = Public
 }
 
 /** The selector is local; the host supplies permission-filtered products and owns paging. */
-export const SelectPublicProductDialog = defineComponent(<T extends PublicProduct>(props: SelectPublicProductDialogProps<T>) => {
+function setupProductPicker<T extends PublicProduct>(props: SelectPublicProductDialogProps<T>) {
   const vendor = ref<string | null>(null);
   const supplierSearch = ref('');
   const productSearch = ref('');
@@ -37,7 +37,7 @@ export const SelectPublicProductDialog = defineComponent(<T extends PublicProduc
 
   return () => {
     const { supplier, suppliers, groups } = view.value;
-    return h(ModalFrame, { title: props.title ?? 'انتخاب محصول', onDismiss: () => props.onDismiss() }, {
+    return createVNode(ModalFrame, { title: props.title ?? 'انتخاب محصول', onDismiss: () => props.onDismiss() }, {
       default: () => [
         h('button', { type: 'button', onClick: () => props.onDismiss() }, 'بستن'),
         props.errorMessage ? h('p', { role: 'alert' }, [props.errorMessage,
@@ -76,7 +76,20 @@ export const SelectPublicProductDialog = defineComponent(<T extends PublicProduc
       ],
     });
   };
-}, {
+}
+
+const ProductPicker = defineComponent({
   name: 'SelectPublicProductDialog',
-  props: ['products', 'title', 'isLoading', 'hasMore', 'errorMessage', 'onSelect', 'onDismiss', 'onLoadMore', 'onRetry'],
+  props: {
+    products: {type: Array as PropType<readonly PublicProduct[]>, required: true}, title: String, isLoading: Boolean, hasMore: Boolean, errorMessage: String,
+    onSelect: {type: Function as PropType<(product: PublicProduct) => void>, required: true},
+    onDismiss: {type: Function as PropType<() => void>, required: true},
+    onLoadMore: Function as PropType<() => void>, onRetry: Function as PropType<() => void>,
+  },
+  // Vue 3.2.0 omits on-prefixed functions from inferred setup props.
+  setup: props => setupProductPicker(props as unknown as SelectPublicProductDialogProps),
 });
+export const SelectPublicProductDialog = ProductPicker as unknown as {
+  new<T extends PublicProduct>(props: SelectPublicProductDialogProps<T> & VNodeProps & AllowedComponentProps):
+    Omit<InstanceType<typeof ProductPicker>, '$props'> & {$props: SelectPublicProductDialogProps<T> & VNodeProps & AllowedComponentProps};
+};

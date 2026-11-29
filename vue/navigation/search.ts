@@ -1,4 +1,5 @@
-import {computed, defineComponent, h, nextTick, ref, useId, vModelText, withDirectives, type PropType} from 'vue';
+import {computed, defineComponent, h, nextTick, ref, vModelText, withDirectives, type PropType} from 'vue';
+import {useBaftId} from '../ids';
 
 export interface SearchResult { id: string; label: string; detail?: string; value?: string }
 export interface SearchGroup { id: string; label: string; results: readonly SearchResult[] }
@@ -22,7 +23,8 @@ export const GlobalSearch = defineComponent({
   },
   emits: {'update:query': (_query: string) => true, 'update:open': (_open: boolean) => true},
   setup(props, {emit}) {
-    const panelId = `${useId()}-results`;
+    const {id, anchor} = useBaftId();
+    const panelId = `${id}-results`;
     const input = ref<HTMLInputElement>();
     const panel = ref<HTMLElement>();
     const localQuery = ref('');
@@ -71,7 +73,7 @@ export const GlobalSearch = defineComponent({
     }
 
     return () => h('section', {
-      role: 'search', class: 'ui-nav', 'aria-label': props.label, onKeydown,
+      ...anchor, role: 'search', class: 'ui-nav', 'aria-label': props.label, onKeydown,
       onFocusout: (event: FocusEvent) => {
         if (!(event.currentTarget as HTMLElement).contains(event.relatedTarget as Node | null)) setOpen(false);
       },

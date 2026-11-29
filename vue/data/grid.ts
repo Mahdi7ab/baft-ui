@@ -1,7 +1,8 @@
 import {
-  computed, defineComponent, Fragment, h, nextTick, onMounted, onScopeDispose, ref, shallowRef, useId, vModelText,
-  watch, withDirectives, type ComponentObjectPropsOptions, type CSSProperties, type SetupContext, type VNodeChild,
+  computed, defineComponent, Fragment, h, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, vModelText,
+  watch, withDirectives, type AllowedComponentProps, type CSSProperties, type PropType, type SetupContext, type VNodeChild, type VNodeProps,
 } from 'vue';
+import {useBaftId} from '../ids';
 import {columnValue, compareValues, defaultQuery, isSelected, nextSort, queryRows, toggleKey,
   type BaftGridColumn, type BaftGridKey, type BaftGridQuery, type BaftGridSelection} from '../../grid/core';
 import {clampGridWidth, resolveGridColumns, setGridColumnVisible,
@@ -98,7 +99,7 @@ function useRows<T extends object>(props: DataGridProps<T>, query: () => BaftGri
     cache.value = new LazyChildren<T>();
     localKeys.value = new Set();
   });
-  onScopeDispose(() => cache.value.reset());
+  onBeforeUnmount(() => cache.value.reset());
   const source = computed(() => {
     // LazyChildren is intentionally framework-neutral; only accepted cache changes invalidate this computation.
     void revision.value;
@@ -178,7 +179,7 @@ function setupGrid<T extends object>(props: DataGridProps<T>, {attrs, slots, emi
   const scrollTop = ref(0);
   const pageCheckbox = ref<HTMLInputElement>();
   const detailToggle = ref<HTMLButtonElement>();
-  const detailId = useId();
+  const {id: detailId, anchor} = useBaftId();
   const scopeChoice = ref<GridExportRequest<T>['scope']>('page');
   const formatChoice = ref('');
   const pageRows = computed(() => grid.items.value.map(item => item.row));
@@ -326,7 +327,7 @@ function setupGrid<T extends object>(props: DataGridProps<T>, {attrs, slots, emi
         ]), open && props.renderDetail ? h('tr', {role: 'row'}, [h('td', {id: detailId, role: 'cell', class: 'ui-grid-span ui-grid-detail', colspan: span},
           [props.renderDetail(row, {close: closeDetail})])]) : null]);
       }), spacer(scrollWindow.after)];
-    return h('div', attrs, [
+    return h('div', {...attrs, ...anchor}, [
       props.selectable || props.configurable || props.onExport || slots.toolbar ? h('div', {class: 'bf-grid-toolbar', role: 'group', 'aria-label': `${label}: ابزارها`}, [
         ...(props.selectable ? [h('span', {role: 'status'}, selection.value.all
           ? `همه نتایج انتخاب شده‌اند${selection.value.keys.length ? ` به‌جز ${selection.value.keys.length} ردیف` : ''}` : `${selection.value.keys.length} ردیف انتخاب شده`),
@@ -387,22 +388,46 @@ function setupGrid<T extends object>(props: DataGridProps<T>, {attrs, slots, emi
 }
 
 /** Clients attach Baft tokens and data-grid.css; setup is Vue-only. */
-function makeGrid<T extends object>() {
-  return defineComponent(setupGrid<T>, {
-    name: 'BaftDataGrid', inheritAttrs: false, emits: gridEvents,
-    props: {
-      rows: {type: Array, required: true}, columns: {type: Array, required: true}, rowKey: {type: Function, required: true},
-      label: String, loading: Boolean, loadError: String, emptyText: String, loadingText: String,
-      sortable: Boolean, filterable: Boolean, selectable: Boolean, paginated: Boolean, mode: String, pageSize: Number, totalRows: Number,
-      query: Object, selection: Object, onQueryChange: Function, onSelectionChange: Function,
-      configurable: Boolean, columnPreferences: Object, onColumnPreferencesChange: Function, renderDetail: Function,
-      detailRowDisabled: Function, detailRowLabel: Function, expandedRow: Object, onExpandedRowChange: Function,
-      tree: Object, expandedKeys: [Object, Set], onExpandedKeysChange: Function, onExport: Function, exportFormats: Array, virtual: Object,
-    } as unknown as ComponentObjectPropsOptions<DataGridProps<T>>,
-  });
-}
+type BaseGrid = DataGridProps<object>;
+const Grid = defineComponent({
+  setup: setupGrid<object>,
+  name: 'BaftDataGrid', inheritAttrs: false, emits: gridEvents,
+  props: {
+    rows: {type: Array as PropType<readonly object[]>, required: true},
+    columns: {type: Array as PropType<readonly DataGridColumn<object>[]>, required: true},
+    rowKey: {type: Function as PropType<BaseGrid['rowKey']>, required: true},
+    label: String, loading: Boolean, loadError: String, emptyText: String, loadingText: String,
+    sortable: Boolean, filterable: Boolean, selectable: Boolean, paginated: Boolean, mode: String as PropType<NonNullable<BaseGrid['mode']>>,
+    pageSize: Number,
+    totalRows: Number,
+    query: Object as PropType<BaftGridQuery>, selection: Object as PropType<BaftGridSelection>,
+    onQueryChange: Function as PropType<NonNullable<BaseGrid['onQueryChange']>>,
+    onSelectionChange: Function as PropType<NonNullable<BaseGrid['onSelectionChange']>>,
+    configurable: Boolean,
+    columnPreferences: Object as PropType<GridColumnPreferences>,
+    onColumnPreferencesChange: Function as PropType<NonNullable<BaseGrid['onColumnPreferencesChange']>>,
+    renderDetail: Function as PropType<NonNullable<BaseGrid['renderDetail']>>,
+    detailRowDisabled: Function as PropType<NonNullable<BaseGrid['detailRowDisabled']>>,
+    detailRowLabel: Function as PropType<NonNullable<BaseGrid['detailRowLabel']>>,
+    expandedRow: Object,
+    onExpandedRowChange: Function as PropType<NonNullable<BaseGrid['onExpandedRowChange']>>,
+    tree: Object as PropType<DataGridTree<object>>,
+    expandedKeys: [Object, Set] as PropType<ReadonlySet<BaftGridKey>>,
+    onExpandedKeysChange: Function as PropType<NonNullable<BaseGrid['onExpandedKeysChange']>>,
+    onExport: Function as PropType<NonNullable<BaseGrid['onExport']>>,
+    exportFormats: Array as PropType<readonly string[]>,
+    virtual: Object as PropType<NonNullable<BaseGrid['virtual']>>,
+  },
+});
 // Vue stores the render component as an object. Restore its generic public constructor for TS consumers.
-export const BaftDataGrid = makeGrid<object>() as unknown as {
-  new<T extends object>(props: InstanceType<ReturnType<typeof makeGrid<T>>>['$props']): InstanceType<ReturnType<typeof makeGrid<T>>>;
+type GridListeners<T> = {
+  [K in Exclude<keyof typeof gridEvents, 'update:expandedRow'> as `on${Capitalize<K>}`]?:
+    (...args: Parameters<(typeof gridEvents)[K]>) => void;
+} & {'onUpdate:expandedRow'?: (row: T | null) => void};
+export const BaftDataGrid = Grid as unknown as {
+  new<T extends object>(props: DataGridProps<T> & GridListeners<T> & VNodeProps & AllowedComponentProps):
+    Omit<InstanceType<typeof Grid>, '$props'> & {
+      $props: DataGridProps<T> & GridListeners<T> & VNodeProps & AllowedComponentProps;
+    };
 };
 export const DataGrid = BaftDataGrid;

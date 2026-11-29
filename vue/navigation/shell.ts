@@ -1,4 +1,6 @@
-import {computed, defineComponent, h, onMounted, onUnmounted, ref, useId, watch, type PropType, type SlotsType} from 'vue';
+import {computed, defineComponent, h, onMounted, onUnmounted, ref, watch, type PropType, type VNodeChild} from 'vue';
+import {withBaftSlots} from '../typed-slots';
+import {useBaftId} from '../ids';
 import {baftMenuIcons} from '../../shared/menu/icons';
 import {defaultNavigationModeLabels, menuModeIcons, narrowShellQuery, nextMenuMode} from '../../shared/menu/shell';
 import type {BaftMenuGroup, BaftMenuLink, BaftMenuMode} from '../../shared/menu/types';
@@ -7,7 +9,9 @@ import {BaftMenu, menuIcon} from './menu';
 export type {BaftMenuGroup as BaftShellGroup, BaftMenuLink as BaftShellLink};
 export type BaftShellTheme = 'light' | 'dark';
 
-export const BaftAppShell = defineComponent({
+type ShellSlots = Partial<Record<'default' | 'brand' | 'toolbar' | 'notifications' | 'accountActions' | 'splash', () => VNodeChild>>;
+
+export const BaftAppShell = withBaftSlots<ShellSlots>()(defineComponent({
   name: 'BaftAppShell',
   props: {
     groups: {type: Array as PropType<readonly BaftMenuGroup[]>, default: () => []},
@@ -27,10 +31,9 @@ export const BaftAppShell = defineComponent({
     loadingLabel: {type: String, default: 'در حال بارگذاری'},
     skipLabel: {type: String, default: 'رفتن به محتوا'},
   },
-  slots: Object as SlotsType<{default: void; brand: void; toolbar: void; notifications: void; accountActions: void; splash: void}>,
   emits: {'update:theme': (_theme: BaftShellTheme) => true},
   setup(props, {slots, emit}) {
-    const id = useId();
+    const {id, anchor} = useBaftId();
     const navId = `${id}-nav`, mainId = `${id}-main`;
     const main = ref<HTMLElement>();
     const trigger = ref<HTMLButtonElement>();
@@ -75,7 +78,7 @@ export const BaftAppShell = defineComponent({
       const next = nextMenuMode[desktopMode.value];
       const desktopLabel = props.navigationModeLabels[next];
       const iconLabel = props.navigationModeLabels.icons;
-      return h('div', {class: 'bf-shell', 'data-palette': props.palette, 'data-theme': dark.value ? 'dark' : 'light'}, [
+      return h('div', {...anchor, class: 'bf-shell', 'data-palette': props.palette, 'data-theme': dark.value ? 'dark' : 'light'}, [
         props.showSplash ? h('div', {class: 'bf-shell-splash', role: 'status'}, slots.splash ? slots.splash() : props.loadingLabel) : null,
         h('div', {class: 'bf-shell-layout', hidden: props.showSplash}, [
           h('a', {class: 'bf-shell-skip', href: `#${mainId}`, onClick: (event: MouseEvent) => {
@@ -115,7 +118,7 @@ export const BaftAppShell = defineComponent({
             h(BaftMenu, {
               id: navId, label: props.navigationLabel, 'data-expanded': String(expanded.value), mode: sideMode.value,
               hidden: narrow.value && !expanded.value, groups: props.groups, currentHref: props.currentRoute,
-              onLinkClick: (_link, event) => {
+              onLinkClick: (_link: BaftMenuLink, event: MouseEvent) => {
                 if (event.button === 0 && !event.defaultPrevented && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) {
                   closeMobile(main.value);
                 }
@@ -127,9 +130,9 @@ export const BaftAppShell = defineComponent({
       ]);
     };
   },
-});
+}));
 
-export const PlatformAdminPageShell = defineComponent({
+export const PlatformAdminPageShell = withBaftSlots<Partial<Record<'default' | 'icon' | 'actions', () => VNodeChild>>>()(defineComponent({
   name: 'PlatformAdminPageShell',
   props: {
     title: {type: String, required: true},
@@ -137,7 +140,6 @@ export const PlatformAdminPageShell = defineComponent({
     description: String,
     showHeader: {type: Boolean, default: true},
   },
-  slots: Object as SlotsType<{default: void; icon: void; actions: void}>,
   setup: (props, {slots}) => () => h('section', {class: 'baft-pattern-admin'}, [
     props.showHeader ? h('header', [
       slots.icon ? h('span', {'aria-hidden': 'true'}, slots.icon()) : null,
@@ -147,4 +149,4 @@ export const PlatformAdminPageShell = defineComponent({
     ]) : null,
     slots.default?.(),
   ]),
-});
+}));

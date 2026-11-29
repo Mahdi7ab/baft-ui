@@ -1,4 +1,4 @@
-import { defineComponent, h, onMounted, shallowRef, watch, type PropType } from 'vue';
+import { createVNode, defineComponent, h, onMounted, shallowRef, watch, type PropType } from 'vue';
 import type { ToastMessage, ToastQueue } from '../../shared/feedback/toast';
 
 export const BaftNotification = defineComponent({
@@ -39,7 +39,7 @@ export const BaftNotificationOutlet = defineComponent({
       }, { immediate: true });
     });
     return () => h('div', { class: 'bf-notice-outlet', 'aria-live': 'polite', 'aria-relevant': 'additions text' },
-      items.value.map(item => h(BaftNotification, {
+      items.value.map(item => createVNode(BaftNotification, {
         key: item.id, item, dismissLabel: props.dismissLabel,
         onAction: () => props.queue.activate(item.id), onDismiss: () => props.queue.dismiss(item.id),
       })));

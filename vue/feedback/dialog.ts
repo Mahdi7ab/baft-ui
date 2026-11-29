@@ -1,4 +1,4 @@
-import { defineComponent, h, onBeforeUnmount, onMounted, shallowRef, type PropType } from 'vue';
+import { createVNode, defineComponent, h, onBeforeUnmount, onMounted, shallowRef, type PropType } from 'vue';
 import { okAction, type MessageAction } from '../../shared/feedback/message-box';
 
 /** Preserve ancestor theme and direction; showModal() already lifts the dialog into the top layer. */
@@ -44,7 +44,7 @@ export const BaftDialog = defineComponent({
   emits: { dismiss: () => true },
   setup(props, { slots, emit }) {
     const dismiss = () => emit('dismiss');
-    return () => h(ModalFrame, { title: props.title, onDismiss: dismiss }, {
+    return () => createVNode(ModalFrame, { title: props.title, onDismiss: dismiss }, {
       default: () => [
         ...(slots.default?.() ?? []),
         props.showClose ? h('footer', [h('button', { type: 'button', onClick: dismiss }, props.closeLabel)]) : null,
@@ -62,7 +62,7 @@ export const BaftMessageBox = defineComponent({
   },
   emits: { result: (_value: string | null) => true },
   setup(props, { emit }) {
-    return () => h(BaftDialog, { title: props.title, showClose: false, onDismiss: () => emit('result', null) }, {
+    return () => createVNode(BaftDialog, { title: props.title, showClose: false, onDismiss: () => emit('result', null) }, {
       default: () => [h('p', props.message), h('footer', (props.actions.length ? props.actions : okAction).map(({ value, label }) =>
         h('button', { key: value, type: 'button', onClick: () => emit('result', value) }, label)))],
     });
