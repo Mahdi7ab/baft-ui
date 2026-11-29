@@ -65,6 +65,7 @@ export default function DocsMaterialIcons() {
   }
 
   const reactCode = `<span className="material-icons" aria-hidden="true">${selected}</span>`;
+  const vueCode = `<!-- در فایل Vue -->\n<template>\n  <span class="material-icons" aria-hidden="true">${selected}</span>\n</template>`;
   const angularCode = `<mat-icon aria-hidden="true">${selected}</mat-icon>`;
 
   return <div className="ref-docs ref-icon-docs">
@@ -117,13 +118,14 @@ export default function DocsMaterialIcons() {
     </section>
 
     <section aria-labelledby="material-icon-usage">
-      <h2 id="material-icon-usage" ref={usage} tabIndex={-1}>استفاده در <bdi lang="en">React</bdi> و <bdi lang="en">Angular</bdi></h2>
+      <h2 id="material-icon-usage" ref={usage} tabIndex={-1}>استفاده در <bdi lang="en">React</bdi>، <bdi lang="en">Angular</bdi> و <bdi lang="en">Vue</bdi></h2>
       <p className="ref-lead">فایل <code dir="ltr">styles/material-icons.css</code> را بارگذاری کنید. فونت از فایل‌های خود پروژه خوانده می‌شود و نیازی به سرویس خارجی ندارد.</p>
       <pre className="ref-icon-import" dir="ltr" lang="en"><code>{"@import '../baft-ui/styles/material-icons.css';"}</code></pre>
       <p className="ref-lead">در <bdi lang="en">Angular</bdi>، <code dir="ltr">MatIconModule</code> را از <code dir="ltr">@angular/material/icon</code> وارد کنید و در آرایهٔ <code dir="ltr">imports</code> بگذارید.</p>
       <div className="ref-docs-example ref-icon-snippets">
         <DocsCodeSnippet framework="React" code={reactCode} onCopyResult={announceCopyResult} />
         <DocsCodeSnippet framework="Angular" code={angularCode} onCopyResult={announceCopyResult} />
+        <DocsCodeSnippet framework="Vue" code={vueCode} onCopyResult={announceCopyResult} />
       </div>
       <p className="ref-docs-copy-announcement" role="status" aria-atomic="true">
         <span key={codeAnnouncement.attempt}>{codeAnnouncement.text}</span>
