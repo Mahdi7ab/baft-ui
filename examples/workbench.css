@@ -205,6 +205,8 @@ body { margin: 0; font-size: 1rem; line-height: 1.65; }
 .ref-docs-snippet-header h3 { margin: 0; font-size: 1rem; }
 .ref-docs-copy-status { margin: 0; padding-inline: var(--ui-space-4); color: var(--ui-text-muted); }
 .ref-docs-copy-status:not(:empty) { margin-block-start: var(--ui-space-2); }
+.ref-docs-copy-fallback { padding: var(--ui-space-3) var(--ui-space-4) var(--ui-space-4); }
+.ref-docs-copy-fallback textarea { font: 0.875rem/1.65 ui-monospace, monospace; }
 .ref-docs-example pre {
   margin: 0;
   padding: var(--ui-space-4);
@@ -306,7 +308,7 @@ body { margin: 0; font-size: 1rem; line-height: 1.65; }
 .ref-demo-data-state .bf-skeleton { inline-size: min(100%, 20rem); }
 .ref-demo-data-state[data-state="error"] { border-color: var(--ui-danger-border); }
 .ref-demo-data-state[data-state="error"] h2 { color: var(--ui-danger); }
-.ref-demo-announcement { position: absolute; inline-size: 1px; block-size: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.ref-demo-announcement, .ref-docs-copy-announcement { position: absolute; inline-size: 1px; block-size: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 @media (max-width: 32rem) {
   .ref-demo-scenario-actions .bf-field { flex-basis: 100%; }
 }

@@ -830,7 +830,7 @@ test('reference app restores deep links and history and displays consistent demo
         assert.equal(await evaluate(`document.activeElement.textContent`), 'افزایش شمارنده');
         await press('Enter');
         await press(' ');
-        const exampleStatus = `${example} [role="status"]`;
+        const exampleStatus = `${example} .ref-docs-button-example [role="status"]`;
         assert.equal(await evaluate(`document.querySelector('${exampleStatus}').textContent`), 'تعداد: ۲');
         await evaluate(`document.querySelector('${example} [aria-selected="true"]').focus()`);
         await press('ArrowRight');
@@ -859,7 +859,7 @@ test('reference app restores deep links and history and displays consistent demo
           Object.defineProperty(navigator, 'clipboard', {configurable: true, value: window.docsClipboard});
         })()`);
         const snippet = (framework: string) => `${example} [data-framework="${framework}"]`;
-        const readCopyStatus = (framework: string) => evaluate(`document.querySelector('${snippet(framework)} [role="status"]').textContent`);
+        const readCopyStatus = (framework: string) => evaluate(`document.querySelector('${snippet(framework)} .ref-docs-copy-status').textContent`);
         async function expectCopyFocus(framework: string) {
           assert.deepEqual(await evaluate(`(() => {
             const button = document.activeElement;
@@ -884,7 +884,7 @@ test('reference app restores deep links and history and displays consistent demo
         await press('Enter');
         assert.equal(await evaluate('window.docsClipboard.attempts'), 1);
         await evaluate(`window.rejectDocsCopy(new DOMException('Denied', 'NotAllowedError')); void 0`);
-        const manualCopyMessage = 'کپی خودکار انجام نشد. متن کد را انتخاب و دستی کپی کنید.';
+        const manualCopyMessage = 'کپی خودکار انجام نشد. متن کد را در کادر زیر انتخاب و دستی کپی کنید.';
         await waitFor('clipboard rejection', async () => await readCopyStatus('Angular') === manualCopyMessage || undefined);
         await expectCopyFocus('Angular');
         assert.equal(await evaluate(`document.activeElement.hasAttribute('aria-disabled')`), false);

@@ -41,6 +41,16 @@ function cdp(socket: WebSocket) {
   });
 }
 
+const keyboardCodes = {Tab: 9, Enter: 13, Escape: 27, ' ': 32, ArrowLeft: 37, a: 65};
+
+export async function pressReferenceKey(send: ReturnType<typeof cdp>, key: keyof typeof keyboardCodes,
+  {shift = false, accelerator = false}: {shift?: boolean; accelerator?: boolean} = {}) {
+  const code = key === ' ' ? 'Space' : key === 'a' ? 'KeyA' : key;
+  const params = {key, code, windowsVirtualKeyCode: keyboardCodes[key], modifiers: (shift ? 8 : 0) | (accelerator ? (process.platform === 'darwin' ? 4 : 2) : 0)};
+  await send('Input.dispatchKeyEvent', {type: 'keyDown', ...params, text: key === 'Enter' ? '\r' : key === ' ' ? ' ' : undefined});
+  await send('Input.dispatchKeyEvent', {type: 'keyUp', ...params});
+}
+
 export async function withReferenceBrowser<T>(run: (session: {
   base: string;
   send: ReturnType<typeof cdp>;

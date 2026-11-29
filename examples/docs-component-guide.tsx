@@ -1,4 +1,4 @@
-import {useId, type ReactNode} from 'react';
+import {useCallback, useId, useState, type ReactNode} from 'react';
 import {BaftTabs} from '../react/presentation/tabs';
 import {DocsCodeSnippet, type DocsSnippet} from './docs-code-snippet';
 
@@ -11,6 +11,11 @@ export interface ComponentGuide {
 
 export function DocsComponentGuide({guide}: {guide: ComponentGuide}) {
   const id = useId();
+  const [announcement, setAnnouncement] = useState({attempt: 0, text: ''});
+  const announceCopyResult = useCallback((framework: DocsSnippet['framework'], message: string) => {
+    // Replace the announcement's content even when two consecutive attempts have the same result.
+    setAnnouncement(previous => ({attempt: previous.attempt + 1, text: `${framework}: ${message}`}));
+  }, []);
   return <>
     <p className="ref-docs-usage">{guide.usage}</p>
 
@@ -22,8 +27,12 @@ export function DocsComponentGuide({guide}: {guide: ComponentGuide}) {
         <BaftTabs idPrefix={`${id}-view`} label="نمایش نمونه" tabs={[
           {label: 'پیش‌نمایش', content: guide.example.preview},
           {label: 'کد', content: guide.example.snippets.map(snippet =>
-            <DocsCodeSnippet key={snippet.framework} {...snippet} />)},
+            <DocsCodeSnippet key={snippet.framework} {...snippet} onCopyResult={announceCopyResult} />)},
         ]} />
+        {/* A copy can settle after the user leaves the Code tab. */}
+        <p className="ref-docs-copy-announcement" role="status" aria-atomic="true">
+          <span key={announcement.attempt}>{announcement.text}</span>
+        </p>
       </div>
     </section>
 

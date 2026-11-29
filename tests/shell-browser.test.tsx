@@ -53,6 +53,11 @@ for (const framework of ['angular','react']) test(`${framework} shell: slots, ro
       click(trigger);check(visible(nav) && nav.querySelector('[aria-current="page"]').textContent==='Home','route');
       const link=nav.querySelector('a');link.focus();key(link);check(!visible(nav) && document.activeElement===trigger,'escape focus');
       click(trigger);click(link);check(!visible(nav) && document.activeElement===q('main'),'link focus');
+      click(trigger);check(visible(nav),'reopens before host navigation');
+      props.currentRoute='#next';render();
+      check(!visible(nav) && trigger.getAttribute('aria-expanded')==='false','host route change closes the mobile navigation');
+      props.currentRoute='#home';render();check(!visible(nav),'returning to a previous route stays closed');
+      click(trigger);check(visible(nav),'can reopen after route change');
       props.currentRoute='#next';props.loading=false;props.showSplash=true;render();check(q('[role=status]').textContent.trim()==='Starting' && !visible(q('main')),'splash');
       props.showSplash=false;render();check(visible(q('main')) && !q('progress') && nav.querySelector('[aria-current]').textContent==='Next','ready');
       q('#result').textContent='passed';})().catch(e=>q('#result').textContent=e.message);`},nodePaths:[resolve('node_modules')],bundle:true,outfile:join(dir,'test.js')});

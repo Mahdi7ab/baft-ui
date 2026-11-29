@@ -1,0 +1,129 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import {browser, pressReferenceKey, waitFor, withReferenceBrowser} from './helpers/reference-browser';
+
+const toggle = '.bf-shell-toggle';
+const sidebar = '.bf-shell-side nav';
+const sidebarLink = (href: string) => `${sidebar} a[href="${href}"]`;
+const headerLink = (href: string) => `.ref-site-nav a[href="${href}"]`;
+const orderSearch = 'main input[name="order-number"]';
+const demoTitle = 'میز عملیات سفارش';
+const demoMenu = 'منوی دمو';
+const browserOptions = {skip: !browser && 'Set CHROME_BIN to run', timeout: 90_000};
+
+type AXNode = {
+  ignored: boolean;
+  name?: {value: string};
+  role?: {value: string};
+  properties?: {name: string; value: {value: unknown}}[];
+};
+
+function mobileReference(run: (page: {
+  open: (suffix: string, heading: string) => Promise<void>;
+  expectPage: (suffix: string, heading: string) => Promise<void>;
+  expectMenu: (name: string, expanded: boolean) => Promise<void>;
+  expectFocus: (selector: string) => Promise<void>;
+  tabTo: (selector: string, shift?: boolean) => Promise<void>;
+  press: (key: Parameters<typeof pressReferenceKey>[1]) => Promise<void>;
+}) => Promise<void>) {
+  return withReferenceBrowser(async ({base, send, evaluate}) => {
+    await send('Emulation.setDeviceMetricsOverride', {width: 390, height: 740, deviceScaleFactor: 1, mobile: true});
+    const press = (key: Parameters<typeof pressReferenceKey>[1]) => pressReferenceKey(send, key);
+
+    async function expectPage(suffix: string, heading: string) {
+      const title = `${heading} | برنامهٔ مرجع بافت`;
+      await waitFor(title, async () => await evaluate(`document.title === ${JSON.stringify(title)}`) || undefined);
+      assert.deepEqual(await evaluate(`[location.href, document.querySelector('main h1')?.textContent]`), [base + suffix, heading]);
+    }
+    async function open(suffix: string, heading: string) {
+      const result = await send('Page.navigate', {url: base + suffix});
+      assert.ok(!result.errorText, result.errorText);
+      await expectPage(suffix, heading);
+      assert.equal(await evaluate('innerWidth'), 390);
+    }
+    async function expectFocus(selector: string) {
+      const {matches, active} = await evaluate(`(() => {
+        const element = document.activeElement;
+        return {matches: element?.matches(${JSON.stringify(selector)}),
+          active: [element?.tagName, element?.className, element?.getAttribute('href'), element?.getAttribute('name')]};
+      })()`);
+      assert.equal(matches, true, `Expected focus on ${selector}; got ${JSON.stringify(active)}`);
+    }
+    async function tabTo(selector: string, shift = false) {
+      await pressReferenceKey(send, 'Tab', {shift});
+      await expectFocus(selector);
+    }
+    async function expectMenu(name: string, expanded: boolean) {
+      assert.deepEqual(await evaluate(`(() => {
+        const button = document.querySelector('${toggle}');
+        const nav = document.querySelector('${sidebar}');
+        return [button.getAttribute('aria-expanded'), document.getElementById(button.getAttribute('aria-controls')) === nav,
+          nav.getClientRects().length > 0];
+      })()`), [String(expanded), true, expanded], `${name} disclosure state and visibility`);
+
+      const {nodes}: {nodes: AXNode[]} = await send('Accessibility.getFullAXTree');
+      const exposed = (role: string) => nodes.filter(node => !node.ignored && node.role?.value === role && node.name?.value === name);
+      assert.deepEqual(exposed('button').map(node => node.properties?.find(property => property.name === 'expanded')?.value.value),
+        [expanded], `${name} button exposes its expanded state`);
+      assert.equal(exposed('navigation').length, Number(expanded), `${name} landmark is exposed only when expanded`);
+    }
+
+    await run({open, expectPage, expectMenu, expectFocus, tabTo, press});
+  });
+}
+
+test('reference app mobile sidebar follows tab order, restores focus on Escape, and closes on link activation', browserOptions, () =>
+  mobileReference(async ({open, expectPage, expectMenu, expectFocus, tabTo, press}) => {
+    await open('#/orders', 'پیگیری سفارش‌ها');
+    await expectMenu(demoMenu, false);
+    for (const selector of ['.bf-shell-skip', headerLink('#/'), headerLink('#/demo'), headerLink('#/docs'),
+      '.ref-appearance-link', '.bf-shell-header button[aria-pressed]', toggle, orderSearch]) {
+      await tabTo(selector);
+    }
+
+    await tabTo(toggle, true);
+    await press(' ');
+    await expectFocus(toggle);
+    await expectMenu(demoMenu, true);
+    for (const selector of [`${sidebar} summary`, ...['#/demo', '#/orders', '#/dispatch', '#/editor'].map(sidebarLink), orderSearch]) {
+      await tabTo(selector);
+    }
+    await tabTo(sidebarLink('#/editor'), true);
+    await press('Escape');
+    await expectFocus(toggle);
+    await expectMenu(demoMenu, false);
+    await tabTo(orderSearch);
+
+    await tabTo(toggle, true);
+    await press('Enter');
+    await expectMenu(demoMenu, true);
+    await tabTo(`${sidebar} summary`);
+    await tabTo(sidebarLink('#/demo'));
+    await press('Enter');
+    await expectPage('#/demo', demoTitle);
+    await expectFocus('main h1');
+    await expectMenu(demoMenu, false);
+    await tabTo('main select[name="demo-scenario"]');
+  }));
+
+test('reference app closes the expanded Demo sidebar on header navigation to Docs without stealing heading focus', browserOptions, () =>
+  mobileReference(async ({open, expectPage, expectMenu, expectFocus, tabTo, press}) => {
+    await open('', 'بافت UI');
+    for (const selector of ['.bf-shell-skip', headerLink('#/'), headerLink('#/demo')]) await tabTo(selector);
+    await press('Enter');
+    await expectPage('#/demo', demoTitle);
+    await expectFocus('main h1');
+    await expectMenu(demoMenu, false);
+
+    await tabTo(toggle, true);
+    await press(' ');
+    await expectFocus(toggle);
+    await expectMenu(demoMenu, true);
+    for (const selector of ['.bf-shell-header button[aria-pressed]', '.ref-appearance-link', headerLink('#/docs')]) {
+      await tabTo(selector, true);
+    }
+    await press('Enter');
+    await expectPage('#/docs', 'مستندات');
+    await expectFocus('main h1');
+    await expectMenu('منوی مستندات', false);
+  }));

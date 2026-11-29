@@ -1,4 +1,4 @@
-import {ChangeDetectionStrategy, Component, inject, input, model, signal} from '@angular/core';
+import {ChangeDetectionStrategy, Component, inject, input, linkedSignal, model} from '@angular/core';
 import {_IdGenerator} from '@angular/cdk/a11y';
 import type {BaftShellGroup, BaftShellTheme} from './types';
 export type * from './types';
@@ -46,9 +46,10 @@ export class BaftSplash {}
     </div>`})
 export class BaftAppShell {
   protected readonly id = inject(_IdGenerator).getId('bf-shell-');
-  protected readonly expanded = signal(false);
   readonly groups = input<readonly BaftShellGroup[]>([]);
+  /** The host route also changes for toolbar links and browser history. */
   readonly currentRoute = input<string>();
+  protected readonly expanded = linkedSignal({source: this.currentRoute, computation: () => false});
   readonly theme = model<BaftShellTheme>('light');
   readonly loading = input(false);
   readonly showSplash = input(false);

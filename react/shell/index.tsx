@@ -11,7 +11,7 @@ export function BaftSplash({children = 'در حال بارگذاری…'}: {chil
 }
 export interface BaftAppShellProps {
   groups?: readonly BaftShellGroup[];
-  /** Exact link href supplied by the host router. Links retain native browser navigation. */
+  /** Exact link href supplied by the host router. Changing it closes the mobile navigation. */
   currentRoute?: string;
   brand?: ReactNode; toolbar?: ReactNode; accountActions?: ReactNode; notifications?: ReactNode; children?: ReactNode;
   palette?: string; theme?: BaftShellTheme; onThemeChange?: (theme: BaftShellTheme) => void;
@@ -23,6 +23,12 @@ export function BaftAppShell({groups = [], currentRoute, brand, toolbar, account
   loadingLabel = 'در حال بارگذاری', skipLabel = 'رفتن به محتوا'}: BaftAppShellProps) {
   const id = useId(), trigger = useRef<HTMLButtonElement>(null), main = useRef<HTMLElement>(null);
   const [expanded, setExpanded] = useState(false), [localTheme, setLocalTheme] = useState<BaftShellTheme>('light');
+  const [previousRoute, setPreviousRoute] = useState(currentRoute);
+  // Toolbar links and browser history bypass the sidebar's link handlers.
+  if (previousRoute !== currentRoute) {
+    setPreviousRoute(currentRoute);
+    setExpanded(false);
+  }
   const dark = (theme ?? localTheme) === 'dark';
   function close(destination: HTMLElement | null) {
     if (!expanded || !trigger.current?.getClientRects().length) return;
