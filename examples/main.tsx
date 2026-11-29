@@ -23,6 +23,7 @@ import {palettes, normalizePalette} from './palettes';
 import {normalizeDirection, normalizeFont, normalizeTheme, readAppearance, saveAppearancePreference, type AppearancePreferences} from './appearance';
 
 import {Gallery} from './gallery';
+import {GetStarted} from './get-started';
 import {BaftTextEditor} from '../react';
 import {activePageHref, pageHref, routeFromHash, routeTitle, sidebarForRoute, siteLinks} from './routes';
 
@@ -72,10 +73,7 @@ function ReferenceApp() {
             <p className="ref-lead">بافت، کتابخانهٔ کامپوننت‌های راست‌به‌چپ برای React و Angular است.</p>
             <p><a href={pageHref('get-started')}>شروع کار</a> · <a href={pageHref('demo')}>مشاهدهٔ دمو</a> · <a href={pageHref('docs')}>مستندات</a></p>
           </>}
-          {page === 'get-started' && <>
-            <p className="ref-lead">راهنمای شروع کار از روی سورس در حال آماده‌سازی است.</p>
-            <p><a href={pageHref('demo')}>باز کردن دموی بافت</a></p>
-          </>}
+          {page === 'get-started' && <GetStarted />}
           {page === 'docs' && <>
             <p className="ref-lead">مستندات کامپوننت‌ها در حال آماده‌سازی است. نمونه‌های زنده در گالری در دسترس‌اند.</p>
             <p><a href={pageHref('gallery')}>باز کردن گالری</a></p>

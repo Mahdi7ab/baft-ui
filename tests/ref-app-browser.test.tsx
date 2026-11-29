@@ -126,6 +126,31 @@ test('reference app restores deep links and browser history under a site subdire
         await expectAppearance('light', 'blue', 'rtl', "'Baft Vazir', Tahoma, sans-serif");
         await evaluate('document.querySelector(\'.ref-content a[href="#/get-started"]\').click()');
         await expectPage('#/get-started', 'شروع کار', true);
+        assert.deepEqual(await evaluate(`(() => {
+          const guide = document.querySelector('.ref-guide');
+          const terminal = guide.querySelector('pre');
+          const frameworks = [...guide.querySelector('.ref-guide-frameworks').children];
+          return {
+            direction: getComputedStyle(terminal).direction,
+            commands: terminal.textContent.split('\\n'),
+            frameworks: frameworks.map(framework => [framework.querySelector('h3').textContent,
+              ...Array.from(framework.querySelectorAll('code'), code => code.textContent)]),
+          };
+        })()`), {
+          direction: 'ltr',
+          commands: ['git clone https://github.com/Mahdi7ab/baft-ui.git', 'cd baft-ui', 'npm ci', 'npm run dev'],
+          frameworks: [
+            ['React', 'react/index.tsx', 'styles/tokens.css', 'styles/react.css'],
+            ['Angular', 'angular/index.ts', 'styles/tokens.css', 'styles/angular-controls.css'],
+          ],
+        });
+        await send('Emulation.setDeviceMetricsOverride', {width: 320, height: 720, deviceScaleFactor: 1, mobile: false});
+        assert.deepEqual(await evaluate(`(() => {
+          const code = document.querySelector('.ref-guide pre');
+          return [innerWidth, document.documentElement.scrollWidth === document.documentElement.clientWidth,
+            code.scrollWidth === code.clientWidth];
+        })()`), [320, true, true]);
+        await send('Emulation.setDeviceMetricsOverride', {width: 1280, height: 800, deviceScaleFactor: 1, mobile: false});
         await evaluate('document.querySelector(\'.ref-content a[href="#/demo"]\').click()');
         await expectPage('#/demo', 'نمای کلی', true);
         await evaluate('history.back()');
