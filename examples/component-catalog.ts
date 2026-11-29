@@ -1,0 +1,90 @@
+import type * as ReactApi from '../react';
+
+export const componentCategories = {
+  forms: 'فرم و ورود اطلاعات',
+  editing: 'تاریخ، زمان و ویرایش محتوا',
+  data: 'داده و گردش‌کار',
+  navigation: 'ناوبری، منو و پوسته',
+  display: 'نمایش اطلاعات',
+  feedback: 'بازخورد و گفت‌وگو',
+} as const;
+
+export type ComponentCategory = keyof typeof componentCategories;
+
+function component<Id extends string, ReactExport extends keyof typeof ReactApi>(
+  id: Id, category: ComponentCategory, nameFa: string, nameEn: string,
+  reactExport: ReactExport, angularExport: string | null,
+) {
+  return {id, category, nameFa, nameEn, reactExport, angularExport} as const;
+}
+
+/** One row per independent gallery component, in gallery order. IDs are stable across export renames.
+ * Angular exports are counterparts, not extra entries or a claim of identical APIs. Null denotes no counterpart.
+ */
+export const componentCatalog = [
+  component('button', 'forms', 'دکمه', 'Button', 'Button', 'UiButtonComponent'),
+  // Angular's app-input handles both native input and textarea elements.
+  component('input', 'forms', 'ورودی متن', 'Input', 'Input', 'UiInputComponent'),
+  component('textarea', 'forms', 'ورودی چندخطی', 'Textarea', 'Textarea', 'UiInputComponent'),
+  component('select', 'forms', 'فهرست انتخاب', 'Select', 'Select', 'UiSelectDirective'),
+  component('choice', 'forms', 'گزینهٔ انتخابی', 'Choice', 'Choice', 'UiChoiceDirective'),
+  component('form-field', 'forms', 'فیلد فرم', 'Form Field', 'FormField', 'UiFormFieldComponent'),
+  component('masked-input', 'forms', 'ورودی قالب‌دار', 'Masked Input', 'BaftMaskedInput', 'BaftInputMaskDirective'),
+  component('price-input', 'forms', 'ورودی قیمت', 'Price Input', 'PriceInput', 'PriceInputDirective'),
+  component('grouped-number-input', 'forms', 'ورودی عدد با جداکننده', 'Grouped Number Input', 'GroupedNumberInput', 'GroupedNumberInputDirective'),
+  component('text-editor', 'editing', 'ویرایشگر متن غنی', 'Rich Text Editor', 'BaftTextEditor', 'BaftTextEditorComponent'),
+  component('date-picker', 'editing', 'انتخاب تاریخ', 'Date Picker', 'BaftDatePicker', 'BaftDatePicker'),
+  component('time-picker', 'editing', 'انتخاب ساعت', 'Time Picker', 'BaftTimePicker', 'BaftTimePicker'),
+  component('date-time-picker', 'editing', 'انتخاب تاریخ و ساعت', 'Date and Time Picker', 'BaftDateTimePicker', 'BaftDateTimePicker'),
+  component('date-range-picker', 'editing', 'انتخاب بازهٔ تاریخ', 'Date Range Picker', 'BaftDateRangePicker', 'BaftDateRangePicker'),
+  component('file-upload', 'forms', 'بارگذاری فایل', 'File Upload', 'BaftFileUpload', 'BaftFileUploadComponent'),
+  component('multi-select', 'forms', 'انتخاب چندتایی', 'Multi-select', 'BaftMultiSelect', 'BaftMultiSelectComponent'),
+  component('lookup', 'forms', 'انتخاب با جست‌وجو', 'Lookup', 'BaftLookup', 'BaftLookupComponent'),
+  component('key-hint', 'display', 'راهنمای کلید', 'Keyboard Hint', 'BaftKeyHint', 'BaftKeyHintComponent'),
+  component('capacity-meter', 'display', 'نشانگر ظرفیت', 'Capacity Meter', 'BaftCapacityMeter', 'BaftCapacityMeterComponent'),
+  component('avatar', 'display', 'تصویر کاربر', 'Avatar', 'BaftAvatar', 'BaftAvatarComponent'),
+  component('count-badge', 'display', 'نشان شمارنده', 'Count Badge', 'BaftCountBadge', 'BaftCountBadgeComponent'),
+  component('chip', 'display', 'برچسب کوچک', 'Chip', 'BaftChip', 'BaftChipComponent'),
+  component('status-badge', 'display', 'نشان وضعیت', 'Status Badge', 'StatusBadge', 'UiStatusBadgeComponent'),
+  component('card', 'display', 'کارت', 'Card', 'BaftCard', 'BaftCardComponent'),
+  component('action-card', 'display', 'کارت اقدام', 'Action Card', 'ActionCard', 'UiActionCardComponent'),
+  component('stat-card', 'display', 'کارت آمار', 'Stat Card', 'StatCard', 'UiStatCardComponent'),
+  component('widget-shell', 'display', 'قاب ابزارک', 'Widget Shell', 'WidgetShell', 'UiWidgetShellComponent'),
+  component('accordion', 'display', 'بخش بازشونده', 'Accordion', 'BaftAccordion', 'BaftAccordionComponent'),
+  component('record-details', 'display', 'جزئیات رکورد', 'Record Details', 'BaftRecordDetails', 'BaftRecordDetailsComponent'),
+  component('timeline', 'display', 'خط زمانی', 'Timeline', 'BaftTimeline', 'BaftTimelineComponent'),
+  component('data-grid', 'data', 'گرید داده', 'Data Grid', 'BaftDataGrid', 'BaftDataGridComponent'),
+  component('crud-table', 'data', 'جدول مدیریت رکوردها', 'CRUD Table', 'GenericCrudTable', 'GenericCrudTableComponent'),
+  component('crud-form', 'data', 'فرم مدیریت رکورد', 'CRUD Form', 'CrudSimpleForm', 'CrudSimpleFormComponent'),
+  component('crud-wizard', 'data', 'فرم مرحله‌ای رکورد', 'CRUD Wizard', 'CrudWizard', 'CrudWizardComponent'),
+  component('price-tier-display', 'data', 'نمایش قیمت پلکانی', 'Price Tier Display', 'PriceTierDisplay', 'PriceTierDisplayComponent'),
+  component('audit-log-table', 'data', 'جدول سوابق تغییرات', 'Audit Log Table', 'AuditLogTable', 'AuditLogTableComponent'),
+  component('tabs', 'navigation', 'زبانه‌ها', 'Tabs', 'BaftTabs', 'BaftTabsComponent'),
+  component('stepbar', 'navigation', 'نوار مراحل', 'Step Bar', 'BaftStepbar', 'BaftStepbarComponent'),
+  component('breadcrumb', 'navigation', 'مسیر صفحه', 'Breadcrumb', 'BaftBreadcrumb', 'BaftBreadcrumbComponent'),
+  component('cart-menu', 'navigation', 'منوی سبد خرید', 'Cart Menu', 'CartMenu', 'UiCartMenuComponent'),
+  component('quick-access-menu', 'navigation', 'منوی دسترسی سریع', 'Quick Access Menu', 'QuickAccessMenu', 'UiQuickAccessMenuComponent'),
+  component('notification-menu', 'navigation', 'منوی اعلان‌ها', 'Notification Menu', 'NotificationMenu', 'UiNotificationMenuComponent'),
+  component('global-search', 'navigation', 'جست‌وجوی سراسری', 'Global Search', 'GlobalSearch', 'UiGlobalSearchComponent'),
+  component('smart-guide-assistant', 'navigation', 'راهنمای هوشمند', 'Smart Guide Assistant', 'SmartGuideAssistant', 'UiSmartGuideAssistantComponent'),
+  component('workspace-menu', 'navigation', 'منوی فضای کاری', 'Workspace Menu', 'WorkspaceMenu', 'UiWorkspaceMenuDirective'),
+  component('app-shell', 'navigation', 'پوستهٔ برنامه', 'App Shell', 'BaftAppShell', 'BaftAppShell'),
+  component('platform-admin-page-shell', 'navigation', 'پوستهٔ صفحهٔ مدیریت', 'Platform Admin Page Shell', 'PlatformAdminPageShell', 'PlatformAdminPageShellComponent'),
+  component('splash', 'feedback', 'صفحهٔ آغازین', 'Splash Screen', 'BaftSplash', 'BaftSplash'),
+  component('loading-bar', 'feedback', 'نوار بارگذاری', 'Loading Bar', 'BaftLoadingBar', 'BaftLoadingBar'),
+  component('skeleton', 'feedback', 'جای‌نگهدار بارگذاری', 'Skeleton', 'BaftSkeleton', 'BaftSkeletonComponent'),
+  component('busy-indicator', 'feedback', 'نشانگر پردازش', 'Busy Indicator', 'BaftBusyIndicator', 'BaftBusyIndicatorComponent'),
+  component('data-state', 'feedback', 'وضعیت داده', 'Data State', 'DataState', 'UiDataStateComponent'),
+  component('error-summary', 'feedback', 'خلاصهٔ خطاها', 'Error Summary', 'BaftErrorSummary', 'BaftErrorSummaryComponent'),
+  component('notification', 'feedback', 'اعلان', 'Notification', 'BaftNotification', 'BaftNotificationComponent'),
+  component('notification-outlet', 'feedback', 'جایگاه اعلان‌ها', 'Notification Outlet', 'BaftNotificationOutlet', 'BaftNotificationOutletComponent'),
+  component('dialog', 'feedback', 'پنجرهٔ گفت‌وگو', 'Dialog', 'BaftDialog', 'BaftDialogComponent'),
+  component('message-box', 'feedback', 'پنجرهٔ پیام', 'Message Box', 'BaftMessageBox', 'BaftMessageBoxComponent'),
+  component('confirm-dialog', 'feedback', 'پنجرهٔ تأیید', 'Confirm Dialog', 'ConfirmDialog', 'ConfirmDialogComponent'),
+  component('notification-details-dialog', 'feedback', 'پنجرهٔ جزئیات اعلان', 'Notification Details Dialog', 'NotificationDetailsDialog', 'UiNotificationDetailsDialogComponent'),
+  component('setup-prerequisite-dialog', 'feedback', 'پنجرهٔ پیش‌نیاز راه‌اندازی', 'Setup Prerequisite Dialog', 'SetupPrerequisiteDialog', 'SetupPrerequisiteDialogComponent'),
+  component('select-public-product-dialog', 'feedback', 'پنجرهٔ انتخاب محصول عمومی', 'Public Product Picker Dialog', 'SelectPublicProductDialog', 'SelectPublicProductDialogComponent'),
+] as const;
+
+export type CatalogReactExport = typeof componentCatalog[number]['reactExport'];
+export const componentCount = componentCatalog.length;

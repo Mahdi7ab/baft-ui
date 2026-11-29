@@ -1,6 +1,7 @@
 import React, {useState,type ReactNode} from 'react';
 import {createPortal} from 'react-dom';
 import * as C from '../react';
+import {componentCatalog, componentCount, type CatalogReactExport} from './component-catalog';
 const options=[{key:1,label:'انبار مرکزی'},{key:2,label:'انبار غرب'}];
 const notice={id:'1',title:'آمادهٔ ارسال',message:'سفارش بررسی شد.',isRead:false};
 const fields=[{key:'name',header:'عنوان'}] as const;
@@ -26,5 +27,13 @@ export const samples = {
   BaftTabs:<C.BaftTabs idPrefix="gallery" tabs={[{label:'سفارش',content:'اطلاعات سفارش'},{label:'ارسال',content:'اطلاعات ارسال'}]}/>, BaftStepbar:<Value initial={0} render={(v,set)=><C.BaftStepbar steps={[{label:'ثبت'},{label:'تأیید'}]} selectedIndex={v} linear={false} onSelectedIndexChange={set}/>}/>, BaftBreadcrumb:<C.BaftBreadcrumb items={[{label:'خانه',link:'#/overview'},{label:'سفارش'}]}/>, CartMenu:<C.CartMenu/>, QuickAccessMenu:<C.QuickAccessMenu items={[{id:'orders',label:'سفارش‌ها',href:'#/orders'}]}/>, NotificationMenu:<C.NotificationMenu items={[notice]}/>, GlobalSearch:<C.GlobalSearch/>, SmartGuideAssistant:<C.SmartGuideAssistant open/>, WorkspaceMenu:<C.WorkspaceMenu allowed><a href="#/overview">میز عملیات</a></C.WorkspaceMenu>,
   BaftAppShell:<C.BaftAppShell brand="بافت">میز عملیات</C.BaftAppShell>, PlatformAdminPageShell:<C.PlatformAdminPageShell title="مدیریت سفارش‌ها"/>, BaftSplash:<C.BaftSplash/>, BaftLoadingBar:<C.BaftLoadingBar/>, BaftSkeleton:<C.BaftSkeleton/>, BaftBusyIndicator:<C.BaftBusyIndicator busy>درخواست</C.BaftBusyIndicator>, DataState:<C.DataState state="empty"/>, BaftErrorSummary:<C.BaftErrorSummary errors={[{message:'نام گیرنده را وارد کنید.'}]}/>, BaftNotification:<C.BaftNotification item={{id:1,message:'سفارش ثبت شد.',variant:'success'}} onDismiss={noop}/>, BaftNotificationOutlet:<Outlet/>,
   BaftDialog:<DialogSample show={close=><C.BaftDialog title="جزئیات" onDismiss={close}>سفارش آماده است.</C.BaftDialog>}/>, BaftMessageBox:<DialogSample show={close=><C.BaftMessageBox title="پیام" message="ثبت انجام شد." onResult={close}/>}/>, ConfirmDialog:<DialogSample show={close=><C.ConfirmDialog data={{title:'ثبت نهایی',message:'سفارش ثبت شود؟'}} onResult={close}/>}/>, NotificationDetailsDialog:<DialogSample show={close=><C.NotificationDetailsDialog item={notice} onDismiss={close}/>}/>, SetupPrerequisiteDialog:<DialogSample show={close=><C.SetupPrerequisiteDialog detail="ابتدا انبار را انتخاب کنید." requiredStep="warehouse" onSetup={close} onDismiss={close}/>}/>, SelectPublicProductDialog:<DialogSample show={close=><C.SelectPublicProductDialog products={[]} onSelect={close} onDismiss={close}/>}/>,
-};
-export function Gallery(){return <section data-poster={new URLSearchParams(location.search).has('poster') || undefined} className="catalog" aria-label="فهرست کامپوننت‌ها"><header><strong>بافت · Baft UI</strong><h2>کتابخانهٔ کامپوننت‌ها</h2><p>{Object.keys(samples).length.toLocaleString('fa')} کامپوننت مستقل</p></header><div className="catalog-grid">{Object.entries(samples).map(([name,view])=><section key={name} className="specimen"><h3 lang="en" dir="ltr">{name}</h3>{view}</section>)}</div></section>}
+} satisfies Record<CatalogReactExport, React.ReactElement>;
+
+export function Gallery() {
+  return <section data-poster={new URLSearchParams(location.search).has('poster') || undefined} className="catalog" aria-label="فهرست کامپوننت‌ها">
+    <header><strong>بافت · Baft UI</strong><h2>کتابخانهٔ کامپوننت‌ها</h2><p>{componentCount.toLocaleString('fa')} کامپوننت مستقل</p></header>
+    <div className="catalog-grid">{componentCatalog.map(({id, reactExport}) =>
+      <section key={id} className="specimen"><h3 lang="en" dir="ltr">{reactExport}</h3>{samples[reactExport]}</section>
+    )}</div>
+  </section>;
+}
