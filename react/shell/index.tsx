@@ -1,7 +1,7 @@
 import React, {useId, useRef, useState, useSyncExternalStore} from 'react';
 import type {ReactNode} from 'react';
 import {BaftMenu, baftMenuIcons, type BaftMenuIcon, type BaftMenuMode} from '../navigation/menu';
-import {defaultNavigationModeLabels, menuModeIcons, narrowShellQuery, nextMenuMode} from '../../shared/menu/shell';
+import {defaultNavigationModeLabels, menuModeIcons, narrowShellQuery, nextMenuMode, themeIcons} from '../../shared/menu/shell';
 import type {BaftShellGroup, BaftShellTheme} from './types';
 export type * from './types';
 
@@ -62,9 +62,9 @@ export function BaftAppShell({groups = [], currentRoute, brand, toolbar, account
     <div className="bf-shell-layout" hidden={showSplash}>
       <a className="bf-shell-skip" href={'#'+id+'-main'} onClick={e => { e.preventDefault(); main.current?.focus(); }}>{skipLabel}</a>
       <header className="bf-shell-header">{brand}{toolbar}<div className="bf-shell-actions">{notifications}{accountActions}
-        <button type="button" aria-pressed={dark} onClick={() => {
+        <button type="button" className="bf-shell-theme" aria-pressed={dark} onClick={() => {
           const next = dark ? 'light' : 'dark'; if (theme === undefined) setLocalTheme(next); onThemeChange?.(next);
-        }}>{themeLabel}</button>
+        }}><ShellNavigationIcon path={themeIcons[dark ? 'dark' : 'light']} />{themeLabel}</button>
         {collapsibleNavigation && groups.length > 0 && <button type="button" className="bf-shell-mode bf-shell-mode-desktop"
           aria-controls={id+'-nav'} aria-expanded={desktopMode !== 'closed'} aria-label={navigationModeLabels[nextMode]}
           title={navigationModeLabels[nextMode]} onClick={() => setDesktopMode(nextMode)}>

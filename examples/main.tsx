@@ -31,6 +31,7 @@ import "../styles/colony.css";
 import {palettes, normalizePalette} from './palettes';
 import {normalizeDirection, normalizeFont, normalizeTheme, readAppearance, saveAppearancePreference, type AppearancePreferences} from './appearance';
 
+import {RefIcon} from './ref-icon';
 import {GetStarted} from './get-started';
 import {DocsCategory, DocsComponent, DocsIndex, useDocsSearch} from './docs';
 import {AngularQuickStart} from './angular-quick-start';
@@ -139,7 +140,7 @@ function ReferenceApp() {
           {hasDocsSearch && docsSearch.field}
         </>}
         accountActions={<a className="ref-appearance-link" href={pageHref('settings')} aria-current={page === 'settings' ? 'page' : undefined}>
-          تنظیمات ظاهر
+          <RefIcon name="settings" />تنظیمات ظاهر
         </a>}>
         <article className="ref-content" data-page={page}>
           {page === 'home' ? <StudioLanding headingRef={heading} orders={operations.orders} /> : <h1 ref={heading} tabIndex={-1}>{title}</h1>}
@@ -170,27 +171,27 @@ function ReferenceApp() {
           {page === 'settings' && <div className="ref-settings">
             <WidgetShell title="ظاهر سایت"><div className="settings">
               <label>
-                پالت رنگی
+                <span className="ref-icon-label"><RefIcon name="palette" />پالت رنگی</span>
                 <Select name="palette" value={palette} onChange={event => updateAppearance('palette', normalizePalette(event.target.value))}>
                   {Object.entries(palettes).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
                 </Select>
               </label>
               <label>
-                حالت نمایش
+                <span className="ref-icon-label"><RefIcon name={theme === 'dark' ? 'moon' : 'sun'} />حالت نمایش</span>
                 <Select name="theme" value={theme} onChange={event => updateAppearance('theme', normalizeTheme(event.target.value))}>
                   <option value="light">روشن</option>
                   <option value="dark">تیره</option>
                 </Select>
               </label>
               <label>
-                جهت چیدمان
+                <span className="ref-icon-label"><RefIcon name={direction === 'rtl' ? 'textRtl' : 'textLtr'} />جهت چیدمان</span>
                 <Select name="direction" value={direction} onChange={event => updateAppearance('direction', normalizeDirection(event.target.value))}>
                   <option value="rtl">راست‌به‌چپ</option>
                   <option value="ltr">چپ‌به‌راست</option>
                 </Select>
               </label>
               <label>
-                فونت فارسی
+                <span className="ref-icon-label"><RefIcon name="font" />فونت فارسی</span>
                 <Select name="font" value={font} onChange={event => updateAppearance('font', normalizeFont(event.target.value))}>
                   <option value="vazir">وزیر</option>
                   <option value="system">فونت سیستم</option>

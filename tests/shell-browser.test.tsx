@@ -51,7 +51,13 @@ for (const framework of ['angular','react']) test(`${framework} shell: slots, re
       }
       check(q('header').textContent.includes('ToolsInboxAccount') && q('main').textContent==='Body','slots');
       check(q('progress') && q('main').getAttribute('aria-busy')==='true','loading');
-      click(q('button[aria-pressed]'));check(changed==='dark' && q('[data-theme]').dataset.theme==='dark','theme');
+      const theme=q('.bf-shell-theme'), icon=theme.querySelector('svg');
+      const lightPath=icon.firstElementChild.getAttribute('d');
+      check(theme.textContent.trim()==='حالت تیره' && theme.getAttribute('aria-pressed')==='false' &&
+        icon.getAttribute('aria-hidden')==='true' && icon.getAttribute('focusable')==='false' && visible(icon),'decorative light icon and stable toggle label');
+      click(theme);check(changed==='dark' && q('[data-theme]').dataset.theme==='dark','theme');
+      check(theme.getAttribute('aria-pressed')==='true' && icon.firstElementChild.getAttribute('d')!==lightPath &&
+        theme.textContent.trim()==='حالت تیره','dark icon and pressed state');
       if (innerWidth > 768) {
         const side=q('.bf-shell-side'), control=q('.bf-shell-mode-desktop'), home=nav.querySelector('a');
         const width=()=>q('main').getBoundingClientRect().width;

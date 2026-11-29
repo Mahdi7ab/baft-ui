@@ -3,7 +3,7 @@ import {_IdGenerator} from '@angular/cdk/a11y';
 import {BreakpointObserver} from '@angular/cdk/layout';
 import {toSignal} from '@angular/core/rxjs-interop';
 import {map} from 'rxjs';
-import {defaultNavigationModeLabels, menuModeIcons, narrowShellQuery, nextMenuMode} from '../../shared/menu/shell';
+import {defaultNavigationModeLabels, menuModeIcons, narrowShellQuery, nextMenuMode, themeIcons} from '../../shared/menu/shell';
 import {BaftMenuComponent, baftMenuIcons, type BaftMenuMode} from '../navigation/menu.component';
 import type {BaftShellGroup, BaftShellTheme} from './types';
 export type * from './types';
@@ -26,7 +26,9 @@ export class BaftSplash {}
         <a class="bf-shell-skip" [href]="'#'+id+'-main'">{{ skipLabel() }}</a>
         <header class="bf-shell-header"><ng-content select="[baftShellBrand]"/><ng-content select="[baftShellToolbar]"/>
           <div class="bf-shell-actions"><ng-content select="[baftShellNotifications]"/><ng-content select="[baftShellAccountActions]"/>
-            <button type="button" [attr.aria-pressed]="theme() === 'dark'" (click)="theme.set(theme() === 'dark' ? 'light' : 'dark')">{{ themeLabel() }}</button>
+            <button type="button" class="bf-shell-theme" [attr.aria-pressed]="theme() === 'dark'" (click)="theme.set(theme() === 'dark' ? 'light' : 'dark')">
+              <svg class="bf-menu-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path [attr.d]="themeIcons[theme()]" /></svg>{{ themeLabel() }}
+            </button>
             @if (collapsibleNavigation() && groups().length) {
               <button type="button" class="bf-shell-mode bf-shell-mode-desktop" [attr.aria-controls]="id+'-nav'"
                 [attr.aria-expanded]="desktopMode() !== 'closed'" [attr.aria-label]="navigationModeLabels()[nextMode()]"
@@ -74,6 +76,7 @@ export class BaftAppShell {
   protected readonly narrow = toSignal(inject(BreakpointObserver).observe(narrowShellQuery).pipe(map(state => state.matches)), {initialValue: false});
   protected readonly desktopMode = signal<BaftMenuMode>('open');
   protected readonly mobileIcons = signal(false);
+  protected readonly themeIcons = themeIcons;
   protected readonly modeIcons = menuModeIcons;
   protected readonly menuIcon = baftMenuIcons.menu;
   protected readonly nextMode = computed(() => nextMenuMode[this.desktopMode()]);

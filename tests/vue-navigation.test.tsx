@@ -83,8 +83,13 @@ test('Vue navigation: native disclosures, events, RTL tabs, and responsive shell
         const hash=location.hash; await click(q('.bf-shell-skip'));
         check(document.activeElement===main && location.hash===hash,'skip focuses main without URL change');
         check(q('progress') && main.getAttribute('aria-busy')==='true','loading semantics');
-        await click(q('.bf-shell-actions [aria-pressed]'));
-        check(props.theme==='dark' && q('.bf-shell').dataset.theme==='dark','theme model');
+        const theme=q('.bf-shell-theme'), glyph=theme.querySelector('svg');
+        const lightPath=glyph.firstElementChild.getAttribute('d');
+        check(theme.textContent==='حالت تیره' && theme.getAttribute('aria-pressed')==='false' &&
+          glyph.getAttribute('aria-hidden')==='true' && glyph.getAttribute('focusable')==='false','decorative light icon');
+        await click(theme);
+        check(props.theme==='dark' && q('.bf-shell').dataset.theme==='dark' && theme.getAttribute('aria-pressed')==='true' &&
+          glyph.firstElementChild.getAttribute('d')!==lightPath && theme.textContent==='حالت تیره','theme model and dark icon');
         if (innerWidth > 768) {
           check(visible(desktop) && !visible(trigger) && visible(sidebar) && sidebar.dataset.mode==='open','desktop open');
           const width=main.getBoundingClientRect().width;

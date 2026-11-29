@@ -2,7 +2,7 @@ import {computed, defineComponent, h, onMounted, onUnmounted, ref, watch, type P
 import {withBaftSlots} from '../typed-slots';
 import {useBaftId} from '../ids';
 import {baftMenuIcons} from '../../shared/menu/icons';
-import {defaultNavigationModeLabels, menuModeIcons, narrowShellQuery, nextMenuMode} from '../../shared/menu/shell';
+import {defaultNavigationModeLabels, menuModeIcons, narrowShellQuery, nextMenuMode, themeIcons} from '../../shared/menu/shell';
 import type {BaftMenuGroup, BaftMenuLink, BaftMenuMode} from '../../shared/menu/types';
 import {BaftMenu, menuIcon} from './menu';
 
@@ -88,7 +88,9 @@ export const BaftAppShell = withBaftSlots<ShellSlots>()(defineComponent({
           }}, props.skipLabel),
           h('header', {class: 'bf-shell-header'}, [slots.brand?.(), slots.toolbar?.(), h('div', {class: 'bf-shell-actions'}, [
             slots.notifications?.(), slots.accountActions?.(),
-            h('button', {type: 'button', 'aria-pressed': dark.value, onClick: toggleTheme}, props.themeLabel),
+            h('button', {type: 'button', class: 'bf-shell-theme', 'aria-pressed': dark.value, onClick: toggleTheme}, [
+              menuIcon(themeIcons[dark.value ? 'dark' : 'light']), props.themeLabel,
+            ]),
             props.collapsibleNavigation && props.groups.length ? h('button', {
               type: 'button', class: 'bf-shell-mode bf-shell-mode-desktop', 'aria-controls': navId,
               'aria-expanded': desktopMode.value !== 'closed', 'aria-label': desktopLabel, title: desktopLabel,

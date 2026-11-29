@@ -249,7 +249,10 @@ body { margin: 0; font-size: 1rem; line-height: 1.65; }
 .ref-site-nav { display: flex; }
 .ref-site-nav .bf-menu-link { gap: var(--ui-space-1); }
 .ref-site-nav .bf-menu-icon { inline-size: 1rem; block-size: 1rem; }
-.ref-appearance-link { display: inline-flex; align-items: center; min-block-size: var(--ui-control-touch); padding-inline: var(--ui-space-2); border-radius: var(--ui-radius-sm); color: var(--ui-text); text-decoration: none; }
+.ref-app .ref-icon { order: 0; }
+.ref-app .ref-icon[data-directional]:dir(rtl) { scale: -1 1; }
+.ref-icon-label { display: inline-flex; align-items: center; gap: var(--ui-space-2); }
+.ref-appearance-link { display: inline-flex; align-items: center; gap: var(--ui-space-2); min-block-size: var(--ui-control-touch); padding-inline: var(--ui-space-2); border-radius: var(--ui-radius-sm); color: var(--ui-text); text-decoration: none; }
 .ref-appearance-link:hover { text-decoration: underline; text-underline-offset: .2em; }
 .ref-appearance-link[aria-current='page'] { background: var(--ui-surface-muted); color: var(--ui-primary); text-decoration: underline; text-underline-offset: .2em; }
 .bf-shell-header > .ref-header-search {
