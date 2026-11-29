@@ -55,7 +55,16 @@ export function BaftDataGrid<T extends object>(props: DataGridProps<T>) {
     select({...selection, keys: [...keys]});
   }
   const id = useId();
+  const detailToggle = useRef<HTMLButtonElement>(null);
   const [localDetail, setDetail] = useState<T | null>(null);
+  function changeDetail(next: T | null) {
+    if (expandedRow === undefined) setDetail(next);
+    onExpandedRowChange?.(next);
+  }
+  function closeDetail() {
+    detailToggle.current?.focus();
+    changeDetail(null);
+  }
   const expanded = expandedRow === undefined ? localDetail : expandedRow;
   const state = loadError || (loading ? loadingText : !pageRows.length ? emptyText : null);
   const stale = expanded !== null && (state !== null || !renderDetail || !pageRows.includes(expanded) || !!detailRowDisabled?.(expanded));
@@ -98,15 +107,14 @@ export function BaftDataGrid<T extends object>(props: DataGridProps<T>) {
       const status = tree && item.expanded ? grid.cache.state(key).status : undefined;
       return <Fragment key={`${typeof key}:${key}`}><tr role="row" aria-rowindex={window.virtualized ? window.start + index + 2 : undefined} style={window.virtualized ? {height: virtual!.rowHeight} : undefined}>
         {selectable && <td role="cell" style={fixed}><input type="checkbox" aria-label={`انتخاب ردیف ${key}`} checked={isSelected(selection,key)} onChange={() => select(toggleKey(selection,key))}/></td>}
-        {renderDetail && <td role="cell" className="ui-grid-toggle-cell" style={fixed}>{!detailRowDisabled?.(row) && <button type="button" aria-label={`${open ? 'بستن جزئیات' : 'باز کردن جزئیات'} ${detailRowLabel?.(row) ?? key}`} aria-expanded={open} aria-controls={open ? id : undefined} onClick={() => {
-          const next = open ? null : row; if (expandedRow === undefined) setDetail(next); onExpandedRowChange?.(next);
-        }}><span aria-hidden="true">{open ? '−' : '+'}</span></button>}</td>}
+        {renderDetail && <td role="cell" className="ui-grid-toggle-cell" style={fixed}>{!detailRowDisabled?.(row) && <button ref={open ? detailToggle : undefined} type="button" aria-label={`${open ? 'بستن جزئیات' : 'باز کردن جزئیات'} ${detailRowLabel?.(row) ?? key}`} aria-expanded={open} aria-controls={open ? id : undefined}
+          onClick={() => changeDetail(open ? null : row)}><span aria-hidden="true">{open ? '−' : '+'}</span></button>}</td>}
         {visible.map((c, i) => { const value = c.render ? c.render(row) : String(columnValue(row,c) ?? '');
           return <td role="cell" key={c.field} style={{...fixed, ...sticky(c)}}>{tree && !i ? <div style={{paddingInlineStart: `${item.depth}rem`}}>
             {item.hasChildren && <button type="button" aria-expanded={item.expanded} aria-label={`زیرردیف‌های ${key}`} onClick={() => grid.toggle(row,item.expanded)}>{item.expanded ? '−' : '+'}</button>} {value}
             {status === 'loading' && <small role="status">{loadingText}</small>}{status === 'error' && <><small role="alert">دریافت زیرردیف‌ها ناموفق بود</small><button type="button" onClick={() => grid.load(row)}>تلاش دوباره</button></>}
           </div> : value}</td>;
-        })}</tr>{open && renderDetail && <tr role="row"><td role="cell" className="ui-grid-span ui-grid-detail" colSpan={span} id={id}>{renderDetail(row)}</td></tr>}</Fragment>;
+        })}</tr>{open && renderDetail && <tr role="row"><td role="cell" className="ui-grid-span ui-grid-detail" colSpan={span} id={id}>{renderDetail(row, {close: closeDetail})}</td></tr>}</Fragment>;
     })}{spacer(window.after)}</>}</tbody>
     {(props.footer != null || visible.some(c => c.footer != null)) && <tfoot role="rowgroup"><tr role="row">{props.footer != null ? <td role="cell" colSpan={span} className="ui-grid-span">{props.footer}</td> : <>{Array.from({length:utilityCount}, (_,i) => <td role="cell" key={i}/>)}{visible.map(c => <td role="cell" key={c.field} style={sticky(c,true)}>{typeof c.footer === 'function' ? c.footer(pageRows) : c.footer}</td>)}</>}</tr></tfoot>}
     </table></div>

@@ -139,7 +139,26 @@ body { margin: 0; font-size: 1rem; line-height: 1.65; }
 .ref-demo-queue, .ref-order-dashboard .ref-shortcuts { margin-block-start: var(--ui-space-8); }
 .ref-demo-queue > .ref-lead { margin-block: 0 var(--ui-space-3); }
 .ref-demo-queue .ui-data-grid > table :is(th, td) { padding-inline: var(--ui-space-2); }
-.ref-order-status-filter { display: grid; gap: var(--ui-space-1); }
+.ref-order-filters {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  gap: var(--ui-space-4);
+  align-items: start;
+}
+.ref-order-filter-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ui-space-2) var(--ui-space-4);
+}
+.ref-order-filter-actions label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ui-space-2);
+  min-block-size: var(--ui-control-touch);
+  cursor: pointer;
+}
 @media (max-width: 48rem) {
   .ref-demo-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .ref-demo-priority { grid-column: 1 / -1; }
@@ -152,6 +171,20 @@ body { margin: 0; font-size: 1rem; line-height: 1.65; }
 }
 .order-grid { margin-block-start: var(--ui-space-8); }
 .order-grid h2 { margin: 0 0 var(--ui-space-3); font-size: var(--ui-font-xl); }
+.order-grid > .ref-lead { margin-block: 0 var(--ui-space-3); }
+.order-grid .ui-data-grid { container-type: inline-size; }
+.order-grid .ui-grid-toggle-cell > button {
+  inline-size: var(--ui-control-touch);
+  block-size: var(--ui-control-touch);
+  font-size: var(--ui-font-lg);
+}
+.ref-order-detail { display: grid; gap: var(--ui-space-3); }
+/* The table can scroll horizontally; keep its detail and feedback content in view. */
+.order-grid .ui-grid-span > :is(.ref-order-detail, [role="alert"], [role="status"]) {
+  inline-size: min(100%, calc(100cqi - 2 * var(--ui-space-4)));
+}
+.ref-order-detail h3 { margin: 0; font-size: var(--ui-font-lg); }
+.ref-order-detail > .bf-button { justify-self: start; }
 .dispatch-controls { margin-block-start: var(--ui-space-8); }
 .dispatch-controls h2 { font-size: var(--ui-font-xl); }
 .dispatch-options { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: var(--ui-space-4); align-items: start; padding-block: var(--ui-space-3); }

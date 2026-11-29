@@ -86,6 +86,11 @@ test('reference app restores deep links and history and displays consistent demo
           });
           assert.equal(await evaluate(`document.querySelector('.bf-shell-header .ref-appearance-link').getAttribute('href')`), '#/settings');
         }
+        async function press(key: 'Enter' | 'Tab') {
+          const params = {key, code: key, windowsVirtualKeyCode: key === 'Enter' ? 13 : 9};
+          await send('Input.dispatchKeyEvent', {type: 'keyDown', ...params, text: key === 'Enter' ? '\r' : undefined});
+          await send('Input.dispatchKeyEvent', {type: 'keyUp', ...params});
+        }
         async function open(suffix: string, heading: string) {
           const result = await send('Page.navigate', {url: base + suffix});
           assert.ok(!result.errorText, result.errorText);
@@ -244,6 +249,77 @@ test('reference app restores deep links and history and displays consistent demo
         }
         assert.equal(orderDetails[featuredOrder.id]['ارسال'], 'هنوز هماهنگ نشده است');
 
+        const numberInput = 'input[name="order-number"]';
+        const recipientInput = 'input[aria-label="فیلتر گیرنده"]';
+        const clearOrderFilters = `Array.from(document.querySelectorAll('main button.bf-button'))
+          .find(button => button.textContent === 'پاک کردن فیلترها')`;
+        const filterOrdersBy = async (selector: string, value: string) => {
+          await evaluate(`(() => {
+            const field = document.querySelector(${JSON.stringify(selector)});
+            field.focus(); field.select();
+          })()`);
+          await send('Input.insertText', {text: value});
+        };
+        assert.deepEqual(await evaluate(`(() => {
+          const field = document.querySelector(${JSON.stringify(numberInput)});
+          return [field.labels[0].textContent, field.type, field.inputMode,
+            document.getElementById(field.getAttribute('aria-describedby')).textContent];
+        })()`), ['شماره سفارش', 'search', 'numeric', 'با رقم فارسی یا لاتین؛ مثل ۱۰۲۴ یا 1024.']);
+        assert.equal(await evaluate(`${clearOrderFilters}.disabled`), true);
+        assert.equal(await evaluate(`document.querySelector('input[aria-label="فیلتر شماره سفارش"]') === null`), true);
+        // Search the entire dataset from page two, using Persian, Latin, and mixed digits.
+        for (const term of ['۱۰۲۴', ' 1024 ', '1۰٢۴']) {
+          await filterOrdersBy(numberInput, term);
+          assert.deepEqual(await evaluate(visibleOrderIds), [featuredOrder.id]);
+          assert.equal(await evaluate(`(${nextPage}).disabled`), true);
+        }
+        await filterOrdersBy(numberInput, '9999');
+        assert.deepEqual(await evaluate(visibleOrderIds), []);
+        assert.match(await evaluate(`document.querySelector('.order-grid tbody [role="status"]').textContent`),
+          /شمارهٔ سفارش را بررسی کنید یا فیلترها را پاک کنید/);
+
+        // The dashboard status filter, order number, and a grid column filter are combined.
+        await selectSetting('order-status', actionRequiredStatus);
+        await expectPage(filteredOrdersHref, 'پیگیری سفارش‌ها', true);
+        assert.equal(await evaluate(`document.querySelector(${JSON.stringify(numberInput)}).value`), '');
+        await filterOrdersBy(numberInput, '۱۰۲');
+        await filterOrdersBy(recipientInput, 'آبان');
+        const markedInput = 'input[name="marked-orders"]';
+        await evaluate(`document.querySelector(${JSON.stringify(markedInput)}).click()`);
+        const openOrder = `document.querySelector('button[aria-label="باز کردن جزئیات سفارش ${featuredOrder.id}"]')`;
+        assert.deepEqual(await evaluate(visibleOrderIds), [featuredOrder.id]);
+        await evaluate(`${openOrder}.focus()`);
+        await press('Enter');
+        await waitFor('focus on the open order detail', async () => await evaluate(
+          `document.activeElement.matches('.ref-order-detail h3')`) || undefined);
+        assert.deepEqual(await evaluate(`(() => {
+          const toggle = document.querySelector('.order-grid button[aria-expanded="true"][aria-controls]');
+          const detail = document.getElementById(toggle.getAttribute('aria-controls'));
+          const viewport = document.querySelector('.order-grid .ui-data-grid');
+          const panel = detail.firstElementChild.getBoundingClientRect();
+          const bounds = viewport.getBoundingClientRect();
+          return [detail.contains(document.activeElement), document.activeElement.textContent,
+            panel.left >= bounds.left && panel.right <= bounds.right, document.documentElement.scrollWidth];
+        })()`), [true, `جزئیات سفارش ${featuredOrder.id}`, true, 320]);
+        assert.equal(await evaluate(`(${recordFields})(document.querySelector('.order-grid .bf-record-details'))['گیرنده']`), featuredOrder.recipient);
+        await press('Tab');
+        assert.equal(await evaluate('document.activeElement.textContent'), 'یادداشت تحویل');
+        await press('Tab');
+        assert.equal(await evaluate('document.activeElement.textContent'), 'بازگشت به نتایج');
+        await press('Enter');
+        assert.equal(await evaluate(`document.querySelector('.ref-order-detail') === null && document.activeElement === ${openOrder}`), true);
+        assert.deepEqual(await evaluate(visibleOrderIds), [featuredOrder.id]);
+        assert.deepEqual(await evaluate(`[location.hash, ${orderStatusSelect}.value, ...${JSON.stringify([numberInput, recipientInput])}
+          .map(selector => document.querySelector(selector).value), document.querySelector(${JSON.stringify(markedInput)}).checked]`),
+          [filteredOrdersHref, actionRequiredStatus, '۱۰۲', 'آبان', true]);
+
+        await evaluate('history.back()');
+        await expectPage('#/orders', 'پیگیری سفارش‌ها', true);
+        assert.equal(await evaluate(`document.querySelector(${JSON.stringify(numberInput)}).value`), '9999');
+        await evaluate(`${clearOrderFilters}.focus()`);
+        await press('Enter');
+        assert.equal(await evaluate(`document.activeElement.matches(${JSON.stringify(numberInput)})`), true);
+        assert.deepEqual(await evaluate(visibleOrderIds), sampleOrders.slice(0, 2).map(order => order.id));
         await evaluate('history.back()');
         await expectPage('#/demo', 'میز عملیات سفارش', true);
         await evaluate(`document.querySelector('.ref-shortcuts a[href="#/dispatch"]').click()`);
@@ -440,8 +516,7 @@ test('reference app restores deep links and history and displays consistent demo
         await open(`?direct=action${filteredOrdersHref}`, 'پیگیری سفارش‌ها');
         assert.equal(await evaluate(`${orderStatusSelect}.value`), actionRequiredStatus);
         assert.deepEqual(await evaluate(visibleOrderIds), needsAction.map(order => order.id));
-        await evaluate(`Array.from(document.querySelectorAll('button.bf-action'))
-          .find(button => button.textContent === 'پاک کردن فیلترها').click()`);
+        await evaluate(`${clearOrderFilters}.click()`);
         await expectPage('?direct=action#/orders', 'پیگیری سفارش‌ها', true);
         assert.equal(await evaluate(`${orderStatusSelect}.value`), '');
         assert.deepEqual(await evaluate(visibleOrderIds), sampleOrders.slice(0, 2).map(order => order.id));

@@ -52,7 +52,7 @@ Both entry points expose the reusable views from the panel’s `src/app/componen
 
 | Pattern | Angular exports | React exports |
 | --- | --- | --- |
-| Grid and detail rows | `UiDataGridComponent`, `UiGridColumnDirective`, `UiGridDetailRowDirective` | `DataGrid` (`render` on columns, `renderDetail` on the grid) |
+| Grid and detail rows | `UiDataGridComponent`, `UiGridColumnDirective`, `UiGridDetailRowDirective` | `DataGrid` (`render` on columns, `renderDetail(row, {close})` on the grid) |
 | Cart and notifications | `UiCartMenuComponent`, `UiNotificationMenuComponent`, `UiNotificationDetailsDialogComponent` | `CartMenu`, `NotificationMenu`, `NotificationDetailsDialog` |
 | Navigation and guidance | `UiQuickAccessMenuComponent`, `UiGlobalSearchComponent`, `UiSmartGuideAssistantComponent`, `UiWorkspaceMenuDirective` | `QuickAccessMenu`, `GlobalSearch`, `SmartGuideAssistant`, `WorkspaceMenu` |
 | CRUD editors | `GenericCrudTableComponent`, `CrudSimpleFormComponent`, `CrudWizardComponent` | `GenericCrudTable`, `CrudSimpleForm`, `CrudWizard` |

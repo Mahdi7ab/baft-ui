@@ -1,9 +1,9 @@
-import React from 'react';
+import React, {useEffect, useRef} from 'react';
 import {BaftAccordion} from '../react/accordion';
 import {BaftDataGrid, type DataGridColumn} from '../react/data-grid';
-import {StatusBadge, type State} from '../react/primitives';
+import {Button, StatusBadge, type State} from '../react/primitives';
 import {BaftRecordDetails} from '../react/record-views';
-import {toCsv} from '../grid';
+import {toCsv, type BaftGridQuery} from '../grid';
 import {orderStatuses, sampleOrders, sampleShipmentForOrder, type OrderStatus, type SampleOrder} from './demo-data';
 import {shipmentFields} from './shipment-fields';
 
@@ -14,22 +14,42 @@ export const orderStatusColumn: DataGridColumn<SampleOrder> = {
   render: order => <StatusBadge {...orderStatuses[order.status]} />,
 };
 const columns: DataGridColumn<SampleOrder>[] = [
-  { field: 'id', header: 'شماره سفارش' },
+  { field: 'id', header: 'شماره سفارش', filterable: false, render: order => <bdi>{order.id}</bdi> },
   { field: 'recipient', header: 'گیرنده', footer: 'جمع همین صفحه' },
   { field: 'quantity', header: 'تعداد', footer: page => digits.format(page.reduce((sum, row) => sum + row.quantity, 0)), render: row => digits.format(row.quantity) },
   orderStatusColumn,
   { field: 'marked', header: 'نشان', render: row => row.marked ? <StatusBadge label="نشان‌شده" tone="info" /> : '—' },
 ];
-const normalize = (text: string) => text.trim().replace(/[۰-۹]/g, n => String(n.charCodeAt(0) - 1776))
-  .replace(/[٠-٩]/g, n => String(n.charCodeAt(0) - 1632));
+function OrderDetail({order, onBack}: {order: SampleOrder; onBack: () => void}) {
+  const heading = useRef<HTMLHeadingElement>(null);
+  useEffect(() => {
+    heading.current?.focus({preventScroll: true});
+    heading.current?.scrollIntoView({block: 'nearest', inline: 'start'});
+  }, []);
+  const shipment = sampleShipmentForOrder(order.id);
+  return <div className="ref-order-detail">
+    <h3 ref={heading} tabIndex={-1}>جزئیات سفارش <bdi>{order.id}</bdi></h3>
+    <BaftRecordDetails label={`جزئیات سفارش ${order.id}`} fields={[
+      {label: 'شماره سفارش', value: order.id}, {label: 'گیرنده', value: order.recipient},
+      {label: 'تعداد', value: digits.format(order.quantity)}, {label: 'وضعیت', value: orderStatuses[order.status].label},
+      ...(shipment ? shipmentFields(shipment) : [{label: 'ارسال', value: 'هنوز هماهنگ نشده است'}]),
+    ]}/>
+    <BaftAccordion label="اطلاعات تحویل" items={[{id: 'note', label: 'یادداشت تحویل', content: order.note}]} />
+    <Button variant="secondary" onClick={onBack}>بازگشت به نتایج</Button>
+  </div>;
+}
 
-export function OrderGrid({filter, marked, status, state}: {filter: string; marked: boolean; status?: OrderStatus; state: State}) {
-  const orderNumber = normalize(filter);
-  const rows = state === 'empty' ? [] : sampleOrders.filter(order =>
-    (!status || order.status === status) && (!marked || order.marked) && normalize(order.id).includes(orderNumber));
-  const emptyText = status && state === 'ready' ? 'سفارشی با این وضعیت و فیلترها پیدا نشد.' : 'سفارشی پیدا نشد.';
+export function OrderGrid({query, onQueryChange, marked, status, state}: {
+  query: BaftGridQuery; onQueryChange: (next: BaftGridQuery) => void; marked: boolean; status?: OrderStatus; state: State;
+}) {
+  const rows = state === 'empty' ? [] : sampleOrders.filter(order => (!status || order.status === status) && (!marked || order.marked));
+  const hasFilters = status || marked || Object.values(query.filters).some(value => value.trim());
+  const emptyText = state === 'ready' && hasFilters
+    ? 'سفارشی با این فیلترها پیدا نشد. شمارهٔ سفارش را بررسی کنید یا فیلترها را پاک کنید.' : 'سفارشی پیدا نشد.';
   return <section className="order-grid"><h2>سفارش‌ها</h2>
-    <BaftDataGrid sortable filterable selectable configurable paginated pageSize={2} exportFormats={['csv']} onExport={request => {
+    {state === 'ready' && <p className="ref-lead">برای دیدن جزئیات، دکمهٔ کنار شمارهٔ سفارش را بزنید.</p>}
+    <BaftDataGrid sortable filterable selectable configurable paginated query={query} onQueryChange={onQueryChange}
+      exportFormats={['csv']} onExport={request => {
       const visible = request.fields.flatMap(field => columns.filter(column => column.field === field));
       const file = new Blob([toCsv(request.rows, visible)], {type: 'text/csv;charset=utf-8'});
       const url = URL.createObjectURL(file);
@@ -38,16 +58,6 @@ export function OrderGrid({filter, marked, status, state}: {filter: string; mark
     }} label="سفارش‌ها" rows={rows} columns={columns} rowKey={row => row.id}
       loading={state === 'loading'} loadError={state === 'error' ? 'دریافت سفارش‌ها ناموفق بود.' : null}
       emptyText={emptyText} detailRowLabel={row => `سفارش ${row.id}`}
-      renderDetail={row => {
-        const shipment = sampleShipmentForOrder(row.id);
-        return <>
-          <BaftRecordDetails label={`جزئیات سفارش ${row.id}`} fields={[
-            {label:'شماره سفارش',value:row.id}, {label:'گیرنده',value:row.recipient},
-            {label:'تعداد',value:digits.format(row.quantity)}, {label:'وضعیت',value:orderStatuses[row.status].label},
-            ...(shipment ? shipmentFields(shipment) : [{label: 'ارسال', value: 'هنوز هماهنگ نشده است'}]),
-          ]}/>
-          <BaftAccordion label="اطلاعات تحویل" items={[{id:'note',label:'یادداشت تحویل',content:row.note}]}/>
-        </>;
-      }} />
+      renderDetail={(row, {close}) => <OrderDetail order={row} onBack={close} />} />
   </section>;
 }

@@ -34,7 +34,8 @@ export interface DataGridProps<T extends object> {
   loadError?: string | null;
   emptyText?: string;
   loadingText?: string;
-  renderDetail?: (row: T) => ReactNode;
+  /** The detail close action restores focus to the row disclosure button. */
+  renderDetail?: (row: T, controls: {close: () => void}) => ReactNode;
   detailRowDisabled?: (row: T) => boolean;
   detailRowLabel?: (row: T) => string;
   expandedRow?: T | null;

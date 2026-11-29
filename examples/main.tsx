@@ -6,7 +6,7 @@ import {
   Input,
   Choice,
   Select,
-  ActionCard,
+  Button,
   WidgetShell,
   type State,
 } from "../react/primitives";
@@ -25,6 +25,7 @@ import '../styles/accordion.css';
 import '../styles/skeleton.css';
 import '../styles/indicators.css';
 import { OrderGrid } from "./order-grid";
+import {defaultQuery, type BaftGridQuery} from "../grid";
 import "../styles/colony.css";
 import {palettes, normalizePalette} from './palettes';
 import {normalizeDirection, normalizeFont, normalizeTheme, readAppearance, saveAppearancePreference, type AppearancePreferences} from './appearance';
@@ -54,8 +55,8 @@ function subscribeToHash(changed: () => void) {
 }
 const readHash = () => window.location.hash;
 
-type OrderFilters = {filter: string; marked: boolean};
-const blankOrderFilters: OrderFilters = {filter: '', marked: false};
+type OrderView = {query: BaftGridQuery; marked: boolean};
+const initialOrderView: OrderView = {query: defaultQuery(2), marked: false};
 
 function ReferenceApp() {
   const [note, setNote] = useState('<p>یادداشت تحویل را اینجا بنویسید.</p>');
@@ -66,6 +67,7 @@ function ReferenceApp() {
   const currentHref = activePageHref(route);
   const sidebar = sidebarForRoute(route);
   const heading = useRef<HTMLHeadingElement>(null);
+  const orderSearch = useRef<HTMLInputElement>(null);
   const previous = useRef(hash);
   useEffect(() => {
     document.title = `${title} | برنامهٔ مرجع بافت`;
@@ -75,16 +77,19 @@ function ReferenceApp() {
   const {palette, theme, font, direction} = appearance;
   const [state, set] = useState<State>('ready');
   // Keep searches in one view from silently narrowing another view's results.
-  const [orderFilters, setOrderFilters] = useState<Partial<Record<OrderStatus | 'all', OrderFilters>>>({});
+  const [orderViews, setOrderViews] = useState<Partial<Record<OrderStatus | 'all', OrderView>>>({});
   const status = route.page === 'orders' ? route.status : undefined;
   const orderView = status ?? 'all';
-  const {filter, marked} = orderFilters[orderView] ?? blankOrderFilters;
-  const updateOrderFilters = (next: Partial<OrderFilters>) => setOrderFilters(previous => ({
-    ...previous, [orderView]: {...(previous[orderView] ?? blankOrderFilters), ...next},
+  const {query, marked} = orderViews[orderView] ?? initialOrderView;
+  const hasFilters = Object.values(query.filters).some(Boolean);
+  const updateOrderView = (next: Partial<OrderView>) => setOrderViews(previous => ({
+    ...previous, [orderView]: {...(previous[orderView] ?? initialOrderView), ...next},
   }));
   function clearOrderFilters() {
-    setOrderFilters(previous => ({...previous, [orderView]: blankOrderFilters, all: blankOrderFilters}));
+    const clear = (view = initialOrderView) => ({marked: false, query: {...view.query, page: 0, filters: {}}});
+    setOrderViews(previous => ({...previous, [orderView]: clear(previous[orderView]), all: clear(previous.all)}));
     if (status) window.location.hash = ordersHref();
+    else orderSearch.current?.focus();
   }
   function updateAppearance<K extends keyof AppearancePreferences>(key: K, value: AppearancePreferences[K]) {
     setAppearance(previous => ({...previous, [key]: value}));
@@ -179,40 +184,34 @@ function ReferenceApp() {
             </div></WidgetShell>
           </div>}
           {page === 'orders' && <>
-          <WidgetShell title="فیلتر سفارش‌ها">
-            <label className="ref-order-status-filter">
-              وضعیت سفارش
-              <Select name="order-status" value={status ?? ''} onChange={event => {
-                const value = event.target.value as OrderStatus | '';
-                window.location.hash = ordersHref(value || undefined);
-              }}>
-                <option value="">همهٔ وضعیت‌ها</option>
-                {Object.entries(orderStatuses).map(([value, {label}]) => <option key={value} value={value}>{label}</option>)}
-              </Select>
-            </label>
-            <FormField label="شماره سفارش" hint="برای نمونه ۱۰۲۴ را وارد کنید.">
-              {(props) => (
-                <Input
-                  {...props}
-                  value={filter}
-                  onChange={(e) => updateOrderFilters({filter: e.target.value})}
-                />
-              )}
-            </FormField>
-            <label>
-              <Choice
-                checked={marked}
-                onChange={(e) => updateOrderFilters({marked: e.target.checked})}
-              />{" "}
-              فقط سفارش‌های نشان‌شده
-            </label>
-            <ActionCard
-              title="پاک کردن فیلترها"
-              disabled={!filter && !marked && !status}
-              onActivate={clearOrderFilters}
-            />
-          </WidgetShell>
-          <OrderGrid key={orderView} filter={filter} marked={marked} status={status} state={state} /></>}
+            <WidgetShell title="فیلتر سفارش‌ها">
+              <div className="ref-order-filters">
+                <FormField label="شماره سفارش" hint="با رقم فارسی یا لاتین؛ مثل ۱۰۲۴ یا 1024.">
+                  {props => <Input {...props} ref={orderSearch} name="order-number" type="search" inputMode="numeric"
+                    dir="ltr" autoComplete="off" controlSize="lg"
+                    value={query.filters.id ?? ''} onChange={event => updateOrderView({query: {
+                      ...query, page: 0, filters: {...query.filters, id: event.target.value},
+                    }})} />}
+                </FormField>
+                <FormField label="وضعیت سفارش">
+                  {props => <Select {...props} name="order-status" controlSize="lg" value={status ?? ''} onChange={event => {
+                    const value = event.target.value as OrderStatus | '';
+                    window.location.hash = ordersHref(value || undefined);
+                  }}>
+                    <option value="">همهٔ وضعیت‌ها</option>
+                    {Object.entries(orderStatuses).map(([value, {label}]) => <option key={value} value={value}>{label}</option>)}
+                  </Select>}
+                </FormField>
+              </div>
+              <div className="ref-order-filter-actions">
+                <label><Choice name="marked-orders" checked={marked} onChange={event => updateOrderView({marked: event.target.checked, query: {...query, page: 0}})} />
+                  فقط سفارش‌های نشان‌شده</label>
+                <Button variant="secondary" disabled={!hasFilters && !marked && !status} onClick={clearOrderFilters}>پاک کردن فیلترها</Button>
+              </div>
+            </WidgetShell>
+            <OrderGrid key={orderView} query={query} onQueryChange={next => updateOrderView({query: next})}
+              marked={marked} status={status} state={state} />
+          </>}
           <div hidden={page !== 'dispatch'}><DispatchControls /></div>
         </article>
       </BaftAppShell>
