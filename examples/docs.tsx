@@ -5,11 +5,15 @@ import {
   catalogSections, componentCategories, componentCount, componentsInCategory, formatCatalogCount,
   type CatalogComponent, type ComponentCategory,
 } from './component-catalog';
+import {buttonGuide} from './docs-button';
+import {DocsComponentGuide, type ComponentGuide} from './docs-component-guide';
 import {searchDocs} from './docs-search-index';
 import {categoryHref, componentHref, pageHref, pages} from './routes';
 
 const docsCrumb = {label: pages.docs, link: pageHref('docs')};
 const categoryCrumb = (category: ComponentCategory) => ({label: componentCategories[category], link: categoryHref(category)});
+
+const guides: Partial<Record<CatalogComponent['id'], ComponentGuide>> = {button: buttonGuide};
 
 function ComponentLinks({components, onLinkClick}: {
   components: readonly CatalogComponent[]; onLinkClick?: MouseEventHandler<HTMLAnchorElement>;
@@ -94,11 +98,13 @@ export function DocsCategory({category}: {category: ComponentCategory}) {
 }
 
 export function DocsComponent({component}: {component: CatalogComponent}) {
+  const guide = guides[component.id];
   return <div className="ref-docs">
     <BaftBreadcrumb items={[docsCrumb, categoryCrumb(component.category), {label: component.nameFa}]} />
     <DocsSearch key={component.id}>
       <p className="ref-lead ref-docs-component-name"><bdi lang="en" dir="ltr">{component.nameEn}</bdi></p>
-      <p>راهنمای این کامپوننت در حال آماده‌سازی است. <a href={pageHref('gallery')}>نمونه‌ها را در گالری ببینید.</a></p>
+      {guide ? <DocsComponentGuide guide={guide} /> :
+        <p>راهنمای این کامپوننت در حال آماده‌سازی است. <a href={pageHref('gallery')}>نمونه‌ها را در گالری ببینید.</a></p>}
     </DocsSearch>
   </div>;
 }

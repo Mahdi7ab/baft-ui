@@ -87,9 +87,10 @@ test('reference app restores deep links and history and displays consistent demo
           });
           assert.equal(await evaluate(`document.querySelector('.bf-shell-header .ref-appearance-link').getAttribute('href')`), '#/settings');
         }
-        async function press(key: 'Enter' | 'Tab') {
-          const params = {key, code: key, windowsVirtualKeyCode: key === 'Enter' ? 13 : 9};
-          await send('Input.dispatchKeyEvent', {type: 'keyDown', ...params, text: key === 'Enter' ? '\r' : undefined});
+        const keyCodes = {Tab: 9, Enter: 13, ' ': 32, End: 35, Home: 36, ArrowLeft: 37, ArrowRight: 39};
+        async function press(key: keyof typeof keyCodes) {
+          const params = {key, code: key === ' ' ? 'Space' : key, windowsVirtualKeyCode: keyCodes[key]};
+          await send('Input.dispatchKeyEvent', {type: 'keyDown', ...params, text: key === 'Enter' ? '\r' : key === ' ' ? key : undefined});
           await send('Input.dispatchKeyEvent', {type: 'keyUp', ...params});
         }
         async function open(suffix: string, heading: string) {
@@ -838,15 +839,92 @@ test('reference app restores deep links and history and displays consistent demo
           if (hash === 'docs/components/data-grid') {
             await expectSidebar('منوی مستندات', docsSidebarLinks('data'), [dataGridHref]);
             await expectAppearance('dark', 'jade', 'ltr', 'system-ui, sans-serif');
+            assert.equal(await evaluate(`document.querySelector('.ref-docs [role="tablist"]') === null`), true);
+            assert.equal(await evaluate(`!!document.querySelector('.ref-docs a[href="#/gallery"]')`), true);
           }
         }
         await evaluate(`window.location.hash = '#/docs/components/button'`);
         await expectPage('?direct=docs/components/data-grid#/docs/components/button', 'دکمه', true);
         await expectSidebar('منوی مستندات', docsSidebarLinks('forms'), ['#/docs/components/button']);
+        const buttonDoc = '#/docs/components/button';
+        const example = '.ref-docs-example';
+        async function expectExampleTab(active: number, focused = true) {
+          const actual = await evaluate(`(() => {
+            const root = document.querySelector('${example}');
+            const list = root.querySelector('[role="tablist"]');
+            const tabs = Array.from(list.querySelectorAll('[role="tab"]'));
+            return [list.getAttribute('aria-label'), tabs.map(tab => {
+              const panel = document.getElementById(tab.getAttribute('aria-controls'));
+              return [tab.textContent, tab.getAttribute('aria-selected'), tab.tabIndex, panel.hidden,
+                panel.getAttribute('role'), panel.getAttribute('aria-labelledby') === tab.id];
+            }), tabs.indexOf(document.activeElement)];
+          })()`);
+          assert.deepEqual(actual.slice(0, 2), ['نمایش نمونه', ['پیش‌نمایش', 'کد'].map((label, i) =>
+            [label, String(i === active), i === active ? 0 : -1, i !== active, 'tabpanel', true])]);
+          if (focused) assert.equal(actual[2], active);
+        }
+        assert.deepEqual(await evaluate(`Array.from(document.querySelectorAll('.ref-docs section h2'), h => h.textContent)`),
+          ['نمونهٔ React', 'ویژگی‌های اصلی React', 'دسترس‌پذیری']);
+        assert.match(await evaluate(`document.querySelector('.ref-docs-usage').textContent`), /تغییر یک مقدار/);
+        assert.deepEqual(await evaluate(`Array.from(document.querySelectorAll('.ref-docs-api dt'), dt => dt.textContent)`),
+          ['variant', 'size', 'type', 'onClick', 'loading', 'disabled', 'fullWidth']);
+        assert.match(await evaluate(`document.querySelector('.ref-docs-usage:last-child').textContent`), /aria-label/);
+        await press('Tab');
+        assert.equal(await evaluate(`document.activeElement.matches('.bf-breadcrumb a[href="#/docs"]')`), true);
+        await press('Tab');
+        await press('Tab');
+        assert.equal(await evaluate(`document.activeElement.matches('${searchField}')`), true);
+        await press('Tab');
+        await expectExampleTab(0);
+        await press('Tab');
+        assert.equal(await evaluate(`document.activeElement.matches('${example} [role="tabpanel"]:not([hidden])')`), true);
+        await press('Tab');
+        assert.equal(await evaluate(`document.activeElement.textContent`), 'افزایش شمارنده');
+        await press('Enter');
+        await press(' ');
+        const exampleStatus = `${example} [role="status"]`;
+        assert.equal(await evaluate(`document.querySelector('${exampleStatus}').textContent`), 'تعداد: ۲');
+        await evaluate(`document.querySelector('${example} [aria-selected="true"]').focus()`);
+        await press('ArrowRight');
+        await expectExampleTab(1);
+        const {nodes: buttonDocNodes} = await send('Accessibility.getFullAXTree');
+        assert.deepEqual(buttonDocNodes.filter((node: any) => !node.ignored && node.role?.value === 'tab').map((node: any) =>
+          [node.name.value, node.properties.find((p: any) => p.name === 'selected')?.value.value]), [['پیش‌نمایش', false], ['کد', true]]);
+        assert.deepEqual(buttonDocNodes.filter((node: any) => !node.ignored && node.role?.value === 'tabpanel').map((node: any) =>
+          node.name.value), ['کد']);
+        const code = `${example} pre`;
+        assert.match(await evaluate(`document.querySelector('${code}').textContent`), /import \{Button\} from '\.\.\/react'/);
+        await press('Tab');
+        assert.equal(await evaluate(`document.activeElement.matches('${example} [role="tabpanel"]:not([hidden])')`), true);
+        await evaluate(`document.querySelector('${example} [aria-selected="true"]').focus()`);
+        await press('Home');
+        await expectExampleTab(0);
+        assert.equal(await evaluate(`document.querySelector('${exampleStatus}').textContent`), 'تعداد: ۲');
+        await press('End');
+        await expectExampleTab(1);
+        await press('ArrowLeft');
+        await expectExampleTab(0);
         await evaluate(`window.location.hash = '#/docs/components/missing'`);
         await expectPage('?direct=docs/components/data-grid#/docs/components/missing', 'صفحه پیدا نشد', true);
         await evaluate(`document.querySelector('.ref-content a[href="#/"]').click()`);
         await expectPage('?direct=docs/components/data-grid#/', 'بافت UI', true);
+
+        // Open the documented component directly in narrow RTL, with code kept in LTR.
+        await clickHeader('#/settings');
+        await expectPage('?direct=docs/components/data-grid#/settings', 'تنظیمات', true);
+        await selectSetting('direction', 'rtl');
+        await send('Emulation.setDeviceMetricsOverride', {width: 320, height: 720, deviceScaleFactor: 1, mobile: false});
+        await open(`?direct=button-mobile${buttonDoc}`, 'دکمه');
+        await expectExampleTab(0, false);
+        await evaluate(`document.querySelector('${example} [aria-selected="true"]').focus()`);
+        await press('ArrowLeft');
+        await expectExampleTab(1);
+        assert.deepEqual(await evaluate(`(() => {
+          const pre = document.querySelector('${code}');
+          return [getComputedStyle(pre).direction, pre.scrollWidth <= pre.clientWidth,
+            document.documentElement.scrollWidth === document.documentElement.clientWidth];
+        })()`), ['ltr', true, true]);
+        await send('Emulation.clearDeviceMetricsOverride');
 
         await open(`?direct=action${filteredOrdersHref}`, 'پیگیری سفارش‌ها');
         assert.equal(await evaluate(`${orderStatusSelect}.value`), actionRequiredStatus);
