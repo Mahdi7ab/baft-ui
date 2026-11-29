@@ -1,0 +1,195 @@
+import {
+  computed, defineComponent, h, nextTick, ref, shallowRef, useId, vModelText, withDirectives,
+  type ComponentObjectPropsOptions, type PropType, type Slots,
+} from 'vue';
+import {advanceForm, fieldIssue, formPages, formValues, type CrudField, type CrudValue, type CrudValues} from '../../angular/crud/form-model';
+import {cellText, cycleSort, tableRows, type CrudAction, type CrudColumn, type CrudSort} from '../../angular/crud/table-model';
+import {formatGroupedNumber, normalizeNumericInput, restoreNumericCaret} from '../../angular/crud/numeric-format';
+
+export type {CrudField, CrudValue, CrudValues, CrudAction, CrudColumn, CrudSort};
+export interface CrudFormProps {
+  fields: readonly CrudField[];
+  /** Omit for a local draft, or bind using v-model:values. */
+  values?: CrudValues;
+  busy?: boolean;
+  onValuesChange?: (values: CrudValues) => void;
+  onSave?: (values: CrudValues) => void;
+  onCancel?: () => void;
+}
+
+const NumericField = defineComponent({
+  props: {value: Number as PropType<number | null>, price: Boolean},
+  emits: {'value-change': (_value: number | null) => true},
+  setup(props, {emit}) {
+    const editing = shallowRef<ReturnType<typeof normalizeNumericInput>>();
+    const display = () => editing.value && editing.value.value === props.value
+      ? editing.value.display : formatGroupedNumber(props.value, {allowNegative: !props.price});
+    return () => h('input', {
+      type: 'text', inputmode: 'decimal', value: display(),
+      onBlur: (e: FocusEvent) => { editing.value = undefined; (e.currentTarget as HTMLInputElement).value = display(); },
+      onInput: (e: Event) => {
+        const el = e.currentTarget as HTMLInputElement;
+        const raw = el.value, caret = el.selectionStart ?? raw.length;
+        const next = normalizeNumericInput(raw, {allowNegative: !props.price});
+        el.value = next.display;
+        restoreNumericCaret(el, raw, caret);
+        editing.value = next;
+        emit('value-change', next.value);
+        void nextTick(() => { if (el.value !== display()) el.value = display(); });
+      },
+    });
+  },
+});
+
+function formComponent(name: string, wizard: boolean) {
+  return defineComponent({
+    name,
+    props: {
+      fields: {type: Array as PropType<readonly CrudField[]>, required: true},
+      values: Object as PropType<CrudValues>, busy: Boolean,
+      onValuesChange: Function as PropType<CrudFormProps['onValuesChange']>,
+      onCancel: Function as PropType<CrudFormProps['onCancel']>,
+    },
+    emits: {'update:values': (_values: CrudValues) => true, save: (_values: CrudValues) => true},
+    setup(props, {emit}) {
+      const local = shallowRef<CrudValues>({}), step = ref(0), errors = ref(false);
+      const id = useId();
+      const draft = computed(() => formValues(props.fields, props.values ?? local.value));
+      const pages = computed(() => formPages(props.fields, draft.value, wizard));
+      const index = computed(() => Math.min(step.value, pages.value.length - 1));
+      function change(key: string, value: CrudValue) {
+        const next = {...draft.value, [key]: value};
+        if (props.values === undefined) local.value = next;
+        emit('update:values', next);
+        props.onValuesChange?.(next);
+      }
+      function renderField(field: CrudField) {
+        const value = draft.value[field.key], issue = errors.value ? fieldIssue(field, value) : '';
+        const fid = `${id}-${encodeURIComponent(field.key)}`;
+        const attrs = {id: fid, disabled: field.readonly, required: field.required,
+          'aria-invalid': issue ? true : undefined, 'aria-describedby': issue || field.hint ? `${fid}-help` : undefined};
+        const update = (next: CrudValue) => change(field.key, next);
+        let control;
+        if (field.type === 'select') {
+          const currentIndex = () => field.options?.findIndex(o => o.value === draft.value[field.key]) ?? -1;
+          control = h('select', {...attrs, value: String(currentIndex()), onChange: (e: Event) => {
+            const input = e.currentTarget as HTMLSelectElement;
+            update(field.options?.[Number(input.value)]?.value ?? null);
+            void nextTick(() => { input.value = String(currentIndex()); });
+          }}, [h('option', {value: '-1'}, 'Choose…'), ...(field.options ?? []).map((o, i) => h('option', {key: i, value: String(i)}, o.label))]);
+        } else if (field.type === 'toggle') {
+          control = h('input', {...attrs, type: 'checkbox', checked: value === true, onChange: (e: Event) => {
+            const input = e.currentTarget as HTMLInputElement;
+            update(input.checked);
+            void nextTick(() => { input.checked = draft.value[field.key] === true; });
+          }});
+        } else if (field.type === 'number' || field.type === 'price') {
+          control = h(NumericField, {...attrs, price: field.type === 'price', value: typeof value === 'number' ? value : null, onValueChange: update});
+        } else {
+          const text = () => String(draft.value[field.key] ?? '');
+          control = withDirectives(h(field.type === 'textarea' ? 'textarea' : 'input', {
+            ...attrs, type: field.type === 'textarea' ? undefined : field.type === 'date' ? 'date' : 'text', value: text(),
+            'onUpdate:modelValue': update,
+            onInput: (e: Event) => {
+              const input = e.currentTarget as (HTMLInputElement | HTMLTextAreaElement) & {composing?: boolean};
+              if (!input.composing) void nextTick(() => { if (input.value !== text()) input.value = text(); });
+            },
+          }), [[vModelText, value ?? '']]);
+        }
+        return h('div', {key: field.key}, [
+          h('label', {for: fid}, `${field.header ?? field.key}${field.required ? ' *' : ''}`), control,
+          issue || field.hint ? h('small', {id: `${fid}-help`, role: issue ? 'alert' : undefined}, issue || field.hint) : null,
+        ]);
+      }
+      return () => {
+        const page = pages.value[index.value];
+        const title = page.find(f => f.stepTitle)?.stepTitle;
+        return h('form', {class: 'baft-crud', novalidate: true, onSubmit: (e: SubmitEvent) => {
+          e.preventDefault();
+          if (props.busy) return;
+          const next = advanceForm(pages.value, index.value, draft.value);
+          step.value = next.index;
+          errors.value = next.errors;
+          if (next.save) emit('save', {...draft.value});
+        }}, [
+          wizard ? h('p', {'aria-live': 'polite'}, `Step ${index.value + 1} of ${pages.value.length}${title ? `: ${title}` : ''}`) : null,
+          h('fieldset', {class: 'baft-crud-fields', disabled: props.busy}, page.map(renderField)),
+          h('footer', [
+            props.onCancel ? h('button', {type: 'button', disabled: props.busy, onClick: () => props.onCancel?.()}, 'Cancel') : null,
+            index.value > 0 ? h('button', {type: 'button', disabled: props.busy, onClick: () => { step.value = index.value - 1; errors.value = false; }}, 'Back') : null,
+            h('button', {type: 'submit', disabled: props.busy}, index.value + 1 === pages.value.length ? 'Save' : 'Next'),
+          ]),
+        ]);
+      };
+    },
+  });
+}
+export const CrudSimpleForm = formComponent('CrudSimpleForm', false);
+export const CrudWizard = formComponent('CrudWizard', true);
+
+export interface GenericCrudTableProps<T extends object> {
+  rows: readonly T[];
+  columns: readonly CrudColumn<T>[];
+  rowKey: (row: T) => string | number;
+  title?: string;
+  description?: string;
+  loading?: boolean;
+  error?: string;
+  actions?: readonly CrudAction<T>[];
+  onAction?: (id: string, row: T) => void;
+  onAdd?: () => void;
+}
+
+function setupCrudTable<T extends object>(props: GenericCrudTableProps<T>, {slots}: {slots: Slots}) {
+  const query = ref(''), sort = shallowRef<CrudSort | null>(null);
+  const visible = computed(() => props.columns.filter(c => c.showOnTable !== false));
+  const data = computed(() => tableRows(props.rows, visible.value, query.value, sort.value));
+  return () => {
+    const actions = props.actions ?? [];
+    return h('section', {class: 'baft-crud', 'aria-busy': !!props.loading}, [
+      props.title ? h('h2', props.title) : null,
+      props.description ? h('p', props.description) : null,
+      h('div', {class: 'baft-crud-tools'}, [
+        h('label', ['Search', withDirectives(h('input', {type: 'search',
+          'onUpdate:modelValue': (text: string) => { query.value = text; }}, []), [[vModelText, query.value]])]),
+        slots.toolbar?.(),
+        props.onAdd ? h('button', {type: 'button', onClick: () => props.onAdd?.()}, 'Add') : null,
+      ]),
+      props.error ? h('p', {role: 'alert'}, props.error) : props.loading ? h('p', {role: 'status'}, 'Loading…')
+        : !data.value.length ? h('p', {role: 'status'}, query.value.trim() ? 'No matching records' : 'No records')
+          : h('div', {class: 'baft-crud-scroll'}, [h('table', {'aria-label': props.title || 'Records'}, [
+            h('thead', [h('tr', [
+              ...visible.value.map(c => {
+                const direction = sort.value?.key === c.key ? sort.value.descending ? 'descending' : 'ascending' : undefined;
+                return h('th', {key: c.key, scope: 'col', 'aria-sort': direction}, [
+                  h('button', {type: 'button', onClick: () => { sort.value = cycleSort(sort.value, c.key); }}, [
+                    c.header ?? c.key,
+                    direction ? h('span', {'aria-hidden': 'true'}, direction === 'ascending' ? ' ↑' : ' ↓') : null,
+                  ]),
+                ]);
+              }),
+              actions.length ? h('th', {scope: 'col'}, 'Actions') : null,
+            ])]),
+            h('tbody', data.value.map(row => h('tr', {key: props.rowKey(row)}, [
+              ...visible.value.map(c => h('td', {key: c.key}, cellText(row, c))),
+              actions.length ? h('td', [h('div', {class: 'baft-crud-actions'}, actions.filter(a => a.visible?.(row) ?? true).map(a =>
+                h('button', {key: a.id, type: 'button', disabled: !props.onAction || !!a.disabled?.(row),
+                  onClick: () => props.onAction?.(a.id, row)}, a.label)))]) : null,
+            ]))),
+          ])]),
+    ]);
+  };
+}
+
+function makeCrudTable<T extends object>() {
+  return defineComponent(setupCrudTable<T>, {
+    name: 'GenericCrudTable',
+    props: {
+      rows: {type: Array, required: true}, columns: {type: Array, required: true}, rowKey: {type: Function, required: true},
+      title: String, description: String, loading: Boolean, error: String, actions: Array, onAction: Function, onAdd: Function,
+    } as unknown as ComponentObjectPropsOptions<GenericCrudTableProps<T>>,
+  });
+}
+export const GenericCrudTable = makeCrudTable<object>() as unknown as {
+  new<T extends object>(props: InstanceType<ReturnType<typeof makeCrudTable<T>>>['$props']): InstanceType<ReturnType<typeof makeCrudTable<T>>>;
+};
