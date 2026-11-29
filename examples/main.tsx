@@ -35,6 +35,7 @@ import {normalizeDirection, normalizeFont, normalizeTheme, readAppearance, saveA
 import {RefIcon} from './ref-icon';
 import {GetStarted} from './get-started';
 import {DocsCategory, DocsComponent, DocsIndex, useDocsSearch} from './docs';
+import {DocsFrameworkProvider} from './docs-framework';
 import {AngularQuickStart} from './angular-quick-start';
 import {StudioLanding} from './studio-landing';
 import {orderStatuses, sampleOrders, sampleShipments, type OrderStatus} from './demo-data';
@@ -237,4 +238,4 @@ function ReferenceApp() {
     </div>
   );
 }
-createRoot(document.getElementById('root')!).render(<ReferenceApp />);
+createRoot(document.getElementById('root')!).render(<DocsFrameworkProvider><ReferenceApp /></DocsFrameworkProvider>);

@@ -54,7 +54,7 @@
   overflow-wrap: anywhere;
   text-align: start;
 }
-.ref-icon-snippets { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--ui-space-3); margin-block: var(--ui-space-4); }
+.ref-icon-snippets { margin-block: var(--ui-space-4); }
 @media (max-width: 32rem) {
   .ref-icon-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }

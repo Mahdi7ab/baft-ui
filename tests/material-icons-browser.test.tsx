@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {browser, pressReferenceKey, waitFor, withReferenceBrowser} from './helpers/reference-browser';
+import {browser, chooseDocsFramework, pressReferenceKey, waitFor, withReferenceBrowser} from './helpers/reference-browser';
 
 test('Material Icons is reachable from Docs, renders ligatures, and supports search, paging and keyboard copying',
   {skip: !browser && 'Set CHROME_BIN to run', timeout: 45_000}, () => withReferenceBrowser(async ({base, send, evaluate}) => {
@@ -48,11 +48,15 @@ test('Material Icons is reachable from Docs, renders ligatures, and supports sea
     await pressReferenceKey(send, 'Enter');
     await waitFor('the copied icon name', async () => await evaluate(`window.lastIconCopy === 'calendar_today'`) || undefined);
     assert.equal(await evaluate(`document.querySelector('${tile} .material-icons').getAttribute('aria-hidden')`), 'true');
-    assert.deepEqual(await evaluate(`[...document.querySelectorAll('.ref-icon-snippets pre code')].map(code => code.textContent)`), [
+    const codes = [
       '<span className="material-icons" aria-hidden="true">calendar_today</span>',
       '<span class="material-icons" aria-hidden="true">calendar_today</span>',
       '<!-- در فایل Vue -->\n<template>\n  <span class="material-icons" aria-hidden="true">calendar_today</span>\n</template>',
-    ]);
+    ];
+    for (const [index, framework] of ['React', 'Angular', 'Vue'].entries()) {
+      await chooseDocsFramework(evaluate, framework);
+      assert.deepEqual(await evaluate(`[...document.querySelectorAll('.ref-icon-snippets pre code')].map(code => code.textContent)`), [codes[index]]);
+    }
     await evaluate(`navigator.clipboard.writeText = () => Promise.reject(Error('denied'))`);
     await pressReferenceKey(send, ' ');
     await waitFor('the manual copy fallback', async () => await evaluate(`(() => {

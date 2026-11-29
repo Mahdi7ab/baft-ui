@@ -139,9 +139,22 @@ body { margin: 0; font-size: 1rem; line-height: 1.65; }
   border-radius: var(--ui-radius-md);
 }
 .ref-docs-vue-example { margin-block-start: var(--ui-space-3); }
-.ref-docs-vue-preview { min-inline-size: 0; padding: var(--ui-space-4); overflow-wrap: anywhere; border-block-end: 1px solid var(--ui-border); }
+.ref-docs-vue-preview { min-inline-size: 0; padding: var(--ui-space-4); overflow-wrap: anywhere; }
 .ref-docs-vue-preview .bf-shell-layout { min-block-size: 12rem; }
-.ref-docs-snippet + .ref-docs-snippet { border-block-start: 1px solid var(--ui-border); }
+.ref-docs-code-toolbar {
+  padding: var(--ui-space-2) var(--ui-space-4);
+  border-block-end: 1px solid var(--ui-border);
+}
+.ref-docs-framework-select {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ui-space-1) var(--ui-space-3);
+  font-size: var(--ui-font-sm);
+  font-weight: 600;
+}
+.ref-docs-framework-select select { inline-size: 8rem; max-inline-size: 100%; }
+.ref-docs-code-message { margin: 0; padding: var(--ui-space-4); color: var(--ui-text-muted); }
 .ref-docs-snippet-header {
   display: flex;
   flex-wrap: wrap;

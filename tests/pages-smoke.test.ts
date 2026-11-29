@@ -4,7 +4,7 @@ import {readFile, stat} from 'node:fs/promises';
 import {createServer} from 'node:http';
 import {extname} from 'node:path';
 import test from 'node:test';
-import {pressReferenceKey, waitFor, withChromiumBrowser} from './helpers/reference-browser';
+import {chooseDocsFramework, pressReferenceKey, waitFor, withChromiumBrowser} from './helpers/reference-browser';
 
 const dist = new URL('../dist/demo/', import.meta.url);
 const mount = '/baft-ui/';
@@ -103,10 +103,15 @@ test('GitHub Pages build supports direct entry under /baft-ui/', {timeout: 60_00
               [...document.fonts].some(font => font.family === 'Baft Vazir' && font.status === 'loaded')`) || undefined);
 
             if (suffix === '#/docs/components/data-grid') {
+              await evaluate(`document.querySelector('.ref-docs-example > .bf-tabs [role="tab"]:last-child').click()`);
+              await chooseDocsFramework(evaluate, 'Vue');
+              const vueSource = await waitFor('the Vue Data Grid source', () => evaluate(`
+                document.querySelector('.ref-docs-example [data-framework="Vue"] pre code')?.textContent`));
+              assert.match(vueSource, /<BaftDataGrid/);
+              assert.equal(await evaluate(`!!document.querySelector('.ref-vue-mount')`), false);
               await evaluate(`document.querySelector('.ref-docs-vue > summary').click()`);
               await waitFor('Vue Data Grid in its lazy Pages chunk', async () => await evaluate(`
                 document.querySelector('.ref-docs-vue .ui-data-grid')?.checkVisibility()`) || undefined);
-              assert.match(await evaluate(`document.querySelector('.ref-docs-vue pre code').textContent`), /<BaftDataGrid/);
               await evaluate(`document.querySelector('.ref-docs-vue .bf-grid-pager button:nth-of-type(2)').click()`);
               assert.match(await evaluate(`document.querySelector('.ref-docs-vue .ui-data-grid tbody').textContent`), /شیراز/);
             }

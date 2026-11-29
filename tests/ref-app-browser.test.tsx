@@ -3,7 +3,7 @@ import {readFile} from 'node:fs/promises';
 import {join} from 'node:path';
 import test from 'node:test';
 import {setTimeout as delay} from 'node:timers/promises';
-import {browser, waitFor, withReferenceBrowser} from './helpers/reference-browser';
+import {browser, chooseDocsFramework, docsFrameworkSelector, waitFor, withReferenceBrowser} from './helpers/reference-browser';
 import {componentCatalog, componentCategories, componentCount, formatCatalogCount, type ComponentCategory} from '../examples/component-catalog';
 import {dispatchHref} from '../examples/routes';
 import {actionRequiredStatus, featuredOrder, orderStatuses, sampleDestinations, sampleOrders, sampleShipments} from '../examples/demo-data';
@@ -891,13 +891,21 @@ test('reference app restores deep links and history and displays consistent demo
         const namesByRole = (role: string) => buttonDocNodes.filter((node: any) => !node.ignored && node.role?.value === role)
           .map((node: any) => node.name?.value);
         assert.ok(namesByRole('group').includes('تنظیمات نمونه'));
-        assert.deepEqual(namesByRole('combobox'), ['ظاهر', 'اندازه']);
+        assert.deepEqual(namesByRole('combobox'), ['ظاهر', 'اندازه', 'فریم‌ورک کد']);
         assert.deepEqual(namesByRole('checkbox'), ['غیرفعال', 'در حال بارگذاری', 'تمام‌عرض']);
-        const code = `${example} pre`;
+        const code = `${example} .ref-docs-snippet pre`;
+        const selectFramework = (framework: string) => chooseDocsFramework(evaluate, framework);
         const readSnippets = () => evaluate(`Array.from(document.querySelectorAll('${code} code'), block => block.textContent)`);
+        async function expectSnippets(expected: string[], message?: string) {
+          for (const [index, framework] of ['React', 'Angular'].entries()) {
+            await selectFramework(framework);
+            assert.deepEqual(await readSnippets(), [expected[index]], message);
+          }
+        }
         const sources = await Promise.all(['docs-button-example.tsx', 'docs-button-example.component.ts'].map(file =>
           readFile(join('examples', file), 'utf8')));
-        assert.deepEqual(await readSnippets(), sources);
+        await expectSnippets(sources);
+        await selectFramework('React');
         await press('Tab');
         assert.equal(await evaluate(`document.activeElement.matches('${example} [role="tabpanel"]:not([hidden])')`), true);
 
@@ -914,8 +922,11 @@ test('reference app restores deep links and history and displays consistent demo
             return [button.matches('${snippet(framework)} button'), button.getAttribute('aria-label')];
           })()`), [true, `کپی کد ${framework}`]);
         }
+        await press('Tab');
+        assert.equal(await evaluate(`document.activeElement.matches('${docsFrameworkSelector}')`), true);
         for (const framework of ['React', 'Angular']) {
-          await press('Tab');
+          await selectFramework(framework);
+          await evaluate(`document.querySelector('${snippet(framework)} button').focus()`);
           await expectCopyFocus(framework);
           await press('Enter');
           await waitFor(`${framework} copy success`, async () => await readCopyStatus(framework) === 'کد کپی شد.' || undefined);
@@ -936,6 +947,7 @@ test('reference app restores deep links and history and displays consistent demo
         await waitFor('clipboard rejection', async () => await readCopyStatus('Angular') === manualCopyMessage || undefined);
         await expectCopyFocus('Angular');
         assert.equal(await evaluate(`document.activeElement.hasAttribute('aria-disabled')`), false);
+        await selectFramework('React');
         await evaluate(`Object.defineProperty(navigator, 'clipboard', {configurable: true, value: undefined});
           document.querySelector('${snippet('React')} button').focus();`);
         await press(' ');
@@ -970,13 +982,13 @@ test('reference app restores deep links and history and displays consistent demo
           sources[1].replace('variant="primary"', 'variant="danger"').replace('size="md"', 'size="lg"')
             .replace('[disabled]="false"', '[disabled]="true"').replace('[loading]="false"', '[loading]="true"').replace('[fullWidth]="false"', '[fullWidth]="true"'),
         ];
-        assert.deepEqual(await readSnippets(), changedSnippets);
+        await expectSnippets(changedSnippets);
         assert.deepEqual(await readPreview(), ['danger', 'lg', true, 'true', true]);
-        assert.equal(await readCopyStatus('React'), '');
         assert.equal(await readCopyStatus('Angular'), '');
         await evaluate(`window.docsClipboard.writeText = function(text) { this.writes.push(text); return Promise.resolve(); };
           Object.defineProperty(navigator, 'clipboard', {configurable: true, value: window.docsClipboard});`);
         for (const framework of ['React', 'Angular']) {
+          await selectFramework(framework);
           await evaluate(`document.querySelector('${snippet(framework)} button').focus()`);
           await press('Enter');
           await waitFor(`${framework} updated copy`, async () => await readCopyStatus(framework) === 'کد کپی شد.' || undefined);
@@ -1000,11 +1012,11 @@ test('reference app restores deep links and history and displays consistent demo
         await press('Enter');
         assert.equal(await evaluate(`document.activeElement.textContent`), 'بازنشانی');
         await expectExampleTab(1, false);
-        assert.deepEqual(await readSnippets(), sources);
+        // Keep Angular mounted so we can observe completion of its now-outdated copy.
+        assert.deepEqual(await readSnippets(), [sources[1]]);
         assert.deepEqual(await readPreview(), ['primary', 'md', false, null, false]);
         assert.deepEqual(await evaluate(`Array.from(document.querySelectorAll('${controls} [name]'), el =>
           el.matches('select') ? el.value : el.checked)`), ['primary', 'md', false, false, false]);
-        assert.equal(await readCopyStatus('React'), '');
         await evaluate(`window.finishDocsCopy(); delete navigator.clipboard; document.querySelector('${example} [aria-selected="true"]').focus();`);
         await waitFor('outdated copy completion', async () => await readCopyStatus('Angular') === '' || undefined);
         await press('Home');
@@ -1044,7 +1056,7 @@ test('reference app restores deep links and history and displays consistent demo
           const controlsFit = Array.from(group.querySelectorAll('select, label, button'), element => element.getBoundingClientRect())
             .every(rect => rect.left >= bounds.left && rect.right <= bounds.right);
           return [blocks, document.documentElement.scrollWidth === document.documentElement.clientWidth, controlsFit];
-        })()`), [[['ltr', true], ['ltr', true]], true, true]);
+        })()`), [[['ltr', true]], true, true]);
         // Exercise all form-guide permalinks in narrow RTL and compare the displayed code to its source.
         const formPreview = `${example} .ref-docs-form-example`;
         const formStatus = `${formPreview} [role="status"], ${formPreview} output`;
@@ -1164,7 +1176,7 @@ test('reference app restores deep links and history and displays consistent demo
           await expectExampleTab(1);
           const expected = await Promise.all(['tsx', 'component.ts'].map(extension =>
             readFile(join('examples', 'docs-forms', `${component.id}.${extension}`), 'utf8')));
-          assert.deepEqual(await readSnippets(), expected, `${component.id} snippets match source`);
+          await expectSnippets(expected, `${component.id} snippets match source`);
           assert.equal(await evaluate('document.documentElement.scrollWidth === document.documentElement.clientWidth'), true, `${component.id} code fits`);
         }
         // Every editing guide reads the emitted model, with its exact sources available to copy.
@@ -1248,12 +1260,11 @@ test('reference app restores deep links and history and displays consistent demo
           const sourceFiles = await Promise.all(['tsx', 'component.ts'].map(extension =>
             readFile(join('examples', 'docs-editing', `${component.id}.${extension}`), 'utf8')));
           const snippetCode = `${example} .ref-docs-snippet pre`;
-          assert.deepEqual(await evaluate(`Array.from(document.querySelectorAll('${snippetCode} code'), code => code.textContent)`),
-            sourceFiles, `${component.id} snippets match source`);
+          await expectSnippets(sourceFiles, `${component.id} snippets match source`);
           assert.deepEqual(await evaluate(`[
             Array.from(document.querySelectorAll('${snippetCode}'), pre => getComputedStyle(pre).direction),
             document.documentElement.scrollWidth === document.documentElement.clientWidth,
-          ]`), [['ltr', 'ltr'], true], `${component.id} code fits`);
+          ]`), [['ltr'], true], `${component.id} code fits`);
         }
         // Check every data/workflow permalink in narrow RTL, with copyable source for both frameworks.
         const dataPreview = `${example} .ref-docs-data-example`;
@@ -1378,7 +1389,7 @@ test('reference app restores deep links and history and displays consistent demo
           await expectExampleTab(1);
           const dataSources = await Promise.all(['tsx', 'component.ts'].map(extension =>
             readFile(join('examples', 'docs-data', `${component.id}.${extension}`), 'utf8')));
-          assert.deepEqual(await readSnippets(), dataSources, `${component.id} snippets match source`);
+          await expectSnippets(dataSources, `${component.id} snippets match source`);
           if (component.id === 'data-grid') {
             await evaluate(`(() => {
               const writes = window.dataGuideCopies = [];
@@ -1387,6 +1398,7 @@ test('reference app restores deep links and history and displays consistent demo
               }});
             })()`);
             for (const framework of ['React', 'Angular']) {
+              await selectFramework(framework);
               await evaluate(`document.querySelector('${snippet(framework)} button').focus()`);
               await press('Enter');
               await waitFor(`${framework} data grid source copied`, async () => await readCopyStatus(framework) === 'کد کپی شد.' || undefined);
@@ -1609,7 +1621,7 @@ test('reference app restores deep links and history and displays consistent demo
           await expectExampleTab(1);
           const navSources = await Promise.all(['tsx', 'component.ts'].map(extension =>
             readFile(join('examples', 'docs-navigation', `${component.id}.${extension}`), 'utf8')));
-          assert.deepEqual(await readSnippets(), navSources, `${component.id} snippets match source`);
+          await expectSnippets(navSources, `${component.id} snippets match source`);
           if (component.id === 'tabs') {
             await evaluate(`(() => {
               const writes = window.navigationGuideCopies = [];
@@ -1618,6 +1630,7 @@ test('reference app restores deep links and history and displays consistent demo
               }});
             })()`);
             for (const framework of ['React', 'Angular']) {
+              await selectFramework(framework);
               await evaluate(`document.querySelector('${snippet(framework)} button').focus()`);
               await press('Enter');
               await waitFor(`${framework} navigation source copied`, async () => await readCopyStatus(framework) === 'کد کپی شد.' || undefined);
@@ -1800,7 +1813,7 @@ test('reference app restores deep links and history and displays consistent demo
           await expectExampleTab(1);
           const displaySources = await Promise.all(['tsx', 'component.ts'].map(extension =>
             readFile(join('examples', 'docs-display', `${component.id}.${extension}`), 'utf8')));
-          assert.deepEqual(await readSnippets(), displaySources, `${component.id} snippets match source`);
+          await expectSnippets(displaySources, `${component.id} snippets match source`);
           if (component.id === 'record-details') {
             await evaluate(`(() => {
               const writes = window.displayGuideCopies = [];
@@ -1809,6 +1822,7 @@ test('reference app restores deep links and history and displays consistent demo
               }});
             })()`);
             for (const framework of ['React', 'Angular']) {
+              await selectFramework(framework);
               await evaluate(`document.querySelector('${snippet(framework)} button').focus()`);
               await press('Enter');
               await waitFor(`${framework} display source copied`, async () => await readCopyStatus(framework) === 'کد کپی شد.' || undefined);
@@ -2009,7 +2023,7 @@ test('reference app restores deep links and history and displays consistent demo
           await expectExampleTab(1);
           const sources = await Promise.all(['tsx', 'component.ts'].map(extension =>
             readFile(join('examples', 'docs-feedback', `${component.id}.${extension}`), 'utf8')));
-          assert.deepEqual(await readSnippets(), sources, `${component.id} snippets match source`);
+          await expectSnippets(sources, `${component.id} snippets match source`);
           if (component.id === 'dialog') {
             await evaluate(`(() => {
               const writes = window.feedbackGuideCopies = [];
@@ -2018,6 +2032,7 @@ test('reference app restores deep links and history and displays consistent demo
               }});
             })()`);
             for (const framework of ['React', 'Angular']) {
+              await selectFramework(framework);
               await evaluate(`document.querySelector('${snippet(framework)} button').focus()`);
               await press('Enter');
               await waitFor(`${framework} feedback source copied`, async () => await readCopyStatus(framework) === 'کد کپی شد.' || undefined);

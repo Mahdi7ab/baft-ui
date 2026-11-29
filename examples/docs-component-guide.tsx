@@ -1,38 +1,42 @@
-import {useCallback, useId, useState, type ReactNode} from 'react';
+import {useId, useState, type ReactNode} from 'react';
 import {BaftTabs} from '../react/presentation/tabs';
-import {DocsCodeSnippet, type DocsSnippet} from './docs-code-snippet';
+import {DocsExampleCode, useDocsCopyAnnouncement, type DocsSnippet} from './docs-code-snippet';
+import {DocsVueCode} from './docs-vue-demo';
 
 export interface ComponentGuide {
   usage: ReactNode;
-  example: {controls?: ReactNode; preview: ReactNode; snippets: readonly DocsSnippet[]};
+  example: {
+    controls?: ReactNode; preview: ReactNode; snippets: readonly DocsSnippet[];
+    formatVueCode?: (code: string) => string;
+  };
   api: readonly {name: string; values: string; description: ReactNode}[];
   accessibility: ReactNode;
 }
 
 export function DocsComponentGuide({guide}: {guide: ComponentGuide}) {
   const id = useId();
-  const [announcement, setAnnouncement] = useState({attempt: 0, text: ''});
-  const announceCopyResult = useCallback((framework: DocsSnippet['framework'], message: string) => {
-    // Replace the announcement's content even when two consecutive attempts have the same result.
-    setAnnouncement(previous => ({attempt: previous.attempt + 1, text: `${framework}: ${message}`}));
-  }, []);
+  const [view, setView] = useState(0);
+  const [codeVisited, setCodeVisited] = useState(false);
+  const {announce, liveRegion} = useDocsCopyAnnouncement();
   return <>
     <p className="ref-docs-usage">{guide.usage}</p>
 
     <section aria-labelledby={`${id}-example`}>
       <h2 id={`${id}-example`}>نمونه و کد</h2>
-      <p className="ref-lead">پیش‌نمایش زنده با <bdi lang="en">React</bdi> اجرا می‌شود.</p>
+      <p className="ref-lead">پیش‌نمایش این کادر با <bdi lang="en">React</bdi> اجرا می‌شود. انتخاب فریم‌ورک در زبانهٔ «کد» برای همهٔ کامپوننت‌ها ذخیره می‌شود.</p>
       <div className="ref-docs-example">
         {guide.example.controls}
-        <BaftTabs idPrefix={`${id}-view`} label="نمایش نمونه" tabs={[
+        <BaftTabs idPrefix={`${id}-view`} label="نمایش نمونه" selectedIndex={view} onSelectedIndexChange={next => {
+          setView(next);
+          if (next === 1) setCodeVisited(true);
+        }} tabs={[
           {label: 'پیش‌نمایش', content: guide.example.preview},
-          {label: 'کد', content: guide.example.snippets.map(snippet =>
-            <DocsCodeSnippet key={snippet.framework} {...snippet} onCopyResult={announceCopyResult} />)},
+          // Defer hidden code (and the Vue loader) until first use, then keep copy state when switching tabs.
+          {label: 'کد', content: codeVisited && <DocsExampleCode snippets={guide.example.snippets} onCopyResult={announce}
+            vueSource={<DocsVueCode onCopyResult={announce} formatCode={guide.example.formatVueCode} />} />},
         ]} />
         {/* A copy can settle after the user leaves the Code tab. */}
-        <p className="ref-docs-copy-announcement" role="status" aria-atomic="true">
-          <span key={announcement.attempt}>{announcement.text}</span>
-        </p>
+        {liveRegion}
       </div>
     </section>
 

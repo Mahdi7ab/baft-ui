@@ -3,7 +3,7 @@ import {readFile} from 'node:fs/promises';
 import test from 'node:test';
 import {catalogSections, componentCatalog, type CatalogComponent} from '../examples/component-catalog';
 import {categoryHref, componentHref, pageHref} from '../examples/routes';
-import {browser, waitFor, withReferenceBrowser} from './helpers/reference-browser';
+import {browser, chooseDocsFramework, waitFor, withReferenceBrowser} from './helpers/reference-browser';
 
 const frameworks = [
   {name: 'React', extension: 'tsx', exportFor: (component: CatalogComponent) => component.reactExport},
@@ -115,26 +115,25 @@ test('every public component has a browsable guide, a rendered preview and code 
             return !!code;
           })()`);
           assert.equal(codeOpened, true, `${label}: code tab is missing`);
-          const snippets: {framework: string; source: string; copyable: boolean}[] = await waitFor(`${label}: visible code tab`, async () =>
-            evaluate(`(() => {
-              const root = document.querySelector('main .ref-docs-example');
-              const tab = [...root.querySelectorAll(':scope > [role="tablist"] > [aria-selected="true"]')]
-                .find(tab => tab.textContent.trim() === 'کد');
-              const panel = tab && document.getElementById(tab.getAttribute('aria-controls'));
-              if (!panel?.matches('[role="tabpanel"]:not([hidden])')) return undefined;
-              const visible = element => element?.checkVisibility({visibilityProperty: true, opacityProperty: true});
-              return [...panel.querySelectorAll('[data-framework]')].map(snippet => {
-                const code = snippet.querySelector('pre code');
-                const copy = snippet.querySelector('button:not(:disabled):not([aria-disabled="true"])');
-                return {framework: snippet.dataset.framework, source: visible(code) ? code.textContent : '', copyable: !!visible(copy)};
-              });
-            })()`));
-
           for (const framework of frameworks.filter(framework => framework.exportFor(component) !== null)) {
             const scope = `${label}: ${framework.name}`;
-            const matches = snippets.filter(snippet => snippet.framework === framework.name);
-            assert.equal(matches.length, 1, `${scope} must have exactly one code example`);
-            const [{source, copyable}] = matches;
+            await chooseDocsFramework(evaluate, framework.name);
+            const snippets: {framework: string; source: string; copyable: boolean}[] = await waitFor(`${scope}: visible code tab`, async () =>
+              evaluate(`(() => {
+                const root = document.querySelector('main .ref-docs-example');
+                const tab = [...root.querySelectorAll(':scope > [role="tablist"] > [aria-selected="true"]')]
+                  .find(tab => tab.textContent.trim() === 'کد');
+                const panel = tab && document.getElementById(tab.getAttribute('aria-controls'));
+                if (!panel?.matches('[role="tabpanel"]:not([hidden])')) return undefined;
+                const visible = element => element?.checkVisibility({visibilityProperty: true, opacityProperty: true});
+                return [...panel.querySelectorAll('[data-framework]')].map(snippet => {
+                  const code = snippet.querySelector('pre code');
+                  const copy = snippet.querySelector('button:not(:disabled):not([aria-disabled="true"])');
+                  return {framework: snippet.dataset.framework, source: visible(code) ? code.textContent : '', copyable: !!visible(copy)};
+                });
+              })()`));
+            assert.deepEqual(snippets.map(snippet => snippet.framework), [framework.name], `${scope} must show only the selected example`);
+            const [{source, copyable}] = snippets;
             assert.ok(source.trim(), `${scope} example is empty`);
             assert.ok(copyable, `${scope} example has no enabled copy button`);
             const file = sourceFile(component, framework.extension);

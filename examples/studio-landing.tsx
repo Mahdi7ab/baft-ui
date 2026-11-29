@@ -2,6 +2,7 @@ import {useState, type FormEvent, type Ref} from 'react';
 import {normalizeText} from '../grid/core';
 import {Button, FormField, Input, StatusBadge} from '../react/primitives';
 import {RefIcon} from './ref-icon';
+import {useDocsFramework, type DocsFramework} from './docs-framework';
 import {componentCount, type CatalogComponent} from './component-catalog';
 import {featuredOrder, orderStatuses, type SampleOrder} from './demo-data';
 import {componentHref, landingHeading, pageHref} from './routes';
@@ -40,8 +41,7 @@ import { Button, Input } from '../vue';
 </template>`},
 } as const;
 
-type Framework = keyof typeof examples;
-const frameworks = Object.keys(examples) as Framework[];
+const frameworks = Object.keys(examples) as DocsFramework[];
 const highlights = [
   {id: 'data-grid', title: 'گرید داده', description: 'مرتب‌سازی، فیلتر و انتخاب ردیف'},
   {id: 'date-picker', title: 'تقویم جلالی', description: 'انتخاب تاریخ شمسی در فرم'},
@@ -50,7 +50,7 @@ const highlights = [
 
 // React geometry: reactjs/react.dev, src/components/Logo.tsx (MIT).
 // Angular geometry: angular/angular, adev/shared-docs/pipeline/shared/marked/test/docs-card/angular.svg (MIT).
-function FrameworkIcon({framework}: {framework: Framework}) {
+function FrameworkIcon({framework}: {framework: DocsFramework}) {
   if (framework === 'Vue') return (
     <svg className="studio-logo studio-logo-vue" viewBox="0 0 24 24" aria-hidden="true">
       <path fill="currentColor" d="M0 2h5l7 12 7-12h5L12 22Z" />
@@ -73,7 +73,7 @@ function FrameworkIcon({framework}: {framework: Framework}) {
 }
 
 function StudioWorkbench({orders}: {orders: readonly SampleOrder[]}) {
-  const [framework, setFramework] = useState<Framework>('React');
+  const {framework, selectFramework} = useDocsFramework();
   const [result, setResult] = useState<SampleOrder | 'missing' | null>(null);
   const {file, code, guide} = examples[framework];
   const lines = code.split('\n');
@@ -88,7 +88,7 @@ function StudioWorkbench({orders}: {orders: readonly SampleOrder[]}) {
     <div className="studio-toolbar">
       <div className="studio-frameworks" role="group" aria-label="فریم‌ورک نمونه‌کد">
         {frameworks.map(choice => <Button key={choice} className="studio-framework" variant="ghost" size="lg"
-          aria-pressed={choice === framework} onClick={() => setFramework(choice)}>
+          aria-pressed={choice === framework} onClick={() => selectFramework(choice)}>
           <FrameworkIcon framework={choice} /><bdi lang="en">{choice}</bdi>
         </Button>)}
       </div>

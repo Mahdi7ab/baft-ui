@@ -93,6 +93,8 @@ export function ButtonGuide() {
       </div>
     </div>,
     preview: <div className="ref-docs-button-example"><ButtonExample key={resetVersion} options={options} /></div>,
+    formatVueCode: code => options === defaultButtonExampleOptions ? code : code.replace('<Button @click=', () =>
+      `<Button variant="${options.variant}" size="${options.size}" :disabled="${options.disabled}" :loading="${options.loading}" :full-width="${options.fullWidth}" @click=`),
     snippets: [
       {framework: 'React', code: withOptions(reactSource, reactOptions, options)},
       {framework: 'Angular', code: withOptions(angularSource, angularOptions, options)},

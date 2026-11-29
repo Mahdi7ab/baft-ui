@@ -159,15 +159,15 @@ test('reference app keeps Persian text and LTR code readable across widths, dire
               await evaluate(`document.querySelector('.ref-docs-example [role="tab"]:last-child').click()`);
               await waitFor('visible source', async () => await evaluate(`
                 document.querySelector('.ref-docs-snippet pre').clientWidth > 0 && document.fonts.status === 'loaded'`) || undefined);
-              await checkCode('.ref-docs-snippet pre', 2, context);
+              await checkCode('.ref-docs-snippet pre', 1, context);
               await checkLayout(`${context} · Code`);
 
               if (viewport.mobile) {
                 await evaluate(`Object.defineProperty(navigator, 'clipboard', {configurable: true, value: undefined});
                   document.querySelectorAll('.ref-docs-snippet button').forEach(button => button.click());`);
                 await waitFor('manual copy', async () => await evaluate(`
-                  document.querySelectorAll('.ref-docs-copy-fallback textarea').length === 2`) || undefined);
-                await checkCode('.ref-docs-copy-fallback textarea', 2, `${context} · manual copy`);
+                  document.querySelectorAll('.ref-docs-copy-fallback textarea').length === 1`) || undefined);
+                await checkCode('.ref-docs-copy-fallback textarea', 1, `${context} · manual copy`);
                 await checkLayout(`${context} · manual copy`);
               }
             }

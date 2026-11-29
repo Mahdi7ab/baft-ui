@@ -7,7 +7,7 @@ import {build} from 'esbuild';
 import {componentCatalog, catalogSections, type CatalogComponent} from '../examples/component-catalog';
 import {vueDemoLoaders} from '../examples/docs-vue-demo';
 import * as vue from '../vue';
-import {browser, waitFor, withReferenceBrowser} from './helpers/reference-browser';
+import {browser, chooseDocsFramework, waitFor, withReferenceBrowser} from './helpers/reference-browser';
 
 test('every catalog entry has a distinct Vue public component and usable Vue example source', async () => {
   const names = new Set<Component>();
@@ -41,19 +41,34 @@ test('the public Vue entry bundles without a React or Angular runtime', async ()
   assert.deepEqual(frameworkImports, []);
 });
 
-test('component docs open a live Vue example, copy its code, and tear it down on close',
+test('component docs copy Vue code without mounting the live preview; the disclosure mounts and unmounts it',
   {skip: !browser && 'Set CHROME_BIN to run', timeout: 45_000}, () => withReferenceBrowser(async ({base, send, evaluate}) => {
     await send('Page.navigate', {url: base + '#/docs/components/button'});
     const details = '.ref-docs-vue', host = `${details} .ref-vue-mount`;
     await waitFor('the Vue disclosure', async () => await evaluate(`!!document.querySelector('${details} > summary')`) || undefined);
     assert.equal(await evaluate(`Boolean(document.querySelector('${host}'))`), false);
+    await waitFor('component guide', async () => await evaluate(`!!document.querySelector('.ref-docs-example > .bf-tabs')`) || undefined);
+    await evaluate(`document.querySelector('.ref-docs-example > .bf-tabs [role="tab"]:last-child').click()`);
+    await chooseDocsFramework(evaluate, 'Vue');
+    const snippet = '.ref-docs-example [data-framework="Vue"]';
+    await waitFor('Vue source without preview', async () => await evaluate(`!!document.querySelector('${snippet} pre code')`) || undefined);
+    assert.equal(await evaluate(`Boolean(document.querySelector('${host}'))`), false);
+    await evaluate(`Object.defineProperty(navigator, 'clipboard', {configurable: true, value: {writeText: async text => {window.vueCopy = text}}});
+      document.querySelector('${snippet} button').click();`);
+    const original = await evaluate('window.vueCopy');
+    assert.match(original, /<Button @click=/);
+    await evaluate(`(() => {
+      const select = document.querySelector('main select[name="size"]');
+      select.value = 'lg'; select.dispatchEvent(new Event('change', {bubbles: true}));
+    })()`);
+    assert.match(await evaluate(`document.querySelector('${snippet} pre code').textContent`), /<Button variant="primary" size="lg"/);
+    await evaluate(`document.querySelector('.ref-docs-example-controls button').click()`);
+    assert.equal(await evaluate(`document.querySelector('${snippet} pre code').textContent`), original);
     await evaluate(`document.querySelector('${details} > summary').click()`);
     await waitFor('a mounted Vue Button', async () => await evaluate(`Boolean(document.querySelector('${host}[data-v-app] .bf-button'))`) || undefined);
+    assert.equal(await evaluate(`document.querySelector('${details} pre code')`), null, 'The live preview does not repeat the code');
     await evaluate(`document.querySelector('${host} button').click()`);
     assert.match(await evaluate(`document.querySelector('${host} [role="status"]').textContent`), /1/);
-    await evaluate(`Object.defineProperty(navigator, 'clipboard', {configurable: true, value: {writeText: async text => {window.vueCopy = text}}});
-      document.querySelector('${details} [data-framework="Vue"] button').click();`);
-    assert.match(await evaluate('window.vueCopy'), /<Button @click=/);
     await evaluate(`document.querySelector('${details} > summary').click()`);
     await waitFor('the Vue subtree unmounting', async () => await evaluate(`!document.querySelector('${host}')`) || undefined);
   }));

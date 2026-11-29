@@ -1,10 +1,10 @@
-import {useCallback, useEffect, useRef, useState} from 'react';
+import {useEffect, useRef, useState} from 'react';
 import {Button, FormField, Input} from '../react/primitives';
 import {RefIcon} from './ref-icon';
 import {BaftBreadcrumb} from '../react/presentation/navigation';
 import licenseHref from '../styles/fonts/material-icons/LICENSE.txt?url&no-inline';
 import '../styles/material-icons.css';
-import {DocsCodeSnippet, type DocsSnippet} from './docs-code-snippet';
+import {DocsExampleCode, useDocsCopyAnnouncement} from './docs-code-snippet';
 import {iconNames, searchIconNames} from './material-icon-catalog';
 import {pageHref, pages} from './routes';
 import './docs-material-icons.css';
@@ -18,15 +18,12 @@ export default function DocsMaterialIcons() {
   const [page, setPage] = useState(0);
   const [selected, setSelected] = useState('search');
   const [feedback, setFeedback] = useState<{message: string; fallback?: string}>({message: ''});
-  const [codeAnnouncement, setCodeAnnouncement] = useState({attempt: 0, text: ''});
+  const {announce, liveRegion} = useDocsCopyAnnouncement();
   const search = useRef<HTMLInputElement>(null);
   const results = useRef<HTMLParagraphElement>(null);
   const usage = useRef<HTMLHeadingElement>(null);
   const fallback = useRef<HTMLInputElement>(null);
   const attempt = useRef(0);
-  const announceCopyResult = useCallback((framework: DocsSnippet['framework'], message: string) => {
-    setCodeAnnouncement(previous => ({attempt: previous.attempt + 1, text: `${framework}: ${message}`}));
-  }, []);
   const matches = searchIconNames(query);
   const current = matches.slice(page * pageSize, (page + 1) * pageSize);
   const pageCount = Math.ceil(matches.length / pageSize);
@@ -124,13 +121,11 @@ export default function DocsMaterialIcons() {
       <pre className="ref-icon-import" dir="ltr" lang="en"><code>{"@import '../baft-ui/styles/material-icons.css';"}</code></pre>
       <p className="ref-lead">در قالب <bdi lang="en">Angular</bdi> هم از همین <code dir="ltr">span</code> استفاده کنید؛ به ماژول آیکن جداگانه نیازی نیست.</p>
       <div className="ref-docs-example ref-icon-snippets">
-        <DocsCodeSnippet framework="React" code={reactCode} onCopyResult={announceCopyResult} />
-        <DocsCodeSnippet framework="Angular" code={angularCode} onCopyResult={announceCopyResult} />
-        <DocsCodeSnippet framework="Vue" code={vueCode} onCopyResult={announceCopyResult} />
+        <DocsExampleCode onCopyResult={announce} snippets={[
+          {framework: 'React', code: reactCode}, {framework: 'Angular', code: angularCode}, {framework: 'Vue', code: vueCode},
+        ]} />
       </div>
-      <p className="ref-docs-copy-announcement" role="status" aria-atomic="true">
-        <span key={codeAnnouncement.attempt}>{codeAnnouncement.text}</span>
-      </p>
+      {liveRegion}
       <p className="ref-docs-usage">آیکن تزئینی را از صفحه‌خوان پنهان کنید. اگر دکمه فقط آیکن دارد، روی خود دکمه با <code dir="ltr">aria-label</code> نام عمل را بنویسید.</p>
       <p className="ref-docs-footer"><a className="ref-icon-label" href={licenseHref} download="Material-Icons-LICENSE.txt"><RefIcon name="download" />مجوز Material Icons (Apache 2.0)</a></p>
     </section>

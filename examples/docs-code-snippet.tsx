@@ -1,10 +1,40 @@
-import {useEffect, useId, useState} from 'react';
+import {useCallback, useEffect, useId, useState, type ReactNode} from 'react';
 import {Button, Textarea} from '../react/primitives';
 import {RefIcon} from './ref-icon';
+import {DocsFrameworkSelect, useDocsFramework, type DocsFramework} from './docs-framework';
 
 export interface DocsSnippet {
-  framework: 'React' | 'Angular' | 'Vue';
+  framework: DocsFramework;
   code: string;
+}
+
+export type AnnounceCopyResult = (framework: DocsFramework, message: string) => void;
+
+export function useDocsCopyAnnouncement() {
+  const [announcement, setAnnouncement] = useState({attempt: 0, text: ''});
+  const announce = useCallback<AnnounceCopyResult>((framework, message) => {
+    // Replace the content even when consecutive copy attempts have the same result.
+    setAnnouncement(previous => ({attempt: previous.attempt + 1, text: `${framework}: ${message}`}));
+  }, []);
+  const liveRegion = <p className="ref-docs-copy-announcement" role="status" aria-atomic="true">
+    <span key={announcement.attempt}>{announcement.text}</span>
+  </p>;
+  return {announce, liveRegion};
+}
+
+export function DocsExampleCode({snippets, onCopyResult, vueSource}: {
+  snippets: readonly DocsSnippet[];
+  onCopyResult: AnnounceCopyResult;
+  vueSource?: ReactNode;
+}) {
+  const {framework} = useDocsFramework();
+  const snippet = snippets.find(item => item.framework === framework);
+  return <>
+    <div className="ref-docs-code-toolbar"><DocsFrameworkSelect /></div>
+    {snippet ? <DocsCodeSnippet key={snippet.framework} {...snippet} onCopyResult={onCopyResult} /> :
+      framework === 'Vue' && vueSource ? vueSource :
+        <p className="ref-docs-code-message" role="status">برای این فریم‌ورک نمونه‌کدی وجود ندارد.</p>}
+  </>;
 }
 
 const messages = {
@@ -15,7 +45,7 @@ const messages = {
 };
 
 export function DocsCodeSnippet({framework, code, onCopyResult}: DocsSnippet & {
-  onCopyResult: (framework: DocsSnippet['framework'], message: string) => void;
+  onCopyResult: AnnounceCopyResult;
 }) {
   const statusId = useId();
   const [feedback, setFeedback] = useState<{code: string; status: keyof typeof messages}>({code, status: 'idle'});
