@@ -1,5 +1,6 @@
 import {useEffect, useId, useState} from 'react';
 import {Button, Textarea} from '../react/primitives';
+import {RefIcon} from './ref-icon';
 
 export interface DocsSnippet {
   framework: 'React' | 'Angular' | 'Vue';
@@ -48,7 +49,7 @@ export function DocsCodeSnippet({framework, code, onCopyResult}: DocsSnippet & {
     <div className="ref-docs-snippet-header">
       <h3><bdi lang="en">{framework}</bdi></h3>
       <Button variant="secondary" size="lg" aria-label={`کپی کد ${framework}`}
-        aria-disabled={feedback.status === 'copying' || undefined} onClick={copy}>کپی کد</Button>
+        aria-disabled={feedback.status === 'copying' || undefined} onClick={copy}><RefIcon name={feedback.status === 'copied' ? 'checkmark' : 'copy'} />کپی کد</Button>
     </div>
     <p id={statusId} className="ref-docs-copy-status">{messages[feedback.status]}</p>
     {feedback.status === 'failed' ? <div className="ref-docs-copy-fallback">

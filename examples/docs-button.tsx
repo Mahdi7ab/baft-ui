@@ -1,5 +1,6 @@
 import {useId, useState} from 'react';
 import {Button, Choice, FormField, Select} from '../react/primitives';
+import {RefIcon} from './ref-icon';
 import {ButtonExample, defaultButtonExampleOptions, type ButtonExampleOptions} from './docs-button-example';
 import reactSource from './docs-button-example.tsx?raw';
 import angularSource from './docs-button-example.component.ts?raw';
@@ -88,7 +89,7 @@ export function ButtonGuide() {
           <Choice name={name} checked={options[name]} onChange={event => update(name, event.currentTarget.checked)} />
           {label}
         </label>)}
-        <Button variant="ghost" size="lg" onClick={reset}>بازنشانی</Button>
+        <Button variant="ghost" size="lg" onClick={reset}><RefIcon name="reset" />بازنشانی</Button>
       </div>
     </div>,
     preview: <div className="ref-docs-button-example"><ButtonExample key={resetVersion} options={options} /></div>,

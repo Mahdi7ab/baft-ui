@@ -1,5 +1,6 @@
 import {BaftDataGrid, type DataGridColumn} from '../react/data-grid';
 import {ActionCard, StatCard} from '../react/primitives';
+import {RefIcon} from './ref-icon';
 import {actionRequiredStatus, type SampleOrder} from './demo-data';
 import {orderStatusColumn} from './order-grid';
 import {ordersHref, pageHref} from './routes';
@@ -20,7 +21,7 @@ export function OrderDashboard({data}: {data: OrderOperations}) {
       <div className="ref-demo-stats">
         <div className="ref-demo-priority">
           <StatCard title="نیازمند اقدام" value={digits.format(needsAction.length)} unit="سفارش">
-            <a className="ref-demo-filter-link" href={ordersHref(actionRequiredStatus)}>مشاهدهٔ سفارش‌های نیازمند اقدام</a>
+            <a className="ref-demo-filter-link" href={ordersHref(actionRequiredStatus)}><RefIcon name="filter" />مشاهدهٔ سفارش‌های نیازمند اقدام</a>
           </StatCard>
         </div>
         <StatCard title="سفارش‌های نمونه" value={digits.format(data.orders.length)} unit="سفارش" />
@@ -28,7 +29,7 @@ export function OrderDashboard({data}: {data: OrderOperations}) {
       </div>
     </section>
     <section className="ref-demo-queue" aria-labelledby="demo-queue-title">
-      <h2 id="demo-queue-title">صف هماهنگی ارسال</h2>
+      <h2 id="demo-queue-title" className="ref-icon-label"><RefIcon name="delivery" />صف هماهنگی ارسال</h2>
       <p className="ref-lead">این سفارش‌ها هنوز زمان و مقصد ارسال ندارند.</p>
       <BaftDataGrid label="صف هماهنگی ارسال" rows={needsAction} columns={queueColumns} rowKey={order => order.id}
         emptyText="هیچ سفارشی در انتظار هماهنگی ارسال نیست." />

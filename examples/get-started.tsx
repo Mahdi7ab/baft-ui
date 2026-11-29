@@ -1,4 +1,5 @@
 import React from 'react';
+import {RefIcon} from './ref-icon';
 import {pageHref} from './routes';
 
 const commands = `git clone https://github.com/Mahdi7ab/baft-ui.git
@@ -24,17 +25,17 @@ export function GetStarted() {
         <div>
           <h3><bdi lang="en">React</bdi></h3>
           <p>دموی این مخزن با React ساخته شده است. در پروژهٔ React، کامپوننت‌ها را از <code dir="ltr">react/index.tsx</code> وارد کنید و استایل‌های <code dir="ltr">styles/tokens.css</code> و <code dir="ltr">styles/react.css</code> را بارگذاری کنید.</p>
-          <p><a href={pageHref('get-started/react')}>ساخت اولین فرم با React</a></p>
+          <p><a className="ref-icon-label" href={pageHref('get-started/react')}><RefIcon name="next" directional />ساخت اولین فرم با React</a></p>
         </div>
         <div>
           <h3><bdi lang="en">Angular</bdi></h3>
           <p>بافت ورودی Angular دارد، اما این مخزن دموی جداگانهٔ Angular ندارد. کامپوننت‌های مستقل را از <code dir="ltr">angular/index.ts</code> وارد کنید و استایل‌های سراسری <code dir="ltr">styles/tokens.css</code> و <code dir="ltr">styles/angular-controls.css</code> را بارگذاری کنید.</p>
-          <p><a href={pageHref('get-started/angular')}>ساخت اولین فرم با Angular</a></p>
+          <p><a className="ref-icon-label" href={pageHref('get-started/angular')}><RefIcon name="next" directional />ساخت اولین فرم با Angular</a></p>
         </div>
         <div>
           <h3><bdi lang="en">Vue</bdi></h3>
           <p>در پروژهٔ Vue 3، کامپوننت‌ها را از <code dir="ltr">vue/index.ts</code> وارد کنید و استایل‌های <code dir="ltr">styles/vue.css</code> را بارگذاری کنید.</p>
-          <p><a href={pageHref('get-started/vue')}>ساخت اولین فرم با Vue</a></p>
+          <p><a className="ref-icon-label" href={pageHref('get-started/vue')}><RefIcon name="next" directional />ساخت اولین فرم با Vue</a></p>
         </div>
       </div>
     </section>

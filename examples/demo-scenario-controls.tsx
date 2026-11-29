@@ -1,4 +1,5 @@
 import {Button, FormField, Select, type State} from '../react/primitives';
+import {RefIcon} from './ref-icon';
 import {BaftSkeleton} from '../react/skeleton';
 import {demoResetMessage, demoScenarios, demoStateTitles} from './demo-scenario';
 
@@ -24,8 +25,8 @@ export function DemoScenarioControls({outcome, wasReset, onOutcomeChange, onStar
           {scenarioOptions.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
         </Select>}
       </FormField>
-      <Button type="submit" variant="secondary" size="lg">اجرای سناریو</Button>
-      <Button variant="ghost" size="lg" onClick={onReset}>بازنشانی دمو</Button>
+      <Button type="submit" variant="secondary" size="lg"><RefIcon name="play" />اجرای سناریو</Button>
+      <Button variant="ghost" size="lg" onClick={onReset}><RefIcon name="reset" />بازنشانی دمو</Button>
     </form>
   </section>;
 }
@@ -38,9 +39,9 @@ const stateDescription = {
 
 export function DemoDataState({state, onRecover}: {state: Exclude<State, 'ready'>; onRecover: () => void}) {
   return <section className="bf-state ref-demo-data-state" aria-labelledby="demo-state-title" data-state={state} aria-busy={state === 'loading'}>
-    <h2 id="demo-state-title">{demoStateTitles[state]}</h2>
+    <h2 id="demo-state-title" className="ref-icon-label"><RefIcon name={state === 'error' ? 'warning' : state === 'loading' ? 'clock' : 'folder'} />{demoStateTitles[state]}</h2>
     <p className="ref-lead">{stateDescription[state]}</p>
     {state === 'loading' ? <BaftSkeleton /> :
-      <Button variant="secondary" size="lg" onClick={onRecover}>{state === 'error' ? 'تلاش مجدد' : 'نمایش سفارش‌های نمونه'}</Button>}
+      <Button variant="secondary" size="lg" onClick={onRecover}><RefIcon name={state === 'error' ? 'reset' : 'list'} />{state === 'error' ? 'تلاش مجدد' : 'نمایش سفارش‌های نمونه'}</Button>}
   </section>;
 }

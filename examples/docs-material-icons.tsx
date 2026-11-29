@@ -1,5 +1,6 @@
 import {useCallback, useEffect, useRef, useState} from 'react';
 import {Button, FormField, Input} from '../react/primitives';
+import {RefIcon} from './ref-icon';
 import {BaftBreadcrumb} from '../react/presentation/navigation';
 import licenseHref from '../styles/fonts/material-icons/LICENSE.txt?url&no-inline';
 import '../styles/material-icons.css';
@@ -83,7 +84,7 @@ export default function DocsMaterialIcons() {
               autoComplete="off" spellCheck={false} dir="ltr" value={query} placeholder="e.g. arrow_back"
               onChange={event => filter(event.currentTarget.value)} />
             {query && <Button variant="secondary" size="lg" onClick={() => {filter(''); search.current?.focus();}}>
-              پاک کردن جست‌وجو
+              <RefIcon name="close" />پاک کردن جست‌وجو
             </Button>}
           </div>}
         </FormField>
@@ -94,7 +95,7 @@ export default function DocsMaterialIcons() {
           {matches.length ? `${number.format(matches.length)} آیکن · صفحهٔ ${number.format(page + 1)} از ${number.format(pageCount)}` : 'آیکنی با این نام پیدا نشد.'}
         </p>
         <Button variant="ghost" size="lg" onClick={() => usage.current?.focus()}>
-          رفتن به نمونه‌کد
+          <RefIcon name="code" />رفتن به نمونه‌کد
         </Button>
       </div>
       {current.length > 0 && <ul className="ref-icon-grid">
@@ -112,8 +113,8 @@ export default function DocsMaterialIcons() {
         {attrs => <Input {...attrs} ref={fallback} dir="ltr" value={feedback.fallback} readOnly />}
       </FormField>}
       {pageCount > 1 && <nav className="ref-icon-pagination" aria-label="صفحه‌بندی آیکن‌ها">
-        <Button variant="secondary" size="lg" disabled={page === 0} onClick={() => paginate(page - 1)}>صفحهٔ قبل</Button>
-        <Button variant="secondary" size="lg" disabled={page + 1 === pageCount} onClick={() => paginate(page + 1)}>صفحهٔ بعد</Button>
+        <Button variant="secondary" size="lg" disabled={page === 0} onClick={() => paginate(page - 1)}><RefIcon name="previous" directional />صفحهٔ قبل</Button>
+        <Button variant="secondary" size="lg" disabled={page + 1 === pageCount} onClick={() => paginate(page + 1)}><RefIcon name="next" directional />صفحهٔ بعد</Button>
       </nav>}
     </section>
 
@@ -131,7 +132,7 @@ export default function DocsMaterialIcons() {
         <span key={codeAnnouncement.attempt}>{codeAnnouncement.text}</span>
       </p>
       <p className="ref-docs-usage">آیکن تزئینی را از صفحه‌خوان پنهان کنید. اگر دکمه فقط آیکن دارد، روی خود دکمه با <code dir="ltr">aria-label</code> نام عمل را بنویسید.</p>
-      <p className="ref-docs-footer"><a href={licenseHref} download="Material-Icons-LICENSE.txt">مجوز Material Icons (Apache 2.0)</a></p>
+      <p className="ref-docs-footer"><a className="ref-icon-label" href={licenseHref} download="Material-Icons-LICENSE.txt"><RefIcon name="download" />مجوز Material Icons (Apache 2.0)</a></p>
     </section>
   </div>;
 }

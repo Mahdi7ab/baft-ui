@@ -56,7 +56,7 @@ const demoGroups: readonly BaftShellGroup[] = [
     link('demo', icons.dashboard, 'نمای کلی'), link('orders', icons.list), link('dispatch', icons.delivery), link('editor', icons.edit),
   ]},
 ];
-const categoryIcons: Record<ComponentCategory, BaftMenuIcon> = {
+export const categoryIcons: Record<ComponentCategory, BaftMenuIcon> = {
   forms: icons.fields, editing: icons.edit, data: icons.table, navigation: icons.panel, display: icons.display, feedback: icons.chat,
 };
 const componentIcons: Partial<Record<CatalogComponent['id'], BaftMenuIcon>> = {
@@ -78,6 +78,8 @@ const componentIcons: Partial<Record<CatalogComponent['id'], BaftMenuIcon>> = {
   'message-box': icons.display, 'confirm-dialog': icons.check, 'notification-details-dialog': icons.fields,
   'setup-prerequisite-dialog': icons.steps, 'select-public-product-dialog': icons.cart,
 };
+export const iconForComponent = ({id, category}: CatalogComponent) => componentIcons[id] ?? categoryIcons[category];
+
 const docsCategoryGroup: BaftShellGroup = {
   label: 'دسته‌های کامپوننت‌ها', icon: icons.grid,
   links: catalogSections.map(({id, label, components}) => ({
@@ -92,7 +94,7 @@ const docsSidebar = {label: 'منوی مستندات', groups: [docsCategoryGrou
 const docsSidebarsByCategory = new Map(catalogSections.map(({id, label, components}) => [id, {
   label: docsSidebar.label,
   groups: [docsCategoryGroup, {label, icon: categoryIcons[id], links: components.map(component => ({
-    label: component.nameFa, href: componentHref(component.id), icon: componentIcons[component.id] ?? categoryIcons[id],
+    label: component.nameFa, href: componentHref(component.id), icon: iconForComponent(component),
   }))}, docsResources],
 }]));
 

@@ -1,6 +1,7 @@
 import React from 'react';
 import FirstOrderForm from './first-order-form';
 import formSource from './first-order-form.tsx?raw';
+import {RefIcon} from './ref-icon';
 import {pageHref} from './routes';
 
 export function ReactQuickStart() {
@@ -22,6 +23,6 @@ export function ReactQuickStart() {
       <p>ویژگی‌های <code dir="ltr">attrs</code> را به <code dir="ltr">Input</code> بدهید تا برچسب و متن راهنما به ورودی وصل شوند و مرورگر اجباری بودن فیلد را بررسی کند.</p>
     </section>
 
-    <p className="ref-guide-back"><a href={pageHref('get-started')}>بازگشت به شروع کار</a></p>
+    <p className="ref-guide-back"><a className="ref-icon-label" href={pageHref('get-started')}><RefIcon name="previous" directional />بازگشت به شروع کار</a></p>
   </div>;
 }

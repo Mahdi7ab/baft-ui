@@ -1,6 +1,7 @@
 import {useState, type FormEvent, type Ref} from 'react';
 import {normalizeText} from '../grid/core';
 import {Button, FormField, Input, StatusBadge} from '../react/primitives';
+import {RefIcon} from './ref-icon';
 import {componentCount, type CatalogComponent} from './component-catalog';
 import {featuredOrder, orderStatuses, type SampleOrder} from './demo-data';
 import {componentHref, landingHeading, pageHref} from './routes';
@@ -47,11 +48,6 @@ const highlights = [
   {id: 'text-editor', title: 'ویرایشگر متن', description: 'متن غنی با نوار ابزار'},
 ] as const satisfies readonly {id: CatalogComponent['id']; title: string; description: string}[];
 
-function Arrow() {
-  return <svg className="studio-arrow" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-    strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d="M19 12H5m6-6-6 6 6 6" /></svg>;
-}
-
 // React geometry: reactjs/react.dev, src/components/Logo.tsx (MIT).
 // Angular geometry: angular/angular, adev/shared-docs/pipeline/shared/marked/test/docs-card/angular.svg (MIT).
 function FrameworkIcon({framework}: {framework: Framework}) {
@@ -97,7 +93,7 @@ function StudioWorkbench({orders}: {orders: readonly SampleOrder[]}) {
         </Button>)}
       </div>
       <a className="studio-guide-link" href={pageHref(guide)}>
-        راهنمای <bdi lang="en">{framework}</bdi> <Arrow />
+        راهنمای <bdi lang="en">{framework}</bdi> <RefIcon name="next" directional />
       </a>
     </div>
     <div className="studio-panes">
@@ -109,7 +105,7 @@ function StudioWorkbench({orders}: {orders: readonly SampleOrder[]}) {
             <Input {...attrs} name="order" inputMode="numeric" autoComplete="off" controlSize="lg"
               onChange={result ? () => setResult(null) : undefined} />
           }</FormField>
-          <Button type="submit" size="lg">جست‌وجوی سفارش <Arrow /></Button>
+          <Button type="submit" size="lg"><RefIcon name="search" />جست‌وجوی سفارش</Button>
           <div className="studio-result" role="status">
             {result === 'missing' ? `سفارشی با این شماره پیدا نشد. شمارهٔ ${featuredOrder.id} را امتحان کنید.` : result && <>
               <strong>{result.recipient}</strong><StatusBadge {...orderStatuses[result.status]} />
@@ -134,8 +130,8 @@ export function StudioLanding({headingRef, orders}: {headingRef: Ref<HTMLHeading
         <h1 id="ref-landing-title" ref={headingRef} tabIndex={-1}>{landingHeading.lead} <span>{landingHeading.accent}</span></h1>
         <p className="ref-landing-intro">بافت، مجموعه‌ای از کامپوننت‌های آماده برای ساخت رابط‌های فارسی و راست‌به‌چپ است؛ از یک فرم ساده تا داشبورد کامل.</p>
         <div className="ref-landing-actions">
-          <a className="bf-button" data-variant="primary" data-size="lg" href={pageHref('get-started')}>شروع کار<Arrow /></a>
-          <a className="bf-button" data-variant="secondary" data-size="lg" href={pageHref('demo')}>مشاهدهٔ دمو</a>
+          <a className="bf-button" data-variant="primary" data-size="lg" href={pageHref('get-started')}>شروع کار<RefIcon name="next" directional /></a>
+          <a className="bf-button" data-variant="secondary" data-size="lg" href={pageHref('demo')}><RefIcon name="play" />مشاهدهٔ دمو</a>
         </div>
         <p className="ref-landing-count"><strong>{componentCount.toLocaleString('fa')}</strong> کامپوننت در کاتالوگ بافت</p>
       </div>
@@ -144,7 +140,7 @@ export function StudioLanding({headingRef, orders}: {headingRef: Ref<HTMLHeading
     <section className="studio-highlights" aria-labelledby="studio-highlights-title">
       <h2 id="studio-highlights-title">چند نمونه برای کشف بافت</h2>
       <ul>{highlights.map(({id, title, description}) => <li key={id}>
-        <a href={componentHref(id)}><span><strong>{title}</strong><span>{description}</span></span><Arrow /></a>
+        <a href={componentHref(id)}><span><strong>{title}</strong><span>{description}</span></span><RefIcon name="next" directional /></a>
       </li>)}</ul>
     </section>
   </>;

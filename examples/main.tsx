@@ -151,7 +151,8 @@ function ReferenceApp() {
           {route.page === 'doc-component' && <DocsComponent component={route.component} search={docsSearch} />}
           {page === 'not-found' && <>
             <p className="ref-lead">این نشانی به صفحه یا کامپوننتی در بافت نمی‌رسد.</p>
-            <p><a href={pageHref('home')}>بازگشت به خانه</a> · <a href={pageHref('docs')}>مستندات</a></p>
+            <p className="ref-docs-resources"><a className="ref-icon-label" href={pageHref('home')}><RefIcon name="home" />بازگشت به خانه</a>
+              <a className="ref-icon-label" href={pageHref('docs')}><RefIcon name="book" />مستندات</a></p>
           </>}
           <Suspense fallback={<p role="status">در حال بارگیری صفحه…</p>}>
             {page === 'get-started/react' && <ReactQuickStart />}
@@ -222,7 +223,7 @@ function ReferenceApp() {
               <div className="ref-order-filter-actions">
                 <label><Choice name="marked-orders" checked={marked} onChange={event => updateOrderView({marked: event.target.checked, query: {...query, page: 0}})} />
                   فقط سفارش‌های نشان‌شده</label>
-                <Button variant="secondary" disabled={!hasFilters && !marked && !status} onClick={clearOrderFilters}>پاک کردن فیلترها</Button>
+                <Button variant="secondary" disabled={!hasFilters && !marked && !status} onClick={clearOrderFilters}><RefIcon name="reset" />پاک کردن فیلترها</Button>
               </div>
             </WidgetShell>
             <OrderGrid key={orderView} data={operations} query={query} onQueryChange={next => updateOrderView({query: next})}

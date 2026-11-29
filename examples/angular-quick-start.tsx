@@ -1,5 +1,6 @@
 import React from 'react';
 import exampleSource from './angular-order-alerts.component.ts?raw';
+import {RefIcon} from './ref-icon';
 import {pageHref} from './routes';
 
 const globalStyles = `@import '../baft-ui/styles/tokens.css';
@@ -24,6 +25,6 @@ export function AngularQuickStart() {
       <p><code dir="ltr">UiChoiceDirective</code> با <code dir="ltr">app-choice</code> روی همان ورودی بومی اعمال می‌شود. برچسب با قرار گرفتن ورودی درون <code dir="ltr">label</code> به آن متصل می‌ماند. فرم فقط انتخاب فعلی را نشان می‌دهد و درخواستی به سرور نمی‌فرستد.</p>
     </section>
 
-    <p className="ref-guide-back"><a href={pageHref('get-started')}>بازگشت به شروع کار</a></p>
+    <p className="ref-guide-back"><a className="ref-icon-label" href={pageHref('get-started')}><RefIcon name="previous" directional />بازگشت به شروع کار</a></p>
   </div>;
 }

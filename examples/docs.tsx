@@ -1,5 +1,6 @@
 import {lazy, Suspense, useId, useRef, useState, type ComponentType, type MouseEventHandler, type ReactNode} from 'react';
 import {Button, Input} from '../react/primitives';
+import {RefIcon} from './ref-icon';
 import {BaftBreadcrumb} from '../react/presentation/navigation';
 import {
   catalogSections, componentCategories, componentCount, componentsInCategory, formatCatalogCount,
@@ -7,7 +8,7 @@ import {
 } from './component-catalog';
 import {DocsVueDemo} from './docs-vue-demo';
 import {searchDocs} from './docs-search-index';
-import {categoryHref, componentHref, pageHref, pages} from './routes';
+import {categoryHref, categoryIcons, componentHref, iconForComponent, pageHref, pages} from './routes';
 
 const docsCrumb = {label: pages.docs, link: pageHref('docs')};
 const categoryCrumb = (category: ComponentCategory) => ({label: componentCategories[category], link: categoryHref(category)});
@@ -30,7 +31,7 @@ function ComponentLinks({components, onLinkClick}: {
   return <ul className="ref-docs-directory">
     {components.map(component => <li key={component.id}>
       <a href={componentHref(component.id)} onClick={onLinkClick}>
-        <strong>{component.nameFa}</strong><bdi lang="en" dir="ltr">{component.nameEn}</bdi>
+        <strong className="ref-icon-label"><RefIcon path={iconForComponent(component)} />{component.nameFa}</strong><bdi lang="en" dir="ltr">{component.nameEn}</bdi>
       </a>
     </li>)}
   </ul>;
@@ -64,11 +65,14 @@ export function useDocsSearch(route: string) {
     // Results are in main, beyond the remaining header and sidebar tab stops.
     resultsRegion.current?.querySelector<HTMLElement>(results.length ? 'a' : 'h2')?.focus();
   }}>
-    <Input ref={input} name="docs-search" type="search" controlSize="lg" autoComplete="off"
-      aria-label="جست‌وجوی کامپوننت‌ها" aria-controls={resultsId}
-      dir={query ? 'auto' : 'rtl'} placeholder="جست‌وجوی کامپوننت‌ها" value={query}
-      onChange={event => setQuery(event.target.value)} />
-    {query && <Button variant="secondary" aria-label="پاک کردن جست‌وجو" onClick={clear}>پاک کردن</Button>}
+    <div className="ref-search-field">
+      <RefIcon name="search" />
+      <Input ref={input} name="docs-search" type="search" controlSize="lg" autoComplete="off"
+        aria-label="جست‌وجوی کامپوننت‌ها" aria-controls={resultsId}
+        dir={query ? 'auto' : 'rtl'} placeholder="جست‌وجوی کامپوننت‌ها" value={query}
+        onChange={event => setQuery(event.target.value)} />
+    </div>
+    {query && <Button variant="secondary" aria-label="پاک کردن جست‌وجو" onClick={clear}><RefIcon name="close" />پاک کردن</Button>}
   </form>;
   const resultView = <div id={resultsId} ref={resultsRegion} className="ref-docs-search-results">
     {searching && <h2 tabIndex={-1}>نتایج جست‌وجو</h2>}
@@ -93,13 +97,13 @@ export function DocsIndex({search}: {search: DocsSearchView}) {
         <h2 id="docs-categories-title">دسته‌های کامپوننت‌ها</h2>
         <ul className="ref-docs-directory">
           {catalogSections.map(({id, label, components}) => <li key={id}>
-            <a href={categoryHref(id)}><strong>{label}</strong><span>{formatCatalogCount(components.length)}</span></a>
+            <a href={categoryHref(id)}><strong className="ref-icon-label"><RefIcon path={categoryIcons[id]} />{label}</strong><span>{formatCatalogCount(components.length)}</span></a>
           </li>)}
         </ul>
       </section>
       <div className="ref-docs-footer ref-docs-resources">
-        <a href={pageHref('gallery')}>دیدن نمونه‌های زنده در گالری</a>
-        <a href={pageHref('docs/icons')}>مرور و جست‌وجوی آیکن‌ها</a>
+        <a className="ref-icon-label" href={pageHref('gallery')}><RefIcon name="grid" />دیدن نمونه‌های زنده در گالری</a>
+        <a className="ref-icon-label" href={pageHref('docs/icons')}><RefIcon name="shapes" />مرور و جست‌وجوی آیکن‌ها</a>
       </div>
     </DocsSearchContent>
   </div>;

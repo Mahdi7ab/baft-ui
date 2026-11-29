@@ -1,5 +1,6 @@
 import React from 'react';
 import code from './vue-order-search.vue?raw';
+import {RefIcon} from './ref-icon';
 import {pageHref} from './routes';
 import {VueMount} from './vue-mount';
 import {OrderSearch} from './vue-order-search';
@@ -18,6 +19,6 @@ export function VueQuickStart() {
       <div className="ref-guide-preview"><VueMount component={OrderSearch} id="vue-order-form" /></div>
       <p><a href={pageHref('docs')}>دیدن کاتالوگ کامپوننت‌ها</a></p>
     </section>
-    <p className="ref-guide-back"><a href={pageHref('get-started')}>بازگشت به شروع کار</a></p>
+    <p className="ref-guide-back"><a className="ref-icon-label" href={pageHref('get-started')}><RefIcon name="previous" directional />بازگشت به شروع کار</a></p>
   </div>;
 }

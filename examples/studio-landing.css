@@ -57,8 +57,6 @@
 }
 .ref-landing-actions a { text-decoration: none; gap: .6rem; }
 .ref-landing ::selection { background: var(--ui-primary); color: var(--ui-on-primary); }
-.studio-arrow { inline-size: 1rem; block-size: 1rem; flex: none; }
-.studio-arrow:dir(ltr) { transform: scaleX(-1); }
 .ref-landing-preview {
   margin: clamp(1.35rem, 3.2vw, 2.4rem) auto 0;
   max-inline-size: 64rem;

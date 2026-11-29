@@ -2,6 +2,7 @@ import React, {useEffect, useRef} from 'react';
 import {BaftAccordion} from '../react/accordion';
 import {BaftDataGrid, type DataGridColumn} from '../react/data-grid';
 import {Button, StatusBadge} from '../react/primitives';
+import {RefIcon} from './ref-icon';
 import {BaftRecordDetails} from '../react/record-views';
 import {toCsv, type BaftGridQuery} from '../grid';
 import {actionRequiredStatus, orderStatuses, type OrderStatus, type SampleOrder, type SampleShipment} from './demo-data';
@@ -37,9 +38,9 @@ function OrderDetail({order, shipment, onBack}: {order: SampleOrder; shipment?: 
     ]}/>
     <BaftAccordion label="اطلاعات تحویل" items={[{id: 'note', label: 'یادداشت تحویل', content: order.note}]} />
     <div className="ref-order-detail-actions">
-      <Button variant="secondary" onClick={onBack}>بازگشت به نتایج</Button>
+      <Button variant="secondary" onClick={onBack}><RefIcon name="previous" directional />بازگشت به نتایج</Button>
       {!shipment && order.status === actionRequiredStatus &&
-        <a className="bf-button" data-variant="primary" href={dispatchHref(order.id)}>هماهنگی ارسال</a>}
+        <a className="bf-button" data-variant="primary" href={dispatchHref(order.id)}><RefIcon name="delivery" />هماهنگی ارسال</a>}
     </div>
   </div>;
 }

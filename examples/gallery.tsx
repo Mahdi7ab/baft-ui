@@ -1,3 +1,4 @@
+import {RefIcon} from './ref-icon';
 import React, {useState,type ReactNode} from 'react';
 import {createPortal} from 'react-dom';
 import * as C from '../react';
@@ -11,7 +12,7 @@ function DialogSample({show}:{show:(close:()=>void)=>ReactNode}) {
   const [open,set]=useState(false), [frame,setFrame]=useState<Document|null>(null);
   // Each poster dialog needs its own top layer; otherwise it obscures the whole sheet.
   if (new URLSearchParams(location.search).has('poster')) return <><iframe title="نمونهٔ گفت‌وگو" srcDoc={'<!doctype html><html dir="rtl" lang="fa"><head>'+Array.from(document.querySelectorAll('link[rel=stylesheet],style')).map(el=>el.outerHTML).join('')+'</head><body></body></html>'} onLoad={e=>setFrame(e.currentTarget.contentDocument)}/>{frame && createPortal(show(noop),frame.body)}</>;
-  return <><C.Button onClick={()=>set(true)}>نمایش نمونه</C.Button>{open && show(()=>set(false))}</>;
+  return <><C.Button onClick={()=>set(true)}><RefIcon name="play" />نمایش نمونه</C.Button>{open && show(()=>set(false))}</>;
 }
 function Outlet(){const [queue]=useState(()=>{const q=new C.BaftToastQueue();q.notify('تغییرات ذخیره شد',{duration:0});return q});return <C.BaftNotificationOutlet queue={queue}/>}
 function Value<T,>({initial,render}:{initial:T;render:(v:T,set:(v:T)=>void)=>ReactNode}){const [v,set]=useState(initial);return render(v,set)}

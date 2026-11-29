@@ -2,6 +2,7 @@ import React, {useEffect, useRef, useState} from 'react';
 import {BaftDatePicker, BaftTimePicker} from '../react/calendar';
 import {BaftErrorSummary} from '../react/error-summary';
 import {Button, FormField, Select, StatusBadge} from '../react/primitives';
+import {RefIcon} from './ref-icon';
 import {BaftRecordDetails} from '../react/record-views';
 import {orderStatuses, sampleDestinations, type SampleOrder} from './demo-data';
 import {ordersHref, pageHref} from './routes';
@@ -62,7 +63,7 @@ function ShipmentForm({order, pending, onSchedule, onSuccess, focusOrder}: {
         error={errors.deliveryDate} onChange={value => clearError('deliveryDate', value)} />
       <BaftTimePicker label="ساعت تحویل" name="deliveryTime" firstControlId={fieldIds.deliveryTime}
         error={errors.deliveryTime} onChange={value => clearError('deliveryTime', value)} />
-      <Button type="submit" size="lg">ثبت زمان و مقصد ارسال</Button>
+      <Button type="submit" size="lg"><RefIcon name="checkmark" />ثبت زمان و مقصد ارسال</Button>
     </form>
   </section>;
 }
@@ -85,7 +86,8 @@ export function DispatchControls({data, orderId, onSchedule}: {data: OrderOperat
     {canSchedule ? <ShipmentForm order={order} pending={pending} onSchedule={onSchedule}
       onSuccess={setSubmittedId} focusOrder={submittedId === null} /> :
       <section aria-labelledby="dispatch-result-title" className="dispatch-panel">
-        <h2 id="dispatch-result-title" ref={confirmation} tabIndex={-1}>
+        <h2 id="dispatch-result-title" className="ref-icon-label" ref={confirmation} tabIndex={-1}>
+          <RefIcon name={submittedId ? 'checkmark' : 'info'} />
           {submittedId ? 'زمان و مقصد ارسال ثبت شد' : order ? 'وضعیت هماهنگی سفارش' : orderId === undefined ? 'سفارشی در انتظار هماهنگی نیست' : 'سفارش پیدا نشد'}
         </h2>
         {order ? <>
@@ -97,10 +99,11 @@ export function DispatchControls({data, orderId, onSchedule}: {data: OrderOperat
         </> : <p className="ref-lead">{orderId === undefined ? 'برای پیگیری سفارش‌ها به میز عملیات برگردید.' : 'این پیوند به یک سفارش معتبر در دمو اشاره نمی‌کند.'}</p>}
         <div className="dispatch-actions">
           <a className="bf-button" data-variant={submittedId ? 'primary' : 'secondary'} href={submittedId || orderId === undefined ? pageHref('demo') : ordersHref()}>
+            <RefIcon name={submittedId || orderId === undefined ? 'dashboard' : 'list'} />
             {submittedId || orderId === undefined ? 'بازگشت به داشبورد' : 'مشاهدهٔ سفارش‌ها'}
           </a>
-          {pending.length > 0 && (orderId !== undefined ? <a className="bf-button" data-variant="secondary" href={pageHref('dispatch')}>انتخاب سفارش دیگر</a> :
-            <Button variant="secondary" onClick={() => setSubmittedId(null)}>انتخاب سفارش دیگر</Button>)}
+          {pending.length > 0 && (orderId !== undefined ? <a className="bf-button" data-variant="secondary" href={pageHref('dispatch')}><RefIcon name="list" />انتخاب سفارش دیگر</a> :
+            <Button variant="secondary" onClick={() => setSubmittedId(null)}><RefIcon name="list" />انتخاب سفارش دیگر</Button>)}
         </div>
       </section>}
     <section className="dispatch-records" aria-labelledby="dispatch-records-title">
