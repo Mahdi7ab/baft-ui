@@ -6,10 +6,11 @@ import {OrderSearch} from './vue-order-search';
 
 export function VueQuickStart() {
   return <div className="ref-guide">
-    <p className="ref-lead">کامپوننت‌های بافت را در یک پروژهٔ Vue 3 با TypeScript استفاده کنید.</p>
+    <p className="ref-lead">کامپوننت‌های بافت با Vue 3.0 تا 3.5 و TypeScript آزموده شده‌اند. Vue 2 پشتیبانی نمی‌شود.</p>
     <section aria-labelledby="vue-install">
       <h2 id="vue-install">راه‌اندازی در Vue</h2>
       <p>سورس بافت را کنار برنامه قرار دهید و مسیرهای نمونه را متناسب با پروژه تغییر دهید. فایل <code dir="ltr">styles/vue.css</code> توکن‌ها و استایل‌های مشترک را بارگذاری می‌کند. برای رابط فارسی، <code dir="ltr">lang="fa" dir="rtl"</code> را روی ریشهٔ برنامه بگذارید.</p>
+      <p>اگر ابزار ساخت پروژهٔ قدیمی شما <code dir="ltr">&lt;script setup&gt;</code> را نمی‌شناسد، از <code dir="ltr">defineComponent</code> و <code dir="ltr">setup()</code> در یک <code dir="ltr">&lt;script&gt;</code> معمولی استفاده کنید.</p>
       <pre dir="ltr" lang="en"><code>{code}</code></pre>
     </section>
     <section aria-labelledby="vue-first-form">
