@@ -87,7 +87,7 @@ test('reference app restores deep links and history and displays consistent demo
           });
           assert.equal(await evaluate(`document.querySelector('.bf-shell-header .ref-appearance-link').getAttribute('href')`), '#/settings');
         }
-        const keyCodes = {Tab: 9, Enter: 13, ' ': 32, End: 35, Home: 36, ArrowLeft: 37, ArrowRight: 39};
+        const keyCodes = {Tab: 9, Enter: 13, Escape: 27, ' ': 32, End: 35, Home: 36, ArrowLeft: 37, ArrowRight: 39};
         async function press(key: keyof typeof keyCodes) {
           const params = {key, code: key === ' ' ? 'Space' : key, windowsVirtualKeyCode: keyCodes[key]};
           await send('Input.dispatchKeyEvent', {type: 'keyDown', ...params, text: key === 'Enter' ? '\r' : key === ' ' ? key : undefined});
@@ -1410,6 +1410,237 @@ test('reference app restores deep links and history and displays consistent demo
             assert.deepEqual(await evaluate('window.dataGuideCopies'), dataSources);
           }
           assert.equal(await evaluate('document.documentElement.scrollWidth === document.documentElement.clientWidth'), true, `${component.id} code fits`);
+        }
+        // Each navigation guide owns a live, RTL preview and exposes the exact checked sources.
+        const navPreview = `${example} .ref-docs-navigation-example`;
+        const navSelector = (selector: string) => JSON.stringify(`${navPreview} ${selector}`);
+        const navText = (selector: string) => evaluate(`document.querySelector(${navSelector(selector)})?.textContent.trim()`);
+        const navFocused = (selector: string) => evaluate(`document.activeElement.matches(${navSelector(selector)})`);
+        async function focusNav(selector: string) {
+          await evaluate(`document.querySelector(${navSelector(selector)}).focus()`);
+          assert.equal(await navFocused(selector), true, `Focus navigation control: ${selector}`);
+        }
+        const fits = () => evaluate('document.documentElement.scrollWidth === document.documentElement.clientWidth');
+        for (const component of members('navigation')) {
+          const suffix = `?direct=navigation-${component.id}#/docs/components/${component.id}`;
+          await open(suffix, component.nameFa);
+          await waitFor(`${component.id} live navigation example`, async () => await evaluate(`!!document.querySelector('${navPreview}')`) || undefined);
+          await expectExampleTab(0, false);
+          assert.equal(await evaluate(`getComputedStyle(document.querySelector('${navPreview}')).direction`), 'rtl');
+          assert.match(await evaluate(`Array.from(document.querySelectorAll('.ref-docs-usage')).at(-1).textContent`), /Tab/, `${component.id} keyboard help`);
+          switch (component.id) {
+            case 'tabs': {
+              const selected = '[role="tab"][aria-selected="true"]';
+              const panel = '[role="tabpanel"]:not([hidden])';
+              assert.deepEqual(await evaluate(`Array.from(document.querySelectorAll(${navSelector('[role="tab"]')}),
+                tab => [tab.tabIndex, tab.disabled])`), [[0, false], [-1, true], [-1, false], [-1, false]]);
+              await focusNav(selected);
+              await press('ArrowLeft');
+              assert.equal(await navFocused('[role="tab"]:nth-child(3)[aria-selected="true"]'), true);
+              await press('Tab');
+              assert.equal(await navFocused(panel), true);
+              await focusNav(selected);
+              await press('Home');
+              assert.equal(await navFocused('[role="tab"]:first-child[aria-selected="true"]'), true);
+              await press('ArrowRight');
+              assert.equal(await navFocused('[role="tab"]:last-child[aria-selected="true"]'), true);
+              break;
+            }
+            case 'stepbar': {
+              const steps = '.bf-stepbar';
+              await focusNav(`${steps} [aria-current="step"]`);
+              assert.equal(await evaluate(`document.querySelectorAll(${navSelector(`${steps} button:disabled`)}).length`), 2);
+              const previous = await navText(`${steps} [aria-current="step"]`);
+              await press('Tab');
+              assert.equal(await navFocused('button.bf-button'), true, 'Tab skips the two locked steps');
+              await press(' ');
+              assert.notEqual(await navText(`${steps} [aria-current="step"]`), previous);
+              await focusNav(`${steps} li:first-child button`);
+              await press('Enter');
+              assert.equal(await navText(`${steps} [aria-current="step"]`), previous);
+              await press('Tab');
+              assert.equal(await navFocused(`${steps} li:nth-child(2) button`), true);
+              break;
+            }
+            case 'breadcrumb': {
+              const crumb = '.bf-breadcrumb';
+              assert.equal(await evaluate(`document.querySelector(${navSelector(`${crumb} [aria-current="page"]`)}).tagName`), 'SPAN');
+              const linkText = await navText(`${crumb} li:first-child a`);
+              await focusNav(`${crumb} li:first-child a`);
+              await press('Enter');
+              assert.equal(await navText(`${crumb} [aria-current="page"]`), 'سفارش ۱۰۴۲');
+              assert.match(await navText('p[role="status"]'), new RegExp(linkText));
+              break;
+            }
+            case 'cart-menu':
+            case 'quick-access-menu':
+            case 'notification-menu': {
+              const disclosure = 'details.ui-nav';
+              const isOpen = () => evaluate(`document.querySelector(${navSelector(disclosure)}).open`);
+              await focusNav(`${disclosure} > summary`);
+              await press(' ');
+              assert.equal(await isOpen(), true);
+              assert.equal(await fits(), true, `${component.id} open panel fits`);
+              await press('Tab');
+              assert.equal(await navFocused(`${disclosure} .ui-nav-panel :is(button, a)`), true);
+              await press('Escape');
+              assert.equal(await isOpen(), true, `${component.id} is a disclosure, not an ARIA menu`);
+              if (component.id === 'quick-access-menu') {
+                assert.equal(await navFocused(`${disclosure} .ui-nav-panel a`), true);
+                await press('Enter');
+                assert.equal(await navFocused('h3[tabindex="-1"]'), true, 'Local shortcut moves focus to its destination');
+                await focusNav(`${disclosure} > summary`);
+                await press('Tab');
+                await press('Tab');
+                assert.equal(await navFocused(`${disclosure} .ui-nav-panel button:not(:disabled)`), true);
+              }
+              const before = await navText('p[role="status"]');
+              await press('Enter');
+              assert.notEqual(await navText('p[role="status"]'), before, `${component.id} action is announced`);
+              if (component.id !== 'quick-access-menu') {
+                assert.equal(await navFocused(`${disclosure} > summary`), true, `${component.id} restores focus when removing a control`);
+              }
+              await focusNav(`${disclosure} > summary`);
+              await press('Enter');
+              assert.equal(await isOpen(), false);
+              break;
+            }
+            case 'global-search': {
+              const field = '.ui-nav input[type="search"]';
+              await focusNav(field);
+              await send('Input.insertText', {text: 'بدون‌نتیجه'});
+              assert.match(await navText('.ui-nav-panel [role="status"]'), /نتیجه/);
+              await press('Escape');
+              assert.equal(await navFocused(field), true);
+              assert.equal(await navText('.ui-nav-panel'), undefined);
+              await evaluate(`document.querySelector(${navSelector(field)}).select()`);
+              await send('Input.insertText', {text: '1024'});
+              assert.match(await navText('.ui-nav-panel button'), /فروشگاه آبان/);
+              await press('Tab'); // Clear button, then the matching result.
+              await press('Tab');
+              assert.equal(await navFocused('.ui-nav-panel button'), true);
+              await press('Enter');
+              assert.match(await navText('[data-example-status="search-selection"]'), /فروشگاه آبان/);
+              assert.equal(await navFocused(field), true);
+              assert.equal(await navText('.ui-nav-panel'), undefined);
+              break;
+            }
+            case 'smart-guide-assistant': {
+              const button = '.ui-nav-guide > button';
+              await focusNav(button);
+              await press('Enter');
+              await press('Tab');
+              assert.equal(await navFocused('.ui-nav-guide header button'), true);
+              await press('Escape');
+              assert.equal(await navFocused('.ui-nav-guide header button'), true);
+              await press('Tab');
+              assert.equal(await navFocused('.ui-nav-guide .ui-nav-panel > button:first-of-type'), true);
+              await press('Enter');
+              assert.match(await navText('.ui-nav-guide [aria-live="polite"] strong'), /سفارش را پیدا کنید/);
+              assert.equal(await navFocused('.ui-nav-guide [aria-live="polite"] button:first-of-type'), true);
+              await press('Enter');
+              assert.match(await navText('.ui-nav-guide [aria-live="polite"] strong'), /زمان تحویل/);
+              await focusNav('.ui-nav-guide header button');
+              await press('Enter');
+              assert.equal(await navText('.ui-nav-guide section.ui-nav-panel'), undefined);
+              assert.equal(await navFocused(button), true);
+              break;
+            }
+            case 'workspace-menu': {
+              const role = 'input[type="checkbox"]';
+              const manage = '[data-workspace-view="access"]';
+              assert.equal(await navText(manage), undefined, 'Denied option is absent from the DOM');
+              await focusNav(role);
+              await press(' ');
+              for (const view of ['orders', 'shipments', 'access']) {
+                await press('Tab');
+                assert.equal(await navFocused(`[data-workspace-view="${view}"]`), true);
+              }
+              await press('Enter');
+              assert.equal(await navFocused(`${manage}[aria-current="true"]`), true);
+              assert.match(await navText('[data-example-status="workspace-view"]'), /مدیریت دسترسی‌ها/);
+              await focusNav(role);
+              await press(' ');
+              assert.equal(await navText(manage), undefined);
+              assert.match(await navText('[data-example-status="workspace-view"]'), /سفارش‌ها/);
+              break;
+            }
+            case 'app-shell': {
+              const frame = `document.querySelector(${navSelector('iframe')})`;
+              const frameDoc = `${frame}.contentDocument`;
+              const shellTarget = (selector: string) => `${frameDoc}.querySelector(${JSON.stringify(selector)})`;
+              const shellFocused = (selector: string) => evaluate(`${frameDoc}.activeElement === ${shellTarget(selector)}`);
+              await waitFor('isolated shell example', async () => await evaluate(`!!${shellTarget('.bf-shell-main')}`) || undefined);
+              assert.deepEqual(await evaluate(`[document.querySelectorAll('main').length, ${frameDoc}.querySelectorAll('main').length]`), [1, 1]);
+              await evaluate(`${shellTarget('.bf-shell-skip')}.focus()`);
+              assert.equal(await shellFocused('.bf-shell-skip'), true);
+              await press('Enter');
+              assert.equal(await shellFocused('.bf-shell-main'), true);
+              await evaluate(`${shellTarget('.bf-shell-toggle')}.focus()`);
+              await press(' ');
+              assert.equal(await evaluate(`${shellTarget('.bf-shell-toggle')}.getAttribute('aria-expanded')`), 'true');
+              await press('Tab');
+              assert.equal(await shellFocused('nav summary'), true);
+              await press('Tab');
+              assert.equal(await shellFocused('nav a:first-of-type'), true);
+              await press('Escape');
+              assert.equal(await shellFocused('.bf-shell-toggle'), true);
+              assert.equal(await evaluate(`${shellTarget('.bf-shell-toggle')}.getAttribute('aria-expanded')`), 'false');
+              await press('Enter');
+              await press('Tab');
+              await press('Tab');
+              await press('Tab');
+              await press('Enter');
+              assert.equal(await shellFocused('.bf-shell-main'), true);
+              assert.deepEqual(await evaluate(`[${shellTarget('nav [aria-current="page"]')}.textContent,
+                ${shellTarget('main h3')}.textContent]`), ['سفارش‌ها', 'سفارش‌ها']);
+              const {nodes} = await send('Accessibility.getFullAXTree');
+              assert.equal(nodes.filter((node: any) => !node.ignored && node.role?.value === 'main').length, 1);
+              break;
+            }
+            case 'platform-admin-page-shell': {
+              const headerOption = 'input[type="checkbox"]';
+              await focusNav(headerOption);
+              await press('Tab');
+              assert.equal(await navFocused('.baft-admin-actions button'), true);
+              await press(' ');
+              assert.equal(await navFocused('.baft-admin-actions button[aria-pressed="true"]'), true);
+              assert.match(await navText('p[role="status"]'), /^۲/);
+              await press('Tab');
+              assert.equal(await navFocused('.baft-pattern-admin summary'), true);
+              await press('Enter');
+              assert.match(await navText('.baft-pattern-admin details[open] p'), /مریم کیانی/);
+              await focusNav(headerOption);
+              await press(' ');
+              assert.equal(await navText('.baft-pattern-admin header'), undefined);
+              assert.match(await navText('p[role="status"]'), /^۳/);
+              assert.equal(await navFocused(headerOption), true);
+              break;
+            }
+          }
+          assert.equal(await evaluate('location.href'), base + suffix, `${component.id} demo stays in the docs`);
+          assert.equal(await fits(), true, `${component.id} preview fits`);
+          await evaluate(`document.querySelector('${example} > [role="tablist"] [aria-selected="true"]').focus()`);
+          await press('ArrowLeft');
+          await expectExampleTab(1);
+          const navSources = await Promise.all(['tsx', 'component.ts'].map(extension =>
+            readFile(join('examples', 'docs-navigation', `${component.id}.${extension}`), 'utf8')));
+          assert.deepEqual(await readSnippets(), navSources, `${component.id} snippets match source`);
+          if (component.id === 'tabs') {
+            await evaluate(`(() => {
+              const writes = window.navigationGuideCopies = [];
+              Object.defineProperty(navigator, 'clipboard', {configurable: true, value: {
+                writeText(text) { writes.push(text); return Promise.resolve(); },
+              }});
+            })()`);
+            for (const framework of ['React', 'Angular']) {
+              await evaluate(`document.querySelector('${snippet(framework)} button').focus()`);
+              await press('Enter');
+              await waitFor(`${framework} navigation source copied`, async () => await readCopyStatus(framework) === 'کد کپی شد.' || undefined);
+            }
+            assert.deepEqual(await evaluate('window.navigationGuideCopies'), navSources);
+          }
+          assert.equal(await fits(), true, `${component.id} code fits`);
         }
         await send('Emulation.clearDeviceMetricsOverride');
 

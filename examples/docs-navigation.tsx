@@ -1,0 +1,191 @@
+import {useLayoutEffect, useState, type ComponentType} from 'react';
+import {createPortal} from 'react-dom';
+import type {CatalogComponent} from './component-catalog';
+import {DocsComponentGuide, type ComponentGuide} from './docs-component-guide';
+import {TabsDemo} from './docs-navigation/tabs';
+import TabsReact from './docs-navigation/tabs.tsx?raw';
+import TabsAngular from './docs-navigation/tabs.component.ts?raw';
+import {StepbarDemo} from './docs-navigation/stepbar';
+import StepbarReact from './docs-navigation/stepbar.tsx?raw';
+import StepbarAngular from './docs-navigation/stepbar.component.ts?raw';
+import {BreadcrumbDemo} from './docs-navigation/breadcrumb';
+import BreadcrumbReact from './docs-navigation/breadcrumb.tsx?raw';
+import BreadcrumbAngular from './docs-navigation/breadcrumb.component.ts?raw';
+import {CartMenuDemo} from './docs-navigation/cart-menu';
+import CartMenuReact from './docs-navigation/cart-menu.tsx?raw';
+import CartMenuAngular from './docs-navigation/cart-menu.component.ts?raw';
+import {QuickAccessMenuDemo} from './docs-navigation/quick-access-menu';
+import QuickAccessMenuReact from './docs-navigation/quick-access-menu.tsx?raw';
+import QuickAccessMenuAngular from './docs-navigation/quick-access-menu.component.ts?raw';
+import {NotificationMenuDemo} from './docs-navigation/notification-menu';
+import NotificationMenuReact from './docs-navigation/notification-menu.tsx?raw';
+import NotificationMenuAngular from './docs-navigation/notification-menu.component.ts?raw';
+import {GlobalSearchDemo} from './docs-navigation/global-search';
+import GlobalSearchReact from './docs-navigation/global-search.tsx?raw';
+import GlobalSearchAngular from './docs-navigation/global-search.component.ts?raw';
+import {SmartGuideAssistantDemo} from './docs-navigation/smart-guide-assistant';
+import SmartGuideAssistantReact from './docs-navigation/smart-guide-assistant.tsx?raw';
+import SmartGuideAssistantAngular from './docs-navigation/smart-guide-assistant.component.ts?raw';
+import {WorkspaceMenuDemo} from './docs-navigation/workspace-menu';
+import WorkspaceMenuReact from './docs-navigation/workspace-menu.tsx?raw';
+import WorkspaceMenuAngular from './docs-navigation/workspace-menu.component.ts?raw';
+import {AppShellDemo} from './docs-navigation/app-shell';
+import AppShellReact from './docs-navigation/app-shell.tsx?raw';
+import AppShellAngular from './docs-navigation/app-shell.component.ts?raw';
+import {PlatformAdminPageShellDemo} from './docs-navigation/platform-admin-page-shell';
+import PlatformAdminPageShellReact from './docs-navigation/platform-admin-page-shell.tsx?raw';
+import PlatformAdminPageShellAngular from './docs-navigation/platform-admin-page-shell.component.ts?raw';
+
+type NavigationGuideId = Extract<CatalogComponent, {category: 'navigation'}>['id'];
+
+function example(Preview: ComponentType, react: string, angular: string): ComponentGuide['example'] {
+  return {
+    preview: <div className="ref-docs-navigation-example" dir="rtl"><Preview /></div>,
+    snippets: [{framework: 'React', code: react}, {framework: 'Angular', code: angular}],
+  };
+}
+
+// An application shell owns a main landmark, so mount the example in a separate document.
+function ShellPreview() {
+  const [frame, setFrame] = useState<HTMLIFrameElement | null>(null);
+  const body = frame?.contentDocument?.body;
+  useLayoutEffect(() => {
+    if (!frame || !body) return;
+    const resize = () => { frame.style.height = `${Math.ceil(body.getBoundingClientRect().height)}px`; };
+    const observer = new ResizeObserver(resize);
+    observer.observe(body);
+    resize();
+    return () => observer.disconnect();
+  }, [frame, body]);
+
+  const [source] = useState(() => {
+    // Use the same resolved token and shell styles as the host (Vite tags in dev, links in the build).
+    const styles = Array.from(document.head.querySelectorAll('style, link[rel="stylesheet"]'), node => node.outerHTML).join('');
+    return `<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><title>نمونهٔ پوستهٔ برنامه</title>
+      ${styles}<style>body { margin: 0; } :focus-visible { outline-offset: -2px; }</style></head><body></body></html>`;
+  });
+  return <>
+    <iframe className="ref-docs-shell-frame" title="نمونهٔ پوستهٔ برنامه" srcDoc={source} onLoad={event => setFrame(event.currentTarget)} />
+    {body && createPortal(<AppShellDemo />, body)}
+  </>;
+}
+
+function Key({children}: {children: string}) {
+  return <kbd lang="en" dir="ltr">{children}</kbd>;
+}
+
+const disclosureKeys = <>
+  با <Key>Tab</Key> روی عنوان منو بروید. با <Key>Enter</Key> یا <Key>Space</Key> آن را باز و بسته کنید؛ پس از باز شدن،
+  با <Key>Tab</Key> به کنترل‌های فعال بروید. این الگو با کلیدهای جهت‌نما جابه‌جا نمی‌شود و <Key>Escape</Key> آن را نمی‌بندد.
+</>;
+
+const guides = {
+  tabs: {
+    usage: 'از زبانه‌ها برای جابه‌جایی میان نماهای یک موضوع استفاده کنید. تغییر زبانه محتوای همان صفحه را عوض می‌کند، نه مسیر آن را.',
+    example: example(TabsDemo, TabsReact, TabsAngular),
+    api: [
+      {name: 'tabs / label / idPrefix', values: 'BaftTabItem[] / string / string', description: 'برچسب و محتوای زبانه‌ها، نام گروه و پیشوند یکتای اتصال هر زبانه به پنلش را بدهید.'},
+      {name: 'selectedIndex / onSelectedIndexChange', values: 'number / callback', description: 'در حالت کنترل‌شده، شمارهٔ زبانهٔ فعال را در برنامه نگه دارید و با رویداد انتخاب به‌روز کنید.'},
+    ],
+    accessibility: <><Key>Tab</Key> روی زبانهٔ فعال می‌ایستد. در راست‌به‌چپ، <Key>ArrowLeft</Key> زبانهٔ بعدی و <Key>ArrowRight</Key> زبانهٔ قبلی را هم فوکوس می‌کنند و هم انتخاب؛
+      در چپ‌به‌راست جهت برعکس است. حرکت از ابتدا و انتها می‌چرخد و زبانهٔ غیرفعال رد می‌شود. <Key>Home</Key> و <Key>End</Key> به اولین و آخرین زبانهٔ فعال می‌روند. <Key>Tab</Key> بعدی وارد پنل می‌شود.</>,
+  },
+  stepbar: {
+    usage: 'نوار مراحل جای فعلی کاربر را در یک فرایند نشان می‌دهد. اعتبارسنجی و علامت‌دادن مراحل تکمیل‌شده بر عهدهٔ برنامهٔ میزبان است.',
+    example: example(StepbarDemo, StepbarReact, StepbarAngular),
+    api: [
+      {name: 'steps / linear', values: 'BaftStep[] / boolean', description: 'مرحله‌های تکمیل‌شده و غیرفعال را مشخص کنید. در حالت خطی، مرحله‌های بعد از نخستین مرحلهٔ ناتمام و قابل انتخاب، در مسیر پیش‌رو قفل می‌شوند.'},
+      {name: 'selectedIndex / onSelectedIndexChange', values: 'number / callback', description: 'مرحلهٔ جاری از مدل برنامه خوانده می‌شود. درخواست جابه‌جایی را در برنامه پردازش کنید.'},
+    ],
+    accessibility: <>مراحل دکمه‌اند: با <Key>Tab</Key> بین مرحله‌های قابل انتخاب حرکت کنید و با <Key>Enter</Key> یا <Key>Space</Key> یکی را انتخاب کنید. مرحله‌های غیرفعال از ترتیب فوکوس رد می‌شوند و مرحلهٔ جاری با <code dir="ltr">aria-current="step"</code> مشخص است.</>,
+  },
+  breadcrumb: {
+    usage: 'مسیر صفحه به کاربر می‌گوید کجاست و از کدام پیوند می‌تواند به سطح بالاتر برگردد. در نمونه، انتخاب پیوند فقط نام مقصد را نشان می‌دهد.',
+    example: example(BreadcrumbDemo, BreadcrumbReact, BreadcrumbAngular),
+    api: [
+      {name: 'items / label', values: 'BaftBreadcrumbItem[] / string', description: 'سطوح مسیر را از کلی به جزئی و با نام قابل فهم در یک ناحیهٔ ناوبری مشخص کنید.'},
+      {name: 'clickableLastItem / onItemClick', values: 'boolean / callback', description: 'به‌طور پیش‌فرض آخرین بخش متن است. اگر مسیریاب دارید، فعال‌شدن پیوند را با رفتار عادی پیوند هماهنگ کنید.'},
+    ],
+    accessibility: <>با <Key>Tab</Key> بین پیوندها جابه‌جا شوید و با <Key>Enter</Key> یکی را باز کنید. جداکننده‌ها به فناوری کمکی اعلام نمی‌شوند. بخش جاری به‌طور پیش‌فرض پیوند نیست و <code dir="ltr">aria-current="page"</code> دارد.</>,
+  },
+  'cart-menu': {
+    usage: 'سبد را برای مرور سریع اقلام و اجرای عملیات مربوط به آن باز کنید. تعداد از جمع تعداد اقلام به دست می‌آید؛ مبلغ کل و عملیات خرید را برنامهٔ میزبان تعیین می‌کند.',
+    example: example(CartMenuDemo, CartMenuReact, CartMenuAngular),
+    api: [
+      {name: 'items / total', values: 'CartMenuItem[] / string', description: 'نام، تعداد و قیمت نمایشی هر قلم را همراه مبلغ کل قالب‌بندی‌شده بدهید.'},
+      {name: 'onRemove / onCheckout', values: 'callbacks', description: 'شناسهٔ قلم حذف‌شده یا درخواست مشاهدهٔ سبد را دریافت کنید؛ خود کامپوننت دادهٔ سبد را تغییر نمی‌دهد.'},
+    ],
+    accessibility: <>{disclosureKeys} نام دسترس‌پذیر دکمهٔ حذف شامل نام همان قلم است. در نمونه، پس از حذف قلم، فوکوس به عنوان سبد برمی‌گردد تا روی دکمه‌ای که دیگر وجود ندارد نماند.</>,
+  },
+  'quick-access-menu': {
+    usage: 'کارهای پرتکرار را در دسترسی سریع قرار دهید. مقصد قابل بازکردن پیوند است؛ عملی که در نمای فعلی انجام می‌شود دکمه است.',
+    example: example(QuickAccessMenuDemo, QuickAccessMenuReact, QuickAccessMenuAngular),
+    api: [
+      {name: 'items', values: 'QuickAccessItem[]', description: 'با href یک پیوند بسازید و با disabled میان‌بر موقتاً ناموجود را غیرفعال کنید.'},
+      {name: 'onAction', values: '(item) => void', description: 'عملیات میان‌برِ بدون پیوند را در برنامه انجام دهید.'},
+    ],
+    accessibility: <>{disclosureKeys} پیوند با <Key>Enter</Key> و دکمه با <Key>Enter</Key> یا <Key>Space</Key> فعال می‌شود. گزینهٔ غیرفعال در ترتیب فوکوس نیست.</>,
+  },
+  'notification-menu': {
+    usage: 'اعلان‌های اخیر و شمار خوانده‌نشده‌ها را نشان دهید. انتخاب اعلان و ثبت خواندن همه، وضعیت را از طریق برنامهٔ میزبان تغییر می‌دهد.',
+    example: example(NotificationMenuDemo, NotificationMenuReact, NotificationMenuAngular),
+    api: [
+      {name: 'items / unreadCount / loading', values: 'NotificationItem[] / number / boolean', description: 'شمار از اقلام خوانده‌نشده محاسبه می‌شود، مگر اینکه شمار کل جداگانه داده شود؛ بارگیری هم وضعیت جداگانه‌ای دارد.'},
+      {name: 'onSelectItem / onMarkAllRead', values: 'callbacks', description: 'آیتم انتخاب‌شده یا درخواست خواندن همه را بگیرید و فهرست ورودی را به‌روز کنید.'},
+    ],
+    accessibility: <>{disclosureKeys} خوانده‌نشده‌بودن اعلان علاوه بر شمار، در متن هر اعلان هم مشخص می‌شود. در نمونه، با «خواندن همه» خود دکمه حذف می‌شود و فوکوس به عنوان اعلان‌ها برمی‌گردد.</>,
+  },
+  'global-search': {
+    usage: 'نتیجه‌های جست‌وجو را بر اساس نوع داده گروه‌بندی کنید. فیلتر، درخواست شبکه یا بازکردن نتیجه به برنامهٔ میزبان مربوط است؛ این نمونه فقط دادهٔ محلی دارد.',
+    example: example(GlobalSearchDemo, GlobalSearchReact, GlobalSearchAngular),
+    api: [
+      {name: 'query / groups / loading', values: 'string / SearchGroup[] / boolean', description: 'متن جست‌وجو و گروه‌های حاصل را به کامپوننت بدهید. برای دادهٔ راه‌دور، وضعیت بارگیری را جدا نگه دارید.'},
+      {name: 'open / onOpenChange', values: 'boolean / callback', description: 'باز بودن نتیجه‌ها را کنترل کنید؛ فوکوس و تایپ در ورودی درخواست بازشدن، و Escape و خروج فوکوس درخواست بسته‌شدن می‌دهند.'},
+      {name: 'onQueryChange / onSelectResult', values: 'callbacks', description: 'رشتهٔ جدید یا نتیجهٔ انتخاب‌شده همراه شناسهٔ گروه را دریافت کنید.'},
+    ],
+    accessibility: <>نتیجه‌ها با کلیدهای جهت‌نما انتخاب نمی‌شوند. از فیلد با <Key>Tab</Key> به دکمهٔ پاک‌کردن و سپس به دکمه‌های نتیجه بروید؛ با <Key>Enter</Key> یا <Key>Space</Key> دکمهٔ نتیجه را فعال کنید.
+      <Key>Escape</Key> درخواست بستن نتیجه‌ها را می‌دهد. در نمونه، بستن با این کلید یا انتخاب یک نتیجه، فوکوس را به فیلد برمی‌گرداند.</>,
+  },
+  'smart-guide-assistant': {
+    usage: 'از راهنما برای ارائهٔ کارهای پیشنهادی و معرفی مرحله‌به‌مرحلهٔ یک فرایند استفاده کنید. این نمونه محلی است و فرمانی به سرویس خارجی ارسال نمی‌شود.',
+    example: example(SmartGuideAssistantDemo, SmartGuideAssistantReact, SmartGuideAssistantAngular),
+    api: [
+      {name: 'open / actions / step', values: 'boolean / GuideAction[] / GuideStep', description: 'در حالت باز، یا گزینه‌های پیشنهادی یا یک مرحلهٔ مشخص را نشان دهید. ترتیب مراحل در برنامه نگه داشته می‌شود.'},
+      {name: 'onOpenChange / onNextStep / onSendCommand', values: 'callbacks', description: 'باز و بسته شدن، مرحلهٔ بعد و ثبت فرمان را در برنامه مدیریت کنید.'},
+    ],
+    accessibility: <>با <Key>Enter</Key> یا <Key>Space</Key> راهنما را باز کنید، با <Key>Tab</Key> به دکمهٔ بستن یا کنترل‌های داخل آن بروید و با <Key>Enter</Key> در فیلد فرمانِ پر، آن را ثبت کنید.
+      پنل مودال نیست؛ فوکوس را به دام نمی‌اندازد و میان‌بر <Key>Escape</Key> ندارد. در نمونه، دکمهٔ «بستن» فوکوس را به دکمهٔ بازکننده برمی‌گرداند.</>,
+  },
+  'workspace-menu': {
+    usage: 'این کامپوننت یک منوی آماده نیست. دور گزینه‌های وابسته به دسترسی قرار می‌گیرد و محتوای غیرمجاز را از رابط حذف می‌کند؛ کنترل واقعی دسترسی باید خارج از رابط هم اعمال شود.',
+    example: example(WorkspaceMenuDemo, WorkspaceMenuReact, WorkspaceMenuAngular),
+    api: [
+      {name: 'allowed / children', values: 'boolean / ReactNode', description: 'در React محتوای غیرمجاز رندر نمی‌شود. در Angular، دستور appWorkspaceMenu آن را با display: none پنهان می‌کند، اما عنصر در DOM می‌ماند.'},
+    ],
+    accessibility: <>با <Key>Tab</Key> فقط به کنترل‌های نمایش‌داده‌شده می‌رسید. قطعهٔ شرطی نه توقف فوکوس اضافه می‌کند، نه میان‌بر جهت‌نما؛ کلید فعال‌سازی به نوع پیوند یا دکمهٔ داخل آن بستگی دارد.</>,
+  },
+  'app-shell': {
+    usage: 'پوستهٔ برنامه، ناوبری اصلی، نوار بالا و محتوای مسیر جاری را کنار هم قرار می‌دهد. در نمونه می‌توانید بخش جاری را عوض کنید، بدون اینکه صفحهٔ مستندات تغییر کند.',
+    example: example(ShellPreview, AppShellReact, AppShellAngular),
+    api: [
+      {name: 'groups / currentRoute', values: 'BaftShellGroup[] / string', description: 'پیوندها را گروه‌بندی کنید و نشانی دقیق مسیر جاری را بدهید تا پیوند مناسب به‌عنوان صفحهٔ جاری مشخص شود.'},
+      {name: 'brand / toolbar / children', values: 'ReactNode', description: 'نشان، کنترل‌های نوار بالا و محتوای هر مسیر را از برنامه وارد کنید.'},
+      {name: 'theme / onThemeChange', values: 'light | dark / callback', description: 'در صورت نیاز، حالت روشن یا تیره را از برنامه کنترل کنید.'},
+    ],
+    accessibility: <>پیوند «رفتن به محتوا» با <Key>Tab</Key> در دسترس است و هنگام فوکوس دیده می‌شود و با <Key>Enter</Key> از سربرگ و ناوبری عبور می‌کند.
+      در عرض کم، دکمهٔ ناوبری را با <Key>Enter</Key> یا <Key>Space</Key> باز کنید و با <Key>Tab</Key> به عنوان گروه‌ها و پیوندها بروید. <Key>Escape</Key> داخل ناوبریِ باز، آن را می‌بندد و فوکوس را به دکمهٔ ناوبری برمی‌گرداند.</>,
+  },
+  'platform-admin-page-shell': {
+    usage: 'از این پوسته درون محتوای یک مسیر مدیریتی استفاده کنید. عنوان، توضیح و عملیات صفحه را کنار هم می‌چیند و جایگزین ناوبری اصلی برنامه نیست.',
+    example: example(PlatformAdminPageShellDemo, PlatformAdminPageShellReact, PlatformAdminPageShellAngular),
+    api: [
+      {name: 'title / description / showHeader', values: 'string / string / boolean', description: 'نام و توضیح صفحه را مشخص کنید و در صورت داشتن عنوان بیرونی، سربرگ داخلی را با showHeader حذف کنید.'},
+      {name: 'actions / children', values: 'ReactNode', description: 'عملیات مربوط به همین صفحه و محتوای اصلی آن را وارد کنید.'},
+    ],
+    accessibility: <>پوسته فوکوس و میان‌بر اضافه نمی‌کند. با <Key>Tab</Key> به عملیات سربرگ و سپس کنترل‌های محتوا بروید. عنوان، نام عملیات و ترتیب کنترل‌ها را متناسب با کار همان صفحه انتخاب کنید.</>,
+  },
+} satisfies Record<NavigationGuideId, ComponentGuide>;
+
+export default function NavigationGuide({id}: {id: NavigationGuideId}) {
+  return <DocsComponentGuide guide={guides[id]} />;
+}
