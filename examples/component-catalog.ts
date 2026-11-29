@@ -13,9 +13,9 @@ export type ComponentCategory = keyof typeof componentCategories;
 
 function component<Id extends string, ReactExport extends keyof typeof ReactApi>(
   id: Id, category: ComponentCategory, nameFa: string, nameEn: string,
-  reactExport: ReactExport, angularExport: string | null,
+  reactExport: ReactExport, angularExport: string | null, aliases: readonly string[] = [],
 ) {
-  return {id, category, nameFa, nameEn, reactExport, angularExport} as const;
+  return {id, category, nameFa, nameEn, reactExport, angularExport, aliases} as const;
 }
 
 /** One row per independent gallery component, in gallery order. IDs are stable across export renames.
@@ -24,7 +24,7 @@ function component<Id extends string, ReactExport extends keyof typeof ReactApi>
 export const componentCatalog = [
   component('button', 'forms', 'دکمه', 'Button', 'Button', 'UiButtonComponent'),
   // Angular's app-input handles both native input and textarea elements.
-  component('input', 'forms', 'ورودی متن', 'Input', 'Input', 'UiInputComponent'),
+  component('input', 'forms', 'ورودی متن', 'Input', 'Input', 'UiInputComponent', ['Text Box', 'تکست باکس']),
   component('textarea', 'forms', 'ورودی چندخطی', 'Textarea', 'Textarea', 'UiInputComponent'),
   component('select', 'forms', 'فهرست انتخاب', 'Select', 'Select', 'UiSelectDirective'),
   component('choice', 'forms', 'گزینهٔ انتخابی', 'Choice', 'Choice', 'UiChoiceDirective'),
@@ -32,14 +32,14 @@ export const componentCatalog = [
   component('masked-input', 'forms', 'ورودی قالب‌دار', 'Masked Input', 'BaftMaskedInput', 'BaftInputMaskDirective'),
   component('price-input', 'forms', 'ورودی قیمت', 'Price Input', 'PriceInput', 'PriceInputDirective'),
   component('grouped-number-input', 'forms', 'ورودی عدد با جداکننده', 'Grouped Number Input', 'GroupedNumberInput', 'GroupedNumberInputDirective'),
-  component('text-editor', 'editing', 'ویرایشگر متن غنی', 'Rich Text Editor', 'BaftTextEditor', 'BaftTextEditorComponent'),
-  component('date-picker', 'editing', 'انتخاب تاریخ', 'Date Picker', 'BaftDatePicker', 'BaftDatePicker'),
+  component('text-editor', 'editing', 'ویرایشگر متن غنی', 'Rich Text Editor', 'BaftTextEditor', 'BaftTextEditorComponent', ['WYSIWYG', 'ادیتور متن']),
+  component('date-picker', 'editing', 'انتخاب تاریخ', 'Date Picker', 'BaftDatePicker', 'BaftDatePicker', ['Calendar', 'تقویم']),
   component('time-picker', 'editing', 'انتخاب ساعت', 'Time Picker', 'BaftTimePicker', 'BaftTimePicker'),
   component('date-time-picker', 'editing', 'انتخاب تاریخ و ساعت', 'Date and Time Picker', 'BaftDateTimePicker', 'BaftDateTimePicker'),
   component('date-range-picker', 'editing', 'انتخاب بازهٔ تاریخ', 'Date Range Picker', 'BaftDateRangePicker', 'BaftDateRangePicker'),
-  component('file-upload', 'forms', 'بارگذاری فایل', 'File Upload', 'BaftFileUpload', 'BaftFileUploadComponent'),
+  component('file-upload', 'forms', 'بارگذاری فایل', 'File Upload', 'BaftFileUpload', 'BaftFileUploadComponent', ['Attachment', 'آپلود فایل', 'پیوست']),
   component('multi-select', 'forms', 'انتخاب چندتایی', 'Multi-select', 'BaftMultiSelect', 'BaftMultiSelectComponent'),
-  component('lookup', 'forms', 'انتخاب با جست‌وجو', 'Lookup', 'BaftLookup', 'BaftLookupComponent'),
+  component('lookup', 'forms', 'انتخاب با جست‌وجو', 'Lookup', 'BaftLookup', 'BaftLookupComponent', ['Entity Picker', 'لوکاپ']),
   component('key-hint', 'display', 'راهنمای کلید', 'Keyboard Hint', 'BaftKeyHint', 'BaftKeyHintComponent'),
   component('capacity-meter', 'display', 'نشانگر ظرفیت', 'Capacity Meter', 'BaftCapacityMeter', 'BaftCapacityMeterComponent'),
   component('avatar', 'display', 'تصویر کاربر', 'Avatar', 'BaftAvatar', 'BaftAvatarComponent'),
@@ -53,7 +53,7 @@ export const componentCatalog = [
   component('accordion', 'display', 'بخش بازشونده', 'Accordion', 'BaftAccordion', 'BaftAccordionComponent'),
   component('record-details', 'display', 'جزئیات رکورد', 'Record Details', 'BaftRecordDetails', 'BaftRecordDetailsComponent'),
   component('timeline', 'display', 'خط زمانی', 'Timeline', 'BaftTimeline', 'BaftTimelineComponent'),
-  component('data-grid', 'data', 'گرید داده', 'Data Grid', 'BaftDataGrid', 'BaftDataGridComponent'),
+  component('data-grid', 'data', 'گرید داده', 'Data Grid', 'BaftDataGrid', 'BaftDataGridComponent', ['rrg-ng-grid', 'جدول داده']),
   component('crud-table', 'data', 'جدول مدیریت رکوردها', 'CRUD Table', 'GenericCrudTable', 'GenericCrudTableComponent'),
   component('crud-form', 'data', 'فرم مدیریت رکورد', 'CRUD Form', 'CrudSimpleForm', 'CrudSimpleFormComponent'),
   component('crud-wizard', 'data', 'فرم مرحله‌ای رکورد', 'CRUD Wizard', 'CrudWizard', 'CrudWizardComponent'),
@@ -76,9 +76,9 @@ export const componentCatalog = [
   component('busy-indicator', 'feedback', 'نشانگر پردازش', 'Busy Indicator', 'BaftBusyIndicator', 'BaftBusyIndicatorComponent'),
   component('data-state', 'feedback', 'وضعیت داده', 'Data State', 'DataState', 'UiDataStateComponent'),
   component('error-summary', 'feedback', 'خلاصهٔ خطاها', 'Error Summary', 'BaftErrorSummary', 'BaftErrorSummaryComponent'),
-  component('notification', 'feedback', 'اعلان', 'Notification', 'BaftNotification', 'BaftNotificationComponent'),
-  component('notification-outlet', 'feedback', 'جایگاه اعلان‌ها', 'Notification Outlet', 'BaftNotificationOutlet', 'BaftNotificationOutletComponent'),
-  component('dialog', 'feedback', 'پنجرهٔ گفت‌وگو', 'Dialog', 'BaftDialog', 'BaftDialogComponent'),
+  component('notification', 'feedback', 'اعلان', 'Notification', 'BaftNotification', 'BaftNotificationComponent', ['Toast', 'توست']),
+  component('notification-outlet', 'feedback', 'جایگاه اعلان‌ها', 'Notification Outlet', 'BaftNotificationOutlet', 'BaftNotificationOutletComponent', ['Toast Outlet', 'جایگاه توست']),
+  component('dialog', 'feedback', 'پنجرهٔ گفت‌وگو', 'Dialog', 'BaftDialog', 'BaftDialogComponent', ['Modal', 'مودال']),
   component('message-box', 'feedback', 'پنجرهٔ پیام', 'Message Box', 'BaftMessageBox', 'BaftMessageBoxComponent'),
   component('confirm-dialog', 'feedback', 'پنجرهٔ تأیید', 'Confirm Dialog', 'ConfirmDialog', 'ConfirmDialogComponent'),
   component('notification-details-dialog', 'feedback', 'پنجرهٔ جزئیات اعلان', 'Notification Details Dialog', 'NotificationDetailsDialog', 'UiNotificationDetailsDialogComponent'),

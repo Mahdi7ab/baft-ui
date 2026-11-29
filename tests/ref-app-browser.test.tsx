@@ -702,6 +702,50 @@ test('reference app restores deep links and history and displays consistent demo
         assert.equal(await evaluate(`document.querySelector('.ref-docs-footer a').getAttribute('href')`), '#/gallery');
         assert.equal(await evaluate(`document.querySelector('.bf-shell-header') === window.demoHeader`), true);
         await expectAppearance('dark', 'jade', 'ltr', 'system-ui, sans-serif');
+        const searchField = '.ref-docs-search input[name="docs-search"]';
+        const searchResults = '.ref-docs-search-results';
+        const searchStatus = `${searchResults} [role="status"]`;
+        const clearSearch = '.ref-docs-search button';
+        async function typeDocsQuery(query: string) {
+          await evaluate(`(() => {
+            const input = document.querySelector('${searchField}');
+            input.focus(); input.select();
+          })()`);
+          await send('Input.insertText', {text: query});
+        }
+        async function expectDocsResults(hrefs: string[]) {
+          assert.deepEqual(await evaluate(`Array.from(document.querySelectorAll('${searchResults} a'), a => a.getAttribute('href'))`), hrefs);
+          const expected = hrefs.length ? `${hrefs.length.toLocaleString('fa')} کامپوننت پیدا شد.` : 'کامپوننتی پیدا نشد.';
+          assert.equal(await evaluate(`document.querySelector('${searchStatus}').textContent`), expected);
+        }
+        assert.deepEqual(await evaluate(`(() => {
+          const search = document.querySelector('[role="search"][aria-label="مستندات بافت"]');
+          return [search.querySelector('input').type, search.querySelector('input').labels[0].textContent];
+        })()`), ['search', 'جست‌وجوی کامپوننت‌ها']);
+        for (const query of ['گرید داده', 'گريد داده', 'DATA GRID', 'rrg-ng-grid']) {
+          await typeDocsQuery(query);
+          await expectDocsResults([dataGridHref]);
+        }
+        await press('Tab');
+        assert.equal(await evaluate(`document.activeElement.matches('${clearSearch}')`), true);
+        await press('Tab');
+        assert.equal(await evaluate(`document.activeElement.getAttribute('href')`), dataGridHref);
+        await press('Enter');
+        await expectPage(dataGridHref, 'گرید داده', true);
+        await expectSidebar('منوی مستندات', docsSidebarLinks('data'), [dataGridHref]);
+        assert.equal(await evaluate(`document.querySelector('${searchField}').value`), '');
+        await typeDocsQuery('rrg-ng-grid');
+        await expectDocsResults([dataGridHref]);
+        await press('Tab');
+        await press('Tab');
+        await press('Enter');
+        assert.deepEqual(await evaluate(`[location.hash, document.activeElement.matches('${searchField}'),
+          document.querySelector('${searchField}').value, !!document.querySelector('.ref-docs-component-name')]`),
+          [dataGridHref, true, '', true]);
+        await typeDocsQuery('دكمه');
+        await expectDocsResults(['#/docs/components/button']);
+        await clickHeader('#/docs');
+        await expectPage('#/docs', 'مستندات', true);
         await evaluate(`document.querySelector('${directory}[href="${dataCategoryHref}"]').click()`);
         await expectPage(dataCategoryHref, 'داده و گردش‌کار', true);
         await expectSidebar('منوی مستندات', docsSidebarLinks('data'), [dataCategoryHref]);
@@ -730,7 +774,15 @@ test('reference app restores deep links and history and displays consistent demo
         await send('Emulation.setDeviceMetricsOverride', {width: 320, height: 720, deviceScaleFactor: 1, mobile: false});
         await clickHeader('#/docs');
         await expectPage('#/docs', 'مستندات', true);
+        await typeDocsQuery('نام ناشناخته');
+        await expectDocsResults([]);
+        assert.equal(await evaluate(`document.querySelector('#docs-categories-title') === null`), true);
         assert.equal(await evaluate(`document.documentElement.scrollWidth === document.documentElement.clientWidth`), true);
+        await press('Tab');
+        assert.equal(await evaluate(`document.activeElement.matches('${clearSearch}')`), true);
+        await press('Enter');
+        assert.deepEqual(await evaluate(`[document.activeElement.matches('${searchField}'), document.activeElement.value,
+          document.querySelector('${searchStatus}').textContent, document.querySelectorAll('${directory}').length]`), [true, '', '', docsLinks.length]);
         assert.equal(await evaluate(`getComputedStyle(document.querySelector('.bf-shell-side nav')).display`), 'none');
         await evaluate(`document.querySelector('.bf-shell-toggle').focus()`);
         await send('Input.dispatchKeyEvent', {type: 'keyDown', key: 'Enter', code: 'Enter', text: '\r', windowsVirtualKeyCode: 13});
