@@ -129,6 +129,17 @@ test('reference app keeps Persian text and LTR code readable across widths, dire
             ]`), [viewport.width, direction, hash === '#/'
               ? (theme === 'light' ? 'rgb(243, 245, 255)' : 'rgb(17, 21, 40)')
               : (theme === 'light' ? 'rgb(248, 250, 252)' : 'rgb(11, 18, 32)'), true], context);
+            assert.deepEqual(await waitFor('the themed brand mark', () => evaluate(`(() => {
+              const brand = document.querySelector('.bf-shell-header .ref-brand');
+              const mark = brand.querySelector('img');
+              if (!mark.naturalWidth) return;
+              const wordmark = brand.querySelector('span');
+              const markBox = mark.getBoundingClientRect();
+              const wordBox = wordmark.getBoundingClientRect();
+              return {decorative: mark.alt === '' && mark.tabIndex < 0,
+                label: wordmark.textContent, scheme: getComputedStyle(mark).colorScheme,
+                markFirst: getComputedStyle(brand).direction === 'rtl' ? markBox.left > wordBox.right : markBox.right < wordBox.left};
+            })()`)), {decorative: true, label: 'بافت UI', scheme: theme, markFirst: true}, context);
             if (viewport.mobile && hash !== '#/') {
               await evaluate(`document.querySelector('.ref-app > .bf-shell .bf-shell-toggle').click()`);
               await waitFor('mobile menu', async () => await evaluate(`

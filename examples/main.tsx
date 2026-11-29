@@ -12,6 +12,7 @@ import {
 import "../styles/tokens.css";
 import "../styles/react.css";
 import "./workbench.css";
+import baftMark from "./assets/baft-mark.svg?no-inline";
 import { DispatchControls } from './dispatch-controls';
 import '../styles/presentation.css';
 import '../styles/calendar.css';
@@ -122,7 +123,10 @@ function ReferenceApp() {
     <div className="ref-app" data-page={page} lang="fa" dir={direction} style={font === 'system' ? {"--ui-font-fa": "system-ui, sans-serif"} as React.CSSProperties : undefined}>
       <BaftAppShell groups={sidebar?.groups} currentRoute={currentHref} navigationLabel={sidebar?.label} palette={palette}
         theme={theme} onThemeChange={value => updateAppearance('theme', value)}
-        brand={<strong className="ref-brand">بافت <bdi lang="en">UI</bdi></strong>}
+        brand={<strong className="ref-brand">
+          <img className="ref-brand-mark" src={baftMark} alt="" width={32} height={32} />
+          <span dir="rtl">بافت <bdi lang="en">UI</bdi></span>
+        </strong>}
         toolbar={<nav aria-label="بخش‌های سایت" className="ref-site-nav">
           {siteLinks.map(({href, label}) => <a key={href} href={href} aria-current={href === currentHref ? 'page' : undefined}>{label}</a>)}
         </nav>}

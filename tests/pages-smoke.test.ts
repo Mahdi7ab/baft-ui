@@ -10,7 +10,7 @@ const dist = new URL('../dist/demo/', import.meta.url);
 const mount = '/baft-ui/';
 const types = new Map([
   ['.html', 'text/html; charset=utf-8'], ['.js', 'text/javascript; charset=utf-8'],
-  ['.css', 'text/css; charset=utf-8'], ['.woff2', 'font/woff2'],
+  ['.css', 'text/css; charset=utf-8'], ['.woff2', 'font/woff2'], ['.svg', 'image/svg+xml'],
 ]);
 
 // Unlike the dev server, expose only files from dist/demo at the Pages project prefix.
@@ -58,6 +58,20 @@ test('GitHub Pages build supports direct entry under /baft-ui/', {timeout: 60_00
     assert.equal((await fetch(`${base}assets/missing.js`)).status, 404, 'Missing chunks must not fall back to HTML');
 
     await withChromiumBrowser(async ({send, evaluate}) => {
+      await t.test('woven mark and favicon share a real asset under the mount', async () => {
+        await send('Page.navigate', {url: base});
+        const {favicon, mark} = await waitFor('the loaded brand mark', () => evaluate(`(() => {
+          const icon = document.querySelector('link[rel="icon"][type="image/svg+xml"]');
+          const image = document.querySelector('header .ref-brand img');
+          if (icon && image?.naturalWidth > 0) return {favicon: icon.href, mark: image.currentSrc};
+        })()`));
+        assert.equal(mark, favicon, 'The tab icon and header should use the same artwork');
+        assert.ok(favicon.startsWith(new URL('assets/', base).href), 'The favicon must resolve below the Pages mount');
+        const response = await fetch(favicon);
+        assert.equal(response.status, 200);
+        assert.equal(response.headers.get('content-type'), 'image/svg+xml');
+        assert.match(await response.text(), /<svg\b/);
+      });
       for (const {name, suffix, heading, selector, text} of entries) {
         await t.test(name, async () => {
           const url = base + suffix;
@@ -86,7 +100,7 @@ test('GitHub Pages build supports direct entry under /baft-ui/', {timeout: 60_00
             const assetBase = new URL('assets/', base);
             for (const resource of resources) {
               const asset = new URL(resource.url);
-              // Chromium probes the origin favicon even though the build does not declare one.
+              // Chromium may probe the origin's default favicon independently of the declared icon.
               if (asset.href === new URL('/favicon.ico', base).href && resource.status === 404) continue;
               assert.ok(asset.origin === assetBase.origin && asset.pathname.startsWith(assetBase.pathname),
                 `Expected all built resources under ${assetBase.href}, got ${resource.url}`);
