@@ -8,7 +8,7 @@ Paths in this reference are relative to the Baft source root unless stated other
 | Angular | `angular/index.ts` | `styles/tokens.css`, then `styles/angular-controls.css`; add family styles listed in the selected component guide | `examples/angular-order-alerts.component.ts` |
 | Vue 3 | `vue/index.ts` | `styles/vue.css` already imports tokens, controls and shared family styles | `examples/vue-order-search.vue` (live counterpart: `examples/vue-order-search.ts`) |
 
-Keep relative layout across source trees such as `shared/`, `grid/` and `styles/fonts/`. Keep the checkout accessible to the host compiler and production build; prefer a project-relative pinned source dependency over absolute paths. `npm ci` in Baft sets up the **reference app**, not the host's dependency versions. Test the host's actual toolchain; for Angular, check standalone imports and availability of the required Angular, CDK and Material dependencies at compatible versions.
+Keep relative layout across source trees such as `shared/`, `grid/` and `styles/fonts/`. Keep the checkout accessible to the host compiler and production build; prefer a project-relative pinned source dependency over absolute paths. `npm ci` in Baft sets up the **reference app**, not the host's dependency versions. Test the host's actual toolchain; for Angular, check standalone imports and the pinned revision’s dependency list. Current Baft controls do not require Angular Material or CDK. Prefer Baft or native controls and do not add an external UI library just to wire up an adapter.
 
 ## Selecting components
 
