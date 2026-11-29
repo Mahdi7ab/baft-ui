@@ -16,6 +16,7 @@ export const pages = {
   gallery: 'کتابخانهٔ کامپوننت‌ها',
   editor: 'ویرایشگر متن',
   docs: 'مستندات',
+  'docs/icons': 'آیکن‌ها',
 } as const;
 
 type Page = keyof typeof pages;
@@ -59,13 +60,14 @@ const docsCategoryGroup: BaftShellGroup = {
 };
 
 const demoSidebar = {label: 'منوی دمو', groups: demoGroups};
-const docsSidebar = {label: 'منوی مستندات', groups: [docsCategoryGroup]};
+const docsResources: BaftShellGroup = {label: 'منابع', links: [link('docs/icons')]};
+const docsSidebar = {label: 'منوی مستندات', groups: [docsCategoryGroup, docsResources]};
 // Expose all links within the current category without putting the entire catalog in the tab order.
 const docsSidebarsByCategory = new Map(catalogSections.map(({id, label, components}) => [id, {
   label: docsSidebar.label,
   groups: [docsCategoryGroup, {label, links: components.map(component => ({
     label: component.nameFa, href: componentHref(component.id),
-  }))}],
+  }))}, docsResources],
 }]));
 
 export function sidebarForRoute(route: Route) {
@@ -77,6 +79,7 @@ export function sidebarForRoute(route: Route) {
     case 'doc-category': return docsSidebarsByCategory.get(route.category) ?? docsSidebar;
     case 'doc-component': return docsSidebarsByCategory.get(route.component.category) ?? docsSidebar;
     case 'docs':
+    case 'docs/icons':
     case 'gallery': return docsSidebar;
     default: return undefined;
   }

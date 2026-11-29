@@ -214,6 +214,7 @@ body { margin: 0; font-size: 1rem; line-height: 1.65; }
 @media (max-width: 34rem) {
   .ref-docs-api > div { grid-template-columns: minmax(0, 1fr); }
 }
+.ref-docs-resources { display: flex; flex-wrap: wrap; gap: 0 var(--ui-space-6); }
 .ref-docs-footer { margin-block-start: var(--ui-space-4); }
 .ref-docs-footer a { display: inline-flex; align-items: center; min-block-size: var(--ui-control-touch); }
 .ref-brand {

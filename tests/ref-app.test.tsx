@@ -27,8 +27,13 @@ test('the demo and docs sidebars stay within their own destinations', () => {
 test('docs navigation derives category counts and sibling permalinks from the catalog', () => {
   const docs = sidebarForRoute(routeFromHash('#/docs'));
   assert.ok(docs);
-  assert.equal(docs.groups.length, 1);
-  const [directory] = docs.groups;
+  assert.equal(docs.groups.length, 2);
+  const [directory, resources] = docs.groups;
+  const icons = routeFromHash('#/docs/icons');
+  assert.deepEqual(icons, {page: 'docs/icons'});
+  assert.equal(activePageHref(icons), '#/docs/icons');
+  assert.equal(sidebarForRoute(icons), docs);
+  assert.deepEqual(resources.links, [{href: '#/docs/icons', label: routeTitle(icons)}]);
   assert.deepEqual(directory.links, Object.entries(componentCategories).map(([category, label]) => ({
     href: `#/docs/categories/${category}`,
     label: `${label} (${componentCatalog.filter(component => component.category === category).length.toLocaleString('fa')})`,
@@ -41,7 +46,7 @@ test('docs navigation derives category counts and sibling permalinks from the ca
     assert.equal(activePageHref(route), `#/docs/categories/${category}`);
     assert.deepEqual(sidebar.groups, [directory, {label, links: members.map(component => ({
       href: `#/docs/components/${component.id}`, label: component.nameFa,
-    }))}]);
+    }))}, resources]);
     for (const component of members) {
       assert.equal(sidebarForRoute(routeFromHash(`#/docs/components/${component.id}`)), sidebar);
     }

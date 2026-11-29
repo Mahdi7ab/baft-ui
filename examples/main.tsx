@@ -41,6 +41,7 @@ import {DemoDataState, DemoScenarioControls} from './demo-scenario-controls';
 import {scheduleShipment, type OrderOperations, type ShipmentDraft} from './shipment-scheduling';
 import {activePageHref, ordersHref, pageHref, routeFromHash, routeTitle, sidebarForRoute, siteLinks} from './routes';
 
+const DocsMaterialIcons = lazy(() => import('./docs-material-icons'));
 const Gallery = lazy(async () => {
   const [{Gallery}] = await Promise.all([import('./gallery'), import('../styles/editor.css')]);
   return {default: Gallery};
@@ -146,6 +147,7 @@ function ReferenceApp() {
           </>}
           <Suspense fallback={<p role="status">در حال بارگیری صفحه…</p>}>
             {page === 'get-started/react' && <ReactQuickStart />}
+            {page === 'docs/icons' && <DocsMaterialIcons />}
             {page === 'gallery' && <Gallery />}
             {page === 'editor' && <TextEditor label="یادداشت سفارش" value={note} onChange={setNote} showCharacterCount />}
           </Suspense>

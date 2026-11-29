@@ -10,7 +10,7 @@ const dist = new URL('../dist/demo/', import.meta.url);
 const mount = '/baft-ui/';
 const types = new Map([
   ['.html', 'text/html; charset=utf-8'], ['.js', 'text/javascript; charset=utf-8'],
-  ['.css', 'text/css; charset=utf-8'], ['.woff2', 'font/woff2'], ['.svg', 'image/svg+xml'],
+  ['.css', 'text/css; charset=utf-8'], ['.woff2', 'font/woff2'], ['.svg', 'image/svg+xml'], ['.txt', 'text/plain; charset=utf-8'],
 ]);
 
 // Unlike the dev server, expose only files from dist/demo at the Pages project prefix.
@@ -49,6 +49,7 @@ const entries = [
     selector: '.ref-order-dashboard table[aria-label="صف هماهنگی ارسال"] tbody tr', text: '۱۰۲۴'},
   {name: 'Docs / Data Grid', suffix: '#/docs/components/data-grid', heading: 'گرید داده',
     selector: '.ref-docs-data-example table[aria-label="مرسوله‌های نمونه"] tbody', text: 'تهران'},
+  {name: 'Docs / Material Icons', suffix: '#/docs/icons', heading: 'آیکن‌ها', selector: '.ref-icon-grid', text: 'search'},
 ] as const;
 
 const readResources = `performance.getEntriesByType('resource').map(({name: url, responseStatus: status}) => ({url, status}))`;
@@ -95,6 +96,16 @@ test('GitHub Pages build supports direct entry under /baft-ui/', {timeout: 60_00
             await waitFor(`the bundled Vazir font on ${name}`, async () => await evaluate(`
               [...document.fonts].some(font => font.family === 'Baft Vazir' && font.status === 'loaded')`) || undefined);
 
+            if (suffix === '#/docs/icons') {
+              await waitFor('the local Material Icons font', async () => await evaluate(`
+                [...document.fonts].some(font => font.family === 'Material Icons' && font.status === 'loaded')`) || undefined);
+              const license = await evaluate(`document.querySelector('.ref-icon-docs a[download]').href`);
+              assert.equal(new URL(license).origin, new URL(base).origin);
+              assert.ok(license.startsWith(new URL('assets/', base).href));
+              const licenseResponse = await fetch(license);
+              assert.equal(licenseResponse.status, 200);
+              assert.match(await licenseResponse.text(), /Apache License/);
+            }
             const resources: {url: string; status: number}[] = await evaluate(readResources);
             const assets = new Set<string>();
             const assetBase = new URL('assets/', base);
@@ -107,6 +118,9 @@ test('GitHub Pages build supports direct entry under /baft-ui/', {timeout: 60_00
               assert.ok(resource.status >= 200 && resource.status < 400, `${resource.url} returned ${resource.status}`);
               assets.add(extname(asset.pathname));
             }
+            assert.equal(resources.some(({url, status}) => status === 200 &&
+              /\/assets\/MaterialIcons-Regular-[^/]+\.woff2$/.test(new URL(url).pathname)), suffix === '#/docs/icons',
+              'Only the icon library should request the Material Icons font');
             for (const extension of ['.js', '.css', '.woff2']) {
               assert.ok(assets.has(extension), `${name} did not load a built ${extension} asset`);
             }

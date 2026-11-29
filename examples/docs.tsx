@@ -86,7 +86,10 @@ export function DocsIndex() {
           </li>)}
         </ul>
       </section>
-      <p className="ref-docs-footer"><a href={pageHref('gallery')}>دیدن نمونه‌های زنده در گالری</a></p>
+      <div className="ref-docs-footer ref-docs-resources">
+        <a href={pageHref('gallery')}>دیدن نمونه‌های زنده در گالری</a>
+        <a href={pageHref('docs/icons')}>مرور و جست‌وجوی آیکن‌ها</a>
+      </div>
     </DocsSearch>
   </div>;
 }

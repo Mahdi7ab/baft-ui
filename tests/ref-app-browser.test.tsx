@@ -92,7 +92,7 @@ test('reference app restores deep links and history and displays consistent demo
         const docsLinks = docsCategories.map(([category]) => `#/docs/categories/${category}`);
         const members = (category: ComponentCategory) => componentCatalog.filter(item => item.category === category);
         const docsSidebarLinks = (category: ComponentCategory) => [
-          ...docsLinks, ...members(category).map(({id}) => `#/docs/components/${id}`),
+          ...docsLinks, ...members(category).map(({id}) => `#/docs/components/${id}`), '#/docs/icons',
         ];
         const docsCount = (category: ComponentCategory) => members(category).length.toLocaleString('fa');
         const dataCategoryHref = '#/docs/categories/data';
@@ -656,14 +656,14 @@ test('reference app restores deep links and history and displays consistent demo
         await selectSetting('direction', 'ltr');
         await clickHeader('#/docs');
         await expectPage('#/docs', 'مستندات', true);
-        await expectSidebar('منوی مستندات', docsLinks);
+        await expectSidebar('منوی مستندات', [...docsLinks, '#/docs/icons']);
         assert.match(await evaluate(`document.querySelector('.ref-docs > .ref-lead').textContent`),
           new RegExp(`^${componentCount.toLocaleString('fa')} کامپوننت`));
         assert.deepEqual(await evaluate(`Array.from(document.querySelectorAll('${directory}'), a =>
           [a.getAttribute('href'), a.querySelector('strong').textContent, a.querySelector('span').textContent])`),
           docsCategories.map(([category, label], i) => [docsLinks[i], label, `${docsCount(category as ComponentCategory)} کامپوننت`]));
         assert.deepEqual(await evaluate(`Array.from(document.querySelectorAll('.bf-shell-side nav a'), a => a.textContent)`),
-          docsCategories.map(([category, label]) => `${label} (${docsCount(category as ComponentCategory)})`));
+          [...docsCategories.map(([category, label]) => `${label} (${docsCount(category as ComponentCategory)})`), 'آیکن‌ها']);
         assert.equal(await evaluate(`document.querySelector('.ref-docs-footer a').getAttribute('href')`), '#/gallery');
         assert.equal(await evaluate(`document.querySelector('.bf-shell-header') === window.demoHeader`), true);
         await expectAppearance('dark', 'jade', 'ltr', 'system-ui, sans-serif');

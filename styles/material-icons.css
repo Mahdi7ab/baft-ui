@@ -1,0 +1,21 @@
+/* Classic Google Material Icons. See fonts/material-icons/README.md for provenance. */
+@font-face {
+  font-family: 'Material Icons';
+  src: url('./fonts/material-icons/MaterialIcons-Regular.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 400;
+  font-display: block;
+}
+
+.material-icons {
+  display: inline-block;
+  font: normal 400 24px/1 'Material Icons';
+  letter-spacing: normal;
+  text-transform: none;
+  white-space: nowrap;
+  direction: ltr;
+  unicode-bidi: isolate;
+  font-feature-settings: 'liga';
+  -webkit-font-smoothing: antialiased;
+  vertical-align: middle;
+}

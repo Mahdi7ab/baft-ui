@@ -1,0 +1,61 @@
+.ref-icon-docs { max-inline-size: 58rem; }
+.ref-icon-docs > .ref-lead { margin-block-start: var(--ui-space-3); max-inline-size: 72ch; }
+.ref-icon-docs :is(p, a) > code { unicode-bidi: isolate; overflow-wrap: anywhere; }
+.ref-icon-docs .ref-docs-search { margin-block: var(--ui-space-3); }
+.ref-icon-toolbar, .ref-icon-pagination {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ui-space-2) var(--ui-space-4);
+}
+.ref-icon-toolbar { margin-block: var(--ui-space-3); }
+.ref-icon-results { margin: 0; font-variant-numeric: tabular-nums; }
+.ref-icon-toolbar button { margin-inline-start: auto; }
+.ref-icon-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 6.9rem), 1fr));
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  border-block-start: 1px solid var(--ui-border);
+}
+.ref-icon-grid > li { min-inline-size: 0; border-block-end: 1px solid var(--ui-border); }
+.ref-icon-tile {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: var(--ui-space-2);
+  min-block-size: 5.5rem;
+  block-size: 100%;
+  inline-size: 100%;
+  padding: var(--ui-space-2);
+  border: 0;
+  color: var(--ui-text);
+  background: transparent;
+  cursor: pointer;
+}
+.ref-icon-tile:focus-visible { position: relative; z-index: 1; }
+.ref-icon-tile:is(:focus-visible, :hover) { background: var(--ui-surface-muted); }
+.ref-icon-tile .material-icons { color: var(--ui-primary); inline-size: 1em; overflow: hidden; }
+.ref-icon-tile bdi { overflow-wrap: anywhere; font: 0.75rem/1.35 ui-monospace, monospace; }
+.ref-icon-empty {
+  padding: var(--ui-space-4);
+  border-block: 1px solid var(--ui-border);
+  margin: 0;
+}
+.ref-icon-copy-status { min-block-size: 1lh; margin-block: var(--ui-space-2); color: var(--ui-text-muted); }
+.ref-icon-pagination { justify-content: flex-end; }
+.ref-icon-import {
+  padding: var(--ui-space-3);
+  background: var(--ui-surface);
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius-md);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  text-align: start;
+}
+.ref-icon-snippets { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--ui-space-3); margin-block: var(--ui-space-4); }
+@media (max-width: 32rem) {
+  .ref-icon-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
