@@ -125,7 +125,31 @@ body { margin: 0; font-size: 1rem; line-height: 1.65; }
 .ref-site-nav a:hover, .ref-appearance-link:hover { text-decoration: underline; text-underline-offset: .2em; }
 .ref-site-nav a[aria-current='page'], .ref-appearance-link[aria-current='page'] { background: var(--ui-surface-muted); color: var(--ui-primary); text-decoration: underline; text-underline-offset: .2em; }
 .ref-shortcuts, .settings { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: var(--ui-space-4); margin-block: var(--ui-space-4); }
-.ref-order-dashboard > .ref-lead { margin-block: 0 var(--ui-space-6); }
+.ref-content[data-page="demo"] > h1 { font-size: max(1.375rem, var(--ui-font-2xl)); }
+.ref-demo-intro { margin-block: 0 var(--ui-space-4); text-wrap: pretty; }
+.ref-demo-scenario {
+  display: grid;
+  gap: var(--ui-space-3) var(--ui-space-6);
+  padding-block: var(--ui-space-3);
+  border-block: 1px solid var(--ui-border);
+  margin-block-end: var(--ui-space-6);
+}
+.ref-demo-scenario h2, .ref-demo-data-state h2 { margin: 0; font-size: var(--ui-font-lg); }
+.ref-demo-scenario .ref-lead { margin-block: var(--ui-space-1) 0; }
+.ref-demo-scenario-actions { display: flex; flex-wrap: wrap; align-items: end; gap: var(--ui-space-2); min-inline-size: 0; }
+.ref-demo-scenario-actions .bf-field { min-inline-size: min(100%, 10.5rem); flex: 1 1 10.5rem; }
+@media (min-width: 75rem) {
+  .ref-demo-scenario { grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
+  .ref-demo-scenario-actions { flex-wrap: nowrap; }
+}
+.ref-demo-data-state { padding-block: var(--ui-space-6); }
+.ref-demo-data-state .bf-skeleton { inline-size: min(100%, 20rem); }
+.ref-demo-data-state[data-state="error"] { border-color: var(--ui-danger-border); }
+.ref-demo-data-state[data-state="error"] h2 { color: var(--ui-danger); }
+.ref-demo-announcement { position: absolute; inline-size: 1px; block-size: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+@media (max-width: 32rem) {
+  .ref-demo-scenario-actions .bf-field { flex-basis: 100%; }
+}
 .ref-order-dashboard h2 { margin: 0 0 var(--ui-space-2); font-size: var(--ui-font-lg); }
 .ref-demo-stats { display: grid; grid-template-columns: minmax(0, 1.4fr) repeat(2, minmax(0, 1fr)); gap: var(--ui-space-3); }
 .ref-demo-priority { position: relative; display: grid; }

@@ -201,9 +201,11 @@ test('reference app restores deep links and history and displays consistent demo
             link.getBoundingClientRect().height >= 44,
             document.elementFromPoint(bounds.x + 8, bounds.y + 8) === link];
         })()`), [320, true, filteredOrdersHref, true, true]);
-        await send('Input.dispatchKeyEvent', {type: 'keyDown', key: 'Tab', code: 'Tab', windowsVirtualKeyCode: 9});
-        await send('Input.dispatchKeyEvent', {type: 'keyUp', key: 'Tab', code: 'Tab', windowsVirtualKeyCode: 9});
-        assert.equal(await evaluate(`document.activeElement.classList.contains('ref-demo-filter-link')`), true);
+        for (const selector of ['select[name="demo-scenario"]', '.ref-demo-scenario button[type="submit"]',
+          '.ref-demo-scenario button[type="button"]', '.ref-demo-filter-link']) {
+          await press('Tab');
+          assert.equal(await evaluate(`document.activeElement.matches(${JSON.stringify(selector)})`), true);
+        }
         await send('Input.dispatchKeyEvent', {type: 'keyDown', key: 'Enter', code: 'Enter', text: '\r', windowsVirtualKeyCode: 13});
         await send('Input.dispatchKeyEvent', {type: 'keyUp', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13});
         await expectPage(filteredOrdersHref, 'پیگیری سفارش‌ها', true);
@@ -477,6 +479,113 @@ test('reference app restores deep links and history and displays consistent demo
         await expectPage('#/', 'بافت UI', true);
         assert.equal(await evaluate(`document.querySelector('.ref-landing-preview .bf-badge').textContent`),
           orderStatuses['ready-to-ship'].label);
+
+        // Simulated results are repeatable, shared by the order routes, and preserve session edits until reset.
+        await evaluate(`location.hash = '#/editor'`);
+        await expectPage('#/editor', 'ویرایشگر متن', true);
+        await waitFor('the editor before demo reset', async () => await evaluate(`Boolean(document.querySelector('.bf-editor-content'))`) || undefined);
+        const editor = '.bf-editor-content';
+        const initialNote = await evaluate(`document.querySelector('${editor}').innerHTML`);
+        await evaluate(`(() => {
+          const field = document.querySelector('${editor}');
+          field.focus(); getSelection().selectAllChildren(field);
+        })()`);
+        await send('Input.insertText', {text: 'یادداشت آزمایشی جدید'});
+        assert.equal(await evaluate(`document.querySelector('${editor}').textContent`), 'یادداشت آزمایشی جدید');
+        await clickHeader('#/demo');
+        await expectPage('#/demo', 'میز عملیات سفارش', true);
+        const stateSelector = '.ref-demo-data-state';
+        const scenarioSelect = 'select[name="demo-scenario"]';
+        const scenarioRun = '.ref-demo-scenario button[type="submit"]';
+        const scenarioReset = '.ref-demo-scenario button[type="button"]';
+        const statValues = `Array.from(document.querySelectorAll('.ref-demo-stats .bf-value'), value => value.textContent)`;
+        async function clickScenarioButton(selector: string) {
+          await evaluate(`document.querySelector(${JSON.stringify(selector)}).focus()`);
+          await press('Enter');
+        }
+        async function expectScenarioState(state: string, title: string) {
+          await waitFor(`demo state ${state}`, async () => await evaluate(`document.querySelector('${stateSelector}')?.dataset.state`) === state || undefined);
+          assert.deepEqual(await evaluate(`[document.querySelector('${stateSelector} h2').textContent,
+            document.querySelector('.ref-demo-announcement').textContent,
+            document.querySelector('.ref-demo-stats, .order-grid, .dispatch-controls') === null,
+            document.documentElement.scrollWidth]`), [title, title, true, 320]);
+        }
+        await selectSetting('demo-scenario', 'empty');
+        assert.deepEqual(await evaluate(statValues), ['۰', '۴', '۴']);
+        await clickScenarioButton(scenarioRun);
+        await expectScenarioState('loading', 'در حال بارگذاری سفارش‌ها');
+        assert.deepEqual(await evaluate(`[document.querySelector('${stateSelector}').getAttribute('aria-busy'),
+          document.querySelector('${stateSelector} .bf-skeleton').getAttribute('aria-hidden')]`), ['true', 'true']);
+        await expectScenarioState('empty', 'در این سناریو سفارشی وجود ندارد');
+        await evaluate(`location.hash = '#/orders'`);
+        await expectPage('#/orders', 'پیگیری سفارش‌ها', true);
+        await expectScenarioState('empty', 'در این سناریو سفارشی وجود ندارد');
+        await clickHeader('#/demo');
+        await expectPage('#/demo', 'میز عملیات سفارش', true);
+        await selectSetting('demo-scenario', 'error');
+        await clickScenarioButton(scenarioRun);
+        await expectScenarioState('loading', 'در حال بارگذاری سفارش‌ها');
+        await expectScenarioState('error', 'بارگذاری سفارش‌ها ناموفق بود');
+        await evaluate(`location.hash = ${JSON.stringify(boundDispatchHref)}`);
+        await expectPage(boundDispatchHref, 'هماهنگی ارسال', true);
+        await expectScenarioState('error', 'بارگذاری سفارش‌ها ناموفق بود');
+        const recover = `${stateSelector} button`;
+        assert.equal(await evaluate(`document.querySelector('${recover}').textContent`), 'تلاش مجدد');
+        await clickScenarioButton(recover);
+        await expectScenarioState('loading', 'در حال بارگذاری سفارش‌ها');
+        assert.equal(await evaluate(`document.activeElement.matches('main h1')`), true);
+        await waitFor('the recovered dispatch route', async () => await evaluate(
+          `document.querySelectorAll('.dispatch-records li').length === 4`) || undefined);
+        await clickHeader('#/demo');
+        await expectPage('#/demo', 'میز عملیات سفارش', true);
+        assert.deepEqual(await evaluate(statValues), ['۰', '۴', '۴']);
+        assert.equal(await evaluate(`document.querySelector('${scenarioSelect}').value`), 'ready');
+
+        // Reset during a pending simulation: the old result must not arrive after the fixtures return.
+        await evaluate(`location.hash = '#/orders'`);
+        await expectPage('#/orders', 'پیگیری سفارش‌ها', true);
+        await filterOrdersBy(numberInput, '9999');
+        await clickHeader('#/settings');
+        await expectPage('#/settings', 'تنظیمات', true);
+        await selectSetting('palette', 'plum');
+        await clickHeader('#/demo');
+        await expectPage('#/demo', 'میز عملیات سفارش', true);
+        await selectSetting('demo-scenario', 'error');
+        await clickScenarioButton(scenarioRun);
+        await expectScenarioState('loading', 'در حال بارگذاری سفارش‌ها');
+        await clickScenarioButton(scenarioReset);
+        assert.equal(await evaluate(`document.activeElement.matches('${scenarioReset}')`), true);
+        assert.match(await evaluate(`document.querySelector('.ref-demo-announcement').textContent`), /به حالت اولیه برگشتند/);
+        await delay(900);
+        assert.deepEqual(await evaluate(statValues), ['۲', '۴', '۲']);
+        assert.equal(await evaluate(`document.querySelector('${scenarioSelect}').value`), 'ready');
+        await expectAppearance('light', 'plum', 'rtl', "'Baft Vazir', Tahoma, sans-serif");
+        await evaluate(`document.querySelector('.ref-shortcuts a[href="#/orders"]').click()`);
+        await expectPage('#/orders', 'پیگیری سفارش‌ها', true);
+        assert.equal(await evaluate(`document.querySelector(${JSON.stringify(numberInput)}).value`), '');
+        assert.deepEqual(await evaluate(visibleOrderIds), sampleOrders.slice(0, 2).map(order => order.id));
+        await evaluate(`${openOrder}.click()`);
+        assert.equal(await evaluate(`document.querySelector('${dispatchLink}').getAttribute('href')`), boundDispatchHref);
+        await evaluate(`document.querySelector('${dispatchLink}').click()`);
+        await expectPage(boundDispatchHref, 'هماهنگی ارسال', true);
+        await assertBoundForm();
+        assert.deepEqual(await evaluate(`Array.from(document.querySelectorAll('.dispatch-records .bf-record-details'), ${recordFields})`), dispatchDetails);
+        await evaluate(`location.hash = '#/editor'`);
+        await expectPage('#/editor', 'ویرایشگر متن', true);
+        await waitFor('the editor after demo reset', async () => await evaluate(`document.querySelector('${editor}')?.innerHTML`) === initialNote || undefined);
+        await evaluate(`location.hash = '#/demo'`);
+        await expectPage('#/demo', 'میز عملیات سفارش', true);
+        await selectSetting('demo-scenario', 'error');
+        await clickScenarioButton(scenarioRun);
+        await expectScenarioState('error', 'بارگذاری سفارش‌ها ناموفق بود');
+        await clickScenarioButton(scenarioReset);
+        assert.deepEqual(await evaluate(statValues), ['۲', '۴', '۲']);
+        await clickHeader('#/');
+        await expectPage('#/', 'بافت UI', true);
+        await expectSnapshot(preview);
+        assert.deepEqual(await evaluate(`performance.getEntriesByType('resource').filter(entry =>
+          ['fetch', 'xmlhttprequest'].includes(entry.initiatorType) || new URL(entry.name).origin !== location.origin
+        ).map(entry => entry.name)`), []);
         await send('Emulation.setDeviceMetricsOverride', {width: 1280, height: 800, deviceScaleFactor: 1, mobile: false});
         await evaluate('document.querySelector(\'.ref-content a[href="#/get-started"]\').click()');
         await expectPage('#/get-started', 'شروع کار', true);

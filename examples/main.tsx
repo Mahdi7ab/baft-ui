@@ -8,7 +8,6 @@ import {
   Select,
   Button,
   WidgetShell,
-  type State,
 } from "../react/primitives";
 import "../styles/tokens.css";
 import "../styles/react.css";
@@ -36,6 +35,8 @@ import {AngularQuickStart} from './angular-quick-start';
 import {OrderSnapshot} from './order-snapshot';
 import {featuredOrder, orderStatuses, sampleOrders, sampleShipments, type OrderStatus} from './demo-data';
 import {OrderDashboard} from './order-dashboard';
+import {useDemoScenario} from './demo-scenario';
+import {DemoDataState, DemoScenarioControls} from './demo-scenario-controls';
 import {scheduleShipment, type OrderOperations, type ShipmentDraft} from './shipment-scheduling';
 import {activePageHref, ordersHref, pageHref, routeFromHash, routeTitle, sidebarForRoute, siteLinks} from './routes';
 
@@ -58,9 +59,11 @@ const readHash = () => window.location.hash;
 
 type OrderView = {query: BaftGridQuery; marked: boolean};
 const initialOrderView: OrderView = {query: defaultQuery(2), marked: false};
+const initialOperations: OrderOperations = {orders: sampleOrders, shipments: sampleShipments};
+const initialNote = '<p>یادداشت تحویل را اینجا بنویسید.</p>';
 
 function ReferenceApp() {
-  const [note, setNote] = useState('<p>یادداشت تحویل را اینجا بنویسید.</p>');
+  const [note, setNote] = useState(initialNote);
   const hash = useSyncExternalStore(subscribeToHash, readHash);
   const route = routeFromHash(hash);
   const {page} = route;
@@ -76,8 +79,10 @@ function ReferenceApp() {
   }, [hash, title]);
   const [appearance, setAppearance] = useState(readAppearance);
   const {palette, theme, font, direction} = appearance;
-  const [state, set] = useState<State>('ready');
-  const [operations, setOperations] = useState<OrderOperations>({orders: sampleOrders, shipments: sampleShipments});
+  const scenario = useDemoScenario();
+  const {state} = scenario;
+  const isOrderDemo = page === 'demo' || page === 'orders' || page === 'dispatch';
+  const [operations, setOperations] = useState(initialOperations);
   const previewOrder = operations.orders.find(order => order.id === featuredOrder.id) ?? featuredOrder;
   function submitShipment(draft: ShipmentDraft) {
     const result = scheduleShipment(operations, draft);
@@ -98,6 +103,17 @@ function ReferenceApp() {
     setOrderViews(previous => ({...previous, [orderView]: clear(previous[orderView]), all: clear(previous.all)}));
     if (status) window.location.hash = ordersHref();
     else orderSearch.current?.focus();
+  }
+  function resetDemo() {
+    setOperations(initialOperations);
+    setOrderViews({});
+    setNote(initialNote);
+    scenario.reset();
+  }
+  function recoverDemo() {
+    scenario.recover();
+    // The retry button disappears while loading; return focus to a stable heading.
+    heading.current?.focus();
   }
   function updateAppearance<K extends keyof AppearancePreferences>(key: K, value: AppearancePreferences[K]) {
     setAppearance(previous => ({...previous, [key]: value}));
@@ -150,7 +166,14 @@ function ReferenceApp() {
             {page === 'gallery' && <Gallery />}
             {page === 'editor' && <TextEditor label="یادداشت سفارش" value={note} onChange={setNote} showCharacterCount />}
           </Suspense>
-          {page === 'demo' && <OrderDashboard data={operations} state={state} onRetry={() => set('ready')} />}
+          {isOrderDemo && <p className="ref-demo-announcement" role="status" aria-atomic="true">{scenario.announcement}</p>}
+          {page === 'demo' && <>
+            <p className="ref-lead ref-demo-intro">سفارش‌های نیازمند هماهنگی را پیدا کنید و ارسال‌ها را پیگیری کنید. همهٔ داده‌ها آزمایشی‌اند.</p>
+            <DemoScenarioControls outcome={scenario.outcome} wasReset={scenario.wasReset} onOutcomeChange={scenario.setOutcome}
+              onStart={scenario.start} onReset={resetDemo} />
+            {state === 'ready' && <OrderDashboard data={operations} />}
+          </>}
+          {isOrderDemo && state !== 'ready' && <DemoDataState state={state} onRecover={recoverDemo} />}
           {page === 'settings' && <div className="ref-settings">
             <WidgetShell title="ظاهر سایت"><div className="settings">
               <label>
@@ -181,17 +204,8 @@ function ReferenceApp() {
                 </Select>
               </label>
             </div></WidgetShell>
-            <WidgetShell title="پیش‌نمایش دمو"><div className="settings">
-              <label>
-                وضعیت داده‌ها
-                <Select value={state} onChange={event => set(event.target.value as State)}>
-                  {([['ready', 'آماده'], ['loading', 'در حال بارگذاری'], ['empty', 'خالی'], ['error', 'خطا']] as const)
-                    .map(([value, label]) => <option key={value} value={value}>{label}</option>)}
-                </Select>
-              </label>
-            </div></WidgetShell>
           </div>}
-          {page === 'orders' && <>
+          {page === 'orders' && state === 'ready' && <>
             <WidgetShell title="فیلتر سفارش‌ها">
               <div className="ref-order-filters">
                 <FormField label="شماره سفارش" hint="با رقم فارسی یا لاتین؛ مثل ۱۰۲۴ یا 1024.">
@@ -218,9 +232,9 @@ function ReferenceApp() {
               </div>
             </WidgetShell>
             <OrderGrid key={orderView} data={operations} query={query} onQueryChange={next => updateOrderView({query: next})}
-              marked={marked} status={status} state={state} />
+              marked={marked} status={status} />
           </>}
-          {route.page === 'dispatch' && <DispatchControls key={hash} orderId={route.orderId}
+          {route.page === 'dispatch' && state === 'ready' && <DispatchControls key={hash} orderId={route.orderId}
             data={operations} onSchedule={submitShipment} />}
         </article>
       </BaftAppShell>

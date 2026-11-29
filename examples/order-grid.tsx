@@ -1,7 +1,7 @@
 import React, {useEffect, useRef} from 'react';
 import {BaftAccordion} from '../react/accordion';
 import {BaftDataGrid, type DataGridColumn} from '../react/data-grid';
-import {Button, StatusBadge, type State} from '../react/primitives';
+import {Button, StatusBadge} from '../react/primitives';
 import {BaftRecordDetails} from '../react/record-views';
 import {toCsv, type BaftGridQuery} from '../grid';
 import {actionRequiredStatus, orderStatuses, type OrderStatus, type SampleOrder, type SampleShipment} from './demo-data';
@@ -44,15 +44,15 @@ function OrderDetail({order, shipment, onBack}: {order: SampleOrder; shipment?: 
   </div>;
 }
 
-export function OrderGrid({data, query, onQueryChange, marked, status, state}: {
-  data: OrderOperations; query: BaftGridQuery; onQueryChange: (next: BaftGridQuery) => void; marked: boolean; status?: OrderStatus; state: State;
+export function OrderGrid({data, query, onQueryChange, marked, status}: {
+  data: OrderOperations; query: BaftGridQuery; onQueryChange: (next: BaftGridQuery) => void; marked: boolean; status?: OrderStatus;
 }) {
-  const rows = state === 'empty' ? [] : data.orders.filter(order => (!status || order.status === status) && (!marked || order.marked));
+  const rows = data.orders.filter(order => (!status || order.status === status) && (!marked || order.marked));
   const hasFilters = status || marked || Object.values(query.filters).some(value => value.trim());
-  const emptyText = state === 'ready' && hasFilters
+  const emptyText = hasFilters
     ? 'سفارشی با این فیلترها پیدا نشد. شمارهٔ سفارش را بررسی کنید یا فیلترها را پاک کنید.' : 'سفارشی پیدا نشد.';
   return <section className="order-grid"><h2>سفارش‌ها</h2>
-    {state === 'ready' && <p className="ref-lead">برای دیدن جزئیات، دکمهٔ کنار شمارهٔ سفارش را بزنید.</p>}
+    <p className="ref-lead">برای دیدن جزئیات، دکمهٔ کنار شمارهٔ سفارش را بزنید.</p>
     <BaftDataGrid sortable filterable selectable configurable paginated query={query} onQueryChange={onQueryChange}
       exportFormats={['csv']} onExport={request => {
       const visible = request.fields.flatMap(field => columns.filter(column => column.field === field));
@@ -61,7 +61,6 @@ export function OrderGrid({data, query, onQueryChange, marked, status, state}: {
       const link = document.createElement('a'); link.href = url; link.download = 'baft-orders.csv';
       link.click(); setTimeout(() => URL.revokeObjectURL(url), 1000);
     }} label="سفارش‌ها" rows={rows} columns={columns} rowKey={row => row.id}
-      loading={state === 'loading'} loadError={state === 'error' ? 'دریافت سفارش‌ها ناموفق بود.' : null}
       emptyText={emptyText} detailRowLabel={row => `سفارش ${row.id}`}
       renderDetail={(row, {close}) => <OrderDetail order={row} onBack={close}
         shipment={data.shipments.find(shipment => shipment.orderId === row.id)} />} />
