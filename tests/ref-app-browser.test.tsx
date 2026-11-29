@@ -9,6 +9,7 @@ import test from 'node:test';
 import {setTimeout as delay} from 'node:timers/promises';
 import {createServer} from 'vite';
 import {componentCategories, componentCount} from '../examples/component-catalog';
+import {featuredOrder, orderStatuses} from '../examples/sample-orders';
 
 const browser = [process.env.CHROME_BIN, 'C:/Program Files/Google/Chrome/Application/chrome.exe',
   '/usr/bin/chromium', '/usr/bin/google-chrome', '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome']
@@ -118,6 +119,23 @@ test('reference app restores deep links and browser history under a site subdire
           })()`);
           assert.deepEqual(state, [label, links, active]);
         }
+        const preview = '.ref-landing-preview';
+        const demoSnapshot = '.ref-demo-snapshot';
+        const snapshotStatus = orderStatuses[featuredOrder.status];
+        async function expectSnapshot(container: string) {
+          assert.deepEqual(await evaluate(`(() => {
+            const root = document.querySelector('${container}');
+            const order = root.querySelector('.ref-order-snapshot-row');
+            const badge = order.querySelector('.bf-badge');
+            return [root.querySelector('header span').textContent, order.querySelector('bdi').textContent,
+              order.querySelector('dd').textContent, badge.textContent, badge.dataset.tone];
+          })()`), ['دادهٔ آزمایشی', featuredOrder.id, featuredOrder.recipient, snapshotStatus.label, snapshotStatus.tone]);
+        }
+        async function expectNoHeavyRoutes() {
+          assert.equal(await evaluate(`document.querySelector('.catalog, .bf-editor') === null`), true);
+          const loadedPaths: string[] = await evaluate(`performance.getEntriesByType('resource').map(entry => new URL(entry.name).pathname)`);
+          assert.deepEqual(loadedPaths.filter(path => /\/(?:examples\/gallery\.tsx|(?:react|shared)\/editor\/|styles\/editor\.css)/.test(path)), []);
+        }
         const demoLinks = ['#/demo', '#/orders', '#/dispatch', '#/editor'];
         const docsLinks = Object.keys(componentCategories).map(category => `#/docs/categories/${category}`);
         await send('Emulation.setDeviceMetricsOverride', {width: 1280, height: 800, deviceScaleFactor: 1, mobile: false});
@@ -129,21 +147,43 @@ test('reference app restores deep links and browser history under a site subdire
           `${componentCount.toLocaleString('fa')} کامپوننت React در کاتالوگ`);
         assert.deepEqual(await evaluate(`Array.from(document.querySelectorAll('${landingActions}'), a =>
           [a.textContent, a.getAttribute('href')])`), [['شروع کار', '#/get-started'], ['مشاهدهٔ دمو', '#/demo']]);
+        await expectSnapshot(preview);
+        await expectNoHeavyRoutes();
+        assert.equal(await evaluate(`(() => {
+          const copy = document.querySelector('.ref-landing-copy').getBoundingClientRect();
+          const preview = document.querySelector('${preview}').getBoundingClientRect();
+          return preview.right <= copy.left && preview.top < copy.bottom;
+        })()`), true);
         await send('Emulation.setDeviceMetricsOverride', {width: 320, height: 568, deviceScaleFactor: 1, mobile: true});
         assert.deepEqual(await evaluate(`(() => {
           const [primary, demo] = Array.from(document.querySelectorAll('${landingActions}'), a => a.getBoundingClientRect());
+          const snapshot = document.querySelector('${preview}').getBoundingClientRect();
+          const link = document.querySelector('${preview} a').getBoundingClientRect();
           return [innerWidth, document.documentElement.scrollWidth === document.documentElement.clientWidth,
             primary.left >= 0 && primary.right <= innerWidth && primary.top >= 0 && primary.bottom <= innerHeight,
-            primary.height >= 44, primary.bottom <= demo.top];
-        })()`), [320, true, true, true, true]);
+            primary.height >= 44, primary.bottom <= demo.top,
+            demo.bottom <= snapshot.top && snapshot.left >= 0 && snapshot.right <= innerWidth, link.height >= 44];
+        })()`), [320, true, true, true, true, true, true]);
         await evaluate(`document.querySelector('.ref-landing h1').focus()`);
-        for (const href of ['#/get-started', '#/demo']) {
+        for (const [selector, href] of [[`${landingActions}:first-child`, '#/get-started'],
+          [`${landingActions}:last-child`, '#/demo'], [`${preview} a`, '#/demo']]) {
           await send('Input.dispatchKeyEvent', {type: 'keyDown', key: 'Tab', code: 'Tab', windowsVirtualKeyCode: 9});
           await send('Input.dispatchKeyEvent', {type: 'keyUp', key: 'Tab', code: 'Tab', windowsVirtualKeyCode: 9});
-          assert.equal(await evaluate(`document.activeElement.getAttribute('href')`), href);
+          assert.deepEqual(await evaluate(`[
+            document.activeElement.matches('${selector}'), document.activeElement.getAttribute('href')
+          ]`), [true, href]);
         }
         await send('Input.dispatchKeyEvent', {type: 'keyDown', key: 'Enter', code: 'Enter', text: '\r', windowsVirtualKeyCode: 13});
         await send('Input.dispatchKeyEvent', {type: 'keyUp', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13});
+        await expectPage('#/demo', 'نمای کلی', true);
+        await expectSnapshot(demoSnapshot);
+        await expectNoHeavyRoutes();
+        await evaluate(`document.querySelector('.ref-shortcuts a[href="#/orders"]').click()`);
+        await expectPage('#/orders', 'پیگیری سفارش‌ها', true);
+        await evaluate(`document.querySelector('button[aria-label="باز کردن جزئیات سفارش ${featuredOrder.id}"]').click()`);
+        assert.equal(await evaluate(`Array.from(document.querySelectorAll('.order-grid .bf-record-details-field'))
+          .find(field => field.querySelector('dt').textContent === 'وضعیت')?.querySelector('dd').textContent`), snapshotStatus.label);
+        await evaluate('history.back()');
         await expectPage('#/demo', 'نمای کلی', true);
         await evaluate('history.back()');
         await expectPage('', 'بافت UI', true);
@@ -186,6 +226,8 @@ test('reference app restores deep links and browser history under a site subdire
 
         await evaluate(`document.querySelector('.ref-content a[href="#/get-started/react"]').click()`);
         await expectPage('#/get-started/react', 'شروع کار با React', true);
+        await waitFor('the React quick-start example', async () => await evaluate(
+          `Boolean(document.querySelector('.ref-guide-preview form'))`) || undefined);
         const examplePath = new URL('../examples/first-order-form.tsx', import.meta.url);
         const sameLines = (source: string) => source.replace(/\r\n/g, '\n').trimEnd();
         const compiledSource = await readFile(examplePath, 'utf8');
@@ -312,8 +354,13 @@ test('reference app restores deep links and browser history under a site subdire
         await evaluate(`document.querySelector('.ref-content a[href="#/"]').click()`);
         await expectPage('?direct=docs/components/data-grid#/', 'بافت UI', true);
 
+        await open('?direct=lazy-editor#/editor', 'ویرایشگر متن');
+        await waitFor('the lazy text editor', async () => await evaluate(`Boolean(document.querySelector('.bf-editor-content'))`) || undefined);
+        assert.equal(await evaluate(`getComputedStyle(document.querySelector('.bf-editor-tools')).display`), 'flex');
+
         await open('?poster=1#/gallery', 'کتابخانهٔ کامپوننت‌ها');
-        assert.equal(await evaluate('document.querySelectorAll(".catalog[data-poster] .specimen").length'), componentCount);
+        await waitFor('the complete lazy gallery poster', async () => await evaluate(
+          `document.querySelectorAll('.catalog[data-poster] .specimen').length === ${componentCount}`) || undefined);
         await waitFor('gallery poster dialogs', async () => await evaluate(`(() => {
           const frames = [...document.querySelectorAll('.catalog[data-poster] iframe')];
           return frames.length > 0 && frames.every(frame => frame.contentDocument?.querySelector('dialog[open]'));

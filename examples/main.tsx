@@ -1,7 +1,7 @@
-import React, { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import React, { lazy, Suspense, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { createRoot } from "react-dom/client";
+import {BaftAppShell} from '../react/shell';
 import {
-  BaftAppShell,
   FormField,
   Input,
   Choice,
@@ -11,24 +11,43 @@ import {
   ActionCard,
   WidgetShell,
   type State,
-} from "../react";
+} from "../react/primitives";
 import "../styles/tokens.css";
 import "../styles/react.css";
 import "./workbench.css";
 import { DispatchControls } from './dispatch-controls';
-import '../styles/components.css';
+import '../styles/presentation.css';
+import '../styles/calendar.css';
+import '../styles/fields.css';
+import '../styles/shell.css';
+import '../styles/feedback.css';
+import '../styles/error-summary.css';
+import '../styles/record-views.css';
+import '../styles/accordion.css';
+import '../styles/skeleton.css';
+import '../styles/indicators.css';
 import { OrderGrid } from "./order-grid";
 import "../styles/colony.css";
 import {palettes, normalizePalette} from './palettes';
 import {normalizeDirection, normalizeFont, normalizeTheme, readAppearance, saveAppearancePreference, type AppearancePreferences} from './appearance';
 
-import {Gallery} from './gallery';
 import {componentCount} from './component-catalog';
 import {GetStarted} from './get-started';
-import {ReactQuickStart} from './react-quick-start';
 import {AngularQuickStart} from './angular-quick-start';
-import {BaftTextEditor} from '../react';
+import {OrderSnapshot} from './order-snapshot';
+import {featuredOrder, sampleOrders} from './sample-orders';
 import {activePageHref, pageHref, routeFromHash, routeTitle, sidebarForRoute, siteLinks} from './routes';
+
+const Gallery = lazy(async () => {
+  const [{Gallery}] = await Promise.all([import('./gallery'), import('../styles/editor.css')]);
+  return {default: Gallery};
+});
+const TextEditor = lazy(async () => {
+  const [{BaftTextEditor}] = await Promise.all([import('../react/editor'), import('../styles/editor.css')]);
+  return {default: BaftTextEditor};
+});
+// Keep the quick-start example on the public barrel without adding it to the initial route.
+const ReactQuickStart = lazy(() => import('./react-quick-start').then(({ReactQuickStart}) => ({default: ReactQuickStart})));
 
 function subscribeToHash(changed: () => void) {
   window.addEventListener('hashchange', changed);
@@ -72,16 +91,18 @@ function ReferenceApp() {
         </a>}>
         <article className="ref-content">
           {page === 'home' ? <section className="ref-landing" aria-labelledby="ref-landing-title">
-            <h1 id="ref-landing-title" ref={heading} tabIndex={-1}>{title}</h1>
-            <p className="ref-landing-intro">بافت، کتابخانه‌ای برای ساخت رابط‌های فارسی و راست‌به‌چپ با <bdi lang="en">React</bdi> و <bdi lang="en">Angular</bdi> است.</p>
-            <p className="ref-landing-count"><strong>{componentCount.toLocaleString('fa')}</strong> کامپوننت <bdi lang="en">React</bdi> در کاتالوگ</p>
-            <div className="ref-landing-actions">
-              <a className="bf-button" data-variant="primary" data-size="lg" href={pageHref('get-started')}>شروع کار</a>
-              <a className="ref-landing-demo" href={pageHref('demo')}>مشاهدهٔ دمو</a>
+            <div className="ref-landing-copy">
+              <h1 id="ref-landing-title" ref={heading} tabIndex={-1}>{title}</h1>
+              <p className="ref-landing-intro">بافت، کتابخانه‌ای برای ساخت رابط‌های فارسی و راست‌به‌چپ با <bdi lang="en">React</bdi> و <bdi lang="en">Angular</bdi> است.</p>
+              <p className="ref-landing-count"><strong>{componentCount.toLocaleString('fa')}</strong> کامپوننت <bdi lang="en">React</bdi> در کاتالوگ</p>
+              <div className="ref-landing-actions">
+                <a className="bf-button" data-variant="primary" data-size="lg" href={pageHref('get-started')}>شروع کار</a>
+                <a className="ref-landing-demo" href={pageHref('demo')}>مشاهدهٔ دمو</a>
+              </div>
             </div>
+            <div className="ref-landing-preview"><OrderSnapshot order={featuredOrder} showDemoLink /></div>
           </section> : <h1 ref={heading} tabIndex={-1}>{title}</h1>}
           {page === 'get-started' && <GetStarted />}
-          {page === 'get-started/react' && <ReactQuickStart />}
           {page === 'get-started/angular' && <AngularQuickStart />}
           {page === 'docs' && <>
             <p className="ref-lead">مستندات کامپوننت‌ها در حال آماده‌سازی است. نمونه‌های زنده در گالری در دسترس‌اند.</p>
@@ -99,17 +120,21 @@ function ReferenceApp() {
             <p className="ref-lead">این نشانی به صفحه یا کامپوننتی در بافت نمی‌رسد.</p>
             <p><a href={pageHref('home')}>بازگشت به خانه</a> · <a href={pageHref('docs')}>مستندات</a></p>
           </>}
-          {page === 'gallery' && <Gallery/>}
-          {page === 'editor' && <BaftTextEditor label="یادداشت سفارش" value={note} onChange={setNote} showCharacterCount/>}
+          <Suspense fallback={<p role="status">در حال بارگیری صفحه…</p>}>
+            {page === 'get-started/react' && <ReactQuickStart />}
+            {page === 'gallery' && <Gallery />}
+            {page === 'editor' && <TextEditor label="یادداشت سفارش" value={note} onChange={setNote} showCharacterCount />}
+          </Suspense>
           {page === 'demo' && <>
             <p className="ref-lead">سفارش‌ها را بررسی کنید و زمان تحویل آن‌ها را هماهنگ کنید.</p>
-            <StatCard title="سفارش‌های نمونه" value="۴" unit="سفارش" state={state} onRetry={() => set('ready')}>
+            <StatCard title="سفارش‌های نمونه" value={sampleOrders.length.toLocaleString('fa')} unit="سفارش" state={state} onRetry={() => set('ready')}>
               <StatusBadge label="دادهٔ آزمایشی" tone="info" />
             </StatCard>
             <div className="ref-shortcuts">
               <ActionCard href="#/orders" title="پیگیری سفارش‌ها" description="جست‌وجو، مشاهدهٔ جزئیات و دریافت خروجی" />
               <ActionCard href="#/dispatch" title="هماهنگی ارسال" description="انتخاب زمان تحویل، مقصد و اطلاعات تماس" />
             </div>
+            {state === 'ready' && <div className="ref-demo-snapshot"><OrderSnapshot order={featuredOrder} /></div>}
           </>}
           {page === 'settings' && <div className="ref-settings">
             <WidgetShell title="ظاهر سایت"><div className="settings">

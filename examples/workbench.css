@@ -5,7 +5,14 @@ body { margin: 0; font-size: 1rem; line-height: 1.65; }
 .ref-content h1 { font-size: var(--ui-font-2xl); margin: 0 0 var(--ui-space-4); }
 .ref-lead { color: var(--ui-text-muted); }
 .ref-content > p a { color: var(--ui-info); text-underline-offset: .2em; }
-.ref-landing { padding-block: clamp(1.75rem, 6vw, 5rem) var(--ui-space-8); }
+.ref-landing {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, .9fr);
+  align-items: center;
+  gap: clamp(1.75rem, 5vw, 4rem);
+  padding-block: clamp(1.75rem, 6vw, 5rem) var(--ui-space-8);
+}
+.ref-landing-copy { min-inline-size: 0; }
 .ref-landing h1 {
   font-size: clamp(2.25rem, 1.75rem + 2.8vw, 4rem);
   line-height: var(--ui-line-tight);
@@ -36,6 +43,40 @@ body { margin: 0; font-size: 1rem; line-height: 1.65; }
   min-block-size: var(--ui-control-touch);
   color: var(--ui-info);
   text-underline-offset: .2em;
+}
+.ref-order-snapshot-header,
+.ref-order-snapshot-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--ui-space-2) var(--ui-space-4);
+}
+.ref-order-snapshot-header h2 { margin: 0; font-size: var(--ui-font-xl); }
+.ref-order-snapshot-header span,
+.ref-order-snapshot-row dt { color: var(--ui-text-muted); font-size: var(--ui-font-sm); }
+.ref-order-snapshot-row {
+  align-items: start;
+  margin: var(--ui-space-4) 0 0;
+  padding: var(--ui-space-4);
+  border-radius: var(--ui-radius-sm);
+  background: var(--ui-surface-muted);
+  overflow-wrap: anywhere;
+}
+.ref-order-snapshot-row dd { margin: var(--ui-space-1) 0 0; font-weight: 600; }
+.ref-order-snapshot-row bdi { font-variant-numeric: tabular-nums; }
+.ref-order-snapshot-row .bf-badge[data-tone='warning'] {
+  border: 1px solid var(--ui-warning-border);
+  background: var(--ui-warning-surface);
+  color: var(--ui-warning);
+}
+.ref-order-snapshot-footer { margin-block-start: var(--ui-space-2); }
+.ref-order-snapshot-footer a { gap: var(--ui-space-2); }
+.ref-order-snapshot-footer svg { inline-size: 1em; block-size: 1em; flex: none; }
+.ref-order-snapshot-footer svg:dir(rtl) { transform: scaleX(-1); }
+.ref-demo-snapshot { max-inline-size: 32rem; }
+@media (max-width: 48rem) {
+  .ref-landing { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 30rem) {
   .ref-landing-actions { flex-direction: column; align-items: flex-start; }

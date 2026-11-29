@@ -1,5 +1,9 @@
 import React, {useState} from 'react';
-import {BaftDatePicker, BaftTimePicker, BaftMaskedInput, BaftMultiSelect, BaftTabs, FormField, type BaftFieldKey} from '../react';
+import {BaftDatePicker, BaftTimePicker} from '../react/calendar';
+import {BaftMultiSelect, type BaftFieldKey} from '../react/fields';
+import {BaftTabs} from '../react/presentation';
+import {FormField} from '../react/primitives';
+import {BaftMaskedInput} from '../react/utilities';
 const destinations = [{key:'central',label:'انبار مرکزی'},{key:'west',label:'انبار غرب'},{key:'north',label:'انبار شمال'}];
 
 /** This workbench is entirely local: no contact details or form values are transmitted. */
