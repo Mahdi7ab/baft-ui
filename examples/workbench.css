@@ -1,7 +1,7 @@
 * { box-sizing: border-box; }
 body { margin: 0; font-size: 1rem; line-height: 1.65; }
 .ref-app > .bf-shell > .bf-shell-layout { grid-template-rows: auto 1fr; }
-.ref-content { max-inline-size: 64rem; margin-inline: auto; }
+.ref-content[data-page="gallery"] { max-inline-size: 64rem; margin-inline: auto; }
 .ref-content h1 { font-size: var(--ui-font-2xl); margin: 0 0 var(--ui-space-4); }
 .ref-lead { color: var(--ui-text-muted); }
 /* The layout can mirror without changing the reading order of its Persian prose.
@@ -16,10 +16,9 @@ body { margin: 0; font-size: 1rem; line-height: 1.65; }
   background: var(--ui-warning-surface);
   color: var(--ui-warning);
 }
-.ref-guide { max-inline-size: 46rem; }
 .ref-guide h2 { margin: 0 0 var(--ui-space-2); font-size: var(--ui-font-xl); }
 .ref-guide h3 { margin: 0 0 var(--ui-space-1); font-size: 1rem; }
-.ref-guide p { margin: 0; }
+.ref-guide p { margin: 0; max-inline-size: 70ch; }
 .ref-guide section { margin-block-start: var(--ui-space-8); }
 .ref-guide a { color: var(--ui-info); text-underline-offset: .2em; }
 .ref-guide pre {
@@ -54,7 +53,7 @@ body { margin: 0; font-size: 1rem; line-height: 1.65; }
   padding-block-start: var(--ui-space-4);
   border-block-start: 1px solid var(--ui-border);
 }
-.ref-docs { max-inline-size: 46rem; }
+.ref-docs .ref-lead, .ref-docs-api dd p { max-inline-size: 70ch; }
 .ref-docs > .ref-lead { margin-block: 0 var(--ui-space-4); }
 .ref-docs .ref-docs-component-name { margin-block: var(--ui-space-6) var(--ui-space-2); }
 .ref-docs section { margin-block-start: var(--ui-space-6); }
@@ -371,6 +370,6 @@ body { margin: 0; font-size: 1rem; line-height: 1.65; }
 .specimen :is(.bf-shell-layout,.bf-shell-splash) { min-block-size:5rem; }
 .specimen iframe { inline-size:100%; block-size:14rem; border:0; }
 .specimen .bf-notice-outlet { position:static; inline-size:auto; }
-.ref-app:has(.catalog[data-poster]) .ref-content { max-inline-size:none; }
+.ref-content[data-page="gallery"]:has(.catalog[data-poster]) { max-inline-size: none; }
 .catalog[data-poster] { padding:1rem; background:var(--ui-page); }
 .catalog[data-poster] .ui-nav-panel { position:static; max-inline-size:100%; min-inline-size:0; }

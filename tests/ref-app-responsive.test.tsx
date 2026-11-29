@@ -175,3 +175,63 @@ test('reference app keeps Persian text and LTR code readable across widths, dire
         }
       }
     }));
+
+
+test('reference content and its examples fill the padded main area as navigation changes',
+  {skip: !browser && 'Set CHROME_BIN to run', timeout: 90_000}, () =>
+    withReferenceBrowser(async ({base, send, evaluate}) => {
+      async function open(hash: string, content: string) {
+        await send('Page.navigate', {url: base + hash});
+        await waitFor(hash, async () => await evaluate(`location.hash === ${JSON.stringify(hash)} &&
+          !!document.querySelector(${JSON.stringify(content)})`) || undefined);
+      }
+      async function checkWidth(content: string, context: string) {
+        const {contentWidth, edges, scroll, client} = await evaluate(`(() => {
+          const main = document.querySelector('.ref-app > .bf-shell > .bf-shell-layout > main');
+          const {paddingLeft, paddingRight} = getComputedStyle(main);
+          const {left, right} = main.getBoundingClientRect();
+          const innerLeft = left + parseFloat(paddingLeft), innerRight = right - parseFloat(paddingRight);
+          const edges = ['.ref-content', ${JSON.stringify(content)}].map(selector => {
+            const box = main.querySelector(selector).getBoundingClientRect();
+            return [Math.abs(box.left - innerLeft), Math.abs(box.right - innerRight)];
+          });
+          const {scrollWidth: scroll, clientWidth: client} = document.documentElement;
+          return {contentWidth: innerRight - innerLeft, edges, scroll, client};
+        })()`);
+        assert.ok(edges.every((pair: number[]) => pair.every(edge => edge <= 1)),
+          `${context}: article and ${content} must reach both padded edges of main (${JSON.stringify(edges)})`);
+        assert.ok(scroll <= client + 1, `${context}: the page must not scroll horizontally`);
+        return contentWidth;
+      }
+
+      const setViewport = (width: number, mobile: boolean) => send('Emulation.setDeviceMetricsOverride',
+        {width, height: 900, deviceScaleFactor: 1, mobile});
+      const example = '.ref-docs-example';
+      await setViewport(1440, false);
+      await open('#/docs/components/button', example);
+      let previousWidth = 0;
+      for (const mode of ['open', 'icons', 'closed']) {
+        await waitFor(`desktop sidebar: ${mode}`, async () => await evaluate(
+          `document.querySelector('.bf-shell-side')?.dataset.mode === '${mode}'`) || undefined);
+        const width = await checkWidth(example, `1440px · ${mode}`);
+        assert.ok(width > previousWidth, `${mode}: content should grow as the sidebar shrinks`);
+        previousWidth = width;
+        if (mode !== 'closed') await evaluate(`document.querySelector('.bf-shell-mode-desktop').click()`);
+      }
+      for (const [hash, content] of [
+        ['#/docs', '.ref-docs-directory'], ['#/docs/icons', '.ref-icon-grid'],
+        ['#/get-started', '.ref-guide pre'], ['#/demo', '.ref-order-dashboard'],
+      ]) {
+        await open(hash, content);
+        await checkWidth(content, `1440px · ${hash}`);
+      }
+      await setViewport(390, true);
+      await open('#/docs/components/button', example);
+      for (const mode of ['closed', 'open', 'icons']) {
+        await waitFor(`mobile sidebar: ${mode}`, async () => await evaluate(
+          `document.querySelector('.bf-shell-side')?.dataset.mode === '${mode}'`) || undefined);
+        await checkWidth(example, `390px · ${mode}`);
+        if (mode !== 'icons') await evaluate(`document.querySelector('${mode === 'closed'
+          ? '.bf-shell-toggle' : '.bf-shell-mode-mobile'}').click()`);
+      }
+    }));

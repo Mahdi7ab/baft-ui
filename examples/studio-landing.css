@@ -22,7 +22,7 @@
 .ref-app[data-page='home'] > .bf-shell > .bf-shell-layout > .bf-shell-header {
   padding-inline: max(var(--ui-space-4), calc((100% - 79rem) / 2));
 }
-.ref-content[data-page='home'] { max-inline-size: 79rem; }
+.ref-content[data-page='home'] { max-inline-size: 79rem; margin-inline: auto; }
 .ref-landing { padding-block: clamp(1.35rem, 3vw, 3rem) clamp(1.2rem, 3vw, 2.1rem); }
 .ref-landing-copy { text-align: center; }
 .ref-landing .ref-landing-copy h1 {
