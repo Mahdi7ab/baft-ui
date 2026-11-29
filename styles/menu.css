@@ -1,0 +1,54 @@
+.bf-menu, .bf-menu-list { min-inline-size: 0; }
+.bf-menu-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 2px; }
+.bf-menu[data-orientation="horizontal"] > .bf-menu-list { display: flex; flex-wrap: wrap; gap: var(--ui-space-1); }
+.bf-menu-group + .bf-menu-group, .bf-menu-list + .bf-menu-group {
+  margin-block-start: var(--ui-space-3);
+  padding-block-start: var(--ui-space-2);
+  border-block-start: 1px solid var(--ui-border);
+}
+.bf-menu-summary, .bf-menu-link {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  min-block-size: var(--ui-control-touch);
+  gap: var(--ui-space-2);
+  padding: var(--ui-space-1) var(--ui-space-2);
+  border-radius: var(--ui-radius-sm);
+  color: var(--ui-text);
+  line-height: var(--ui-line-tight);
+  overflow-wrap: anywhere;
+}
+.bf-menu-summary { list-style: none; justify-content: space-between; cursor: pointer; font-weight: 650; }
+.bf-menu-summary::-webkit-details-marker { display: none; }
+.bf-menu-summary::after {
+  content: '';
+  flex: none;
+  inline-size: .45rem;
+  block-size: .45rem;
+  border: solid currentColor;
+  border-width: 0 1.5px 1.5px 0;
+  transform: translateY(-.12rem) rotate(45deg);
+}
+.bf-menu-group[open] > .bf-menu-summary::after {
+  transform: translateY(.12rem) rotate(225deg);
+}
+.bf-menu-group > .bf-menu-list { padding-inline-start: var(--ui-space-2); }
+.bf-menu-link { justify-content: space-between; text-decoration: none; }
+.bf-menu-summary:hover, .bf-menu-link:hover { background: var(--ui-surface-muted); }
+.bf-menu-link:hover { text-decoration: underline; text-underline-offset: .2em; }
+.bf-menu-link:is([aria-current="page"], [data-menu-section]) {
+  background: var(--ui-surface-muted);
+  color: var(--ui-primary);
+  font-weight: 650;
+  text-decoration: underline;
+  text-underline-offset: .2em;
+}
+.bf-menu-link[aria-current="page"] { background: var(--ui-info-surface); color: var(--ui-info); }
+.bf-menu-badge {
+  margin-inline-start: auto;
+  color: var(--ui-text-muted);
+  font-size: var(--ui-font-xs);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.bf-menu :is(a, summary):focus-visible { outline: 2px solid var(--ui-primary); outline-offset: -2px; }

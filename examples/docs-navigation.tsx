@@ -11,6 +11,9 @@ import StepbarAngular from './docs-navigation/stepbar.component.ts?raw';
 import {BreadcrumbDemo} from './docs-navigation/breadcrumb';
 import BreadcrumbReact from './docs-navigation/breadcrumb.tsx?raw';
 import BreadcrumbAngular from './docs-navigation/breadcrumb.component.ts?raw';
+import {MenuDemo} from './docs-navigation/menu';
+import MenuReact from './docs-navigation/menu.tsx?raw';
+import MenuAngular from './docs-navigation/menu.component.ts?raw';
 import {CartMenuDemo} from './docs-navigation/cart-menu';
 import CartMenuReact from './docs-navigation/cart-menu.tsx?raw';
 import CartMenuAngular from './docs-navigation/cart-menu.component.ts?raw';
@@ -107,6 +110,17 @@ const guides = {
       {name: 'clickableLastItem / onItemClick', values: 'boolean / callback', description: 'به‌طور پیش‌فرض آخرین بخش متن است. اگر مسیریاب دارید، فعال‌شدن پیوند را با رفتار عادی پیوند هماهنگ کنید.'},
     ],
     accessibility: <>با <Key>Tab</Key> بین پیوندها جابه‌جا شوید و با <Key>Enter</Key> یکی را باز کنید. جداکننده‌ها به فناوری کمکی اعلام نمی‌شوند. بخش جاری به‌طور پیش‌فرض پیوند نیست و <code dir="ltr">aria-current="page"</code> دارد.</>,
+  },
+  menu: {
+    usage: 'پیوندهای اصلی سایت را افقی بچینید یا برای ناوبری کناری آن‌ها را در گروه‌های باز و بسته‌شونده قرار دهید. پیوندها عادی‌اند و مسیریابی در اختیار برنامه می‌ماند.',
+    example: example(MenuDemo, MenuReact, MenuAngular),
+    api: [
+      {name: 'label / orientation', values: 'string / vertical | horizontal', description: 'نام ناحیهٔ ناوبری و چیدمان پیوندهای اصلی را مشخص کنید؛ گروه‌ها همیشه عمودی‌اند.'},
+      {name: 'links / groups', values: 'BaftMenuLink[] / BaftMenuGroup[]', description: 'پیوندهای مستقیم و گروه‌بندی‌شده را بدهید. badge متن تکمیلی، مانند تعداد، و defaultOpen وضعیت اولیهٔ گروه است.'},
+      {name: 'currentHref / sectionHref', values: 'string', description: 'نشانی دقیق صفحهٔ جاری و نشانی بخش آن را بدهید. فقط خود صفحهٔ جاری با aria-current مشخص می‌شود.'},
+      {name: 'onLinkClick / linkClick', values: 'React callback / Angular output', description: 'در صورت نیاز به مسیریاب برنامه، پیوند و رویداد کلیک اصلی آن را دریافت کنید.'},
+    ],
+    accessibility: <>{disclosureKeys} پیوندها با <Key>Enter</Key> باز می‌شوند و در فهرست‌های عادی ناوبری قرار دارند.</>,
   },
   'cart-menu': {
     usage: 'سبد را برای مرور سریع اقلام و اجرای عملیات مربوط به آن باز کنید. تعداد از جمع تعداد اقلام به دست می‌آید؛ مبلغ کل و عملیات خرید را برنامهٔ میزبان تعیین می‌کند.',

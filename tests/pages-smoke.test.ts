@@ -4,7 +4,7 @@ import {readFile, stat} from 'node:fs/promises';
 import {createServer} from 'node:http';
 import {extname} from 'node:path';
 import test from 'node:test';
-import {waitFor, withChromiumBrowser} from './helpers/reference-browser';
+import {pressReferenceKey, waitFor, withChromiumBrowser} from './helpers/reference-browser';
 
 const dist = new URL('../dist/demo/', import.meta.url);
 const mount = '/baft-ui/';
@@ -49,6 +49,8 @@ const entries = [
     selector: '.ref-order-dashboard table[aria-label="صف هماهنگی ارسال"] tbody tr', text: '۱۰۲۴'},
   {name: 'Docs / Data Grid', suffix: '#/docs/components/data-grid', heading: 'گرید داده',
     selector: '.ref-docs-data-example table[aria-label="مرسوله‌های نمونه"] tbody', text: 'تهران'},
+  {name: 'Docs / Navigation Menu', suffix: '#/docs/components/menu', heading: 'منوی ناوبری',
+    selector: '.ref-docs-navigation-example .bf-menu', text: 'راهنماها'},
   {name: 'Docs / Material Icons', suffix: '#/docs/icons', heading: 'آیکن‌ها', selector: '.ref-icon-grid', text: 'search'},
 ] as const;
 
@@ -96,6 +98,19 @@ test('GitHub Pages build supports direct entry under /baft-ui/', {timeout: 60_00
             await waitFor(`the bundled Vazir font on ${name}`, async () => await evaluate(`
               [...document.fonts].some(font => font.family === 'Baft Vazir' && font.status === 'loaded')`) || undefined);
 
+            if (suffix === '#/docs/components/menu') {
+              const group = 'main .bf-menu-group:last-child';
+              const isOpen = () => evaluate(`document.querySelector('${group}').open`);
+              assert.equal(await isOpen(), false);
+              await evaluate(`document.querySelector('${group} > summary').focus()`);
+              await pressReferenceKey(send, ' ');
+              assert.equal(await isOpen(), true);
+              await pressReferenceKey(send, 'Tab');
+              assert.equal(await evaluate(`document.activeElement.matches('${group} a[href="#/docs/icons"]')`), true);
+              await pressReferenceKey(send, 'Tab', {shift: true});
+              await pressReferenceKey(send, 'Enter');
+              assert.equal(await isOpen(), false);
+            }
             if (suffix === '#/docs/icons') {
               await waitFor('the local Material Icons font', async () => await evaluate(`
                 [...document.fonts].some(font => font.family === 'Material Icons' && font.status === 'loaded')`) || undefined);

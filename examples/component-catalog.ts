@@ -62,6 +62,7 @@ export const componentCatalog = [
   component('tabs', 'navigation', 'زبانه‌ها', 'Tabs', 'BaftTabs', 'BaftTabsComponent'),
   component('stepbar', 'navigation', 'نوار مراحل', 'Step Bar', 'BaftStepbar', 'BaftStepbarComponent'),
   component('breadcrumb', 'navigation', 'مسیر صفحه', 'Breadcrumb', 'BaftBreadcrumb', 'BaftBreadcrumbComponent'),
+  component('menu', 'navigation', 'منوی ناوبری', 'Navigation Menu', 'BaftMenu', 'BaftMenuComponent'),
   component('cart-menu', 'navigation', 'منوی سبد خرید', 'Cart Menu', 'CartMenu', 'UiCartMenuComponent'),
   component('quick-access-menu', 'navigation', 'منوی دسترسی سریع', 'Quick Access Menu', 'QuickAccessMenu', 'UiQuickAccessMenuComponent'),
   component('notification-menu', 'navigation', 'منوی اعلان‌ها', 'Notification Menu', 'NotificationMenu', 'UiNotificationMenuComponent'),

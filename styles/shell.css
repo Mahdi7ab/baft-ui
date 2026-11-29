@@ -1,4 +1,5 @@
 @import './tokens.css';
+@import './menu.css';
 
 .bf-shell { background: var(--ui-page); color: var(--ui-text); }
 .bf-shell-layout { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr); align-content: start; min-block-size: 100vh; min-block-size: 100dvh; }
