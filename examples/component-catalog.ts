@@ -86,5 +86,12 @@ export const componentCatalog = [
   component('select-public-product-dialog', 'feedback', 'پنجرهٔ انتخاب محصول عمومی', 'Public Product Picker Dialog', 'SelectPublicProductDialog', 'SelectPublicProductDialogComponent'),
 ] as const;
 
-export type CatalogReactExport = typeof componentCatalog[number]['reactExport'];
+export type CatalogComponent = typeof componentCatalog[number];
+export type CatalogReactExport = CatalogComponent['reactExport'];
 export const componentCount = componentCatalog.length;
+
+export const componentsInCategory = (category: ComponentCategory) => componentCatalog.filter(component => component.category === category);
+export const catalogSections = (Object.keys(componentCategories) as ComponentCategory[]).map(id => ({
+  id, label: componentCategories[id], components: componentsInCategory(id),
+}));
+export const formatCatalogCount = (count: number) => `${count.toLocaleString('fa')} کامپوننت`;

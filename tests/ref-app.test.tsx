@@ -14,17 +14,38 @@ test('the demo and docs sidebars stay within their own destinations', () => {
   assert.ok(demo && docs);
   const demoLinks = demo.groups.flatMap(group => group.links);
   assert.deepEqual(demoLinks.map(({href}) => routeFromHash(href).page), ['demo', 'orders', 'dispatch', 'editor']);
-  const docsLinks = docs.groups.flatMap(group => group.links);
-  assert.deepEqual(docsLinks.map(({href, label}) => [href, label]), Object.entries(componentCategories)
-    .map(([category, label]) => [`#/docs/categories/${category}`, label]));
-  for (const {href, label} of [...demoLinks, ...docsLinks]) {
+  for (const {href, label} of demoLinks) {
     const route = routeFromHash(href);
     assert.equal(activePageHref(route), href);
     assert.equal(routeTitle(route), route.page === 'demo' ? 'میز عملیات سفارش' : label);
-    assert.equal(sidebarForRoute(route), href.startsWith('#/docs/') ? docs : demo);
+    assert.equal(sidebarForRoute(route), demo);
   }
-  assert.equal(sidebarForRoute(routeFromHash('#/docs/components/data-grid')), docs);
+  assert.equal(sidebarForRoute(routeFromHash('#/gallery')), docs);
   assert.equal(sidebarForRoute(routeFromHash('#/settings')), undefined);
+});
+
+test('docs navigation derives category counts and sibling permalinks from the catalog', () => {
+  const docs = sidebarForRoute(routeFromHash('#/docs'));
+  assert.ok(docs);
+  assert.equal(docs.groups.length, 1);
+  const [directory] = docs.groups;
+  assert.deepEqual(directory.links, Object.entries(componentCategories).map(([category, label]) => ({
+    href: `#/docs/categories/${category}`,
+    label: `${label} (${componentCatalog.filter(component => component.category === category).length.toLocaleString('fa')})`,
+  })));
+  for (const [category, label] of Object.entries(componentCategories)) {
+    const members = componentCatalog.filter(component => component.category === category);
+    const route = routeFromHash(`#/docs/categories/${category}`);
+    const sidebar = sidebarForRoute(route);
+    assert.ok(sidebar);
+    assert.equal(activePageHref(route), `#/docs/categories/${category}`);
+    assert.deepEqual(sidebar.groups, [directory, {label, links: members.map(component => ({
+      href: `#/docs/components/${component.id}`, label: component.nameFa,
+    }))}]);
+    for (const component of members) {
+      assert.equal(sidebarForRoute(routeFromHash(`#/docs/components/${component.id}`)), sidebar);
+    }
+  }
 });
 
 test('home is the default and all six old fragments still resolve', () => {

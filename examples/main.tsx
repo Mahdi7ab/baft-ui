@@ -31,6 +31,7 @@ import {normalizeDirection, normalizeFont, normalizeTheme, readAppearance, saveA
 
 import {componentCount} from './component-catalog';
 import {GetStarted} from './get-started';
+import {DocsCategory, DocsComponent, DocsIndex} from './docs';
 import {AngularQuickStart} from './angular-quick-start';
 import {OrderSnapshot} from './order-snapshot';
 import {featuredOrder, orderStatuses, sampleOrders, sampleShipments, type OrderStatus} from './demo-data';
@@ -145,18 +146,9 @@ function ReferenceApp() {
           </section> : <h1 ref={heading} tabIndex={-1}>{title}</h1>}
           {page === 'get-started' && <GetStarted />}
           {page === 'get-started/angular' && <AngularQuickStart />}
-          {page === 'docs' && <>
-            <p className="ref-lead">مستندات کامپوننت‌ها در حال آماده‌سازی است. نمونه‌های زنده در گالری در دسترس‌اند.</p>
-            <p><a href={pageHref('gallery')}>باز کردن گالری</a></p>
-          </>}
-          {route.page === 'doc-category' && <>
-            <p className="ref-lead">راهنمای این دسته در حال آماده‌سازی است.</p>
-            <p><a href={pageHref('docs')}>بازگشت به مستندات</a></p>
-          </>}
-          {route.page === 'doc-component' && <>
-            <p className="ref-lead"><bdi lang="en" dir="ltr">{route.component.nameEn}</bdi></p>
-            <p>راهنمای این کامپوننت در حال آماده‌سازی است. <a href={pageHref('gallery')}>نمونه‌ها را در گالری ببینید.</a></p>
-          </>}
+          {page === 'docs' && <DocsIndex />}
+          {route.page === 'doc-category' && <DocsCategory category={route.category} />}
+          {route.page === 'doc-component' && <DocsComponent component={route.component} />}
           {page === 'not-found' && <>
             <p className="ref-lead">این نشانی به صفحه یا کامپوننتی در بافت نمی‌رسد.</p>
             <p><a href={pageHref('home')}>بازگشت به خانه</a> · <a href={pageHref('docs')}>مستندات</a></p>

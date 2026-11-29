@@ -1,5 +1,5 @@
 import type {BaftShellGroup} from '../react/shell';
-import {componentCatalog, componentCategories, type ComponentCategory} from './component-catalog';
+import {catalogSections, componentCatalog, componentCategories, type CatalogComponent, type ComponentCategory} from './component-catalog';
 import {orderStatuses, type OrderStatus} from './demo-data';
 
 export const pages = {
@@ -17,7 +17,6 @@ export const pages = {
 } as const;
 
 type Page = keyof typeof pages;
-type CatalogComponent = typeof componentCatalog[number];
 
 type BasePage = Exclude<Page, 'orders' | 'dispatch'>;
 type Route = {page: BasePage} |
@@ -41,7 +40,8 @@ export function dispatchHref(orderId: string) {
   return `${pageHref('dispatch')}?order=${encodeURIComponent(orderId)}`;
 }
 
-const categoryHref = (category: ComponentCategory) => `#/docs/categories/${category}`;
+export const categoryHref = (category: ComponentCategory) => `#/docs/categories/${category}`;
+export const componentHref = (id: CatalogComponent['id']) => `#/docs/components/${id}`;
 const link = (page: Page, label: string = pages[page]) => ({label, href: pageHref(page)});
 
 export const siteLinks = [link('home', 'خانه'), link('demo', 'دمو'), link('docs')];
@@ -49,14 +49,22 @@ export const siteLinks = [link('home', 'خانه'), link('demo', 'دمو'), link
 const demoGroups: readonly BaftShellGroup[] = [
   {label: 'میز عملیات سفارش', links: [link('demo', 'نمای کلی'), link('orders'), link('dispatch'), link('editor')]},
 ];
-const docsGroups: readonly BaftShellGroup[] = [
-  {label: 'دسته‌های کامپوننت‌ها', links: (Object.keys(componentCategories) as ComponentCategory[]).map(category => ({
-    label: componentCategories[category], href: categoryHref(category),
-  }))},
-];
+const docsCategoryGroup: BaftShellGroup = {
+  label: 'دسته‌های کامپوننت‌ها',
+  links: catalogSections.map(({id, label, components}) => ({
+    label: `${label} (${components.length.toLocaleString('fa')})`, href: categoryHref(id),
+  })),
+};
 
 const demoSidebar = {label: 'منوی دمو', groups: demoGroups};
-const docsSidebar = {label: 'منوی مستندات', groups: docsGroups};
+const docsSidebar = {label: 'منوی مستندات', groups: [docsCategoryGroup]};
+// Expose all links within the current category without putting the entire catalog in the tab order.
+const docsSidebarsByCategory = new Map(catalogSections.map(({id, label, components}) => [id, {
+  label: docsSidebar.label,
+  groups: [docsCategoryGroup, {label, links: components.map(component => ({
+    label: component.nameFa, href: componentHref(component.id),
+  }))}],
+}]));
 
 export function sidebarForRoute(route: Route) {
   switch (route.page) {
@@ -64,9 +72,9 @@ export function sidebarForRoute(route: Route) {
     case 'orders':
     case 'dispatch':
     case 'editor': return demoSidebar;
+    case 'doc-category': return docsSidebarsByCategory.get(route.category) ?? docsSidebar;
+    case 'doc-component': return docsSidebarsByCategory.get(route.component.category) ?? docsSidebar;
     case 'docs':
-    case 'doc-category':
-    case 'doc-component':
     case 'gallery': return docsSidebar;
     default: return undefined;
   }
@@ -115,7 +123,7 @@ export function routeTitle(route: Route): string {
 export function activePageHref(route: Route): string | undefined {
   switch (route.page) {
     case 'doc-category': return categoryHref(route.category);
-    case 'doc-component': return `#/docs/components/${route.component.id}`;
+    case 'doc-component': return componentHref(route.component.id);
     case 'not-found': return undefined;
     default: return pageHref(route.page);
   }

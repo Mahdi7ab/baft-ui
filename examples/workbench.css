@@ -119,6 +119,34 @@ body { margin: 0; font-size: 1rem; line-height: 1.65; }
   padding-block-start: var(--ui-space-4);
   border-block-start: 1px solid var(--ui-border);
 }
+.ref-docs { max-inline-size: 46rem; }
+.ref-docs > .ref-lead { margin-block: 0 var(--ui-space-4); }
+.ref-docs .ref-docs-component-name { margin-block: var(--ui-space-6) var(--ui-space-2); }
+.ref-docs section { margin-block-start: var(--ui-space-6); }
+.ref-docs h2 { margin: 0 0 var(--ui-space-2); font-size: var(--ui-font-xl); }
+.ref-docs h2 + .ref-lead { margin-block: 0 var(--ui-space-3); }
+.ref-docs a { color: var(--ui-info); text-underline-offset: .2em; }
+.ref-docs .bf-breadcrumb a { display: inline-flex; align-items: center; min-block-size: var(--ui-control-touch); }
+.ref-docs .bf-breadcrumb li { align-items: center; }
+.ref-docs-directory { margin: 0; padding: 0; list-style: none; border-block-start: 1px solid var(--ui-border); }
+.ref-docs-directory li { border-block-end: 1px solid var(--ui-border); }
+.ref-docs-directory a {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--ui-space-1) var(--ui-space-4);
+  min-block-size: var(--ui-control-touch);
+  padding: var(--ui-space-2) var(--ui-space-3);
+  overflow-wrap: anywhere;
+  text-decoration: none;
+}
+.ref-docs-directory a:is(:hover, :focus-visible) { background: var(--ui-surface-muted); }
+.ref-docs-directory a:is(:hover, :focus-visible) strong { text-decoration: underline; }
+.ref-docs-directory :is(span, bdi) { color: var(--ui-text-muted); font-size: var(--ui-font-sm); }
+.ref-docs-directory span { font-variant-numeric: tabular-nums; }
+.ref-docs-footer { margin-block-start: var(--ui-space-4); }
+.ref-docs-footer a { display: inline-flex; align-items: center; min-block-size: var(--ui-control-touch); }
 .ref-brand { color: var(--ui-primary); font-size: var(--ui-font-xl); white-space: nowrap; }
 .ref-site-nav { display: flex; flex-wrap: wrap; gap: var(--ui-space-1); }
 .ref-site-nav a, .ref-appearance-link { display: inline-flex; align-items: center; min-block-size: var(--ui-control-touch); padding-inline: var(--ui-space-2); border-radius: var(--ui-radius-sm); color: var(--ui-text); text-decoration: none; }
