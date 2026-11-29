@@ -1,10 +1,10 @@
 # Baft UI · بافت
 
-An RTL-first design system extracted from Colony’s dashboard UI. **Baft** means *weave* in Persian: two framework implementations share one set of design tokens.
+An RTL-first design system extracted from Colony’s dashboard UI. **Baft** means *weave* in Persian: three framework implementations share one set of design tokens.
 
 [برنامهٔ مرجع بافت](https://mahdi7ab.github.io/baft-ui/) · [نقشهٔ سایت](docs/site-map.fa.md)
 
-نشانی بدون هش صفحهٔ خانه را باز می‌کند. از آنجا می‌توانید به دمو (`#/demo`)، «شروع کار» (`#/get-started`) یا مستندات (`#/docs`) بروید. «شروع کار» اجرای دمو از روی سورس و انتخاب ورودی React یا Angular را توضیح می‌دهد. در مستندات می‌توانید دسته‌ها را مرور کنید، کامپوننت‌ها را به فارسی یا انگلیسی جست‌وجو کنید و پیش‌نمایش زنده و کد قابل‌کپی آن‌ها را ببینید. شش پیوند قبلی (`#/overview`، `#/orders`، `#/dispatch`، `#/settings`، `#/editor` و `#/gallery`) همچنان کار می‌کنند؛ `#/overview` همان نمای کلی دمو را باز می‌کند. پوسته و منوی برنامه از `BaftAppShell` استفاده می‌کنند. روی موبایل، منوی دمو یا مستندات با دکمهٔ همان بخش باز می‌شود؛ Escape آن را می‌بندد. اولین پیوند صفحه‌کلید اجازه می‌دهد مستقیم به محتوای صفحه بروید.
+نشانی بدون هش صفحهٔ خانه را باز می‌کند. از آنجا می‌توانید به دمو (`#/demo`)، «شروع کار» (`#/get-started`) یا مستندات (`#/docs`) بروید. «شروع کار» اجرای دمو از روی سورس و انتخاب ورودی React، Angular یا Vue را توضیح می‌دهد. در مستندات می‌توانید دسته‌ها را مرور کنید، کامپوننت‌ها را به فارسی یا انگلیسی جست‌وجو کنید و پیش‌نمایش زنده و کد قابل‌کپی آن‌ها را ببینید. شش پیوند قبلی (`#/overview`، `#/orders`، `#/dispatch`، `#/settings`، `#/editor` و `#/gallery`) همچنان کار می‌کنند؛ `#/overview` همان نمای کلی دمو را باز می‌کند. پوسته و منوی برنامه از `BaftAppShell` استفاده می‌کنند. روی موبایل، منوی دمو یا مستندات با دکمهٔ همان بخش باز می‌شود؛ Escape آن را می‌بندد. اولین پیوند صفحه‌کلید اجازه می‌دهد مستقیم به محتوای صفحه بروید.
 
 از سربرگ هر صفحه، «تنظیمات ظاهر» (`#/settings`) را باز کنید تا پالت رنگی، حالت روشن/تیره، جهت چیدمان و فونت فارسی را تغییر دهید. انتخاب‌ها در همان مرورگر برای همهٔ صفحات سایت اعمال می‌شوند و پس از بازخوانی می‌مانند. فونت پیش‌فرض وزیر است.
 
@@ -12,7 +12,7 @@ An RTL-first design system extracted from Colony’s dashboard UI. **Baft** mean
 
 [![تصویر گالری کامل بافت با ۶۲ کامپوننت](docs/components.png)](docs/components.png)
 
-گالری (`#/gallery`) برای هر ردیف از [کاتالوگ کامپوننت‌ها](examples/component-catalog.ts) یک نمونهٔ React دارد. نام‌های مستعار (مثل `DataGrid` و `BaftDataGrid`)، سرویس‌ها، توابع و معادل‌های Angular جداگانه شمرده نمی‌شوند. نمونهٔ کامل ویرایشگر متن در `#/editor` در دسترس است.
+گالری (`#/gallery`) برای هر ردیف از [کاتالوگ کامپوننت‌ها](examples/component-catalog.ts) یک نمونهٔ React دارد. نام‌های مستعار (مثل `DataGrid` و `BaftDataGrid`)، سرویس‌ها، توابع و معادل‌های Angular و Vue جداگانه شمرده نمی‌شوند. نمونهٔ کامل ویرایشگر متن در `#/editor` در دسترس است.
 
 برای بازسازی پوستر، دمو را با `npm run dev` اجرا کنید و در ترمینال دیگری دستور زیر را با نشانی چاپ‌شدهٔ Vite بزنید:
 
@@ -39,6 +39,31 @@ Open the local URL printed by Vite. Switch between light/dark, change text direc
 پس از اجرای برنامهٔ مرجع، در صفحهٔ «شروع کار با React» (`#/get-started/react`) راهنمای وارد کردن سورس و استایل‌ها را همراه با [نمونهٔ فرم برچسب‌دار](examples/first-order-form.tsx) ببینید.
 
 در صفحهٔ «شروع کار با Angular» (`#/get-started/angular`)، روش وارد کردن سورس و استایل‌های سراسری را همراه با [نمونهٔ مستقل Angular](examples/angular-order-alerts.component.ts) ببینید. `npm run build` قالب همین کامپوننت را با `ngc` بررسی می‌کند.
+
+### Vue 3
+
+برای استفاده در یک پروژهٔ Vue 3، سورس بافت را کنار برنامه قرار دهید و از ورودی `vue/index.ts` و استایل `styles/vue.css` استفاده کنید. آداپتور Vue برای هر ۶۲ کامپوننت کاتالوگ یک پیاده‌سازی دارد و در اجرا به React یا Angular وابسته نیست. این ورودی از سورس استفاده می‌شود؛ بستهٔ npm مجزا منتشر نشده است.
+
+```vue
+<script setup lang="ts">
+import { ref } from 'vue'
+import { Button, FormField, Input } from '../baft-ui/vue'
+import '../baft-ui/styles/vue.css'
+
+const order = ref('')
+</script>
+
+<template>
+  <div lang="fa" dir="rtl" data-theme="dark">
+    <FormField v-slot="field" label="شمارهٔ سفارش">
+      <Input v-bind="field" v-model="order" inputmode="numeric" />
+    </FormField>
+    <Button :disabled="!order">ادامه</Button>
+  </div>
+</template>
+```
+
+راهنمای تعاملی: `#/get-started/vue`. در صفحهٔ هر کامپوننت، «پیش‌نمایش و کد Vue» را برای اجرای نمونه و کپی کد باز کنید. قراردادهای Vue از props، رویدادها، `v-model` و slot استفاده می‌کنند و لزوماً یکسان با آداپتورهای دیگر نیستند.
 
 ### Local GitHub Pages smoke test
 
@@ -67,7 +92,7 @@ Each build replaces the generated `dist/demo` output. The smoke test serves only
 
 ### Material Icons
 
-The **آیکن‌ها** section of Docs (`#/docs/icons`) lists the classic filled Google Material Icons with search, copyable names, and React/Angular snippets. Load `styles/material-icons.css` in your app to use the bundled font; there is no CDN request. This is an opt-in icon set, not an addition to the component count.
+The **آیکن‌ها** section of Docs (`#/docs/icons`) lists the classic filled Google Material Icons with search, copyable names, and React/Angular/Vue snippets. Load `styles/material-icons.css` in your app to use the bundled font; there is no CDN request. This is an opt-in icon set, not an addition to the component count.
 
 ```tsx
 <span className="material-icons" aria-hidden="true">search</span>
@@ -77,7 +102,7 @@ In Angular, import `MatIconModule` from `@angular/material/icon` and use `<mat-i
 
 ### Colony component families
 
-Both entry points expose the reusable views from the panel’s `src/app/components` tree. Load `styles/colony.css` after the tokens and your framework’s base stylesheet.
+All three entry points expose the reusable views from the panel’s `src/app/components` tree. Load `styles/colony.css` after the tokens and your framework’s base stylesheet.
 
 | Pattern | Angular exports | React exports |
 | --- | --- | --- |
@@ -89,9 +114,9 @@ Both entry points expose the reusable views from the panel’s `src/app/componen
 | Dialogs | `ConfirmDialogComponent`, `SetupPrerequisiteDialogComponent`, `SelectPublicProductDialogComponent` | `ConfirmDialog`, `SetupPrerequisiteDialog`, `SelectPublicProductDialog` |
 | Administration and pricing | `PlatformAdminPageShellComponent`, `AuditLogTableComponent`, `PriceTierDisplayComponent` | `PlatformAdminPageShell`, `AuditLogTable`, `PriceTierDisplay` |
 
-Use **Baft Data Grid** for custom cells, sorting, column filters, selection, paging, trees and windowed rendering. The existing `DataGrid` and `UiDataGridComponent` names remain available. See the [grid guide](docs/data-grid.md) for the Angular and React contracts, export scopes and virtualization limits. `GenericCrudTable` remains the simpler editor-oriented option.
+Use **Baft Data Grid** for custom cells, sorting, column filters, selection, paging, trees and windowed rendering. The existing `DataGrid` and `UiDataGridComponent` names remain available. See the [grid guide](docs/data-grid.md) for the Angular, React and Vue contracts, export scopes and virtualization limits. `GenericCrudTable` remains the simpler editor-oriented option.
 
-Menus and dialogs report intents through Angular outputs or React callbacks. The application owns permissions, fetching, navigation and mutations. Mount a result-bearing dialog when requested and remove it after handling its result. The simple and wizard editors are forms: supply your own modal container if needed.
+Menus and dialogs report intents through Angular outputs, React callbacks, or Vue event listeners. The application owns permissions, fetching, navigation and mutations. Mount a result-bearing dialog when requested and remove it after handling its result. The simple and wizard editors are forms: supply your own modal container if needed.
 
 **Angular**: import standalone components from `angular/index.ts` into a consumer component. Load `styles/tokens.css` and `styles/angular-controls.css` globally. Angular Material widgets use `MatIcon`; load `styles/material-icons.css` if using Material Icons ligatures. `app-select` and `app-choice` preserve native forms behavior. **React**: import from `react/index.tsx` and load `styles/tokens.css` and `styles/react.css`. These are source entry points; no npm package is published. Framework APIs intentionally follow native conventions rather than matching prop for prop. Angular uses RouterLink; React action cards accept a standard `href`.
 
@@ -111,7 +136,7 @@ Menus and dialogs report intents through Angular outputs or React callbacks. The
 
 در تنظیمات صفحهٔ اصلی، «تم رنگی» را روی آبی (پیش‌فرض)، یشمی، آلویی یا سفالی بگذارید. انتخاب رنگ در همین مرورگر ذخیره می‌شود و مستقل از کلید حالت تاریک است. رنگ‌های معنایی خطا، هشدار و موفقیت تغییر نمی‌کنند.
 
-در Angular و React کافی است `styles/tokens.css` را بارگیری و `data-palette` را روی ظرف برنامه تنظیم کنید (`blue`، `jade`، `plum` یا `clay`). برای حالت تاریک، `data-theme="dark"` یا کلاس `dark` را روی **همان عنصر** بگذارید:
+در Angular، React و Vue کافی است `styles/tokens.css` را بارگیری و `data-palette` را روی ظرف برنامه تنظیم کنید (`blue`، `jade`، `plum` یا `clay`). برای حالت تاریک، `data-theme="dark"` یا کلاس `dark` را روی **همان عنصر** بگذارید:
 
 ```html
 <main lang="fa" dir="rtl" data-palette="jade" data-theme="dark">…</main>
