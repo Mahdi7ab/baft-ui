@@ -36,14 +36,17 @@ test('home is the default and all six old fragments still resolve', () => {
   }
 });
 
-test('the React quick start has a distinct title and permalink inside the site shell', () => {
-  const href = pageHref('get-started/react');
-  assert.equal(href, '#/get-started/react');
-  const route = routeFromHash(href);
-  assert.equal(route.page, 'get-started/react');
-  assert.equal(routeTitle(route), 'شروع کار با React');
-  assert.equal(activePageHref(route), href);
-  assert.equal(sidebarForRoute(route), undefined);
+test('the framework quick starts have distinct titles and permalinks inside the site shell', () => {
+  for (const [framework, title] of [['react', 'شروع کار با React'], ['angular', 'شروع کار با Angular']] as const) {
+    const page = `get-started/${framework}` as const;
+    const href = pageHref(page);
+    assert.equal(href, `#/${page}`);
+    const route = routeFromHash(href);
+    assert.equal(route.page, page);
+    assert.equal(routeTitle(route), title);
+    assert.equal(activePageHref(route), href);
+    assert.equal(sidebarForRoute(route), undefined);
+  }
 });
 
 test('docs deep links resolve only real catalog categories and stable component IDs', () => {

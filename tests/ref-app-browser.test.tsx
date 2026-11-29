@@ -187,6 +187,20 @@ test('reference app restores deep links and browser history under a site subdire
         await evaluate(`document.querySelector('.ref-content a[href="#/get-started"]').click()`);
         await expectPage('#/get-started', 'شروع کار', true);
 
+        await evaluate(`document.querySelector('.ref-content a[href="#/get-started/angular"]').click()`);
+        await expectPage('#/get-started/angular', 'شروع کار با Angular', true);
+        const angularSource = await readFile(new URL('../examples/angular-order-alerts.component.ts', import.meta.url), 'utf8');
+        const codeBlocks = await evaluate(`Array.from(document.querySelectorAll('.ref-guide pre'), pre =>
+          [getComputedStyle(pre).direction, pre.querySelector('code').textContent])`);
+        assert.deepEqual(codeBlocks.map(([direction]: [string, string]) => direction), ['ltr', 'ltr']);
+        assert.equal(sameLines(codeBlocks[0][1]), "@import '../baft-ui/styles/tokens.css';\n@import '../baft-ui/styles/angular-controls.css';");
+        assert.equal(sameLines(codeBlocks[1][1]), sameLines(angularSource));
+        await send('Emulation.setDeviceMetricsOverride', {width: 320, height: 720, deviceScaleFactor: 1, mobile: false});
+        assert.equal(await evaluate('document.documentElement.scrollWidth === document.documentElement.clientWidth'), true);
+        await send('Emulation.setDeviceMetricsOverride', {width: 1280, height: 800, deviceScaleFactor: 1, mobile: false});
+        await evaluate(`document.querySelector('.ref-content a[href="#/get-started"]').click()`);
+        await expectPage('#/get-started', 'شروع کار', true);
+
         await clickHeader('#/demo');
         await expectPage('#/demo', 'نمای کلی', true);
         await expectSidebar('منوی دمو', demoLinks, ['#/demo']);
@@ -257,7 +271,8 @@ test('reference app restores deep links and browser history under a site subdire
         // Distinct queries force full document loads rather than only a hash change.
         for (const [hash, heading] of Object.entries({overview: 'نمای کلی', orders: 'پیگیری سفارش‌ها',
           dispatch: 'هماهنگی ارسال', settings: 'تنظیمات', editor: 'ویرایشگر متن', gallery: 'کتابخانهٔ کامپوننت‌ها',
-          'get-started/react': 'شروع کار با React', docs: 'مستندات', 'docs/categories/data': 'داده و گردش‌کار', 'docs/components/data-grid': 'گرید داده'})) {
+          'get-started/react': 'شروع کار با React', 'get-started/angular': 'شروع کار با Angular',
+          docs: 'مستندات', 'docs/categories/data': 'داده و گردش‌کار', 'docs/components/data-grid': 'گرید داده'})) {
           await open(`?direct=${hash}#/${hash}`, heading);
           if (hash === 'overview') await expectSidebar('منوی دمو', demoLinks, ['#/demo']);
           if (hash === 'docs/categories/data') await expectSidebar('منوی مستندات', docsLinks, ['#/docs/categories/data']);

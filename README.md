@@ -28,6 +28,8 @@ Open the local URL printed by Vite. Switch between light/dark, change text direc
 
 پس از اجرای برنامهٔ مرجع، در صفحهٔ «شروع کار با React» (`#/get-started/react`) راهنمای وارد کردن سورس و استایل‌ها را همراه با [نمونهٔ فرم برچسب‌دار](examples/first-order-form.tsx) ببینید.
 
+در صفحهٔ «شروع کار با Angular» (`#/get-started/angular`)، روش وارد کردن سورس و استایل‌های سراسری را همراه با [نمونهٔ مستقل Angular](examples/angular-order-alerts.component.ts) ببینید. `npm run build` قالب همین کامپوننت را با `ngc` بررسی می‌کند.
+
 ## Components
 
 | Pattern | Angular | React |

@@ -25,6 +25,7 @@ import {normalizeDirection, normalizeFont, normalizeTheme, readAppearance, saveA
 import {Gallery} from './gallery';
 import {GetStarted} from './get-started';
 import {ReactQuickStart} from './react-quick-start';
+import {AngularQuickStart} from './angular-quick-start';
 import {BaftTextEditor} from '../react';
 import {activePageHref, pageHref, routeFromHash, routeTitle, sidebarForRoute, siteLinks} from './routes';
 
@@ -76,6 +77,7 @@ function ReferenceApp() {
           </>}
           {page === 'get-started' && <GetStarted />}
           {page === 'get-started/react' && <ReactQuickStart />}
+          {page === 'get-started/angular' && <AngularQuickStart />}
           {page === 'docs' && <>
             <p className="ref-lead">مستندات کامپوننت‌ها در حال آماده‌سازی است. نمونه‌های زنده در گالری در دسترس‌اند.</p>
             <p><a href={pageHref('gallery')}>باز کردن گالری</a></p>

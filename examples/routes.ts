@@ -5,6 +5,7 @@ export const pages = {
   home: 'بافت UI',
   'get-started': 'شروع کار',
   'get-started/react': 'شروع کار با React',
+  'get-started/angular': 'شروع کار با Angular',
   demo: 'نمای کلی',
   orders: 'پیگیری سفارش‌ها',
   dispatch: 'هماهنگی ارسال',
