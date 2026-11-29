@@ -112,15 +112,17 @@ const guides = {
     accessibility: <>با <Key>Tab</Key> بین پیوندها جابه‌جا شوید و با <Key>Enter</Key> یکی را باز کنید. جداکننده‌ها به فناوری کمکی اعلام نمی‌شوند. بخش جاری به‌طور پیش‌فرض پیوند نیست و <code dir="ltr">aria-current="page"</code> دارد.</>,
   },
   menu: {
-    usage: 'پیوندهای اصلی سایت را افقی بچینید یا برای ناوبری کناری آن‌ها را در گروه‌های باز و بسته‌شونده قرار دهید. پیوندها عادی‌اند و مسیریابی در اختیار برنامه می‌ماند.',
+    usage: 'پیوندهای اصلی را افقی بچینید یا آن‌ها را در گروه‌های ناوبری کناری قرار دهید. از فهرست «نمایش منو» می‌توانید هر سه حالت را امتحان کنید.',
     example: example(MenuDemo, MenuReact, MenuAngular),
     api: [
       {name: 'label / orientation', values: 'string / vertical | horizontal', description: 'نام ناحیهٔ ناوبری و چیدمان پیوندهای اصلی را مشخص کنید؛ گروه‌ها همیشه عمودی‌اند.'},
       {name: 'links / groups', values: 'BaftMenuLink[] / BaftMenuGroup[]', description: 'پیوندهای مستقیم و گروه‌بندی‌شده را بدهید. badge متن تکمیلی، مانند تعداد، و defaultOpen وضعیت اولیهٔ گروه است.'},
+      {name: 'mode', values: 'open | icons | closed', description: 'باز: آیکن و متن؛ فقط آیکن: نمایش فشرده؛ بسته: پنهان از صفحه و ترتیب Tab. کنترل تغییر حالت را بیرون منو بگذارید.'},
+      {name: 'icon / baftMenuIcons', values: 'SVG path / collection', description: 'برای هر پیوند یا گروه یکی از آیکن‌های آماده یا مسیر SVG سفارشی در شبکهٔ ۲۴×۲۴ را بدهید. حالت فقط آیکن برای موارد بدون آیکن، نشانهٔ پیش‌فرض دارد.'},
       {name: 'currentHref / sectionHref', values: 'string', description: 'نشانی دقیق صفحهٔ جاری و نشانی بخش آن را بدهید. فقط خود صفحهٔ جاری با aria-current مشخص می‌شود.'},
       {name: 'onLinkClick / linkClick', values: 'React callback / Angular output', description: 'در صورت نیاز به مسیریاب برنامه، پیوند و رویداد کلیک اصلی آن را دریافت کنید.'},
     ],
-    accessibility: <>{disclosureKeys} پیوندها با <Key>Enter</Key> باز می‌شوند و در فهرست‌های عادی ناوبری قرار دارند.</>,
+    accessibility: <>{disclosureKeys} پیوندها با <Key>Enter</Key> باز می‌شوند. در حالت فقط آیکن، نام پیوند و گروه هنگام فوکوس دیده می‌شود و برای صفحه‌خوان هم باقی می‌ماند.</>,
   },
   'cart-menu': {
     usage: 'سبد را برای مرور سریع اقلام و اجرای عملیات مربوط به آن باز کنید. تعداد از جمع تعداد اقلام به دست می‌آید؛ مبلغ کل و عملیات خرید را برنامهٔ میزبان تعیین می‌کند.',
@@ -183,6 +185,7 @@ const guides = {
     example: example(ShellPreview, AppShellReact, AppShellAngular),
     api: [
       {name: 'groups / currentRoute', values: 'BaftShellGroup[] / string', description: 'پیوندها را گروه‌بندی کنید و نشانی دقیق مسیر جاری را بدهید تا پیوند مناسب به‌عنوان صفحهٔ جاری مشخص شود.'},
+      {name: 'collapsibleNavigation / navigationModeLabels', values: 'boolean / Record<BaftMenuMode, string>', description: 'کنترل سه‌حالتهٔ منوی کناری را فعال کنید. در دسکتاپ کنترل در سربرگ و در موبایل کنار دکمهٔ ناوبری است؛ عنوان کنترل‌ها قابل ترجمه است.'},
       {name: 'brand / toolbar / children', values: 'ReactNode', description: 'نشان، کنترل‌های نوار بالا و محتوای هر مسیر را از برنامه وارد کنید.'},
       {name: 'theme / onThemeChange', values: 'light | dark / callback', description: 'در صورت نیاز، حالت روشن یا تیره را از برنامه کنترل کنید.'},
     ],

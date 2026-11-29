@@ -110,6 +110,15 @@ test('GitHub Pages build supports direct entry under /baft-ui/', {timeout: 60_00
               await pressReferenceKey(send, 'Tab', {shift: true});
               await pressReferenceKey(send, 'Enter');
               assert.equal(await isOpen(), false);
+              const mode = 'main .ref-docs-navigation-example select';
+              const exampleMode = () => evaluate(`(() => {
+                const menu = document.getElementById(document.querySelector('${mode}').getAttribute('aria-controls'));
+                return [menu.dataset.mode, menu.checkVisibility()];
+              })()`);
+              await evaluate(`document.querySelector('${mode}').value = 'icons'; document.querySelector('${mode}').dispatchEvent(new Event('change', {bubbles: true}))`);
+              assert.deepEqual(await exampleMode(), ['icons', true]);
+              await evaluate(`document.querySelector('${mode}').value = 'closed'; document.querySelector('${mode}').dispatchEvent(new Event('change', {bubbles: true}))`);
+              assert.deepEqual(await exampleMode(), ['closed', false]);
             }
             if (suffix === '#/docs/icons') {
               await waitFor('the local Material Icons font', async () => await evaluate(`
