@@ -124,6 +124,30 @@ test('reference app restores deep links and browser history under a site subdire
 
         await open('', 'بافت UI');
         await expectAppearance('light', 'blue', 'rtl', "'Baft Vazir', Tahoma, sans-serif");
+        const landingActions = '.ref-landing-actions a';
+        assert.equal(await evaluate(`document.querySelector('.ref-landing-count').textContent`),
+          `${componentCount.toLocaleString('fa')} کامپوننت React در کاتالوگ`);
+        assert.deepEqual(await evaluate(`Array.from(document.querySelectorAll('${landingActions}'), a =>
+          [a.textContent, a.getAttribute('href')])`), [['شروع کار', '#/get-started'], ['مشاهدهٔ دمو', '#/demo']]);
+        await send('Emulation.setDeviceMetricsOverride', {width: 320, height: 568, deviceScaleFactor: 1, mobile: true});
+        assert.deepEqual(await evaluate(`(() => {
+          const [primary, demo] = Array.from(document.querySelectorAll('${landingActions}'), a => a.getBoundingClientRect());
+          return [innerWidth, document.documentElement.scrollWidth === document.documentElement.clientWidth,
+            primary.left >= 0 && primary.right <= innerWidth && primary.top >= 0 && primary.bottom <= innerHeight,
+            primary.height >= 44, primary.bottom <= demo.top];
+        })()`), [320, true, true, true, true]);
+        await evaluate(`document.querySelector('.ref-landing h1').focus()`);
+        for (const href of ['#/get-started', '#/demo']) {
+          await send('Input.dispatchKeyEvent', {type: 'keyDown', key: 'Tab', code: 'Tab', windowsVirtualKeyCode: 9});
+          await send('Input.dispatchKeyEvent', {type: 'keyUp', key: 'Tab', code: 'Tab', windowsVirtualKeyCode: 9});
+          assert.equal(await evaluate(`document.activeElement.getAttribute('href')`), href);
+        }
+        await send('Input.dispatchKeyEvent', {type: 'keyDown', key: 'Enter', code: 'Enter', text: '\r', windowsVirtualKeyCode: 13});
+        await send('Input.dispatchKeyEvent', {type: 'keyUp', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13});
+        await expectPage('#/demo', 'نمای کلی', true);
+        await evaluate('history.back()');
+        await expectPage('', 'بافت UI', true);
+        await send('Emulation.setDeviceMetricsOverride', {width: 1280, height: 800, deviceScaleFactor: 1, mobile: false});
         await evaluate('document.querySelector(\'.ref-content a[href="#/get-started"]\').click()');
         await expectPage('#/get-started', 'شروع کار', true);
         assert.deepEqual(await evaluate(`(() => {

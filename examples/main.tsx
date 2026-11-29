@@ -23,6 +23,7 @@ import {palettes, normalizePalette} from './palettes';
 import {normalizeDirection, normalizeFont, normalizeTheme, readAppearance, saveAppearancePreference, type AppearancePreferences} from './appearance';
 
 import {Gallery} from './gallery';
+import {componentCount} from './component-catalog';
 import {GetStarted} from './get-started';
 import {ReactQuickStart} from './react-quick-start';
 import {AngularQuickStart} from './angular-quick-start';
@@ -70,11 +71,15 @@ function ReferenceApp() {
           تنظیمات ظاهر
         </a>}>
         <article className="ref-content">
-          <h1 ref={heading} tabIndex={-1}>{title}</h1>
-          {page === 'home' && <>
-            <p className="ref-lead">بافت، کتابخانهٔ کامپوننت‌های راست‌به‌چپ برای React و Angular است.</p>
-            <p><a href={pageHref('get-started')}>شروع کار</a> · <a href={pageHref('demo')}>مشاهدهٔ دمو</a> · <a href={pageHref('docs')}>مستندات</a></p>
-          </>}
+          {page === 'home' ? <section className="ref-landing" aria-labelledby="ref-landing-title">
+            <h1 id="ref-landing-title" ref={heading} tabIndex={-1}>{title}</h1>
+            <p className="ref-landing-intro">بافت، کتابخانه‌ای برای ساخت رابط‌های فارسی و راست‌به‌چپ با <bdi lang="en">React</bdi> و <bdi lang="en">Angular</bdi> است.</p>
+            <p className="ref-landing-count"><strong>{componentCount.toLocaleString('fa')}</strong> کامپوننت <bdi lang="en">React</bdi> در کاتالوگ</p>
+            <div className="ref-landing-actions">
+              <a className="bf-button" data-variant="primary" data-size="lg" href={pageHref('get-started')}>شروع کار</a>
+              <a className="ref-landing-demo" href={pageHref('demo')}>مشاهدهٔ دمو</a>
+            </div>
+          </section> : <h1 ref={heading} tabIndex={-1}>{title}</h1>}
           {page === 'get-started' && <GetStarted />}
           {page === 'get-started/react' && <ReactQuickStart />}
           {page === 'get-started/angular' && <AngularQuickStart />}
