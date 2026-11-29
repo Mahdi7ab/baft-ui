@@ -1,0 +1,170 @@
+import type {ComponentType} from 'react';
+import type {CatalogComponent} from './component-catalog';
+import {DocsComponentGuide, type ComponentGuide} from './docs-component-guide';
+import {KeyHintDemo} from './docs-display/key-hint';
+import KeyHintReact from './docs-display/key-hint.tsx?raw';
+import KeyHintAngular from './docs-display/key-hint.component.ts?raw';
+import {CapacityMeterDemo} from './docs-display/capacity-meter';
+import CapacityMeterReact from './docs-display/capacity-meter.tsx?raw';
+import CapacityMeterAngular from './docs-display/capacity-meter.component.ts?raw';
+import {AvatarDemo} from './docs-display/avatar';
+import AvatarReact from './docs-display/avatar.tsx?raw';
+import AvatarAngular from './docs-display/avatar.component.ts?raw';
+import {CountBadgeDemo} from './docs-display/count-badge';
+import CountBadgeReact from './docs-display/count-badge.tsx?raw';
+import CountBadgeAngular from './docs-display/count-badge.component.ts?raw';
+import {ChipDemo} from './docs-display/chip';
+import ChipReact from './docs-display/chip.tsx?raw';
+import ChipAngular from './docs-display/chip.component.ts?raw';
+import {StatusBadgeDemo} from './docs-display/status-badge';
+import StatusBadgeReact from './docs-display/status-badge.tsx?raw';
+import StatusBadgeAngular from './docs-display/status-badge.component.ts?raw';
+import {CardDemo} from './docs-display/card';
+import CardReact from './docs-display/card.tsx?raw';
+import CardAngular from './docs-display/card.component.ts?raw';
+import {ActionCardDemo} from './docs-display/action-card';
+import ActionCardReact from './docs-display/action-card.tsx?raw';
+import ActionCardAngular from './docs-display/action-card.component.ts?raw';
+import {StatCardDemo} from './docs-display/stat-card';
+import StatCardReact from './docs-display/stat-card.tsx?raw';
+import StatCardAngular from './docs-display/stat-card.component.ts?raw';
+import {WidgetShellDemo} from './docs-display/widget-shell';
+import WidgetShellReact from './docs-display/widget-shell.tsx?raw';
+import WidgetShellAngular from './docs-display/widget-shell.component.ts?raw';
+import {AccordionDemo} from './docs-display/accordion';
+import AccordionReact from './docs-display/accordion.tsx?raw';
+import AccordionAngular from './docs-display/accordion.component.ts?raw';
+import {RecordDetailsDemo} from './docs-display/record-details';
+import RecordDetailsReact from './docs-display/record-details.tsx?raw';
+import RecordDetailsAngular from './docs-display/record-details.component.ts?raw';
+import {TimelineDemo} from './docs-display/timeline';
+import TimelineReact from './docs-display/timeline.tsx?raw';
+import TimelineAngular from './docs-display/timeline.component.ts?raw';
+
+type DisplayGuideId = Extract<CatalogComponent, {category: 'display'}>['id'];
+
+function example(Preview: ComponentType, react: string, angular: string): ComponentGuide['example'] {
+  return {
+    preview: <div className="ref-docs-display-example" lang="fa" dir="rtl"><Preview /></div>,
+    snippets: [{framework: 'React', code: react}, {framework: 'Angular', code: angular}],
+  };
+}
+
+const guides = {
+  'key-hint': {
+    usage: 'ترکیب کلیدهای یک فرمان را کنار نام همان فرمان نشان دهید. راهنمای کلید فقط برای نمایش است؛ تعریف میان‌بر و اجرای فرمان بر عهدهٔ برنامه است.',
+    example: example(KeyHintDemo, KeyHintReact, KeyHintAngular),
+    api: [
+      {name: 'label / keys', values: 'string / readonly string[]', description: 'نام فرمان و کلیدهای آن را به ترتیب بدهید. ترتیب کلیدها در متن راست‌به‌چپ هم از چپ به راست باقی می‌ماند.'},
+    ],
+    accessibility: <>نام فرمان را با متن مشخص کنید و کلیدها را با نام آشنا بنویسید. راهنما دکمه نیست و به ترتیب فوکوس یا رفتار صفحه‌کلید چیزی اضافه نمی‌کند.</>,
+  },
+  'capacity-meter': {
+    usage: 'از نشانگر ظرفیت برای نمایش مقدار استفاده‌شده در یک بازهٔ معلوم استفاده کنید، نه برای پیشرفت یک عملیات در حال اجرا.',
+    example: example(CapacityMeterDemo, CapacityMeterReact, CapacityMeterAngular),
+    api: [
+      {name: 'label / value / max', values: 'string / number / number', description: 'نام و واحد اندازه‌گیری را در برچسب بیاورید. مقدار نمایشی بین صفر و سقف محدود می‌شود؛ سقف پیش‌فرض ۱۰۰ است.'},
+    ],
+    accessibility: <>برچسب به نشانگر بومی <code dir="ltr" lang="en">meter</code> متصل است. مقدار و سقف به‌صورت متن هم دیده می‌شوند تا طول یا رنگ نوار تنها راه فهم ظرفیت نباشد.</>,
+  },
+  avatar: {
+    usage: 'آواتار برای شناسایی یک نفر است. اگر عکس در دسترس نباشد، از حروف آغازین نام استفاده می‌شود. آواتار را فقط زمانی تعاملی کنید که عمل مشخصی دارد.',
+    example: example(AvatarDemo, AvatarReact, AvatarAngular),
+    api: [
+      {name: 'name / imageUrl', values: 'string / string', description: 'نام کامل را حتی وقتی عکس دارید بدهید؛ اگر بارگیری عکس شکست بخورد، جایگزین متنی نشان داده می‌شود.'},
+      {name: 'onAvatarClick', values: '() => void', description: 'با این تابع، آواتار React به دکمه تبدیل می‌شود. بدون تابع، فقط هویت شخص را نشان می‌دهد.'},
+    ],
+    accessibility: <>نام کامل در هر دو حالت اعلام می‌شود؛ عکس و حروف تکراری جداگانه اعلام نمی‌شوند. نسخهٔ دکمه را می‌توان با <kbd dir="ltr" lang="en">Enter</kbd> یا <kbd dir="ltr" lang="en">Space</kbd> فعال کرد.</>,
+  },
+  'count-badge': {
+    usage: 'شمارنده را کنار نام چیزی قرار دهید که شمرده می‌شود. وقتی شمار از سقف نمایشی می‌گذرد، نشان کوتاه می‌ماند، اما مقدار دقیق از دست نمی‌رود.',
+    example: example(CountBadgeDemo, CountBadgeReact, CountBadgeAngular),
+    api: [
+      {name: 'count / max / showZero', values: 'number / number / boolean', description: 'شمار باید عدد صحیح نامنفی باشد. مقدار بالاتر از سقف به‌صورت «سقف+» نمایش داده می‌شود. برای نمایش صفر، showZero را فعال کنید.'},
+    ],
+    accessibility: <>شمار دقیق برای فناوری کمکی قابل خواندن است و مقدار کوتاه‌شده جداگانه اعلام نمی‌شود. نام قلم یا دسته را کنار شمارنده نگه دارید تا عدد بدون زمینه نباشد.</>,
+  },
+  chip: {
+    usage: 'برای نشان‌دادن یک برچسب یا فیلتر فعال از چیپ استفاده کنید. حذف برچسب را در دادهٔ برنامه اعمال کنید؛ خود چیپ فقط درخواست حذف می‌دهد.',
+    example: example(ChipDemo, ChipReact, ChipAngular),
+    api: [
+      {name: 'text / tone / appearance', values: 'string / BaftChipTone / BaftChipAppearance', description: 'متنی بدهید که برچسب را مشخص کند. رنگ و حالت پر یا دورخط‌دار به تشخیص بصری کمک می‌کنند.'},
+      {name: 'onRemove / disabled', values: '() => void / boolean', description: 'با تابع حذف، دکمه اضافه می‌شود. در حالت غیرفعال دکمه دیده می‌شود، اما قابل فعال‌سازی نیست.'},
+    ],
+    accessibility: <>نام دکمهٔ حذف شامل متن همان برچسب است. اگر حذف، دکمهٔ دارای فوکوس را از صفحه برمی‌دارد، فوکوس را به کنترل مرتبط بعدی یا راه بازگردانی برچسب منتقل کنید.</>,
+  },
+  'status-badge': {
+    usage: 'وضعیت یک سفارش، رکورد یا کار را در چند واژه مشخص کنید. نشان وضعیت کنترل تعاملی نیست.',
+    example: example(StatusBadgeDemo, StatusBadgeReact, StatusBadgeAngular),
+    api: [
+      {name: 'label / tone', values: 'string / neutral | success | warning | danger | info', description: 'نام وضعیت را در برچسب بنویسید و رنگِ هم‌معنا با آن را انتخاب کنید.'},
+      {name: 'icon', values: 'ReactNode', description: 'در صورت نیاز نماد تزئینی بدهید. نام وضعیت همچنان از متن خوانده می‌شود.'},
+    ],
+    accessibility: <>معنی وضعیت را به رنگ یا نماد محدود نکنید. نشان به‌خودی‌خود ناحیهٔ زنده نیست؛ اگر تغییر باید بی‌درنگ اعلام شود، از پیام زندهٔ مناسب در برنامه استفاده کنید.</>,
+  },
+  card: {
+    usage: 'برای گروه‌بندی اطلاعات یک موضوع، کارت ساده بگذارید. محتوای داخل کارت را برنامه تعیین می‌کند؛ برای عملی که تمام سطح کارت آن را اجرا می‌کند، کارت اقدام مناسب‌تر است.',
+    example: example(CardDemo, CardReact, CardAngular),
+    api: [
+      {name: 'cardTitle / children', values: 'string / ReactNode', description: 'عنوان و محتوای کارت را جداگانه بدهید. کارت ساده وضعیت بارگیری یا رفتار کلیک ندارد.'},
+    ],
+    accessibility: <>عنوان کارت در سطح دوم رندر می‌شود. جای کارت را با سلسله‌مراتب عنوان‌های صفحه هماهنگ کنید. کارت به‌تنهایی در ترتیب فوکوس نیست؛ پیوند و دکمهٔ داخل آن رفتار عادی خود را دارند.</>,
+  },
+  'action-card': {
+    usage: 'وقتی کل کارت یک کار انجام می‌دهد یا یک مقصد را باز می‌کند، از کارت اقدام استفاده کنید. در نمونه، فعال‌کردن کارت فقط نتیجه‌ای محلی نشان می‌دهد.',
+    example: example(ActionCardDemo, ActionCardReact, ActionCardAngular),
+    api: [
+      {name: 'title / description', values: 'string / string', description: 'نام عمل را در عنوان و نتیجه یا شرایط انجام آن را در توضیح بنویسید.'},
+      {name: 'href / onActivate / disabled', values: 'string / callback / boolean', description: 'برای رفتن به مقصد، نشانی و برای عمل در همان صفحه، تابع بدهید. در حالت غیرفعال، کارت یک دکمهٔ غیرفعال است.'},
+    ],
+    accessibility: <>پیوند با <kbd dir="ltr" lang="en">Enter</kbd> و دکمه با <kbd dir="ltr" lang="en">Enter</kbd> یا <kbd dir="ltr" lang="en">Space</kbd> فعال می‌شود. کنترل دیگری را داخل کارت اقدام قرار ندهید.</>,
+  },
+  'stat-card': {
+    usage: 'یک شاخص مشخص را با نام، مقدار، واحد و زمینهٔ آن نشان دهید تا کاربر بتواند عدد را درست تفسیر کند.',
+    example: example(StatCardDemo, StatCardReact, StatCardAngular),
+    api: [
+      {name: 'title / value / unit', values: 'string / string | number | null / string', description: 'شاخص و واحد خوانا بدهید. قالب‌بندی مقدار در برنامه انجام می‌شود؛ مقدار null با خط تیره نمایش داده می‌شود، اما صفر دادهٔ معتبر است.'},
+      {name: 'state / children', values: 'ready | loading | empty | error / ReactNode', description: 'وضعیت دریافت شاخص و متن تکمیلی را جدا از مقدار اصلی بدهید.'},
+    ],
+    accessibility: <>به رنگ تکیه نکنید؛ نام شاخص و واحد را کنار عدد بگذارید. اگر عدد در دسترس نیست، دلیل آن را با متن وضعیت توضیح دهید.</>,
+  },
+  'widget-shell': {
+    usage: 'بدنهٔ یک ابزارک داشبورد را همراه عنوان، عملیات و وضعیت دریافت داده در قاب قرار دهید. قاب برای وضعیت‌های بارگیری، بدون داده و خطا نمای جداگانه دارد.',
+    example: example(WidgetShellDemo, WidgetShellReact, WidgetShellAngular),
+    api: [
+      {name: 'title / subtitle / actions / footer', values: 'string / string / ReactNode / ReactNode', description: 'نام ابزارک، زمینهٔ گزارش، کنترل‌های مرتبط و محتوای پایین قاب را وارد کنید.'},
+      {name: 'state / description / onRetry', values: 'ready | loading | empty | error / string / callback', description: 'وضعیت بدنه را تعیین کنید. در حالت خطا، با دادن تابع، امکان تلاش مجدد فراهم می‌شود.'},
+    ],
+    accessibility: <>عنوان، نام ناحیهٔ ابزارک است. وضعیت‌های بدنه برچسب متنی دارند و دکمهٔ تلاش مجدد فقط در صورت وجود عمل بازیابی نشان داده می‌شود.</>,
+  },
+  accordion: {
+    usage: 'برای نمایش توضیح تکمیلی به درخواست کاربر، محتوای مرتبط را در بخش‌های بازشونده بگذارید. در حالت تک‌پنلی، باز کردن بخش دوم، بخش قبلی را می‌بندد.',
+    example: example(AccordionDemo, AccordionReact, AccordionAngular),
+    api: [
+      {name: 'items / label', values: 'readonly BaftAccordionItem[] / string', description: 'برای هر بخش شناسهٔ پایدار، عنوانی روشن و محتوا بدهید. label در صورت نیاز نام گروه را مشخص می‌کند.'},
+      {name: 'multiple / defaultOpenIds / onOpenChange', values: 'boolean / readonly string[] / callback', description: 'تعداد بخش‌های هم‌زمان و شناسه‌های باز در شروع را مشخص کنید. رویداد تغییر، شناسه‌های باز کنونی را به ترتیب نمایش می‌دهد.'},
+    ],
+    accessibility: <>با <kbd dir="ltr" lang="en">Tab</kbd> به عنوان بروید و با <kbd dir="ltr" lang="en">Enter</kbd> یا <kbd dir="ltr" lang="en">Space</kbd> بخش را باز یا بسته کنید. بازبودن پنل به‌صورت بومی اعلام می‌شود و آیکون پیکان تزئینی است.</>,
+  },
+  'record-details': {
+    usage: 'وقتی جزئیات یک رکورد خواندنی است و نیاز به ویرایش ندارد، آن را به شکل جفتِ برچسب و مقدار نشان دهید، نه به شکل فرم غیرفعال.',
+    example: example(RecordDetailsDemo, RecordDetailsReact, RecordDetailsAngular),
+    api: [
+      {name: 'fields / label', values: 'readonly BaftRecordField[] / string', description: 'فیلدها را به ترتیب خواندن بدهید. با label ناحیهٔ جزئیات را نام‌گذاری کنید.'},
+      {name: 'missingValue / emptyMessage', values: 'string / string', description: 'جایگزین یک مقدار ناموجود را جدا از پیام نبودن همهٔ فیلدها تنظیم کنید.'},
+    ],
+    accessibility: <>برچسب و مقدار با فهرست توصیفی به هم مربوط‌اند. جهت مقدارها از متن پیرامون جداست تا شناسه‌های لاتین کنار متن فارسی به‌هم نریزند.</>,
+  },
+  timeline: {
+    usage: 'تاریخچهٔ یک فرایند را به شکل خط زمانی بخوانید. رویدادها با همان ترتیبی نمایش داده می‌شوند که برنامه فرستاده است؛ مرتب‌سازی زمانی خودکار نیست.',
+    example: example(TimelineDemo, TimelineReact, TimelineAngular),
+    api: [
+      {name: 'events / label / emptyMessage', values: 'readonly BaftTimelineEvent[] / string / string', description: 'رویدادها، نام ناحیه و پیام فهرست خالی را بدهید. برای رویدادها عنوان و مقدار زمانی معتبر و در صورت نیاز متن نمایشی تاریخ و توضیح بگذارید.'},
+    ],
+    accessibility: <>ترتیب از ساختار فهرست و تاریخ هر رویداد هم مشخص است، نه فقط از اتصال نقاط. تاریخ نمایشی خوانا را همراه زمان ماشین‌خوان در <code dir="ltr" lang="en">dateTime</code> بدهید.</>,
+  },
+} satisfies Record<DisplayGuideId, ComponentGuide>;
+
+export default function DisplayGuide({id}: {id: DisplayGuideId}) {
+  return <DocsComponentGuide guide={guides[id]} />;
+}

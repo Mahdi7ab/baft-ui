@@ -20,6 +20,7 @@ const FormGuide = lazy(() => import('./docs-forms'));
 const PickerGuide = lazy(() => import('./docs-editing'));
 const DataGuide = lazy(() => import('./docs-data'));
 const NavigationGuide = lazy(() => import('./docs-navigation'));
+const DisplayGuide = lazy(() => import('./docs-display'));
 
 function ComponentLinks({components, onLinkClick}: {
   components: readonly CatalogComponent[]; onLinkClick?: MouseEventHandler<HTMLAnchorElement>;
@@ -108,7 +109,8 @@ export function DocsComponent({component}: {component: CatalogComponent}) {
   const guide = Guide ? <Guide /> : component.category === 'forms' && component.id !== 'button' ?
     <FormGuide id={component.id} /> : component.category === 'editing' && component.id !== 'text-editor' ?
       <PickerGuide id={component.id} /> : component.category === 'data' ? <DataGuide id={component.id} /> :
-        component.category === 'navigation' ? <NavigationGuide id={component.id} /> : null;
+        component.category === 'navigation' ? <NavigationGuide id={component.id} /> :
+          component.category === 'display' ? <DisplayGuide id={component.id} /> : null;
   return <div className="ref-docs">
     <BaftBreadcrumb items={[docsCrumb, categoryCrumb(component.category), {label: component.nameFa}]} />
     <DocsSearch key={component.id}>

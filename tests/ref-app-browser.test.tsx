@@ -1642,6 +1642,197 @@ test('reference app restores deep links and history and displays consistent demo
           }
           assert.equal(await fits(), true, `${component.id} code fits`);
         }
+        // Display examples use the same checked sources for both copyable snippets.
+        const displayPreview = `${example} .ref-docs-display-example`;
+        const displaySelector = (selector: string) => JSON.stringify(`${displayPreview} ${selector}`);
+        const displayText = (selector: string) => evaluate(`document.querySelector(${displaySelector(selector)})?.textContent.trim()`);
+        const displayFocused = (selector: string) => evaluate(`document.activeElement.matches(${displaySelector(selector)})`);
+        async function focusDisplay(selector: string) {
+          await evaluate(`document.querySelector(${displaySelector(selector)}).focus()`);
+          assert.equal(await displayFocused(selector), true, `Focus display control: ${selector}`);
+        }
+        async function expectWrappedDisplayText(selector: string, pattern: RegExp = /[\u0600-\u06ff]/) {
+          const [text, lines, inBounds] = await evaluate(`(() => {
+            const root = document.querySelector('${displayPreview}');
+            const target = root.querySelector(${JSON.stringify(selector)});
+            const range = document.createRange();
+            range.selectNodeContents(target);
+            const bounds = root.getBoundingClientRect();
+            const box = target.getBoundingClientRect();
+            const rects = Array.from(range.getClientRects()).filter(rect => rect.width && rect.height);
+            return [target.textContent.trim(), new Set(rects.map(rect => Math.round(rect.top))).size,
+              rects.every(rect => rect.left >= bounds.left - 1 && rect.right <= bounds.right + 1 &&
+                rect.top >= box.top - 1 && rect.bottom <= box.bottom + 1)];
+          })()`);
+          assert.ok(text.length >= 38, `${selector} has meaningful long text`);
+          assert.match(text, pattern);
+          assert.ok(lines > 1, `${selector} wraps on a 320px viewport`);
+          assert.equal(inBounds, true, `${selector} renders all text inside the preview`);
+        }
+        await open('?direct=display-category#/docs/categories/display', componentCategories.display);
+        await expectSidebar('منوی مستندات', docsSidebarLinks('display'), ['#/docs/categories/display']);
+        assert.deepEqual(await evaluate(`Array.from(document.querySelectorAll('${directory}'), link => link.getAttribute('href'))`),
+          members('display').map(({id}) => `#/docs/components/${id}`));
+        for (const component of members('display')) {
+          const suffix = `?direct=display-${component.id}#/docs/components/${component.id}`;
+          await open(suffix, component.nameFa);
+          await waitFor(`${component.id} live display example`, async () =>
+            await evaluate(`!!document.querySelector('${displayPreview}')`) || undefined);
+          await expectExampleTab(0, false);
+          assert.deepEqual(await evaluate(`(() => {
+            const preview = document.querySelector('${displayPreview}');
+            return [preview.lang, getComputedStyle(preview).direction, window.innerWidth];
+          })()`), ['fa', 'rtl', 320]);
+          assert.match(await evaluate(`document.querySelector('${displayPreview}').textContent`), /[\u0600-\u06ff]/);
+          switch (component.id) {
+            case 'key-hint':
+              assert.deepEqual(await evaluate(`Array.from(document.querySelectorAll(${displaySelector('li:nth-child(2) kbd')}),
+                key => [key.textContent, getComputedStyle(key).direction, key.tabIndex])`),
+              [['Ctrl', 'ltr', -1], ['Shift', 'ltr', -1], ['F', 'ltr', -1]]);
+              break;
+            case 'capacity-meter': {
+              assert.deepEqual(await evaluate(`Array.from(document.querySelectorAll(${displaySelector('meter')}),
+                meter => [meter.value, meter.max])`), [[72, 120], [48, 48]]);
+              assert.match(await displayText('.bf-capacity:first-child'), /قفسه‌های نگهداری.+72 \/ 120/);
+              break;
+            }
+            case 'avatar': {
+              const avatar = 'button.bf-avatar[aria-label="نسترن رضایی"]';
+              assert.deepEqual(await evaluate(`(() => {
+                const fallback = document.querySelector(${displaySelector('.bf-avatar[role="img"]')});
+                const image = document.querySelector(${displaySelector(`${avatar} img`)});
+                return [fallback.getAttribute('aria-label'), fallback.textContent, fallback.firstElementChild.getAttribute('aria-hidden'), image.alt];
+              })()`), ['سارا احمدی', 'سا', 'true', '']);
+              await focusDisplay(avatar);
+              await press('Enter');
+              assert.equal(await displayFocused(avatar), true);
+              await expectWrappedDisplayText('[data-example-status="avatar-profile"]', /با پیک شیفت عصر/);
+              break;
+            }
+            case 'count-badge': {
+              const rows = '[data-example="count-badge"] dd';
+              assert.deepEqual(await evaluate(`Array.from(document.querySelectorAll(${displaySelector(rows)}), row => [
+                row.querySelector('bdi[aria-hidden="true"]')?.textContent ?? null,
+                row.querySelector('.bf-count-value')?.textContent ?? null,
+              ])`), [['12', '12'], ['99+', '132'], [null, null], ['0', '0']]);
+              assert.equal(await displayText('[data-example="count-badge"] dl > div:nth-child(3) dd'), 'موردی نیست');
+              break;
+            }
+            case 'chip': {
+              const control = '[data-chip-action] button';
+              await expectWrappedDisplayText('[data-chip-action] .bf-chip > span', /با مسئول دریافت سفارش$/);
+              assert.match(await evaluate(`document.querySelector(${displaySelector(control)}).getAttribute('aria-label')`), /^حذف تحویل در روزهای کاری/);
+              await focusDisplay(control);
+              await press(' ');
+              const status = '[data-example="chip"] [role="status"]';
+              await waitFor('chip removal and focus recovery', async () => await displayFocused(control) &&
+                await displayText(status) === 'فیلتر زمان تحویل حذف شد.' || undefined);
+              assert.equal(await displayText('[data-chip-action] .bf-chip'), undefined);
+              assert.equal(await displayText(control), 'بازگردانی فیلتر زمان تحویل');
+              await press('Enter');
+              await waitFor('chip restoration and focus recovery', async () => await displayFocused(control) &&
+                await displayText(status) === 'فیلتر زمان تحویل فعال است.' || undefined);
+              assert.match(await displayText('[data-chip-action] .bf-chip'), /تحویل در روزهای کاری/);
+              break;
+            }
+            case 'status-badge':
+              assert.deepEqual(await evaluate(`Array.from(document.querySelectorAll(${displaySelector('.bf-badge')}),
+                badge => [badge.dataset.tone, badge.textContent])`), [
+                ['success', 'تحویل شد'], ['info', 'آمادهٔ ارسال'], ['warning', 'در انتظار تأیید نشانی'],
+                ['danger', 'ارسال ناموفق'], ['neutral', 'هنوز برنامه‌ریزی نشده'],
+              ]);
+              break;
+            case 'card':
+              await expectWrappedDisplayText('.bf-presentation-card h2', /ساختمان مرکزی آبان$/);
+              await expectWrappedDisplayText('.bf-presentation-card p', /مسیر جایگزین را اعلام کند/);
+              break;
+            case 'action-card': {
+              const action = 'button.bf-action';
+              await expectWrappedDisplayText(`${action} strong`, /نوبت بعدازظهر$/);
+              await expectWrappedDisplayText(`${action} .bf-support`, /نه وضعیت سفارش را تغییر می‌دهد/);
+              await focusDisplay(action);
+              await press('Enter');
+              await press(' ');
+              assert.match(await displayText('[data-example="action-card"] [role="status"]'), /تعداد بررسی‌ها: ۲$/);
+              assert.equal(await displayFocused(action), true);
+              break;
+            }
+            case 'stat-card':
+              await expectWrappedDisplayText('.bf-widget h3', /انبار مرکزی تهران$/);
+              await expectWrappedDisplayText('.bf-body .bf-support', /در این شمار نیستند/);
+              assert.equal(await displayText('.bf-value'), '۲۴');
+              assert.match(await displayText('.bf-body > div'), /۲۴ سفارش/);
+              break;
+            case 'widget-shell': {
+              const action = '.bf-widget header button';
+              await expectWrappedDisplayText('.bf-widget h3', /انبار مرکزی تهران$/);
+              await expectWrappedDisplayText('.bf-widget header .bf-support', /پیگیری نیاز دارند/);
+              await focusDisplay(action);
+              await press('Enter');
+              assert.equal(await displayFocused(action), true);
+              assert.equal(await displayText('.bf-widget footer [role="status"]'), 'تعداد بازخوانی‌های محلی: ۱');
+              break;
+            }
+            case 'accordion': {
+              const courier = 'details[data-baft-accordion-id="courier-note"]';
+              const receipt = 'details[data-baft-accordion-id="receipt-note"]';
+              await expectWrappedDisplayText(`${courier} summary span`, /راهنمای ورود پیک/);
+              await expectWrappedDisplayText(`${courier}[open] .bf-accordion-panel`, /از ورودی اصلی/);
+              await focusDisplay(`${courier} summary`);
+              await press('Tab');
+              assert.equal(await displayFocused(`${receipt} summary`), true);
+              await press('Enter');
+              assert.equal(await displayText(`${courier}[open] summary`), undefined);
+              assert.match(await displayText(`${receipt}[open] .bf-accordion-panel`), /نام تحویل‌گیرنده/);
+              await press(' ');
+              assert.equal(await displayText('details[open] summary'), undefined);
+              break;
+            }
+            case 'record-details': {
+              const field = (index: number) => `.bf-record-details-field:nth-child(${index})`;
+              const orderId = `${field(1)} dd bdi`;
+              assert.deepEqual(await evaluate(`(() => {
+                const id = document.querySelector(${displaySelector(orderId)});
+                return [id.textContent, getComputedStyle(id).direction];
+              })()`), ['ORD-1042', 'ltr']);
+              assert.equal(await displayText(`${field(4)} dd`), 'هنوز ثبت نشده');
+              await expectWrappedDisplayText(`${field(3)} dd`, /میز پذیرش واحد تدارکات$/);
+              break;
+            }
+            case 'timeline': {
+              const event = '.bf-timeline-event:nth-child(2)';
+              assert.deepEqual(await evaluate(`Array.from(document.querySelectorAll(${displaySelector('ol > li time')}),
+                time => time.dateTime)`), ['2026-11-25T08:30:00+03:30', '2026-11-25T10:15:00+03:30', '2026-11-25T13:45:00+03:30']);
+              assert.equal(await displayText(`${event} time`), '۴ آذر ۱۴۰۵، ساعت ۱۰:۱۵');
+              await expectWrappedDisplayText(`${event} .bf-timeline-title`, /فهرست انبار$/);
+              await expectWrappedDisplayText(`${event} .bf-timeline-description`, /برگهٔ همراه بسته‌ها/);
+              break;
+            }
+          }
+          assert.equal(await evaluate('location.href'), base + suffix, `${component.id} demo stays in the docs`);
+          assert.equal(await fits(), true, `${component.id} preview fits`);
+          await evaluate(`document.querySelector('${example} > [role="tablist"] [aria-selected="true"]').focus()`);
+          await press('ArrowLeft');
+          await expectExampleTab(1);
+          const displaySources = await Promise.all(['tsx', 'component.ts'].map(extension =>
+            readFile(join('examples', 'docs-display', `${component.id}.${extension}`), 'utf8')));
+          assert.deepEqual(await readSnippets(), displaySources, `${component.id} snippets match source`);
+          if (component.id === 'record-details') {
+            await evaluate(`(() => {
+              const writes = window.displayGuideCopies = [];
+              Object.defineProperty(navigator, 'clipboard', {configurable: true, value: {
+                writeText(text) { writes.push(text); return Promise.resolve(); },
+              }});
+            })()`);
+            for (const framework of ['React', 'Angular']) {
+              await evaluate(`document.querySelector('${snippet(framework)} button').focus()`);
+              await press('Enter');
+              await waitFor(`${framework} display source copied`, async () => await readCopyStatus(framework) === 'کد کپی شد.' || undefined);
+            }
+            assert.deepEqual(await evaluate('window.displayGuideCopies'), displaySources);
+          }
+          assert.equal(await fits(), true, `${component.id} code fits`);
+        }
         await send('Emulation.clearDeviceMetricsOverride');
 
         await open(`?direct=action${filteredOrdersHref}`, 'پیگیری سفارش‌ها');
