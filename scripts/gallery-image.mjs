@@ -1,30 +1,114 @@
-// Run against the local reference app: node scripts/gallery-image.mjs http://127.0.0.1:4521
+// Run against the local reference app: node scripts/gallery-image.mjs http://localhost:5173
+import assert from 'node:assert/strict';
 import {spawn} from 'node:child_process';
+import {once} from 'node:events';
 import {existsSync} from 'node:fs';
-import {mkdtemp,readFile,writeFile,rm} from 'node:fs/promises';
+import {mkdtemp, readFile, rm, writeFile} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {setTimeout as delay} from 'node:timers/promises';
-import {once} from 'node:events';
-const chrome=[process.env.CHROME_BIN,'C:/Program Files/Google/Chrome/Application/chrome.exe','/usr/bin/chromium','/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'].find(p=>p && existsSync(p));
-if(!chrome) throw Error('Set CHROME_BIN to a Chromium executable');
-const target=new URL(process.argv[2]??'http://localhost:5173'); target.searchParams.set('poster','1');target.hash='/gallery';
-const profile=await mkdtemp(join(tmpdir(),'baft-gallery-'));
-const proc=spawn(chrome,['--headless','--disable-gpu','--remote-debugging-port=0','--user-data-dir='+profile,target.href],{stdio:'ignore',windowsHide:true});
-const exited=once(proc,'exit'); let socket;
-async function wait(read){for(let n=0;n<150;n++){const value=await read();if(value)return value;await delay(100)}throw Error('Gallery not ready')}
+import {componentCatalog, componentCount, formatCatalogCount} from '../examples/component-catalog.ts';
+
+const chrome = [process.env.CHROME_BIN, 'C:/Program Files/Google/Chrome/Application/chrome.exe',
+  '/usr/bin/chromium', '/usr/bin/google-chrome', '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome']
+  .find(path => path && existsSync(path));
+if (!chrome) throw Error('Set CHROME_BIN to a Chromium executable');
+
+const target = new URL(process.argv[2] ?? 'http://localhost:5173');
+target.searchParams.set('poster', '1');
+target.hash = '/gallery';
+const countLabel = `${formatCatalogCount(componentCount)} مستقل`;
+const expectedSpecimens = componentCatalog.map(({reactExport}) => reactExport);
+
+const profile = await mkdtemp(join(tmpdir(), 'baft-gallery-'));
+const proc = spawn(chrome, ['--headless', '--disable-gpu', '--remote-debugging-port=0', `--user-data-dir=${profile}`, 'about:blank'],
+  {stdio: 'ignore', windowsHide: true});
+const exited = once(proc, 'exit').catch(() => {});
+let socket;
+
+async function wait(description, read) {
+  for (let n = 0; n < 150; n++) {
+    const value = await read();
+    if (value) return value;
+    await delay(100);
+  }
+  throw Error(`Timed out waiting for ${description}`);
+}
+
 try {
-  const port=await wait(()=>readFile(join(profile,'DevToolsActivePort'),'utf8').then(s=>s.split(/\r?\n/)[0]).catch(()=>null));
-  const page=await wait(async()=> (await (await fetch(`http://127.0.0.1:${port}/json/list`)).json()).find(t=>t.url===target.href));
-  socket=new WebSocket(page.webSocketDebuggerUrl);await once(socket,'open');
-  let id=0;const replies=new Map();socket.onmessage=e=>{const r=JSON.parse(e.data);replies.get(r.id)?.(r);replies.delete(r.id)};
-  async function send(method,params){const i=++id;const reply=new Promise(resolve=>replies.set(i,resolve));socket.send(JSON.stringify({id:i,method,params}));const r=await reply;if(r.error)throw Error(r.error.message);return r.result}
-  async function evaluate(expression){const r=await send('Runtime.evaluate',{expression,returnByValue:true,awaitPromise:true});if(r.exceptionDetails)throw Error(r.exceptionDetails.text);return r.result.value}
-  await send('Emulation.setDeviceMetricsOverride',{width:2200,height:900,deviceScaleFactor:1,mobile:false});
-  await wait(()=>evaluate(`document.querySelector('.catalog .bf-editor-content') && [...document.querySelectorAll('.catalog iframe')].every(f=>f.contentDocument?.querySelector('dialog[open]')) ? true : false`));
-  await evaluate(`Promise.all([document,...[...document.querySelectorAll('.catalog iframe')].map(f=>f.contentDocument)].map(d=>d.fonts.ready)).then(()=>true)`);
-  const clip=await evaluate(`(()=>{const r=document.querySelector('.catalog').getBoundingClientRect();return {x:r.x+scrollX,y:r.y+scrollY,width:r.width,height:r.height,scale:1}})()`);
-  const shot=await send('Page.captureScreenshot',{format:'png',captureBeyondViewport:true,clip});
-  await writeFile(new URL('../docs/components.png',import.meta.url),Buffer.from(shot.data,'base64'));
-  console.log(await evaluate(`document.querySelector('.catalog header p').textContent`),clip);
-} finally {socket?.close();proc.kill();await exited;await rm(profile,{recursive:true,force:true,maxRetries:6,retryDelay:150})}
+  const port = await wait('Chromium DevTools port', () => readFile(join(profile, 'DevToolsActivePort'), 'utf8')
+    .then(text => text.split(/\r?\n/)[0]).catch(() => null));
+  const page = await wait('the blank Chromium tab', async () => (await (await fetch(`http://127.0.0.1:${port}/json/list`,
+    {signal: AbortSignal.timeout(5000)})).json()).find(tab => tab.type === 'page' && tab.url === 'about:blank'));
+  socket = new WebSocket(page.webSocketDebuggerUrl);
+  await once(socket, 'open', {signal: AbortSignal.timeout(5000)});
+
+  let id = 0;
+  const replies = new Map();
+  socket.onmessage = event => {
+    const reply = JSON.parse(event.data);
+    replies.get(reply.id)?.(reply);
+  };
+  async function send(method, params = {}) {
+    const requestId = ++id;
+    const {promise, resolve, reject} = Promise.withResolvers();
+    replies.set(requestId, resolve);
+    const timeout = setTimeout(() => reject(Error(`Chromium did not answer ${method}`)), 15000);
+    try {
+      socket.send(JSON.stringify({id: requestId, method, params}));
+      const reply = await promise;
+      if (reply.error) throw Error(`${method}: ${reply.error.message}`);
+      return reply.result;
+    } finally {
+      clearTimeout(timeout);
+      replies.delete(requestId);
+    }
+  }
+  async function evaluate(expression) {
+    const {result, exceptionDetails} = await send('Runtime.evaluate', {expression, returnByValue: true, awaitPromise: true});
+    if (exceptionDetails) throw Error(exceptionDetails.exception?.description ?? exceptionDetails.text);
+    return result.value;
+  }
+
+  await send('Emulation.setDeviceMetricsOverride', {width: 2200, height: 900, deviceScaleFactor: 1, mobile: false});
+  // Beyond-viewport capture hides the viewport scrollbar. Measure in the same layout to keep both gutters.
+  await send('Emulation.setScrollbarsHidden', {hidden: true});
+  await send('Emulation.setEmulatedMedia', {features: [{name: 'prefers-reduced-motion', value: 'reduce'}]});
+  const navigation = await send('Page.navigate', {url: target.href});
+  if (navigation.errorText) throw Error(`Cannot open ${target.href}: ${navigation.errorText}`);
+
+  const ready = await wait(`the complete gallery at ${target.href}`, () => evaluate(`(() => {
+    const catalog = document.querySelector('.catalog[data-poster]');
+    const header = catalog?.querySelector(':scope > header > p');
+    const frames = [...(catalog?.querySelectorAll('iframe') ?? [])];
+    if (location.hash !== '#/gallery' || !header || !catalog.querySelector('.bf-editor-content') ||
+        !frames.length || !frames.every(frame => frame.contentDocument?.querySelector('dialog[open]'))) return null;
+    return {count: header.textContent.trim(), specimens: [...catalog.querySelectorAll('.catalog-grid > .specimen > h3')]
+      .map(heading => heading.textContent.trim())};
+  })()`));
+  assert.equal(ready.count, countLabel, 'Gallery heading must show the local catalog count');
+  assert.deepEqual(ready.specimens, expectedSpecimens, 'Gallery specimens must match the local catalog in order');
+
+  const clip = await evaluate(`(async () => {
+    const catalog = document.querySelector('.catalog[data-poster]');
+    await Promise.all([document, ...[...catalog.querySelectorAll('iframe')].map(frame => frame.contentDocument)]
+      .map(doc => doc.fonts.ready));
+    await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    const rect = catalog.getBoundingClientRect();
+    const x = Math.floor(rect.left + scrollX), y = Math.floor(rect.top + scrollY);
+    return {x, y, width: Math.ceil(rect.right + scrollX) - x, height: Math.ceil(rect.bottom + scrollY) - y, scale: 1};
+  })()`);
+  assert.ok(clip.width > 0 && clip.height > 0, 'Gallery crop must be nonempty');
+  const shot = await send('Page.captureScreenshot', {format: 'png', captureBeyondViewport: true, clip});
+  const png = Buffer.from(shot.data, 'base64');
+  // The PNG header stores its width and height in the first chunk (IHDR).
+  assert.equal(png.toString('ascii', 12, 16), 'IHDR');
+  assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [clip.width, clip.height], 'Poster must match the gallery crop');
+  await writeFile(new URL('../docs/components.png', import.meta.url), png);
+  console.log(`${ready.count} · ${ready.specimens.length} specimens · ${clip.width} × ${clip.height} px`);
+} finally {
+  socket?.close();
+  proc.kill();
+  await exited;
+  await rm(profile, {recursive: true, force: true, maxRetries: 6, retryDelay: 150});
+}

@@ -1,10 +1,11 @@
 import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
 import test from 'node:test';
 import {dirname} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import ts from 'typescript';
 import * as react from '../react';
-import {componentCatalog, componentCategories, componentCount} from '../examples/component-catalog';
+import {componentCatalog, componentCategories, componentCount, formatCatalogCount} from '../examples/component-catalog';
 import {samples} from '../examples/gallery';
 
 test('catalog has stable unique IDs and bilingual names in valid categories', () => {
@@ -42,6 +43,15 @@ test('catalog covers every distinct public React component without counting alia
 
 test('catalog retains the gallery and poster sample order', () => {
   assert.deepEqual(componentCatalog.map(({reactExport}) => reactExport), Object.keys(samples));
+});
+
+test('README gallery heading and poster alt text use the catalog count', async () => {
+  const readme = await readFile(new URL('../README.md', import.meta.url), 'utf8');
+  const count = formatCatalogCount(componentCount);
+  const headings = readme.split(/\r?\n/).filter(line => line.startsWith('## گالری:'));
+  const altTexts = [...readme.matchAll(/!\[([^\]\r\n]*)\]\(docs\/components\.png\)/g)].map(([, alt]) => alt);
+  assert.deepEqual(headings, [`## گالری: ${count} مستقل`], 'Update the README gallery heading when the catalog count changes');
+  assert.deepEqual(altTexts, [`تصویر گالری کامل بافت با ${count}`], 'Update the README poster alt text when the catalog count changes');
 });
 
 const angularCatalogExceptions = {

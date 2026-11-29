@@ -4,7 +4,7 @@ import {join} from 'node:path';
 import test from 'node:test';
 import {setTimeout as delay} from 'node:timers/promises';
 import {browser, waitFor, withReferenceBrowser} from './helpers/reference-browser';
-import {componentCatalog, componentCategories, componentCount, type ComponentCategory} from '../examples/component-catalog';
+import {componentCatalog, componentCategories, componentCount, formatCatalogCount, type ComponentCategory} from '../examples/component-catalog';
 import {dispatchHref} from '../examples/routes';
 import {actionRequiredStatus, featuredOrder, orderStatuses, sampleDestinations, sampleOrders, sampleShipments} from '../examples/demo-data';
 
@@ -771,6 +771,11 @@ test('reference app restores deep links and history and displays consistent demo
           docs: 'مستندات', 'docs/categories/data': 'داده و گردش‌کار', 'docs/components/data-grid': 'گرید داده'})) {
           await open(`?direct=${hash}#/${hash}`, heading);
           if (hash === 'overview') await expectSidebar('منوی دمو', demoLinks, ['#/demo']);
+          if (hash === 'gallery') {
+            await waitFor('the interactive gallery specimens', async () => await evaluate(
+              'document.querySelectorAll(".catalog:not([data-poster]) .specimen").length === ' + componentCount) || undefined);
+            assert.equal(await evaluate('document.querySelectorAll(".catalog iframe, .catalog dialog[open]").length'), 0);
+          }
           if (hash === 'docs/categories/data') await expectSidebar('منوی مستندات', docsSidebarLinks('data'), [dataCategoryHref]);
           if (hash === 'docs/components/data-grid') {
             await expectSidebar('منوی مستندات', docsSidebarLinks('data'), [dataGridHref]);
@@ -1993,10 +1998,18 @@ test('reference app restores deep links and history and displays consistent demo
         assert.equal(await evaluate(`getComputedStyle(document.querySelector('.bf-editor-tools')).display`), 'flex');
 
         await open('?poster=1#/gallery', 'کتابخانهٔ کامپوننت‌ها');
-        await waitFor('the complete lazy gallery poster', async () => await evaluate(
-          `document.querySelectorAll('.catalog[data-poster] .specimen').length === ${componentCount}`) || undefined);
+        const poster = await waitFor('the lazy gallery poster', async () => await evaluate(`(() => {
+          const gallery = document.querySelector('.catalog[data-poster]');
+          if (!gallery) return undefined;
+          return {
+            count: gallery.querySelector(':scope > header > p').textContent,
+            specimens: [...gallery.querySelectorAll('.catalog-grid > .specimen > h3')].map(heading => heading.textContent),
+          };
+        })()`));
+        assert.equal(poster.count, formatCatalogCount(componentCount) + ' مستقل');
+        assert.deepEqual(poster.specimens, componentCatalog.map(({reactExport}) => reactExport));
         await waitFor('gallery poster dialogs', async () => await evaluate(`(() => {
           const frames = [...document.querySelectorAll('.catalog[data-poster] iframe')];
-          return frames.length > 0 && frames.every(frame => frame.contentDocument?.querySelector('dialog[open]'));
+          return frames.length === 6 && frames.every(frame => frame.contentDocument?.querySelector('dialog[open]'));
         })()`) || undefined);
     }));
