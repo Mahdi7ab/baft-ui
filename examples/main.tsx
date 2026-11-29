@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { createRoot } from "react-dom/client";
 import {
   BaftAppShell, Button,
@@ -23,22 +23,26 @@ import {palettes, normalizePalette, readPalette, savePalette} from './palettes';
 
 import {Gallery} from './gallery';
 import {BaftTextEditor} from '../react';
-import {groups, pages, pageFromHash} from './routes';
+import {activePageHref, groups, pageHref, routeFromHash, routeTitle} from './routes';
+
+function subscribeToHash(changed: () => void) {
+  window.addEventListener('hashchange', changed);
+  return () => window.removeEventListener('hashchange', changed);
+}
+const readHash = () => window.location.hash;
 
 function ReferenceApp() {
   const [note, setNote] = useState('<p>یادداشت تحویل را اینجا بنویسید.</p>');
-  const [page, navigate] = useState(() => pageFromHash(location.hash));
+  const hash = useSyncExternalStore(subscribeToHash, readHash);
+  const route = routeFromHash(hash);
+  const {page} = route;
+  const title = routeTitle(route);
   const heading = useRef<HTMLHeadingElement>(null);
-  const previous = useRef(page);
+  const previous = useRef(hash);
   useEffect(() => {
-    const changed = () => navigate(pageFromHash(location.hash));
-    window.addEventListener('hashchange', changed);
-    return () => window.removeEventListener('hashchange', changed);
-  }, []);
-  useEffect(() => {
-    document.title = `${pages[page]} | برنامهٔ مرجع بافت`;
-    if (previous.current !== page) { heading.current?.focus(); previous.current = page; }
-  }, [page]);
+    document.title = `${title} | برنامهٔ مرجع بافت`;
+    if (previous.current !== hash) { heading.current?.focus(); previous.current = hash; }
+  }, [hash, title]);
   const [palette, setPalette] = useState(readPalette);
   const [dark, theme] = useState(false),
     [systemFont, setSystemFont] = useState(false),
@@ -48,14 +52,38 @@ function ReferenceApp() {
     [marked, mark] = useState(false);
   return (
     <div className="ref-app" lang="fa" dir={rtl ? 'rtl' : 'ltr'} style={systemFont ? {"--ui-font-fa": "system-ui, sans-serif"} as React.CSSProperties : undefined}>
-      <BaftAppShell groups={groups} currentRoute={`#/${page}`} navigationLabel="منوی اصلی" palette={palette}
+      <BaftAppShell groups={groups} currentRoute={activePageHref(route)} navigationLabel="منوی اصلی" palette={palette}
         theme={dark ? 'dark' : 'light'} onThemeChange={value => theme(value === 'dark')}
         brand={<strong className="ref-brand">بافت <span>میز عملیات سفارش</span></strong>}>
         <article className="ref-content">
-          <h1 ref={heading} tabIndex={-1}>{pages[page]}</h1>
+          <h1 ref={heading} tabIndex={-1}>{title}</h1>
+          {page === 'home' && <>
+            <p className="ref-lead">بافت، کتابخانهٔ کامپوننت‌های راست‌به‌چپ برای React و Angular است.</p>
+            <p><a href={pageHref('get-started')}>شروع کار</a> · <a href={pageHref('demo')}>مشاهدهٔ دمو</a> · <a href={pageHref('docs')}>مستندات</a></p>
+          </>}
+          {page === 'get-started' && <>
+            <p className="ref-lead">راهنمای شروع کار از روی سورس در حال آماده‌سازی است.</p>
+            <p><a href={pageHref('demo')}>باز کردن دموی بافت</a></p>
+          </>}
+          {page === 'docs' && <>
+            <p className="ref-lead">مستندات کامپوننت‌ها در حال آماده‌سازی است. نمونه‌های زنده در گالری در دسترس‌اند.</p>
+            <p><a href={pageHref('gallery')}>باز کردن گالری</a></p>
+          </>}
+          {route.page === 'doc-category' && <>
+            <p className="ref-lead">راهنمای این دسته در حال آماده‌سازی است.</p>
+            <p><a href={pageHref('docs')}>بازگشت به مستندات</a></p>
+          </>}
+          {route.page === 'doc-component' && <>
+            <p className="ref-lead"><bdi lang="en" dir="ltr">{route.component.nameEn}</bdi></p>
+            <p>راهنمای این کامپوننت در حال آماده‌سازی است. <a href={pageHref('gallery')}>نمونه‌ها را در گالری ببینید.</a></p>
+          </>}
+          {page === 'not-found' && <>
+            <p className="ref-lead">این نشانی به صفحه یا کامپوننتی در بافت نمی‌رسد.</p>
+            <p><a href={pageHref('home')}>بازگشت به خانه</a> · <a href={pageHref('docs')}>مستندات</a></p>
+          </>}
           {page === 'gallery' && <Gallery/>}
           {page === 'editor' && <BaftTextEditor label="یادداشت سفارش" value={note} onChange={setNote} showCharacterCount/>}
-          {page === 'overview' && <>
+          {page === 'demo' && <>
             <p className="ref-lead">سفارش‌ها را بررسی کنید و زمان تحویل آن‌ها را هماهنگ کنید.</p>
             <StatCard title="سفارش‌های نمونه" value="۴" unit="سفارش" state={state} onRetry={() => set('ready')}>
               <StatusBadge label="دادهٔ آزمایشی" tone="info" />
