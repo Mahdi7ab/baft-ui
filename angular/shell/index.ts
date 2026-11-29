@@ -1,6 +1,10 @@
-import {ChangeDetectionStrategy, Component, inject, input, linkedSignal, model} from '@angular/core';
+import {ChangeDetectionStrategy, Component, computed, inject, input, linkedSignal, model, signal} from '@angular/core';
 import {_IdGenerator} from '@angular/cdk/a11y';
-import {BaftMenuComponent} from '../navigation/menu.component';
+import {BreakpointObserver} from '@angular/cdk/layout';
+import {toSignal} from '@angular/core/rxjs-interop';
+import {map} from 'rxjs';
+import {defaultNavigationModeLabels, menuModeIcons, narrowShellQuery, nextMenuMode} from '../../shared/menu/shell';
+import {BaftMenuComponent, baftMenuIcons, type BaftMenuMode} from '../navigation/menu.component';
 import type {BaftShellGroup, BaftShellTheme} from './types';
 export type * from './types';
 
@@ -23,14 +27,36 @@ export class BaftSplash {}
         <header class="bf-shell-header"><ng-content select="[baftShellBrand]"/><ng-content select="[baftShellToolbar]"/>
           <div class="bf-shell-actions"><ng-content select="[baftShellNotifications]"/><ng-content select="[baftShellAccountActions]"/>
             <button type="button" [attr.aria-pressed]="theme() === 'dark'" (click)="theme.set(theme() === 'dark' ? 'light' : 'dark')">{{ themeLabel() }}</button>
+            @if (collapsibleNavigation() && groups().length) {
+              <button type="button" class="bf-shell-mode bf-shell-mode-desktop" [attr.aria-controls]="id+'-nav'"
+                [attr.aria-expanded]="desktopMode() !== 'closed'" [attr.aria-label]="navigationModeLabels()[nextMode()]"
+                [title]="navigationModeLabels()[nextMode()]" (click)="desktopMode.set(nextMode())">
+                <svg class="bf-menu-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path [attr.d]="modeIcons[nextMode()]" /></svg>
+              </button>
+            }
           </div>
         </header>
         @if (loading()) { <baft-loading-bar [label]="loadingLabel()"/> }
         @if (groups().length) {
-          <aside class="bf-shell-side" (keydown.escape)="!$event.defaultPrevented && close(trigger, trigger)">
-            <button #trigger type="button" class="bf-shell-toggle" [attr.aria-expanded]="expanded()" [attr.aria-controls]="id+'-nav'"
-              (click)="expanded.set(!expanded())">{{ navigationLabel() }}</button>
-            <nav baftMenu [id]="id+'-nav'" [label]="navigationLabel()" [attr.data-expanded]="expanded()"
+          <aside class="bf-shell-side" [attr.data-mode]="sideMode()" [hidden]="!narrow() && sideMode() === 'closed'"
+            (keydown.escape)="!$event.defaultPrevented && close(trigger, trigger)">
+            <div class="bf-shell-mobile-controls">
+              <button #trigger type="button" class="bf-shell-toggle" [attr.aria-expanded]="expanded()" [attr.aria-controls]="id+'-nav'"
+                (click)="expanded.set(!expanded())">
+                @if (collapsibleNavigation()) {
+                  <svg class="bf-menu-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path [attr.d]="menuIcon" /></svg>
+                }
+                <span>{{ navigationLabel() }}</span>
+              </button>
+              @if (collapsibleNavigation() && expanded()) {
+                <button type="button" class="bf-shell-mode bf-shell-mode-mobile" [attr.aria-controls]="id+'-nav'"
+                  [attr.aria-pressed]="mobileIcons()" [attr.aria-label]="navigationModeLabels().icons" [title]="navigationModeLabels().icons"
+                  (click)="mobileIcons.set(!mobileIcons())">
+                  <svg class="bf-menu-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path [attr.d]="modeIcons.icons" /></svg>
+                </button>
+              }
+            </div>
+            <nav baftMenu [id]="id+'-nav'" [label]="navigationLabel()" [attr.data-expanded]="expanded()" [mode]="sideMode()"
               [groups]="groups()" [currentHref]="currentRoute()" (linkClick)="follow($event.event, trigger, main)"></nav>
           </aside>
         }
@@ -43,6 +69,18 @@ export class BaftAppShell {
   /** The host route also changes for toolbar links and browser history. */
   readonly currentRoute = input<string>();
   protected readonly expanded = linkedSignal({source: this.currentRoute, computation: () => false});
+  readonly collapsibleNavigation = input(false);
+  readonly navigationModeLabels = input<Readonly<Record<BaftMenuMode, string>>>(defaultNavigationModeLabels);
+  protected readonly narrow = toSignal(inject(BreakpointObserver).observe(narrowShellQuery).pipe(map(state => state.matches)), {initialValue: false});
+  protected readonly desktopMode = signal<BaftMenuMode>('open');
+  protected readonly mobileIcons = signal(false);
+  protected readonly modeIcons = menuModeIcons;
+  protected readonly menuIcon = baftMenuIcons.menu;
+  protected readonly nextMode = computed(() => nextMenuMode[this.desktopMode()]);
+  protected readonly sideMode = computed<BaftMenuMode>(() => {
+    const mobileMode = !this.expanded() ? 'closed' : this.mobileIcons() ? 'icons' : 'open';
+    return !this.collapsibleNavigation() ? 'open' : this.narrow() ? mobileMode : this.desktopMode();
+  });
   readonly theme = model<BaftShellTheme>('light');
   readonly loading = input(false);
   readonly showSplash = input(false);

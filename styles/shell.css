@@ -10,7 +10,27 @@
 .bf-shell-actions { margin-inline-start: auto; }
 .bf-shell-header > .bf-shell-actions > button, .bf-shell-toggle { font: inherit; color: inherit; background: var(--ui-surface); border: 1px solid var(--ui-border-strong); border-radius: var(--ui-radius-sm); min-block-size: var(--ui-control-touch); padding-inline: var(--ui-space-4); cursor: pointer; }
 .bf-shell-side { grid-column: 1; box-sizing: border-box; inline-size: min(18rem,30vw); background: var(--ui-surface); border-inline-end: 1px solid var(--ui-border); padding: var(--ui-space-3); overflow-wrap: anywhere; }
-.bf-shell-toggle { display: none; }
+.bf-shell-side[hidden] { display: none; }
+.bf-shell-side[data-mode='icons'] { inline-size: calc(var(--ui-control-touch) + 2 * var(--ui-space-2) + 1px); padding-inline: var(--ui-space-2); }
+.bf-shell-mobile-controls { display: contents; }
+.bf-shell-toggle, .bf-shell-mode-desktop, .bf-shell-mode-mobile { display: none; }
+.bf-shell .bf-shell-mode {
+  flex: none;
+  place-items: center;
+  inline-size: var(--ui-control-touch);
+  min-block-size: var(--ui-control-touch);
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  background: var(--ui-surface);
+  border: 1px solid var(--ui-border-strong);
+  border-radius: var(--ui-radius-sm);
+  cursor: pointer;
+}
+.bf-shell .bf-shell-mode:is(:hover, [aria-pressed='true']) { background: var(--ui-surface-muted); }
+.bf-shell .bf-shell-mode[aria-pressed='true'] { color: var(--ui-primary); }
+.bf-shell:dir(rtl) .bf-shell-mode svg { scale: -1 1; }
+@media (width > 48rem) { .bf-shell-actions > .bf-shell-mode-desktop { display: inline-grid; } }
 .bf-shell-toggle:hover { background: var(--ui-surface-muted); }
 .bf-shell-toggle::after {
   content: '';
@@ -23,7 +43,7 @@
 }
 .bf-shell-toggle[aria-expanded="true"]::after { transform: translateY(.12rem) rotate(225deg); }
 .bf-shell-main { grid-column: 1 / -1; min-inline-size: 0; padding: var(--ui-space-6); }
-.bf-shell-side + .bf-shell-main { grid-column: 2; }
+.bf-shell-side:not([hidden]) + .bf-shell-main { grid-column: 2; }
 .bf-shell-progress, .bf-shell-layout > baft-loading-bar { grid-column: 1 / -1; display: block; inline-size: 100%; }
 .bf-shell-progress { block-size: .25rem; border: none; accent-color: var(--ui-primary); }
 .bf-shell-splash { min-block-size: 100vh; min-block-size: 100dvh; display: grid; place-content: center; padding-inline: var(--ui-space-4); background: var(--ui-surface); color: var(--ui-text); }
@@ -32,9 +52,21 @@
 .bf-shell :focus-visible { outline: 2px solid var(--ui-primary); outline-offset: 2px; }
 @media (max-width: 48rem) {
   .bf-shell-layout { grid-template-columns: minmax(0, 1fr); }
-  .bf-shell-side, .bf-shell-side + .bf-shell-main { grid-column: 1; }
+  .bf-shell-side, .bf-shell-side:not([hidden]) + .bf-shell-main { grid-column: 1; }
+  .bf-shell-mobile-controls { display: flex; gap: var(--ui-space-2); }
+  .bf-shell-mobile-controls > .bf-shell-mode-mobile { display: inline-grid; }
+  .bf-shell-side[data-mode='icons'] { inline-size: 100%; padding-inline: var(--ui-space-3); }
+  .bf-shell-side .bf-menu[data-mode='icons'] .bf-menu-list { position: relative; display: flex; flex-wrap: wrap; }
+  .bf-shell-side .bf-menu[data-mode='icons'] .bf-menu-link { position: static; }
+  .bf-shell-side .bf-menu[data-mode='icons'] .bf-menu-summary { inline-size: fit-content; }
+  .bf-shell-side .bf-menu[data-mode='icons'] :focus-visible > .bf-menu-label {
+    inset-inline-start: 0;
+    inset-block-start: 100%;
+    translate: 0;
+  }
   .bf-shell-side { inline-size: 100%; border-inline-end: none; border-block-end: 1px solid var(--ui-border); }
-  .bf-shell-toggle { display: flex; align-items: center; justify-content: space-between; gap: var(--ui-space-3); inline-size: 100%; }
+  .bf-shell-toggle { display: flex; align-items: center; justify-content: space-between; gap: var(--ui-space-3); inline-size: 100%; min-inline-size: 0; }
+  .bf-shell-toggle > span { margin-inline-end: auto; }
   .bf-shell-side nav { margin-block-start: var(--ui-space-2); }
   .bf-shell-side nav[data-expanded='false'] { display: none; }
 }

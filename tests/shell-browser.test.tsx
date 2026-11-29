@@ -25,7 +25,7 @@ const ref=createComponent(BaftAppShell,{hostElement:q('#app'),environmentInjecto
 app.attachView(ref.hostView);ref.instance.theme.subscribe(t=>changed=t);
 const render=()=>{Object.entries(props).forEach(([k,v])=>ref.setInput(k,v));app.tick()},click=el=>{el.click();app.tick()},key=el=>{el.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}));app.tick()};
 `;
-for (const framework of ['angular','react']) test(`${framework} shell: slots, route, mobile disclosure/focus, theme and loading states`, {skip: !chrome && 'Set CHROME_BIN to run'}, async()=>{
+for (const framework of ['angular','react']) test(`${framework} shell: slots, responsive navigation modes, focus, theme and loading`, {skip: !chrome && 'Set CHROME_BIN to run'}, async()=>{
   const dir=await mkdtemp(join(tmpdir(),'baft-shell-'));
   try {
     if (framework==='angular') {
@@ -39,9 +39,9 @@ for (const framework of ['angular','react']) test(`${framework} shell: slots, ro
     await build({stdin:{resolveDir:framework==='angular'?dir:process.cwd(),loader:'tsx',contents:`${imports}
       const q=s=>document.querySelector(s), check=(v,s)=>{if(!v)throw Error(s)};
       (async()=>{let changed; const props={groups:[
-        {label:'Pages',links:[{href:'#home',label:'Home',badge:'۴'},{href:'#next',label:'Next'}]},
+        {label:'Pages',links:[{href:'#home',label:'Home',badge:'۴',icon:'M2 2h20v20H2z'},{href:'#next',label:'Next'}]},
         {label:'More',defaultOpen:false,links:[{href:'#more',label:'Archive'}]},
-      ],currentRoute:'#home',loading:true};
+      ],currentRoute:'#home',loading:true,collapsibleNavigation:true,navigationModeLabels:{open:'Open navigation',icons:'Show icons only',closed:'Close navigation'}};
       ${setup}
       render();const trigger=q('.bf-shell-toggle'), nav=q('nav'), visible=el=>!!el.getClientRects().length;
       if ('${framework}' === 'react') {
@@ -52,6 +52,23 @@ for (const framework of ['angular','react']) test(`${framework} shell: slots, ro
       check(q('header').textContent.includes('ToolsInboxAccount') && q('main').textContent==='Body','slots');
       check(q('progress') && q('main').getAttribute('aria-busy')==='true','loading');
       click(q('button[aria-pressed]'));check(changed==='dark' && q('[data-theme]').dataset.theme==='dark','theme');
+      if (innerWidth > 768) {
+        const side=q('.bf-shell-side'), control=q('.bf-shell-mode-desktop'), home=nav.querySelector('a');
+        const width=()=>q('main').getBoundingClientRect().width;
+        const openWidth=width();
+        check(visible(control) && !visible(trigger) && visible(nav) && nav.dataset.mode==='open','desktop defaults to open');
+        check(visible(home.querySelector('svg')) && !visible(nav.querySelector('svg[data-fallback]')),'only explicit icons appear alongside text');
+        control.focus(); click(control);
+        check(nav.dataset.mode==='icons' && width()>openWidth && document.activeElement===control,'compact rail grows the main pane and preserves focus');
+        check(home.title==='Home' && home.querySelector('.bf-menu-label').textContent==='Home' &&
+          visible(nav.querySelector('svg[data-fallback]')),'icon-only links retain labels and show fallback icons');
+        const compactWidth=width(); click(control); home.focus();
+        check(nav.hidden && !visible(side) && width()>compactWidth && document.activeElement===control &&
+          control.getAttribute('aria-expanded')==='false' && control.getAttribute('aria-label')==='Open navigation','closed removes navigation and offers a reopen action');
+        click(control);
+        check(visible(nav) && nav.dataset.mode==='open' && width()===openWidth,'desktop reopens to the original width');
+        q('#result').textContent='passed'; return;
+      }
       check(visible(trigger) && !visible(nav) && document.getElementById(trigger.getAttribute('aria-controls'))===nav,'initial disclosure');
       click(trigger);check(visible(nav) && nav.querySelector('[aria-current="page"] > span').textContent==='Home','route');
       check(nav.matches('.bf-menu') && nav.querySelectorAll('ul li a').length===3 &&
@@ -60,6 +77,9 @@ for (const framework of ['angular','react']) test(`${framework} shell: slots, ro
       check(!more.open,'initially collapsed group');
       click(summary);check(more.open,'native disclosure opens');
       click(summary);check(!more.open,'native disclosure closes');
+      const compact=q('.bf-shell-mode-mobile'); compact.focus(); click(compact);
+      check(nav.dataset.mode==='icons' && compact.getAttribute('aria-pressed')==='true' && document.activeElement===compact,'mobile switches to compact mode without losing focus');
+      click(compact); check(nav.dataset.mode==='open' && compact.getAttribute('aria-pressed')==='false','mobile switches back to text and icons');
       const link=nav.querySelector('a');link.focus();key(link);check(!visible(nav) && document.activeElement===trigger,'escape focus');
       click(trigger);click(link);check(!visible(nav) && document.activeElement===q('main'),'link focus');
       click(trigger);check(visible(nav),'reopens before host navigation');
@@ -78,7 +98,9 @@ for (const framework of ['angular','react']) test(`${framework} shell: slots, ro
       q('#result').textContent='passed';})().catch(e=>q('#result').textContent=e.message);`},nodePaths:[resolve('node_modules')],bundle:true,outfile:join(dir,'test.js')});
     for (const css of ['shell.css','tokens.css','menu.css']) await copyFile(resolve('styles',css),join(dir,css));
     const html=join(dir,'test.html');await writeFile(html,'<!doctype html><meta charset=utf-8><link rel=stylesheet href=shell.css><div id=app dir=rtl></div><output id=result></output><script src=test.js></script>');
-    const {stdout}=await promisify(execFile)(chrome!,['--headless','--disable-gpu','--window-size=520,800',...(process.getuid?.()===0?['--no-sandbox']:[]),`--user-data-dir=${join(dir,'profile')}`,'--virtual-time-budget=5000','--dump-dom',pathToFileURL(html).href],{timeout:45000});
-    assert.equal(stdout.match(/<output id="result">(.*?)<\/output>/)?.[1],'passed');
+    for (const width of [520, 1200]) {
+      const {stdout}=await promisify(execFile)(chrome!,['--headless','--disable-gpu',`--window-size=${width},800`,...(process.getuid?.()===0?['--no-sandbox']:[]),`--user-data-dir=${join(dir,'profile')}`,'--virtual-time-budget=5000','--dump-dom',pathToFileURL(html).href],{timeout:45000});
+      assert.equal(stdout.match(/<output id="result">(.*?)<\/output>/)?.[1],'passed',`${framework} shell at width ${width}`);
+    }
   } finally {await rm(dir,{recursive:true,force:true,maxRetries:5,retryDelay:100});}
 });
