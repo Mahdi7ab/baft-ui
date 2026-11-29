@@ -3,3 +3,4 @@ export {BaftDatePicker, BaftTimePicker, BaftDateTimePicker, BaftDateRangePicker}
 export type {BaftDateRange} from '../shared/calendar/composition';
 export type {BaftTextEditorAction, BaftTextEditorLabels} from '../shared/editor/toolbar';
 export {BAFT_TEXT_EDITOR_DEFAULT_TOOLBAR} from '../shared/editor/toolbar';
+export type {BaftCalendar} from '../shared/calendar';

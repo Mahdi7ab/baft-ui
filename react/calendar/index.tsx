@@ -7,3 +7,4 @@ import type { BaftDateRange } from '../../shared/calendar/composition';
 export type { BaftDateRange } from '../../shared/calendar/composition';
 export function BaftDateRangePicker(props: CalendarPickerProps<BaftDateRange>) { return <Picker {...props} kind="range" />; }
 export function BaftDateTimePicker(props: CalendarPickerProps) { return <Picker {...props} kind="datetime" />; }
+export type {BaftCalendar} from '../../shared/calendar';

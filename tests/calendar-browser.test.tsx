@@ -12,7 +12,7 @@ import { readConfiguration, performCompilation, formatDiagnostics } from '@angul
 
 const chrome = [process.env.CHROME_BIN, 'C:/Program Files/Google/Chrome/Application/chrome.exe',
   '/usr/bin/chromium', '/usr/bin/google-chrome', '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'].find(p => p && existsSync(p));
-test('both frameworks inherit live host direction, fit narrow forms, and emit selected values', {skip: !chrome && 'Set CHROME_BIN to run'}, async () => {
+test('React and Angular pickers fit both directions, edit civil values and switch calendar displays', {skip: !chrome && 'Set CHROME_BIN to run'}, async () => {
   const dir = await mkdtemp(join(tmpdir(), 'baft-calendar-'));
   try {
     const { options } = readConfiguration(resolve('angular/tsconfig.json'));
@@ -58,6 +58,47 @@ test('both frameworks inherit live host direction, fit narrow forms, and emit se
             }
             if (JSON.stringify(changes) !== JSON.stringify([expected])) throw Error(key+' changed '+changes);
           }
+        }
+        for (const framework of ['Angular','React']) {
+          const host = document.createElement('form'); document.querySelector('main').append(host);
+          const changes = [], onChange = value => changes.push(value);
+          const initial = '2025-03-20T12:30', min = '2025-02-28T09:15', max = '2025-03-21';
+          let setCalendar;
+          if (framework === 'React') {
+            const root = createRoot(host);
+            setCalendar = calendar => flushSync(() => root.render(<react.BaftDateTimePicker
+              calendar={calendar} defaultValue={initial} min={min} max={max} name="when" onChange={onChange} />));
+            setCalendar('jalali');
+          } else {
+            const ref = createComponent(ng.BaftDateTimePicker, {environmentInjector: app.injector, hostElement: host});
+            ref.setInput('min',min); ref.setInput('max',max); ref.instance.writeValue(initial);
+            ref.instance.registerOnChange(onChange); app.attachView(ref.hostView); app.tick();
+            setCalendar = calendar => { ref.setInput('calendar', calendar); app.tick(); };
+          }
+          const selected = () => [...host.querySelectorAll('select')].map(select => select.value);
+          const expect = (a, b) => { if (JSON.stringify(a) !== JSON.stringify(b)) throw Error(framework + ': ' + JSON.stringify(a) + ' != ' + JSON.stringify(b)); };
+          const choose = (i, value) => {
+            const select = host.querySelectorAll('select')[i];
+            if (![...select.options].some(option => option.value === value)) throw Error(framework+' option missing '+value);
+            flushSync(() => { select.value = value; select.dispatchEvent(new Event('change', {bubbles:true})); }); app.tick();
+          };
+          expect(selected(), ['1403','12','30','12','30']);
+          setCalendar('gregorian');
+          expect(selected(), ['2025','3','20','12','30']);
+          expect(host.querySelectorAll('select')[1].selectedOptions[0].textContent, 'مارس');
+          choose(1, '2'); // February 20 is before the minimum; an incomplete draft must not emit.
+          expect(selected().slice(0,3), ['2025','2','']);
+          expect(changes, []);
+          setCalendar('islamic-civil');
+          expect(selected(), ['1446','9','20','12','30']);
+          expect(host.querySelectorAll('select')[1].selectedOptions[0].textContent, 'رمضان');
+          expect(changes, []);
+          if (framework === 'React') expect(new FormData(host).get('when'), initial);
+          choose(2, '21');
+          expect(changes, ['2025-03-21T12:30']);
+          setCalendar('jalali');
+          expect(selected(), ['1404','1','1','12','30']);
+          expect(changes, ['2025-03-21T12:30']);
         }
         document.querySelector('output').textContent = 'PASSED';
       })().catch(e => document.querySelector('output').textContent = e.message);

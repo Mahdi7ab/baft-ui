@@ -1,5 +1,5 @@
 import React, { useId, useState } from 'react';
-import type { Parts } from '../../shared/calendar';
+import type { BaftCalendar, Parts } from '../../shared/calendar';
 import { decode, edit, encode, fields, fieldText, limits, options, pickerTitles, validation, type BaftDateRange, type CalendarKind, type CalendarValue } from '../../shared/calendar/composition';
 
 export interface CalendarPickerProps<T = string> {
@@ -14,6 +14,8 @@ export interface CalendarPickerProps<T = string> {
   firstControlId?: string;
   /** An external validation message, such as a missing required value. */
   error?: string;
+  /** Display calendar for date fields. The model and bounds remain Gregorian. Defaults to Jalali. */
+  calendar?: BaftCalendar;
   min?: string;
   max?: string;
 }
@@ -24,21 +26,21 @@ export function Picker(props: Props) {
   const errorId = useId();
   const [local, setLocal] = useState<CalendarValue | null>(defaultValue ?? null);
   const model = value === undefined ? local : value;
-  const bounds = limits(kind, min, max);
+  const bounds = limits(kind, min, max, props.calendar);
   const invalid = validation(kind, model, bounds);
   // Compare civil values, not object identities: a controlled parent may create
   // a fresh equivalent range on every render without cancelling an ongoing edit.
-  const key = JSON.stringify([typeof model === 'object' && model ? [model.from, model.to] : model,min,max]);
+  const key = JSON.stringify([typeof model === 'object' && model ? [model.from, model.to] : model,min,max,bounds.calendar]);
   const [draft, setDraft] = useState<Parts | null>(null);
   const [previous, setPrevious] = useState(key);
   if (key !== previous) { setPrevious(key); setDraft(null); }
-  const parts = draft ?? decode(kind, invalid ? null : model);
-  const canonical = encode(kind, parts);
+  const parts = (key === previous ? draft : null) ?? decode(kind, invalid ? null : model, bounds.calendar);
+  const canonical = encode(kind, parts, bounds.calendar);
   function change(index: number, raw: string) {
     if (disabled) return;
     const next = edit(kind, parts, index, raw, bounds);
     if (next === parts) return;
-    const result = encode(kind, next);
+    const result = encode(kind, next, bounds.calendar);
     if (raw && (!result || validation(kind,result,bounds))) { setDraft(next); return; }
     setDraft(null);
     if (value === undefined) setLocal(result);
@@ -55,7 +57,7 @@ export function Picker(props: Props) {
         aria-invalid={error ? true : undefined} aria-describedby={error ? errorId : undefined}
         disabled={!available.length} value={parts[i] ?? ''} onChange={e => change(i, e.target.value)}>
         <option value="">—</option>
-        {available.map(n => <option key={n} value={n}>{fieldText(field, n)}</option>)}
+        {available.map(n => <option key={n} value={n}>{fieldText(field, n, bounds.calendar)}</option>)}
       </select></label>;
     })}</div>
     {error && <p className="bf-calendar-error" id={errorId}>{error}</p>}

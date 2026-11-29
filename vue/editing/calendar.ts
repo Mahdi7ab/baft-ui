@@ -1,6 +1,6 @@
 import {computed, defineComponent, h, shallowRef, watch, type PropType} from 'vue';
 import {useBaftId} from '../ids';
-import type {Parts} from '../../shared/calendar';
+import type {BaftCalendar, Parts} from '../../shared/calendar';
 import {
   decode, edit, encode, fields, fieldText, limits, options, pickerTitles, validation,
   type BaftDateRange, type CalendarKind, type CalendarValue,
@@ -15,6 +15,7 @@ function calendarPicker<T extends CalendarValue>(name: string, kind: CalendarKin
       defaultValue: {type: valueType},
       name: String,
       label: String,
+      calendar: String as PropType<BaftCalendar>,
       min: String as PropType<string | null>,
       max: String as PropType<string | null>,
       disabled: Boolean,
@@ -30,22 +31,23 @@ function calendarPicker<T extends CalendarValue>(name: string, kind: CalendarKin
       const draft = shallowRef<Parts | null>(null);
       const controlled = computed(() => props.modelValue !== undefined);
       const model = computed(() => controlled.value ? props.modelValue as T | null : local.value);
-      const bounds = computed(() => limits(kind, props.min, props.max));
+      const bounds = computed(() => limits(kind, props.min, props.max, props.calendar));
       const invalid = computed(() => validation(kind, model.value, bounds.value));
-      const parts = computed(() => draft.value ?? decode(kind, invalid.value ? null : model.value));
+      const parts = computed(() => draft.value ?? decode(kind, invalid.value ? null : model.value, bounds.value.calendar));
       const formValue = computed(() => {
-        const value = encode(kind, parts.value);
+        const value = encode(kind, parts.value, bounds.value.calendar);
         return validation(kind, value, bounds.value) ? null : value;
       });
 
       // A new range object with the same civil endpoints is not a model change.
-      // Keep an in-progress edit in that case, but reset it when the model or bounds change.
+      // Keep the draft in that case, but drop it when the model, bounds or calendar change.
       watch([
         controlled,
         () => typeof model.value === 'string' || model.value == null ? model.value : model.value.from,
         () => typeof model.value === 'object' ? model.value?.to : undefined,
         () => props.min,
         () => props.max,
+        () => bounds.value.calendar,
       ], () => { draft.value = null; });
 
       function update(index: number, raw: string) {
@@ -53,7 +55,7 @@ function calendarPicker<T extends CalendarValue>(name: string, kind: CalendarKin
         const current = parts.value;
         const next = edit(kind, current, index, raw, bounds.value);
         if (next === current) return;
-        const result = encode(kind, next);
+        const result = encode(kind, next, bounds.value.calendar);
         if (raw && (!result || validation(kind, result, bounds.value))) {
           draft.value = next;
           return;
@@ -91,7 +93,7 @@ function calendarPicker<T extends CalendarValue>(name: string, kind: CalendarKin
             },
           }, [
             h('option', {value: '', selected: selected == null}, '—'),
-            ...available.map(value => h('option', {key: value, value, selected: selected === value}, fieldText(field, value))),
+            ...available.map(value => h('option', {key: value, value, selected: selected === value}, fieldText(field, value, bounds.value.calendar))),
           ])]);
         })),
         props.error ? h('p', {class: 'bf-calendar-error', id: errorId}, props.error) : null,

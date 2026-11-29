@@ -22,3 +22,26 @@ test('local minute precision, exact boundaries, malformed or reversed limits fai
   for(const bad of [limits(k,'2025-02-29'),limits(k,'2025-03-22','2025-03-20')]) assert.deepEqual(options(k,p,fields(k)[0],bad),[]);
   assert.equal(encode(k,edit(k,p,0,'',b)),null);
 });
+
+test('calendar switches only reinterpret display parts; date and minute bounds stay Gregorian', () => {
+  const kind = 'datetime', segments = fields(kind), value = '2025-03-20T23:58';
+  for (const [calendar, civilParts, permittedDays] of [
+    ['jalali', [1403,12,30], [30]],
+    ['gregorian', [2025,3,20], [20,21]],
+    ['islamic-civil', [1446,9,20], [20,21]],
+  ] as const) {
+    const bounds = limits(kind, '2025-03-20T23:58', '2025-03-21', calendar);
+    const parts = decode(kind, value, calendar);
+    assert.deepEqual(parts, [...civilParts,23,58]);
+    assert.equal(encode(kind, parts, calendar), value);
+    assert.deepEqual(options(kind, parts, segments[2], bounds), permittedDays);
+    assert.deepEqual(options(kind, parts, segments[4], bounds), [58,59]);
+    assert.equal(edit(kind, parts, 4, '57', bounds), parts);
+    assert.equal(encode(kind, edit(kind, parts, 4, '59', bounds), calendar), '2025-03-20T23:59');
+    assert.ok(validation(kind, '2025-03-20T23:57', bounds)?.min);
+    assert.equal(validation(kind, '2025-03-21T23:59', bounds), null);
+    assert.ok(validation(kind, '2025-03-22T00:00', bounds)?.max);
+    const range = {from: '2025-03-20', to: '2025-03-21'};
+    assert.deepEqual(encode('range', decode('range', range, calendar), calendar), range);
+  }
+});

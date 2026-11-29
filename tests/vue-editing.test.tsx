@@ -143,6 +143,39 @@ test('Vue pickers edit bounded civil values, track focus and submit only canonic
   `);
 });
 
+test('Vue datetime switches calendars without changing its bound minute or reusing a partial date', {skip: !browser && 'Set CHROME_BIN to run'}, async () => {
+  await runInBrowser(`
+    const calendar = ref('jalali'), model = ref('2025-03-20T12:30'), changes = [];
+    const app = createApp({setup: () => () => h('form', h(BaftDateTimePicker, {
+      calendar: calendar.value, modelValue: model.value, min: '2025-02-28T09:15', max: '2025-03-21', name: 'when',
+      'onUpdate:modelValue': value => { model.value = value; changes.push(value); },
+    }))});
+    app.mount(host);
+    const selects = [...host.querySelectorAll('select')];
+    const selected = () => selects.map(select => select.value);
+    const choose = async (i, value) => {
+      selects[i].value = value;
+      selects[i].dispatchEvent(new Event('change', {bubbles: true}));
+      await nextTick();
+    };
+    same(selected(), ['1403','12','30','12','30'], 'Jalali');
+    calendar.value = 'gregorian'; await nextTick();
+    same(selected(), ['2025','3','20','12','30'], 'Gregorian');
+    await choose(1,'2');
+    same(selected().slice(0,3), ['2025','2',''], 'Bounded draft');
+    calendar.value = 'islamic-civil'; await nextTick();
+    same(selected(), ['1446','9','20','12','30'], 'Civil Hijri restores the committed model');
+    same(changes, [], 'No update on calendar change');
+    same([...new FormData(host.querySelector('form'))], [['when','2025-03-20T12:30']], 'Gregorian form data');
+    await choose(2, '21');
+    same(changes, ['2025-03-21T12:30'], 'Changing a civil Hijri day emits the matching Gregorian day');
+    calendar.value = 'jalali'; await nextTick();
+    same(selected(), ['1404','1','1','12','30'], 'Back to Jalali');
+    same(changes.length, 1, 'Switching back does not emit');
+    app.unmount();
+  `);
+});
+
 test('Vue pickers preserve range drafts across equivalent props and restore rejected controlled selection', {skip: !browser && 'Set CHROME_BIN to run'}, async () => {
   await runInBrowser(`
     const range = ref({from: '2025-03-22', to: '2025-04-21'}), min = ref('2025-03-20'), changes = [];

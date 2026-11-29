@@ -1,21 +1,23 @@
 import { booleanAttribute, computed, Directive, input, signal, type OnChanges, type SimpleChanges } from '@angular/core';
 import type { AbstractControl, ControlValueAccessor, Validator } from '@angular/forms';
-import type { Parts } from '../../shared/calendar';
+import type { BaftCalendar, Parts } from '../../shared/calendar';
 import { decode, edit, encode, fields, fieldText, limits, options, pickerTitles, validation, type CalendarKind, type CalendarValue } from '../../shared/calendar/composition';
 
 @Directive()
 export abstract class CalendarAccessor implements ControlValueAccessor, Validator, OnChanges {
   abstract readonly kind: CalendarKind;
   readonly label = input<string>();
+  /** Display calendar for date fields; does not change the committed model. */
+  readonly calendar = input<BaftCalendar>('jalali');
   readonly min = input<string | null>();
   readonly max = input<string | null>();
   readonly disabled = input(false, { transform: booleanAttribute });
   readonly formDisabled = signal(false);
-  readonly bounds = computed(() => limits(this.kind, this.min(), this.max()));
+  readonly bounds = computed(() => limits(this.kind, this.min(), this.max(), this.calendar()));
   private readonly model = signal<unknown>(null);
   private readonly draft = signal<Parts | null>(null);
   readonly invalid = computed(() => validation(this.kind, this.model(), this.bounds()));
-  readonly parts = computed(() => this.draft() ?? decode(this.kind, this.invalid() ? null : this.model()));
+  readonly parts = computed(() => this.draft() ?? decode(this.kind, this.invalid() ? null : this.model(), this.bounds().calendar));
   readonly fields = computed(() => fields(this.kind));
   readonly titles = pickerTitles;
   readonly options = options;
@@ -30,16 +32,18 @@ export abstract class CalendarAccessor implements ControlValueAccessor, Validato
   setDisabledState(value: boolean) { this.formDisabled.set(value); }
   registerOnValidatorChange(fn: () => void) { this.validatorChange = fn; }
   ngOnChanges(changes: SimpleChanges) {
+    if (changes['calendar'] && this.kind !== 'time') this.draft.set(null);
     if (changes['min'] || changes['max']) { this.draft.set(null); this.validatorChange(); }
   }
   validate(control: AbstractControl) { return validation(this.kind, control.value, this.bounds()); }
   select(index: number, raw: string) {
     if (this.disabled() || this.formDisabled()) return;
     const parts = this.parts();
-    const next = edit(this.kind, parts, index, raw, this.bounds());
+    const bounds = this.bounds();
+    const next = edit(this.kind, parts, index, raw, bounds);
     if (next === parts) return;
-    const result = encode(this.kind, next);
-    if (raw && (!result || validation(this.kind, result, this.bounds()))) { this.draft.set(next); return; }
+    const result = encode(this.kind, next, bounds.calendar);
+    if (raw && (!result || validation(this.kind, result, bounds))) { this.draft.set(next); return; }
     this.writeValue(result);
     this.change(result);
   }
@@ -57,7 +61,7 @@ export const template = `
         <label>{{ field.label }}<select #control [disabled]="!available.length" (change)="select(i, control.value)">
           <option value="" [selected]="parts()[i] == null">—</option>
           @for (n of available; track n) {
-            <option [value]="n" [selected]="parts()[i] === n">{{ fieldText(field, n) }}</option>
+            <option [value]="n" [selected]="parts()[i] === n">{{ fieldText(field, n, bounds().calendar) }}</option>
           }
         </select></label>
       }
