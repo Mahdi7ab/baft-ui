@@ -26,6 +26,8 @@ npm run build
 
 Open the local URL printed by Vite. Switch between light/dark, change text direction, or preview loading, empty and recoverable error states. The dashboard uses fictional order data and makes no API requests. `dist/demo` is a static site after building.
 
+در میز عملیات سفارش (`#/demo`)، از «سناریوی دمو» نتیجهٔ اجرا را انتخاب کنید و «اجرای سناریو» را بزنید. هر اجرا ابتدا بارگذاری را نشان می‌دهد؛ حالت خالی یا خطا داده‌های ثبت‌شده را پاک نمی‌کند. «تلاش مجدد» سفارش‌های همین جلسه را برمی‌گرداند. «بازنشانی دمو» سفارش‌ها، ارسال‌ها، فیلترهای سفارش و یادداشت را به حالت اولیه برمی‌گرداند، بدون تغییر تنظیمات ظاهر.
+
 پس از اجرای برنامهٔ مرجع، در صفحهٔ «شروع کار با React» (`#/get-started/react`) راهنمای وارد کردن سورس و استایل‌ها را همراه با [نمونهٔ فرم برچسب‌دار](examples/first-order-form.tsx) ببینید.
 
 در صفحهٔ «شروع کار با Angular» (`#/get-started/angular`)، روش وارد کردن سورس و استایل‌های سراسری را همراه با [نمونهٔ مستقل Angular](examples/angular-order-alerts.component.ts) ببینید. `npm run build` قالب همین کامپوننت را با `ngc` بررسی می‌کند.
