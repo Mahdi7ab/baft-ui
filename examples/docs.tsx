@@ -1,19 +1,20 @@
-import {useRef, useState, type MouseEventHandler, type ReactNode} from 'react';
+import {lazy, Suspense, useRef, useState, type ComponentType, type MouseEventHandler, type ReactNode} from 'react';
 import {Button, FormField, Input} from '../react/primitives';
 import {BaftBreadcrumb} from '../react/presentation/navigation';
 import {
   catalogSections, componentCategories, componentCount, componentsInCategory, formatCatalogCount,
   type CatalogComponent, type ComponentCategory,
 } from './component-catalog';
-import {buttonGuide} from './docs-button';
-import {DocsComponentGuide, type ComponentGuide} from './docs-component-guide';
 import {searchDocs} from './docs-search-index';
 import {categoryHref, componentHref, pageHref, pages} from './routes';
 
 const docsCrumb = {label: pages.docs, link: pageHref('docs')};
 const categoryCrumb = (category: ComponentCategory) => ({label: componentCategories[category], link: categoryHref(category)});
 
-const guides: Partial<Record<CatalogComponent['id'], ComponentGuide>> = {button: buttonGuide};
+// Guides use the framework public entry points; load them only when their component page opens.
+const guides: Partial<Record<CatalogComponent['id'], ComponentType>> = {
+  button: lazy(() => import('./docs-button').then(({ButtonGuide}) => ({default: ButtonGuide}))),
+};
 
 function ComponentLinks({components, onLinkClick}: {
   components: readonly CatalogComponent[]; onLinkClick?: MouseEventHandler<HTMLAnchorElement>;
@@ -98,12 +99,14 @@ export function DocsCategory({category}: {category: ComponentCategory}) {
 }
 
 export function DocsComponent({component}: {component: CatalogComponent}) {
-  const guide = guides[component.id];
+  const Guide = guides[component.id];
   return <div className="ref-docs">
     <BaftBreadcrumb items={[docsCrumb, categoryCrumb(component.category), {label: component.nameFa}]} />
     <DocsSearch key={component.id}>
       <p className="ref-lead ref-docs-component-name"><bdi lang="en" dir="ltr">{component.nameEn}</bdi></p>
-      {guide ? <DocsComponentGuide guide={guide} /> :
+      {Guide ? <Suspense fallback={<p role="status">در حال بارگیری راهنما…</p>}>
+        <Guide />
+      </Suspense> :
         <p>راهنمای این کامپوننت در حال آماده‌سازی است. <a href={pageHref('gallery')}>نمونه‌ها را در گالری ببینید.</a></p>}
     </DocsSearch>
   </div>;

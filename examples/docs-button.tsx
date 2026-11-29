@@ -1,39 +1,14 @@
-import {useState} from 'react';
-import {Button} from '../react/primitives';
-import type {ComponentGuide} from './docs-component-guide';
+import {ButtonExample} from './docs-button-example';
+import reactSource from './docs-button-example.tsx?raw';
+import angularSource from './docs-button-example.component.ts?raw';
+import {DocsComponentGuide, type ComponentGuide} from './docs-component-guide';
 
-function ButtonExample() {
-  const [count, setCount] = useState(0);
-
-  return (
-    <div className="ref-docs-button-example">
-      <Button onClick={() => setCount(count => count + 1)}>افزایش شمارنده</Button>
-      <span role="status">تعداد: {count.toLocaleString('fa')}</span>
-    </div>
-  );
-}
-
-const code = `import {useState} from 'react';
-import {Button} from '../react';
-import '../styles/tokens.css';
-import '../styles/react.css';
-
-export function ButtonExample() {
-  const [count, setCount] = useState(0);
-
-  return (
-    <div>
-      <Button onClick={() => setCount(count => count + 1)}>
-        افزایش شمارنده
-      </Button>
-      <span role="status">تعداد: {count.toLocaleString('fa')}</span>
-    </div>
-  );
-}`;
-
-export const buttonGuide: ComponentGuide = {
+const buttonGuide: ComponentGuide = {
   usage: <>برای انجام یک عمل، مثل ثبت فرم یا تغییر یک مقدار، از <code dir="ltr" lang="en">Button</code> استفاده کنید. برای رفتن به صفحه‌ای دیگر، لینک مناسب‌تر است.</>,
-  example: {preview: <ButtonExample />, code},
+  example: {
+    preview: <div className="ref-docs-button-example"><ButtonExample /></div>,
+    snippets: [{framework: 'React', code: reactSource}, {framework: 'Angular', code: angularSource}],
+  },
   api: [
     {name: 'variant', values: 'primary | secondary | ghost | danger', description: <>ظاهر دکمه را تعیین می‌کند؛ پیش‌فرض <code dir="ltr" lang="en">primary</code> است.</>},
     {name: 'size', values: 'sm | md | lg', description: <>اندازهٔ دکمه؛ پیش‌فرض <code dir="ltr" lang="en">md</code> است.</>},
@@ -45,3 +20,7 @@ export const buttonGuide: ComponentGuide = {
   ],
   accessibility: <>متن دکمه را با نام عمل بنویسید، مثل «ثبت سفارش». اگر دکمه فقط آیکون دارد، نام عمل را با <code dir="ltr" lang="en">aria-label</code> مشخص کنید. دکمهٔ فعال با <kbd dir="ltr" lang="en">Enter</kbd> و <kbd dir="ltr" lang="en">Space</kbd> کار می‌کند.</>,
 };
+
+export function ButtonGuide() {
+  return <DocsComponentGuide guide={buttonGuide} />;
+}

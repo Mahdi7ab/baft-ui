@@ -165,6 +165,18 @@ body { margin: 0; font-size: 1rem; line-height: 1.65; }
 .ref-docs-example [role='tab'] { min-block-size: var(--ui-control-touch); }
 .ref-docs-example [role='tab'][aria-selected='true'] { font-weight: 600; }
 .ref-docs-example [role='tabpanel']:focus-visible { outline-offset: -2px; border-radius: 0 0 var(--ui-radius-md) var(--ui-radius-md); }
+.ref-docs-snippet + .ref-docs-snippet { border-block-start: 1px solid var(--ui-border); }
+.ref-docs-snippet-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ui-space-2);
+  padding: var(--ui-space-3) var(--ui-space-4) 0;
+}
+.ref-docs-snippet-header h3 { margin: 0; font-size: 1rem; }
+.ref-docs-copy-status { margin: 0; padding-inline: var(--ui-space-4); color: var(--ui-text-muted); }
+.ref-docs-copy-status:not(:empty) { margin-block-start: var(--ui-space-2); }
 .ref-docs-example pre {
   margin: 0;
   padding: var(--ui-space-4);
@@ -173,7 +185,7 @@ body { margin: 0; font-size: 1rem; line-height: 1.65; }
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
-.ref-docs-button-example {
+.ref-docs-button-example > div {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
