@@ -839,8 +839,8 @@ test('reference app restores deep links and history and displays consistent demo
           if (hash === 'docs/components/data-grid') {
             await expectSidebar('منوی مستندات', docsSidebarLinks('data'), [dataGridHref]);
             await expectAppearance('dark', 'jade', 'ltr', 'system-ui, sans-serif');
-            assert.equal(await evaluate(`document.querySelector('.ref-docs [role="tablist"]') === null`), true);
-            assert.equal(await evaluate(`!!document.querySelector('.ref-docs a[href="#/gallery"]')`), true);
+            await waitFor('the data-grid guide on a direct load', async () => await evaluate(
+              `!!document.querySelector('.ref-docs-data-example .ui-data-grid')`) || undefined);
           }
         }
         await evaluate(`window.location.hash = '#/docs/components/button'`);
@@ -1270,6 +1270,146 @@ test('reference app restores deep links and history and displays consistent demo
             Array.from(document.querySelectorAll('${snippetCode}'), pre => getComputedStyle(pre).direction),
             document.documentElement.scrollWidth === document.documentElement.clientWidth,
           ]`), [['ltr', 'ltr'], true], `${component.id} code fits`);
+        }
+        // Check every data/workflow permalink in narrow RTL, with copyable source for both frameworks.
+        const dataPreview = `${example} .ref-docs-data-example`;
+        const dataSelector = (selector: string) => JSON.stringify(`${dataPreview} ${selector}`);
+        const dataText = (selector: string) => evaluate(`document.querySelector(${dataSelector(selector)})?.textContent.trim()`);
+        const dataCount = (selector: string) => evaluate(`document.querySelectorAll(${dataSelector(selector)}).length`);
+        async function triggerDataButton(label: string | RegExp) {
+          const pattern = typeof label === 'string' ? `text === ${JSON.stringify(label)}` : `${label}.test(text)`;
+          assert.equal(await evaluate(`(() => {
+            const button = Array.from(document.querySelectorAll(${dataSelector('button')})).find(button => {
+              const text = button.textContent.trim(); return ${pattern};
+            });
+            button?.focus();
+            return !!button && document.activeElement === button;
+          })()`), true, `Focus data example button: ${label}`);
+          await press('Enter');
+        }
+        async function typeData(selector: string, text: string) {
+          await evaluate(`(() => {
+            const field = document.querySelector(${dataSelector(selector)}); field.focus(); field.select();
+          })()`);
+          await send('Input.insertText', {text});
+        }
+        for (const component of componentCatalog.filter(entry => entry.category === 'data')) {
+          await open(`?direct=data-${component.id}#/docs/components/${component.id}`, component.nameFa);
+          await waitFor(`${component.id} live workflow`, async () => await evaluate(`!!document.querySelector('${dataPreview}')`) || undefined);
+          await expectExampleTab(0, false);
+          switch (component.id) {
+            case 'data-grid': {
+              const filter = '.bf-grid-filter';
+              const sourceCount = 'div > p[role="status"]';
+              const gridState = 'tbody [role="status"]';
+              assert.equal(await dataCount('tbody tr'), 3);
+              await typeData(filter, 'رشت');
+              assert.equal(await dataCount('tbody tr'), 1);
+              assert.match(await dataText('tbody tr'), /رشت/);
+              await typeData(filter, 'تبریز');
+              assert.match(await dataText(gridState), /با این فیلتر پیدا نشد/);
+              assert.match(await dataText(sourceCount), /۳/);
+              await triggerDataButton('پاک‌کردن فیلتر');
+              assert.equal(await dataCount('tbody tr'), 3);
+              await triggerDataButton('نمایش منبع خالی');
+              assert.match(await dataText(gridState), /در منبع نیست/);
+              assert.match(await dataText(sourceCount), /۰/);
+              assert.equal(await evaluate(`document.querySelector(${dataSelector(filter)}).value`), '');
+              await triggerDataButton('بازگرداندن داده‌های نمونه');
+              assert.equal(await dataCount('tbody tr'), 3);
+              break;
+            }
+            case 'crud-table':
+              assert.match(await dataText('tbody tr:first-child td'), /۱۰۲۸/);
+              await triggerDataButton(/^شمارهٔ سفارش/);
+              assert.match(await dataText('tbody tr:first-child td'), /۱۰۲۱/);
+              assert.equal(await evaluate(`document.querySelector(${dataSelector('th[aria-sort]')}).getAttribute('aria-sort')`), 'ascending');
+              await typeData('input[type="search"]', 'مریم');
+              assert.equal(await dataCount('tbody tr'), 1);
+              await triggerDataButton('جزئیات');
+              assert.match(await dataText('p[role="status"]'), /مریم کیانی؛ مقصد ارسال: کرج/);
+              break;
+            case 'crud-form': {
+              await triggerDataButton('Save');
+              assert.equal(await dataCount('form [role="alert"]'), 2);
+              await typeData('form input:not([inputmode])', 'دفتر بافت');
+              await typeData('form input[inputmode="decimal"]', '۱۲۰۰۰۰');
+              await triggerDataButton('Save');
+              assert.deepEqual(JSON.parse(await dataText('pre code')), {productName: 'دفتر بافت', unitPrice: 120000, note: null});
+              await triggerDataButton('ثبت کالای دیگر');
+              assert.equal(await dataCount('form'), 1);
+              assert.equal(await evaluate(`document.querySelector(${dataSelector('form input')}).value`), '');
+              break;
+            }
+            case 'crud-wizard': {
+              assert.match(await dataText('form [aria-live]'), /Step 1 of 2: مشخصات سفارش/);
+              await triggerDataButton('Next');
+              assert.equal(await dataCount('form [role="alert"]'), 2);
+              await typeData('form input:first-of-type', '۱۰۴۲');
+              await typeData('form .baft-crud-fields > div:nth-child(2) input', 'نرگس احمدی');
+              await triggerDataButton('Next');
+              assert.match(await dataText('form [aria-live]'), /Step 2 of 2: جزئیات ارسال/);
+              await evaluate(`document.querySelector(${dataSelector('form select')}).focus()`);
+              await press('End');
+              await typeData('form textarea', 'رشت، خیابان معلم');
+              await triggerDataButton('Back');
+              assert.equal(await evaluate(`document.querySelector(${dataSelector('form input')}).value`), '۱۰۴۲');
+              await triggerDataButton('Next');
+              await triggerDataButton('Save');
+              assert.deepEqual(JSON.parse(await dataText('pre code')), {orderNumber: '۱۰۴۲', recipient: 'نرگس احمدی',
+                shippingMethod: 'post', deliveryAddress: 'رشت، خیابان معلم'});
+              await triggerDataButton('ثبت ارسال دیگر');
+              assert.match(await dataText('form [aria-live]'), /Step 1 of 2/);
+              break;
+            }
+            case 'audit-log-table': {
+              assert.equal(await dataCount('thead th'), 3);
+              const checkboxes = '.docs-audit-options input';
+              await evaluate(`document.querySelectorAll(${dataSelector(checkboxes)})[0].focus()`);
+              await press(' ');
+              assert.equal(await dataCount('thead th'), 4);
+              await evaluate(`document.querySelectorAll(${dataSelector(checkboxes)})[1].focus()`);
+              await press(' ');
+              assert.equal(await dataCount('thead th'), 6);
+              assert.match(await dataText('tbody tr:first-child'), /خطا.*عملیات ارسال.*503/);
+              assert.equal(await evaluate(`(() => {
+                const region = document.querySelector(${dataSelector('.docs-audit-scroll')});
+                region.focus(); return document.activeElement === region && region.scrollWidth > region.clientWidth;
+              })()`), true);
+              break;
+            }
+
+            case 'price-tier-display':
+              assert.equal(await dataCount('.baft-pattern-tiers dd'), 2);
+              await triggerDataButton('نمایش همهٔ پله‌ها');
+              assert.equal(await dataCount('.baft-pattern-tiers dd'), 3);
+              assert.equal(await dataText('.baft-pattern-tiers dl div:last-child dd'), '۹۸٬۰۰۰ تومان');
+              await triggerDataButton('نمایش همهٔ پله‌ها');
+              assert.equal(await dataCount('.baft-pattern-tiers dd'), 2);
+              break;
+          }
+          assert.equal(await evaluate('document.documentElement.scrollWidth === document.documentElement.clientWidth'), true, `${component.id} preview fits`);
+          await evaluate(`document.querySelector('${example} [aria-selected="true"]').focus()`);
+          await press('ArrowLeft');
+          await expectExampleTab(1);
+          const dataSources = await Promise.all(['tsx', 'component.ts'].map(extension =>
+            readFile(join('examples', 'docs-data', `${component.id}.${extension}`), 'utf8')));
+          assert.deepEqual(await readSnippets(), dataSources, `${component.id} snippets match source`);
+          if (component.id === 'data-grid') {
+            await evaluate(`(() => {
+              const writes = window.dataGuideCopies = [];
+              Object.defineProperty(navigator, 'clipboard', {configurable: true, value: {
+                writeText(text) { writes.push(text); return Promise.resolve(); },
+              }});
+            })()`);
+            for (const framework of ['React', 'Angular']) {
+              await evaluate(`document.querySelector('${snippet(framework)} button').focus()`);
+              await press('Enter');
+              await waitFor(`${framework} data grid source copied`, async () => await readCopyStatus(framework) === 'کد کپی شد.' || undefined);
+            }
+            assert.deepEqual(await evaluate('window.dataGuideCopies'), dataSources);
+          }
+          assert.equal(await evaluate('document.documentElement.scrollWidth === document.documentElement.clientWidth'), true, `${component.id} code fits`);
         }
         await send('Emulation.clearDeviceMetricsOverride');
 

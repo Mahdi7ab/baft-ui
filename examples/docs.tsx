@@ -18,6 +18,7 @@ const guides: Partial<Record<CatalogComponent['id'], ComponentType>> = {
 };
 const FormGuide = lazy(() => import('./docs-forms'));
 const PickerGuide = lazy(() => import('./docs-editing'));
+const DataGuide = lazy(() => import('./docs-data'));
 
 function ComponentLinks({components, onLinkClick}: {
   components: readonly CatalogComponent[]; onLinkClick?: MouseEventHandler<HTMLAnchorElement>;
@@ -105,7 +106,7 @@ export function DocsComponent({component}: {component: CatalogComponent}) {
   const Guide = guides[component.id];
   const guide = Guide ? <Guide /> : component.category === 'forms' && component.id !== 'button' ?
     <FormGuide id={component.id} /> : component.category === 'editing' && component.id !== 'text-editor' ?
-      <PickerGuide id={component.id} /> : null;
+      <PickerGuide id={component.id} /> : component.category === 'data' ? <DataGuide id={component.id} /> : null;
   return <div className="ref-docs">
     <BaftBreadcrumb items={[docsCrumb, categoryCrumb(component.category), {label: component.nameFa}]} />
     <DocsSearch key={component.id}>
