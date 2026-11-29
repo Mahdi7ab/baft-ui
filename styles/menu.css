@@ -1,4 +1,5 @@
 .bf-menu, .bf-menu-list { min-inline-size: 0; }
+.bf-menu[hidden] { display: none; }
 .bf-menu-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 2px; }
 .bf-menu[data-orientation="horizontal"] > .bf-menu-list { display: flex; flex-wrap: wrap; gap: var(--ui-space-1); }
 .bf-menu-group + .bf-menu-group, .bf-menu-list + .bf-menu-group {
@@ -18,13 +19,14 @@
   line-height: var(--ui-line-tight);
   overflow-wrap: anywhere;
 }
-.bf-menu-summary { list-style: none; justify-content: space-between; cursor: pointer; font-weight: 650; }
+.bf-menu-summary { list-style: none; cursor: pointer; font-weight: 650; }
 .bf-menu-summary::-webkit-details-marker { display: none; }
 .bf-menu-summary::after {
   content: '';
   flex: none;
   inline-size: .45rem;
   block-size: .45rem;
+  margin-inline-start: auto;
   border: solid currentColor;
   border-width: 0 1.5px 1.5px 0;
   transform: translateY(-.12rem) rotate(45deg);
@@ -33,7 +35,19 @@
   transform: translateY(.12rem) rotate(225deg);
 }
 .bf-menu-group > .bf-menu-list { padding-inline-start: var(--ui-space-2); }
-.bf-menu-link { justify-content: space-between; text-decoration: none; }
+.bf-menu-link { text-decoration: none; }
+.bf-menu-icon {
+  order: -1;
+  flex: none;
+  inline-size: 1.125rem;
+  block-size: 1.125rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.bf-menu:not([data-mode='icons']) .bf-menu-icon[data-fallback] { display: none; }
 .bf-menu-summary:hover, .bf-menu-link:hover { background: var(--ui-surface-muted); }
 .bf-menu-link:hover { text-decoration: underline; text-underline-offset: .2em; }
 .bf-menu-link:is([aria-current="page"], [data-menu-section]) {
@@ -52,3 +66,48 @@
   white-space: nowrap;
 }
 .bf-menu :is(a, summary):focus-visible { outline: 2px solid var(--ui-primary); outline-offset: -2px; }
+
+.bf-menu[data-mode='icons'] :is(.bf-menu-link, .bf-menu-summary) {
+  position: relative;
+  justify-content: center;
+  min-inline-size: var(--ui-control-touch);
+}
+.bf-menu[data-mode='icons'] .bf-menu-group > .bf-menu-list { padding-inline-start: 0; }
+.bf-menu[data-mode='icons'] .bf-menu-summary::after {
+  position: absolute;
+  inset-inline-end: .35rem;
+  inset-block-end: .45rem;
+  inline-size: .3rem;
+  block-size: .3rem;
+}
+.bf-menu[data-mode='icons'] :is(.bf-menu-label, .bf-menu-badge) {
+  position: absolute;
+  inset-inline-start: 50%;
+  inset-block-start: 50%;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+/* The native title labels pointer targets; show the same text on keyboard focus. */
+.bf-menu[data-mode='icons'] :focus-visible > .bf-menu-label {
+  z-index: 2;
+  inset-inline-start: calc(100% + var(--ui-space-2));
+  inset-block-start: 50%;
+  inline-size: max-content;
+  max-inline-size: min(15rem, 50vw);
+  block-size: auto;
+  translate: 0 -50%;
+  clip-path: none;
+  overflow: visible;
+  white-space: normal;
+  padding: var(--ui-space-1) var(--ui-space-2);
+  border: 1px solid var(--ui-border-strong);
+  border-radius: var(--ui-radius-sm);
+  background: var(--ui-surface);
+  color: var(--ui-text);
+  font-size: var(--ui-font-sm);
+  pointer-events: none;
+}
+.bf-menu[data-mode='icons'] .bf-menu-group > ul .bf-menu-icon { inline-size: 1rem; block-size: 1rem; }
