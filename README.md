@@ -2,7 +2,7 @@
 
 An RTL-first design system extracted from Colony’s dashboard UI. **Baft** means *weave* in Persian: two framework implementations share one set of design tokens.
 
-[برنامهٔ مرجع بافت](https://mahdi7ab.github.io/baft-ui/)
+[برنامهٔ مرجع بافت](https://mahdi7ab.github.io/baft-ui/) · [نقشهٔ پیشنهادی سایت](docs/site-map.fa.md)
 
 پوسته و منوی برنامه از `BaftAppShell` استفاده می‌کنند. شش مسیر مستقل با پیوند مستقیم و پشتیبانی از دکمه‌های عقب و جلو در دسترس است: `#/overview`، `#/orders`، `#/dispatch`، `#/settings`، `#/editor` و `#/gallery`. روی موبایل، منو با دکمهٔ «منوی اصلی» باز می‌شود؛ Escape آن را می‌بندد. اولین پیوند صفحه‌کلید اجازه می‌دهد مستقیم به محتوای صفحه بروید. تنظیمات رنگ و فونت در بخش «تنظیمات» قرار دارند.
 
