@@ -25,6 +25,7 @@ import '../styles/record-views.css';
 import '../styles/accordion.css';
 import '../styles/skeleton.css';
 import '../styles/indicators.css';
+import '../styles/chart.css';
 import { OrderGrid } from "./order-grid";
 import {defaultQuery, type BaftGridQuery} from "../grid";
 import "../styles/colony.css";

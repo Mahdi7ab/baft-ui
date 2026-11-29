@@ -19,6 +19,7 @@ export const baftMenuIcons = {
   info: 'M12 3a9 9 0 1 0 .01 0z M12 11v5m0-8h.01',
   warning: 'M12 3 2.5 20h19z M12 9v4m0 3h.01',
   home: 'M3 10l9-7 9 7v10H3z M9 20v-6h6v6',
+  chart: 'M4 4v16h16M8 16v-4m4 4V7m4 9v-6m4 6V5',
   dashboard: 'M3 3h7v9H3z M14 3h7v5h-7z M3 16h7v5H3z M14 12h7v9h-7z',
   book: 'M12 6c-3-2-6-2-9-2v15c3 0 6 0 9 2 3-2 6-2 9-2V4c-3 0-6 0-9 2v15',
   list: 'M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01',

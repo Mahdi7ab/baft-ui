@@ -6,6 +6,7 @@ import {join, resolve} from 'node:path';
 import {test} from 'node:test';
 import {pathToFileURL} from 'node:url';
 import {build} from 'esbuild';
+import {componentCount} from '../examples/component-catalog';
 import {browser, waitFor, withChromiumBrowser} from './helpers/reference-browser';
 
 const project = resolve(process.env.BAFT_VUE_COMPAT_ROOT ?? '.');
@@ -43,7 +44,7 @@ test('Vue consumer: render every catalog item and hydrate and interact using its
       const runner = createRequire(import.meta.url)(join(dir, 'server.cjs'));
       assert.equal(runner.version, version);
       const {catalog, left, right, repeat} = await runner.render();
-      assert.equal(catalog.length, 62);
+      assert.equal(catalog.length, componentCount);
       assert.equal(new Set(catalog.map((entry: {component: unknown}) => entry.component)).size, catalog.length);
       for (const {id, component, html} of catalog) {
         assert.ok(component, `${id}: public export`);

@@ -51,6 +51,8 @@ const entries = [
     selector: '.ref-order-dashboard table[aria-label="صف هماهنگی ارسال"] tbody tr', text: '۱۰۲۴'},
   {name: 'Docs / Data Grid', suffix: '#/docs/components/data-grid', heading: 'گرید داده',
     selector: '.ref-docs-data-example table[aria-label="مرسوله‌های نمونه"] tbody', text: 'تهران'},
+  {name: 'Docs / Chart', suffix: '#/docs/components/chart', heading: 'نمودار داده',
+    selector: '.ref-docs-chart-example .bf-chart', text: 'سفارش‌های نیمهٔ اول سال'},
   {name: 'Docs / Navigation Menu', suffix: '#/docs/components/menu', heading: 'منوی ناوبری',
     selector: '.ref-docs-navigation-example .bf-menu', text: 'راهنماها'},
   {name: 'Docs / Material Icons', suffix: '#/docs/icons', heading: 'آیکن‌ها', selector: '.ref-icon-grid', text: 'search'},
@@ -107,6 +109,22 @@ test('GitHub Pages build supports direct entry under /baft-ui/', {timeout: 60_00
               assert.match(await evaluate(`document.querySelector('.ref-docs-vue pre code').textContent`), /<BaftDataGrid/);
               await evaluate(`document.querySelector('.ref-docs-vue .bf-grid-pager button:nth-of-type(2)').click()`);
               assert.match(await evaluate(`document.querySelector('.ref-docs-vue .ui-data-grid tbody').textContent`), /شیراز/);
+            }
+            if (suffix === '#/docs/components/chart') {
+              const select = 'main .ref-docs-chart-example select';
+              const chartType = () => evaluate("document.querySelector('main .ref-docs-chart-example figure').dataset.type");
+              for (const type of ['bar', 'line', 'area', 'pie', 'donut', 'column']) {
+                await evaluate(`(() => {
+                  const select = document.querySelector('${select}');
+                  select.value = '${type}';
+                  select.dispatchEvent(new Event('change', {bubbles: true}));
+                })()`);
+                assert.equal(await chartType(), type);
+              }
+              const disclosure = 'main .bf-chart-data';
+              await evaluate(`document.querySelector('${disclosure} > summary').focus()`);
+              await pressReferenceKey(send, 'Enter');
+              assert.equal(await evaluate(`document.querySelector('${disclosure}').open`), true);
             }
             if (suffix === '#/docs/components/menu') {
               const group = 'main .bf-menu-group:last-child';

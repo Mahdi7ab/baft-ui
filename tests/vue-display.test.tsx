@@ -28,9 +28,8 @@ const events = [
   {id: 'registered', title: 'ثبت', dateTime: '2026-03-24T08:00:00+03:30'},
 ];
 
-test('all 13 Display catalog exports have mountable RTL Vue demos and compilable SFC snippets', async () => {
+test('all Display catalog exports have mountable RTL Vue demos and compilable SFC snippets', async () => {
   const catalog = componentsInCategory('display');
-  assert.equal(catalog.length, 13);
   assert.deepEqual(Object.keys(display).sort(), catalog.map(entry => entry.reactExport).sort());
   assert.deepEqual(Object.keys(demos).sort(), catalog.map(entry => entry.id).sort());
   for (const {id, reactExport} of catalog) {
@@ -180,7 +179,14 @@ test('Vue display bundle uses no React or Angular runtime and interactions use n
         const check = (expression: string) => evaluate(`(() => { const {query, open, counts, changes} = window.displayFixture; return (${expression}); })()`);
         const click = (selector: string) => check(`query(${JSON.stringify(selector)}).click()`);
         const openState = () => check('open()');
-        assert.equal(await check('query("#demos").children.length'), 13);
+        assert.equal(await check('query("#demos").children.length'), componentsInCategory('display').length);
+        await check(`(() => {
+          const select = query('[data-demo=chart] select');
+          select.value = 'donut';
+          select.dispatchEvent(new Event('change', {bubbles: true}));
+        })()`);
+        await waitFor('interactive Vue donut', async () => await check(`query('[data-demo=chart] .bf-chart').dataset.type === 'donut'`) || undefined);
+        assert.equal(await check(`query('[data-demo=chart] .bf-chart').querySelectorAll('[data-mark=slice]').length`), 6);
         assert.equal(await check('query("[data-demo=widget-shell] footer")?.textContent.includes("گزارش آزمایشی")'), true);
         await waitFor('broken image fallback', async () => await check('query("#avatar").textContent === "سر"') || undefined);
         assert.equal(await check('query("#avatar").tagName'), 'SPAN');

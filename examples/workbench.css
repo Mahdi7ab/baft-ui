@@ -212,6 +212,10 @@ body { margin: 0; font-size: 1rem; line-height: 1.65; }
 .ref-docs-shell-frame { display: block; inline-size: 100%; block-size: 15rem; border: 0; }
 .ref-docs-navigation-example [role='status'] { color: var(--ui-text-muted); }
 .ref-docs-display-example { padding: var(--ui-space-4); min-inline-size: 0; overflow-wrap: anywhere; }
+.ref-docs-chart-example { display: grid; gap: var(--ui-space-4); max-inline-size: 52rem; }
+.ref-docs-chart-example :is(.bf-field, label) { max-inline-size: 15rem; }
+.ref-docs-chart-example select { display: block; inline-size: 100%; }
+.ref-docs-chart-example .bf-chart { padding-block-start: var(--ui-space-4); border-block-start: 1px solid var(--ui-border); }
 .ref-docs-display-example section { margin-block-start: 0; }
 .ref-docs-display-example [role='status'] { color: var(--ui-text-muted); }
 .ref-docs-feedback-example { padding: var(--ui-space-4); min-inline-size: 0; overflow-wrap: anywhere; }

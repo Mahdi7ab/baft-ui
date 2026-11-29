@@ -6,3 +6,4 @@ export type {BaftChipAppearance, BaftChipTone} from '../shared/fields/chip';
 export type {BaftRecordField, BaftTimelineEvent} from '../shared/record-views';
 export type {BaftAccordionItem} from './display/accordion';
 export type {StatusBadgeTone} from './display/presentation';
+export * from './display/chart';

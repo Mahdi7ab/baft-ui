@@ -71,7 +71,7 @@ const componentIcons: Partial<Record<CatalogComponent['id'], BaftMenuIcon>> = {
   'quick-access-menu': icons.star, 'notification-menu': icons.bell, 'global-search': icons.search,
   'smart-guide-assistant': icons.chat, 'workspace-menu': icons.folder, 'app-shell': icons.panel, 'platform-admin-page-shell': icons.dashboard,
   'key-hint': icons.button, 'capacity-meter': icons.steps, avatar: icons.user, 'count-badge': icons.numbers,
-  chip: icons.tag, 'status-badge': icons.check, card: icons.panel, 'action-card': icons.star, 'stat-card': icons.dashboard,
+  chip: icons.tag, 'status-badge': icons.check, card: icons.panel, 'action-card': icons.star, 'stat-card': icons.dashboard, chart: icons.chart,
   'widget-shell': icons.display, accordion: icons.select, 'record-details': icons.fields, timeline: icons.clock,
   splash: icons.star, 'loading-bar': icons.input, skeleton: icons.fields, 'busy-indicator': icons.clock, 'data-state': icons.folder,
   'error-summary': icons.list, notification: icons.bell, 'notification-outlet': icons.panel, dialog: icons.chat,

@@ -1,8 +1,9 @@
 import {defineComponent, h, ref, type VNode} from 'vue';
 import {
-  ActionCard, BaftAccordion, BaftAvatar, BaftCapacityMeter, BaftCard, BaftChip, BaftCountBadge, BaftKeyHint,
+  ActionCard, BaftAccordion, BaftAvatar, BaftCapacityMeter, BaftCard, BaftChart, BaftChip, BaftCountBadge, BaftKeyHint,
   BaftRecordDetails, BaftTimeline, StatCard, StatusBadge, WidgetShell,
 } from '../../vue/display';
+import type {BaftChartType} from '../../vue/display';
 import type {CatalogComponent} from '../component-catalog';
 
 const chord = ['Ctrl', 'S'];
@@ -21,6 +22,14 @@ const fields = [
 const events = [
   {id: 'registered', title: 'ثبت سفارش', dateTime: '2026-03-24T08:30:00+03:30', timeLabel: 'ساعت ۸:۳۰'},
   {id: 'packed', title: 'آمادهٔ تحویل', dateTime: '2026-03-24T10:00:00+03:30', timeLabel: 'ساعت ۱۰:۰۰', description: 'سه بسته به انبار ارسال منتقل شد.'},
+];
+const chartTypes = [
+  ['column', 'ستونی'], ['bar', 'میله‌ای افقی'], ['line', 'خطی'], ['area', 'مساحتی'], ['pie', 'دایره‌ای'], ['donut', 'دونات'],
+] as const;
+const chartMonths = ['فروردین', 'اردیبهشت', 'خرداد', 'تیر', 'مرداد', 'شهریور'];
+const chartSeries = [
+  {label: 'ثبت‌شده', values: [24, 32, 28, 41, 36, 48]},
+  {label: 'ارسال‌شده', values: [18, 23, 25, 31, 29, 42]},
 ];
 const local = (children: VNode[]) => h('div', {dir: 'rtl', lang: 'fa'}, children);
 const message = (text: string) => h('p', {role: 'status'}, text);
@@ -138,6 +147,33 @@ export const demos = {
     code: sfc('StatCard', `<StatCard title="سفارش‌های آمادهٔ تحویل" value="۱۲" unit="سفارش">
       <p class="bf-support">نوبت بعدازظهر، انبار مرکزی تهران</p>
     </StatCard>`),
+  },
+  chart: {
+    component: defineComponent({
+      name: 'ChartDemo',
+      setup() {
+        const kind = ref<BaftChartType>('column');
+        return () => local([h('div', {class: 'ref-docs-chart-example'}, [
+          h('label', ['نوع نمودار', h('select', {class: 'bf-input', value: kind.value,
+            onChange: (event: Event) => { kind.value = (event.target as HTMLSelectElement).value as BaftChartType; }},
+          chartTypes.map(([value, label]) => h('option', {value}, label)))]),
+          h(BaftChart, {label: ['pie', 'donut'].includes(kind.value) ? 'سهم هر ماه از سفارش‌های ثبت‌شده' : 'سفارش‌های نیمهٔ اول سال',
+            description: 'دادهٔ آزمایشی · تعداد سفارش', categories: chartMonths, series: chartSeries, type: kind.value}),
+        ])]);
+      },
+    }),
+    code: sfc('BaftChart, type BaftChartType', `<label>
+      نوع نمودار
+      <select v-model="kind" class="bf-input">
+        <option v-for="[value, label] in types" :key="value" :value="value">{{ label }}</option>
+      </select>
+    </label>
+    <BaftChart :label="kind === 'pie' || kind === 'donut' ? 'سهم هر ماه از سفارش‌های ثبت‌شده' : 'سفارش‌های نیمهٔ اول سال'"
+      description="دادهٔ آزمایشی · تعداد سفارش" :categories="categories" :series="series" :type="kind" />`,
+      `const kind = ref<BaftChartType>('column');
+const types = ${JSON.stringify(chartTypes)};
+const categories = ${JSON.stringify(chartMonths)};
+const series = ${JSON.stringify(chartSeries, null, 2)};`, true),
   },
   'widget-shell': {
     component: defineComponent({

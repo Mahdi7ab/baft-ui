@@ -28,6 +28,9 @@ import ActionCardAngular from './docs-display/action-card.component.ts?raw';
 import {StatCardDemo} from './docs-display/stat-card';
 import StatCardReact from './docs-display/stat-card.tsx?raw';
 import StatCardAngular from './docs-display/stat-card.component.ts?raw';
+import {ChartDemo} from './docs-display/chart';
+import ChartReact from './docs-display/chart.tsx?raw';
+import ChartAngular from './docs-display/chart.component.ts?raw';
 import {WidgetShellDemo} from './docs-display/widget-shell';
 import WidgetShellReact from './docs-display/widget-shell.tsx?raw';
 import WidgetShellAngular from './docs-display/widget-shell.component.ts?raw';
@@ -127,6 +130,20 @@ const guides = {
       {name: 'state / children', values: 'ready | loading | empty | error / ReactNode', description: 'وضعیت دریافت شاخص و متن تکمیلی را جدا از مقدار اصلی بدهید.'},
     ],
     accessibility: <>به رنگ تکیه نکنید؛ نام شاخص و واحد را کنار عدد بگذارید. اگر عدد در دسترس نیست، دلیل آن را با متن وضعیت توضیح دهید.</>,
+  },
+  chart: {
+    usage: 'نوع نمودار را با سؤال گزارش هماهنگ کنید: ستونی یا میله‌ای برای مقایسه، خطی یا مساحتی برای روند، و دایره‌ای یا دونات برای سهم از کل. همهٔ حالت‌ها با SVG خود بافت رندر می‌شوند.',
+    example: {
+      preview: <div className="ref-docs-display-example" lang="fa"><ChartDemo /></div>,
+      snippets: [{framework: 'React', code: ChartReact}, {framework: 'Angular', code: ChartAngular}],
+    },
+    api: [
+      {name: 'label / description', values: 'string / string', description: 'عنوان و زمینهٔ گزارش؛ واحد اندازه‌گیری را در توضیح یا عنوان سری بیاورید.'},
+      {name: 'type', values: 'column | bar | line | area | pie | donut', description: 'پیش‌فرض ستونی است. دایره‌ای و دونات فقط سری اول را در نظر می‌گیرند و سهم‌ها را از مقادیر مثبت محاسبه می‌کنند.'},
+      {name: 'categories / series', values: 'readonly string[] / readonly BaftChartSeries[]', description: 'مقادیر هر سری به‌ترتیب با دسته‌ها تطبیق دارند. صفر و مقدار منفی در نمودار محوری معتبرند. مقدار ناموجود یا نامتناهی، شکاف است.'},
+      {name: 'locale / dir / emptyMessage', values: 'string / rtl | ltr / string', description: 'قالب عدد با locale (پیش‌فرض fa)، جهت با dir یا چیدمان میزبان، و متن جایگزین با emptyMessage کنترل می‌شود.'},
+    ],
+    accessibility: <>توضیح نمودار را با واحد و زمینه کامل کنید. «مشاهدهٔ داده‌ها» جدول مقادیر را با صفحه‌کلید باز می‌کند؛ لازم نیست برای خواندن عدد، رنگ‌ها را تشخیص دهید یا نشانگر را روی نمودار ببرید.</>,
   },
   'widget-shell': {
     usage: 'بدنهٔ یک ابزارک داشبورد را همراه عنوان، عملیات و وضعیت دریافت داده در قاب قرار دهید. قاب برای وضعیت‌های بارگیری، بدون داده و خطا نمای جداگانه دارد.',

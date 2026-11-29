@@ -14,9 +14,9 @@ Use the `$baft-ui` skill to build or refactor React, Angular, and Vue 3 interfac
 
 با Skill به نام `$baft-ui` می‌توانید از عامل بخواهید یک صفحهٔ React، Angular یا Vue 3 را با بافت بسازد، رابط موجود را مرحله‌ای ریفکتور کند یا خود کامپوننت‌های بافت را توسعه دهد. MCP لازم نیست. [نصب Skill، اتصال سورس و پرامپت‌های نمونه](docs/agent-skill.fa.md).
 
-## گالری: ۶۲ کامپوننت مستقل
+## گالری: ۶۳ کامپوننت مستقل
 
-[![تصویر گالری کامل بافت با ۶۲ کامپوننت](docs/components.png)](docs/components.png)
+[![تصویر گالری کامل بافت با ۶۳ کامپوننت](docs/components.png)](docs/components.png)
 
 گالری (`#/gallery`) برای هر ردیف از [کاتالوگ کامپوننت‌ها](examples/component-catalog.ts) یک نمونهٔ React دارد. نام‌های مستعار (مثل `DataGrid` و `BaftDataGrid`)، سرویس‌ها، توابع و معادل‌های Angular و Vue جداگانه شمرده نمی‌شوند. نمونهٔ کامل ویرایشگر متن در `#/editor` در دسترس است.
 
@@ -58,9 +58,15 @@ Open the local URL printed by Vite. Switch between light/dark, change text direc
 
 کامپوننت‌های بافت به کتابخانهٔ رابط کاربری دیگری نیاز ندارند. آداپتور Angular بدون `@angular/material` و `@angular/cdk` ساخته می‌شود؛ React، Angular و Vue فریم‌ورک میزبان‌اند. انتخابگرهای تاریخ و ساعت هم از کنترل‌های بومی و منطق مشترک بافت استفاده می‌کنند. [سازگاری اختیاری با Angular Material](docs/material-components.md#optional-angular-material-integration).
 
+### Charts · نمودارها
+
+BaftChart renders six chart types with native SVG and no charting dependency: column, horizontal bar, line, area, pie, and donut. The same data model works in React, Angular, and Vue 3. [Usage and examples / راهنمای نمودار](docs/chart.md).
+
+در دموی محلی، مسیر `#/docs/components/chart` را باز کنید تا نوع نمودار را عوض کنید یا کد هر سه فریم‌ورک را ببینید.
+
 ### Vue 3
 
-برای استفاده در یک پروژهٔ Vue 3، سورس بافت را کنار برنامه قرار دهید و از ورودی `vue/index.ts` و استایل `styles/vue.css` استفاده کنید. آداپتور Vue برای هر ۶۲ کامپوننت کاتالوگ یک پیاده‌سازی دارد و در اجرا به React یا Angular وابسته نیست. این ورودی از سورس استفاده می‌شود؛ بستهٔ npm مجزا منتشر نشده است. برای Vue 3.0 و 3.1، اگر ابزار ساخت پروژه `<script setup>` را پشتیبانی نمی‌کند، از `<script>` معمولی با `defineComponent` و `setup()` استفاده کنید. [جزئیات سازگاری، SSR و اجرای مجدد تست‌ها](docs/vue-compatibility.fa.md).
+برای استفاده در یک پروژهٔ Vue 3، سورس بافت را کنار برنامه قرار دهید و از ورودی `vue/index.ts` و استایل `styles/vue.css` استفاده کنید. آداپتور Vue برای هر ۶۳ کامپوننت کاتالوگ یک پیاده‌سازی دارد و در اجرا به React یا Angular وابسته نیست. این ورودی از سورس استفاده می‌شود؛ بستهٔ npm مجزا منتشر نشده است. برای Vue 3.0 و 3.1، اگر ابزار ساخت پروژه `<script setup>` را پشتیبانی نمی‌کند، از `<script>` معمولی با `defineComponent` و `setup()` استفاده کنید. [جزئیات سازگاری، SSR و اجرای مجدد تست‌ها](docs/vue-compatibility.fa.md).
 
 ```vue
 <script setup lang="ts">

@@ -17,3 +17,4 @@ export * from './record-views';
 export * from './accordion';
 export * from './skeleton';
 export * from './indicators';
+export * from './chart';
