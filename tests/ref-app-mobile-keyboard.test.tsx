@@ -3,6 +3,7 @@ import test from 'node:test';
 import {browser, pressReferenceKey, waitFor, withReferenceBrowser} from './helpers/reference-browser';
 
 const toggle = '.bf-shell-toggle';
+const iconToggle = '.bf-shell-mode-mobile';
 const sidebar = '.bf-shell-side nav';
 const sidebarLink = (href: string) => `${sidebar} a[href="${href}"]`;
 const headerLink = (href: string) => `.ref-site-nav a[href="${href}"]`;
@@ -87,7 +88,10 @@ test('reference app mobile sidebar follows tab order, restores focus on Escape, 
     await press(' ');
     await expectFocus(toggle);
     await expectMenu(demoMenu, true);
-    for (const selector of [`${sidebar} summary`, ...['#/demo', '#/orders', '#/dispatch', '#/editor'].map(sidebarLink), orderSearch]) {
+    await tabTo(iconToggle);
+    await press(' ');
+    await expectFocus(iconToggle + '[aria-pressed="true"]');
+    for (const selector of [`${sidebar}[data-mode="icons"] summary`, ...['#/demo', '#/orders', '#/dispatch', '#/editor'].map(sidebarLink), orderSearch]) {
       await tabTo(selector);
     }
     await tabTo(sidebarLink('#/editor'), true);
@@ -99,6 +103,7 @@ test('reference app mobile sidebar follows tab order, restores focus on Escape, 
     await tabTo(toggle, true);
     await press('Enter');
     await expectMenu(demoMenu, true);
+    await tabTo(iconToggle);
     await tabTo(`${sidebar} summary`);
     await tabTo(sidebarLink('#/demo'));
     await press('Enter');

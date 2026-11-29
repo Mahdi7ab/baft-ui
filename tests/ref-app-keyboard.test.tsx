@@ -104,7 +104,7 @@ test('keyboard journey: Home → Demo → Docs → copy the Button example', bro
     const demoSide = 'nav[aria-label="منوی دمو"]';
     await reverseTab(`${demoSide} a[href="#/editor"]`, `${demoSide} a[href="#/dispatch"]`,
       `${demoSide} a[href="#/orders"]`, `${demoSide} a[href="#/demo"]`, `${demoSide} summary`,
-      '.bf-shell-header button[aria-pressed]', '.ref-appearance-link', siteLink('#/docs'));
+      '.bf-shell-mode-desktop', '.bf-shell-header button[aria-pressed]', '.ref-appearance-link', siteLink('#/docs'));
     await press('Enter');
     await expectPage('#/docs', 'مستندات');
     await tab(mainLink(forms));
@@ -186,4 +186,35 @@ test('keyboard journey: Home → Demo → Docs → copy the Button example', bro
       const field = document.activeElement;
       return field.value.slice(field.selectionStart, field.selectionEnd);
     })()`), source.replace(/\r\n/g, '\n'));
+  }));
+
+test('keyboard journey: open, compact and closed sidebar modes keep navigation usable', browserTest, () =>
+  withReferenceBrowser(async session => {
+    const {send, evaluate, base} = session;
+    const {tab, reverseTab, press, expectFocus} = keyboardJourney(session);
+    const control = '.bf-shell-mode-desktop';
+    const sidebar = '.bf-shell-side';
+    const search = '.ref-header-search input';
+    await send('Emulation.setDeviceMetricsOverride', {width: 1280, height: 900, deviceScaleFactor: 1, mobile: false});
+    await send('Page.navigate', {url: base + '#/docs/components/button'});
+    await waitFor('the documentation sidebar', async () => await evaluate("document.querySelector('.bf-shell-side')?.dataset.mode === 'open'") || undefined);
+    await tab('.bf-shell-skip', siteLink('#/'), siteLink('#/demo'), siteLink('#/docs'), search,
+      '.ref-appearance-link', '.bf-shell-header button[aria-pressed]', control);
+    const mode = () => evaluate("document.querySelector('.bf-shell-side').dataset.mode");
+    assert.equal(await mode(), 'open');
+    await press('Enter');
+    assert.equal(await mode(), 'icons');
+    await tab(sidebar + ' summary', sidebar + ' a[href="#/docs/categories/forms"]');
+    const {nodes}: {nodes: AXNode[]} = await send('Accessibility.getFullAXTree');
+    assert.ok(nodes.some(node => !node.ignored && node.role.value === 'link' && node.name?.value.includes('فرم و ورود اطلاعات')));
+    assert.equal(await evaluate("getComputedStyle(document.activeElement.querySelector('.bf-menu-label')).clipPath"), 'none');
+    await reverseTab(sidebar + ' summary', control);
+    await press(' ');
+    assert.equal(await mode(), 'closed');
+    await expectFocus(control + '[aria-expanded="false"]');
+    await tab(mainLink('#/docs'));
+    await reverseTab(control);
+    await press('Enter');
+    assert.equal(await mode(), 'open');
+    await tab(sidebar + ' summary');
   }));

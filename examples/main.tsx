@@ -125,7 +125,7 @@ function ReferenceApp() {
   }
   return (
     <div className="ref-app" data-page={page} lang="fa" dir={direction} style={font === 'system' ? {"--ui-font-fa": "system-ui, sans-serif"} as React.CSSProperties : undefined}>
-      <BaftAppShell groups={sidebar?.groups} currentRoute={currentHref} navigationLabel={sidebar?.label} palette={palette}
+      <BaftAppShell collapsibleNavigation groups={sidebar?.groups} currentRoute={currentHref} navigationLabel={sidebar?.label} palette={palette}
         theme={theme} onThemeChange={value => updateAppearance('theme', value)}
         brand={<strong className="ref-brand">
           <img className="ref-brand-mark" src={baftMark} alt="" width={32} height={32} />

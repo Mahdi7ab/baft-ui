@@ -235,6 +235,8 @@ body { margin: 0; font-size: 1rem; line-height: 1.65; }
 /* Give the shared SVG the app's scheme without changing the browser's UI scheme. */
 .ref-app > .bf-shell[data-theme='dark'] .ref-brand-mark { color-scheme: dark; }
 .ref-site-nav { display: flex; }
+.ref-site-nav .bf-menu-link { gap: var(--ui-space-1); }
+.ref-site-nav .bf-menu-icon { inline-size: 1rem; block-size: 1rem; }
 .ref-appearance-link { display: inline-flex; align-items: center; min-block-size: var(--ui-control-touch); padding-inline: var(--ui-space-2); border-radius: var(--ui-radius-sm); color: var(--ui-text); text-decoration: none; }
 .ref-appearance-link:hover { text-decoration: underline; text-underline-offset: .2em; }
 .ref-appearance-link[aria-current='page'] { background: var(--ui-surface-muted); color: var(--ui-primary); text-decoration: underline; text-underline-offset: .2em; }
@@ -318,7 +320,7 @@ body { margin: 0; font-size: 1rem; line-height: 1.65; }
 .settings { align-items: end; }
 .settings label { display: grid; gap: var(--ui-space-1); }
 @media (max-width: 48rem) {
-  .ref-app > .bf-shell > .bf-shell-layout:has(> .bf-shell-side) { grid-template-rows: auto auto 1fr; }
+  .ref-app > .bf-shell > .bf-shell-layout:has(> .bf-shell-side:not([hidden])) { grid-template-rows: auto auto 1fr; }
 }
 .order-grid { margin-block-start: var(--ui-space-8); }
 .order-grid h2 { margin: 0 0 var(--ui-space-3); font-size: var(--ui-font-xl); }

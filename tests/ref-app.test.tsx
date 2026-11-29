@@ -1,11 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {activePageHref, dispatchHref, ordersHref, pageHref, routeFromHash, routeTitle, sectionHref, sidebarForRoute, siteLinks} from '../examples/routes';
+import {baftMenuIcons} from '../react/navigation/menu';
 import {componentCatalog, componentCategories} from '../examples/component-catalog';
 import {actionRequiredStatus, orderStatuses, type OrderStatus} from '../examples/demo-data';
 
 test('the site header links to the three main destinations', () => {
   assert.deepEqual(siteLinks.map(({href}) => routeFromHash(href).page), ['home', 'demo', 'docs']);
+  assert.deepEqual(siteLinks.map(link => link.icon), [baftMenuIcons.home, baftMenuIcons.dashboard, baftMenuIcons.book]);
 });
 
 test('only nested routes highlight a header section in addition to the exact sidebar page', () => {
@@ -26,6 +28,8 @@ test('the demo and docs sidebars stay within their own destinations', () => {
   assert.ok(demo && docs);
   const demoLinks = demo.groups.flatMap(group => group.links);
   assert.deepEqual(demoLinks.map(({href}) => routeFromHash(href).page), ['demo', 'orders', 'dispatch', 'editor']);
+  assert.equal(new Set(demoLinks.map(link => link.icon)).size, 4);
+  assert.ok(demoLinks.every(link => link.icon));
   for (const {href, label} of demoLinks) {
     const route = routeFromHash(href);
     assert.equal(activePageHref(route), href);
@@ -45,8 +49,10 @@ test('docs navigation derives category counts and sibling permalinks from the ca
   assert.deepEqual(icons, {page: 'docs/icons'});
   assert.equal(activePageHref(icons), '#/docs/icons');
   assert.equal(sidebarForRoute(icons), docs);
-  assert.deepEqual(resources.links, [{href: '#/docs/icons', label: routeTitle(icons)}]);
-  assert.deepEqual(directory.links, Object.entries(componentCategories).map(([category, label]) => ({
+  assert.deepEqual(resources.links, [{href: '#/docs/icons', label: routeTitle(icons), icon: baftMenuIcons.shapes}]);
+  assert.equal(new Set(directory.links.map(link => link.icon)).size, directory.links.length);
+  assert.ok(directory.links.every(link => link.icon));
+  assert.deepEqual(directory.links.map(({href, label, badge}) => ({href, label, badge})), Object.entries(componentCategories).map(([category, label]) => ({
     href: `#/docs/categories/${category}`,
     label,
     badge: componentCatalog.filter(component => component.category === category).length.toLocaleString('fa'),
@@ -57,9 +63,14 @@ test('docs navigation derives category counts and sibling permalinks from the ca
     const sidebar = sidebarForRoute(route);
     assert.ok(sidebar);
     assert.equal(activePageHref(route), `#/docs/categories/${category}`);
-    assert.deepEqual(sidebar.groups, [directory, {label, links: members.map(component => ({
+    const [categories, siblings, references] = sidebar.groups;
+    assert.equal(categories, directory);
+    assert.equal(references, resources);
+    assert.equal(siblings.label, label);
+    assert.ok(siblings.icon && siblings.links.every(link => link.icon));
+    assert.deepEqual(siblings.links.map(({href, label}) => ({href, label})), members.map(component => ({
       href: `#/docs/components/${component.id}`, label: component.nameFa,
-    }))}, resources]);
+    })));
     for (const component of members) {
       assert.equal(sidebarForRoute(routeFromHash(`#/docs/components/${component.id}`)), sidebar);
     }

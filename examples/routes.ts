@@ -1,4 +1,5 @@
 import type {BaftShellGroup} from '../react/shell';
+import {baftMenuIcons as icons, type BaftMenuIcon} from '../react/navigation/menu';
 import {catalogSections, componentCatalog, componentCategories, type CatalogComponent, type ComponentCategory} from './component-catalog';
 import {orderStatuses, type OrderStatus} from './demo-data';
 
@@ -45,28 +46,52 @@ export function dispatchHref(orderId: string) {
 
 export const categoryHref = (category: ComponentCategory) => `#/docs/categories/${category}`;
 export const componentHref = (id: CatalogComponent['id']) => `#/docs/components/${id}`;
-const link = (page: Page, label: string = pages[page]) => ({label, href: pageHref(page)});
+const link = (page: Page, icon: BaftMenuIcon, label: string = pages[page]) => ({label, href: pageHref(page), icon});
 
-export const siteLinks = [link('home', 'خانه'), link('demo', 'دمو'), link('docs')];
+export const siteLinks = [link('home', icons.home, 'خانه'), link('demo', icons.dashboard, 'دمو'), link('docs', icons.book)];
 
 const demoGroups: readonly BaftShellGroup[] = [
-  {label: 'میز عملیات سفارش', links: [link('demo', 'نمای کلی'), link('orders'), link('dispatch'), link('editor')]},
+  {label: 'میز عملیات سفارش', icon: icons.folder, links: [
+    link('demo', icons.dashboard, 'نمای کلی'), link('orders', icons.list), link('dispatch', icons.delivery), link('editor', icons.edit),
+  ]},
 ];
+const categoryIcons: Record<ComponentCategory, BaftMenuIcon> = {
+  forms: icons.fields, editing: icons.edit, data: icons.table, navigation: icons.panel, display: icons.display, feedback: icons.chat,
+};
+const componentIcons: Partial<Record<CatalogComponent['id'], BaftMenuIcon>> = {
+  button: icons.button, input: icons.input, textarea: icons.fields, select: icons.select, choice: icons.check,
+  'form-field': icons.panel, 'file-upload': icons.upload, 'multi-select': icons.list, lookup: icons.search,
+  'masked-input': icons.shapes, 'price-input': icons.tag, 'grouped-number-input': icons.numbers,
+  'text-editor': icons.edit, 'date-picker': icons.calendar, 'time-picker': icons.clock,
+  'date-time-picker': icons.schedule, 'date-range-picker': icons.calendarRange,
+  'data-grid': icons.grid, 'crud-table': icons.table, 'crud-form': icons.fields, 'crud-wizard': icons.steps,
+  'audit-log-table': icons.clock, 'price-tier-display': icons.tag,
+  menu: icons.menu, tabs: icons.tabs, stepbar: icons.steps, breadcrumb: icons.trail, 'cart-menu': icons.cart,
+  'quick-access-menu': icons.star, 'notification-menu': icons.bell, 'global-search': icons.search,
+  'smart-guide-assistant': icons.chat, 'workspace-menu': icons.folder, 'app-shell': icons.panel, 'platform-admin-page-shell': icons.dashboard,
+  'key-hint': icons.button, 'capacity-meter': icons.steps, avatar: icons.user, 'count-badge': icons.numbers,
+  chip: icons.tag, 'status-badge': icons.check, card: icons.panel, 'action-card': icons.star, 'stat-card': icons.dashboard,
+  'widget-shell': icons.display, accordion: icons.select, 'record-details': icons.fields, timeline: icons.clock,
+  splash: icons.star, 'loading-bar': icons.input, skeleton: icons.fields, 'busy-indicator': icons.clock, 'data-state': icons.folder,
+  'error-summary': icons.list, notification: icons.bell, 'notification-outlet': icons.panel, dialog: icons.chat,
+  'message-box': icons.display, 'confirm-dialog': icons.check, 'notification-details-dialog': icons.fields,
+  'setup-prerequisite-dialog': icons.steps, 'select-public-product-dialog': icons.cart,
+};
 const docsCategoryGroup: BaftShellGroup = {
-  label: 'دسته‌های کامپوننت‌ها',
+  label: 'دسته‌های کامپوننت‌ها', icon: icons.grid,
   links: catalogSections.map(({id, label, components}) => ({
-    label, badge: components.length.toLocaleString('fa'), href: categoryHref(id),
+    label, badge: components.length.toLocaleString('fa'), href: categoryHref(id), icon: categoryIcons[id],
   })),
 };
 
 const demoSidebar = {label: 'منوی دمو', groups: demoGroups};
-const docsResources: BaftShellGroup = {label: 'منابع', links: [link('docs/icons')]};
+const docsResources: BaftShellGroup = {label: 'منابع', icon: icons.book, links: [link('docs/icons', icons.shapes)]};
 const docsSidebar = {label: 'منوی مستندات', groups: [docsCategoryGroup, docsResources]};
 // Expose all links within the current category without putting the entire catalog in the tab order.
 const docsSidebarsByCategory = new Map(catalogSections.map(({id, label, components}) => [id, {
   label: docsSidebar.label,
-  groups: [docsCategoryGroup, {label, links: components.map(component => ({
-    label: component.nameFa, href: componentHref(component.id),
+  groups: [docsCategoryGroup, {label, icon: categoryIcons[id], links: components.map(component => ({
+    label: component.nameFa, href: componentHref(component.id), icon: componentIcons[component.id] ?? categoryIcons[id],
   }))}, docsResources],
 }]));
 
