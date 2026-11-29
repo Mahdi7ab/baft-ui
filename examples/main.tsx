@@ -24,6 +24,7 @@ import {normalizeDirection, normalizeFont, normalizeTheme, readAppearance, saveA
 
 import {Gallery} from './gallery';
 import {GetStarted} from './get-started';
+import {ReactQuickStart} from './react-quick-start';
 import {BaftTextEditor} from '../react';
 import {activePageHref, pageHref, routeFromHash, routeTitle, sidebarForRoute, siteLinks} from './routes';
 
@@ -74,6 +75,7 @@ function ReferenceApp() {
             <p><a href={pageHref('get-started')}>شروع کار</a> · <a href={pageHref('demo')}>مشاهدهٔ دمو</a> · <a href={pageHref('docs')}>مستندات</a></p>
           </>}
           {page === 'get-started' && <GetStarted />}
+          {page === 'get-started/react' && <ReactQuickStart />}
           {page === 'docs' && <>
             <p className="ref-lead">مستندات کامپوننت‌ها در حال آماده‌سازی است. نمونه‌های زنده در گالری در دسترس‌اند.</p>
             <p><a href={pageHref('gallery')}>باز کردن گالری</a></p>

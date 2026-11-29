@@ -24,6 +24,7 @@ export function GetStarted() {
         <div>
           <h3><bdi lang="en">React</bdi></h3>
           <p>دموی این مخزن با React ساخته شده است. در پروژهٔ React، کامپوننت‌ها را از <code dir="ltr">react/index.tsx</code> وارد کنید و استایل‌های <code dir="ltr">styles/tokens.css</code> و <code dir="ltr">styles/react.css</code> را بارگذاری کنید.</p>
+          <p><a href={pageHref('get-started/react')}>ساخت اولین فرم با React</a></p>
         </div>
         <div>
           <h3><bdi lang="en">Angular</bdi></h3>

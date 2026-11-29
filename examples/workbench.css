@@ -23,6 +23,18 @@ body { margin: 0; font-size: 1rem; line-height: 1.65; }
 }
 .ref-guide code { font: 0.875rem/1.65 ui-monospace, monospace; }
 .ref-guide p code { unicode-bidi: isolate; overflow-wrap: anywhere; }
+.ref-guide p + p { margin-block-start: var(--ui-space-2); }
+.ref-guide-preview {
+  margin-block: var(--ui-space-4) var(--ui-space-6);
+  padding: var(--ui-space-4);
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius-md);
+  background: var(--ui-surface);
+}
+.ref-guide-preview form { max-inline-size: 24rem; }
+.ref-guide-preview button { margin-block: var(--ui-space-3); }
+.ref-guide-preview [role="status"] { min-block-size: 1lh; overflow-wrap: anywhere; }
+.ref-guide .ref-guide-back { margin-block-start: var(--ui-space-6); }
 .ref-guide-frameworks {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));

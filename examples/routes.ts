@@ -4,6 +4,7 @@ import {componentCatalog, componentCategories, type ComponentCategory} from './c
 export const pages = {
   home: 'بافت UI',
   'get-started': 'شروع کار',
+  'get-started/react': 'شروع کار با React',
   demo: 'نمای کلی',
   orders: 'پیگیری سفارش‌ها',
   dispatch: 'هماهنگی ارسال',

@@ -26,6 +26,8 @@ npm run build
 
 Open the local URL printed by Vite. Switch between light/dark, change text direction, or preview loading, empty and recoverable error states. The dashboard uses fictional order data and makes no API requests. `dist/demo` is a static site after building.
 
+پس از اجرای برنامهٔ مرجع، در صفحهٔ «شروع کار با React» (`#/get-started/react`) راهنمای وارد کردن سورس و استایل‌ها را همراه با [نمونهٔ فرم برچسب‌دار](examples/first-order-form.tsx) ببینید.
+
 ## Components
 
 | Pattern | Angular | React |

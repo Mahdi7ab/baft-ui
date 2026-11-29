@@ -160,6 +160,33 @@ test('reference app restores deep links and browser history under a site subdire
         await evaluate('history.forward()');
         await expectPage('#/get-started', 'شروع کار', true);
 
+        await evaluate(`document.querySelector('.ref-content a[href="#/get-started/react"]').click()`);
+        await expectPage('#/get-started/react', 'شروع کار با React', true);
+        const examplePath = new URL('../examples/first-order-form.tsx', import.meta.url);
+        const sameLines = (source: string) => source.replace(/\r\n/g, '\n').trimEnd();
+        const compiledSource = await readFile(examplePath, 'utf8');
+        assert.equal(sameLines(await evaluate(`document.querySelector('.ref-guide pre code').textContent`)), sameLines(compiledSource));
+        assert.deepEqual(await evaluate(`(() => {
+          const form = document.querySelector('.ref-guide-preview form');
+          const input = form.querySelector('input');
+          const label = form.querySelector('label');
+          label.click();
+          form.querySelector('button').click();
+          return [getComputedStyle(form).direction, getComputedStyle(document.querySelector('.ref-guide pre')).direction,
+            label.textContent.trim(), label.control === input, document.activeElement === input, input.validity.valueMissing,
+            document.getElementById(input.getAttribute('aria-describedby'))?.textContent, form.querySelector('[role="status"]').textContent];
+        })()`), ['rtl', 'ltr', 'شمارهٔ سفارش *', true, true, true, 'مثلاً ۱۰۲۴', '']);
+        await send('Input.insertText', {text: '۱۰۲۴'});
+        await evaluate(`document.querySelector('.ref-guide-preview button').click()`);
+        await waitFor('the submitted order number', async () => await evaluate(
+          `document.querySelector('.ref-guide-preview [role="status"]').textContent === 'شمارهٔ واردشده: ۱۰۲۴'`) || undefined);
+        assert.equal(await evaluate('location.hash'), '#/get-started/react');
+        await send('Emulation.setDeviceMetricsOverride', {width: 320, height: 720, deviceScaleFactor: 1, mobile: false});
+        assert.equal(await evaluate('document.documentElement.scrollWidth === document.documentElement.clientWidth'), true);
+        await send('Emulation.setDeviceMetricsOverride', {width: 1280, height: 800, deviceScaleFactor: 1, mobile: false});
+        await evaluate(`document.querySelector('.ref-content a[href="#/get-started"]').click()`);
+        await expectPage('#/get-started', 'شروع کار', true);
+
         await clickHeader('#/demo');
         await expectPage('#/demo', 'نمای کلی', true);
         await expectSidebar('منوی دمو', demoLinks, ['#/demo']);
@@ -230,7 +257,7 @@ test('reference app restores deep links and browser history under a site subdire
         // Distinct queries force full document loads rather than only a hash change.
         for (const [hash, heading] of Object.entries({overview: 'نمای کلی', orders: 'پیگیری سفارش‌ها',
           dispatch: 'هماهنگی ارسال', settings: 'تنظیمات', editor: 'ویرایشگر متن', gallery: 'کتابخانهٔ کامپوننت‌ها',
-          docs: 'مستندات', 'docs/categories/data': 'داده و گردش‌کار', 'docs/components/data-grid': 'گرید داده'})) {
+          'get-started/react': 'شروع کار با React', docs: 'مستندات', 'docs/categories/data': 'داده و گردش‌کار', 'docs/components/data-grid': 'گرید داده'})) {
           await open(`?direct=${hash}#/${hash}`, heading);
           if (hash === 'overview') await expectSidebar('منوی دمو', demoLinks, ['#/demo']);
           if (hash === 'docs/categories/data') await expectSidebar('منوی مستندات', docsLinks, ['#/docs/categories/data']);
