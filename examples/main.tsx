@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { createRoot } from "react-dom/client";
 import {
-  BaftAppShell, Button,
+  BaftAppShell,
   FormField,
   Input,
   Choice,
@@ -19,7 +19,8 @@ import { DispatchControls } from './dispatch-controls';
 import '../styles/components.css';
 import { OrderGrid } from "./order-grid";
 import "../styles/colony.css";
-import {palettes, normalizePalette, readPalette, savePalette} from './palettes';
+import {palettes, normalizePalette} from './palettes';
+import {normalizeDirection, normalizeFont, normalizeTheme, readAppearance, saveAppearancePreference, type AppearancePreferences} from './appearance';
 
 import {Gallery} from './gallery';
 import {BaftTextEditor} from '../react';
@@ -45,17 +46,19 @@ function ReferenceApp() {
     document.title = `${title} | برنامهٔ مرجع بافت`;
     if (previous.current !== hash) { heading.current?.focus(); previous.current = hash; }
   }, [hash, title]);
-  const [palette, setPalette] = useState(readPalette);
-  const [dark, theme] = useState(false),
-    [systemFont, setSystemFont] = useState(false),
-    [rtl, dir] = useState(true),
-    [state, set] = useState<State>("ready"),
+  const [appearance, setAppearance] = useState(readAppearance);
+  const {palette, theme, font, direction} = appearance;
+  const [state, set] = useState<State>("ready"),
     [filter, search] = useState(""),
     [marked, mark] = useState(false);
+  function updateAppearance<K extends keyof AppearancePreferences>(key: K, value: AppearancePreferences[K]) {
+    setAppearance(previous => ({...previous, [key]: value}));
+    saveAppearancePreference(key, value);
+  }
   return (
-    <div className="ref-app" lang="fa" dir={rtl ? 'rtl' : 'ltr'} style={systemFont ? {"--ui-font-fa": "system-ui, sans-serif"} as React.CSSProperties : undefined}>
+    <div className="ref-app" lang="fa" dir={direction} style={font === 'system' ? {"--ui-font-fa": "system-ui, sans-serif"} as React.CSSProperties : undefined}>
       <BaftAppShell groups={sidebar?.groups} currentRoute={currentHref} navigationLabel={sidebar?.label} palette={palette}
-        theme={dark ? 'dark' : 'light'} onThemeChange={value => theme(value === 'dark')}
+        theme={theme} onThemeChange={value => updateAppearance('theme', value)}
         brand={<strong className="ref-brand">بافت <bdi lang="en">UI</bdi></strong>}
         toolbar={<nav aria-label="بخش‌های سایت" className="ref-site-nav">
           {siteLinks.map(({href, label}) => <a key={href} href={href} aria-current={href === currentHref ? 'page' : undefined}>{label}</a>)}
@@ -101,43 +104,46 @@ function ReferenceApp() {
               <ActionCard href="#/dispatch" title="هماهنگی ارسال" description="انتخاب زمان تحویل، مقصد و اطلاعات تماس" />
             </div>
           </>}
-          {page === 'settings' && <WidgetShell title="ظاهر و پیش‌نمایش"><div className="settings">
-          <Button
-            variant="secondary"
-            onClick={() => dir(!rtl)}
-            aria-pressed={rtl}
-          >
-            چیدمان راست‌به‌چپ
-          </Button>
-          <label lang="fa" dir="rtl">
-            تم رنگی
-            <Select value={palette} onChange={event => {
-              const next = normalizePalette(event.target.value);
-              setPalette(next);
-              savePalette(next);
-            }}>
-              {Object.entries(palettes).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
-            </Select>
-          </label>
-          <label lang="fa" dir="rtl">
-            فونت فارسی
-            <Select value={systemFont ? 'system' : 'vazir'} onChange={e => setSystemFont(e.target.value === 'system')}>
-              <option value="vazir">وزیر</option>
-              <option value="system">فونت سیستم</option>
-            </Select>
-          </label>
-          <label>
-            وضعیت داده‌ها
-            <Select
-              value={state}
-              onChange={(e) => set(e.target.value as State)}
-            >
-              {["ready", "loading", "empty", "error"].map((s) => (
-                <option key={s} value={s}>{{ready:'آماده',loading:'در حال بارگذاری',empty:'خالی',error:'خطا'}[s]}</option>
-              ))}
-            </Select>
-          </label>
-          </div></WidgetShell>}
+          {page === 'settings' && <div className="ref-settings">
+            <WidgetShell title="ظاهر سایت"><div className="settings">
+              <label>
+                پالت رنگی
+                <Select name="palette" value={palette} onChange={event => updateAppearance('palette', normalizePalette(event.target.value))}>
+                  {Object.entries(palettes).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+                </Select>
+              </label>
+              <label>
+                حالت نمایش
+                <Select name="theme" value={theme} onChange={event => updateAppearance('theme', normalizeTheme(event.target.value))}>
+                  <option value="light">روشن</option>
+                  <option value="dark">تیره</option>
+                </Select>
+              </label>
+              <label>
+                جهت چیدمان
+                <Select name="direction" value={direction} onChange={event => updateAppearance('direction', normalizeDirection(event.target.value))}>
+                  <option value="rtl">راست‌به‌چپ</option>
+                  <option value="ltr">چپ‌به‌راست</option>
+                </Select>
+              </label>
+              <label>
+                فونت فارسی
+                <Select name="font" value={font} onChange={event => updateAppearance('font', normalizeFont(event.target.value))}>
+                  <option value="vazir">وزیر</option>
+                  <option value="system">فونت سیستم</option>
+                </Select>
+              </label>
+            </div></WidgetShell>
+            <WidgetShell title="پیش‌نمایش دمو"><div className="settings">
+              <label>
+                وضعیت داده‌ها
+                <Select value={state} onChange={event => set(event.target.value as State)}>
+                  {([['ready', 'آماده'], ['loading', 'در حال بارگذاری'], ['empty', 'خالی'], ['error', 'خطا']] as const)
+                    .map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+                </Select>
+              </label>
+            </div></WidgetShell>
+          </div>}
           {page === 'orders' && <>
           <WidgetShell title="فیلتر سفارش‌ها">
             <FormField label="شماره سفارش" hint="برای نمونه ۱۰۲۴ را وارد کنید.">

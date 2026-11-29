@@ -83,6 +83,7 @@ test('reference app restores deep links and browser history under a site subdire
             return state?.[0] === url && state[1] === heading && state[2] === `${heading} | برنامهٔ مرجع بافت` && (!focused || state[3])
               ? true : undefined;
           });
+          assert.equal(await evaluate(`document.querySelector('.bf-shell-header .ref-appearance-link').getAttribute('href')`), '#/settings');
         }
         async function open(suffix: string, heading: string) {
           const result = await send('Page.navigate', {url: base + suffix});
@@ -92,6 +93,22 @@ test('reference app restores deep links and browser history under a site subdire
 
         async function clickHeader(href: string) {
           await evaluate(`document.querySelector('header a[href="${href}"]').click()`);
+        }
+        async function expectAppearance(theme: string, palette: string, direction: string, fontStack: string) {
+          assert.deepEqual(await evaluate(`(() => {
+            const app = document.querySelector('.ref-app');
+            const shell = app.firstElementChild;
+            return [shell.dataset.theme, shell.dataset.palette, getComputedStyle(app).direction,
+              getComputedStyle(app).getPropertyValue('--ui-font-fa').trim(),
+              shell.querySelector('.bf-shell-header button[aria-pressed]').getAttribute('aria-pressed')];
+          })()`), [theme, palette, direction, fontStack, String(theme === 'dark')]);
+        }
+        async function selectSetting(name: string, value: string) {
+          await evaluate(`(() => {
+            const select = document.querySelector('select[name="${name}"]');
+            select.value = '${value}';
+            select.dispatchEvent(new Event('change', {bubbles: true}));
+          })()`);
         }
         async function expectSidebar(label: string, links: string[], active: string[] = []) {
           const state = await evaluate(`(() => {
@@ -106,6 +123,7 @@ test('reference app restores deep links and browser history under a site subdire
         await send('Emulation.setDeviceMetricsOverride', {width: 1280, height: 800, deviceScaleFactor: 1, mobile: false});
 
         await open('', 'بافت UI');
+        await expectAppearance('light', 'blue', 'rtl', "'Baft Vazir', Tahoma, sans-serif");
         await evaluate('document.querySelector(\'.ref-content a[href="#/get-started"]\').click()');
         await expectPage('#/get-started', 'شروع کار', true);
         await evaluate('document.querySelector(\'.ref-content a[href="#/demo"]\').click()');
@@ -127,25 +145,15 @@ test('reference app restores deep links and browser history under a site subdire
         await clickHeader('#/settings');
         await expectPage('#/settings', 'تنظیمات', true);
         assert.equal(await evaluate(`document.querySelector('header [aria-current="page"]').getAttribute('href')`), '#/settings');
-        await evaluate(`(() => {
-          const [palette, font] = document.querySelectorAll('.settings select');
-          for (const [select, value] of [[palette, 'jade'], [font, 'system']]) {
-            select.value = value;
-            select.dispatchEvent(new Event('change', {bubbles: true}));
-          }
-          document.querySelector('.settings button[aria-pressed]').click();
-        })()`);
+        assert.equal(await evaluate(`document.querySelector('select[name="theme"]').value`), 'dark');
+        await selectSetting('palette', 'jade');
+        await selectSetting('font', 'system');
+        await selectSetting('direction', 'ltr');
         await clickHeader('#/docs');
         await expectPage('#/docs', 'مستندات', true);
         await expectSidebar('منوی مستندات', docsLinks);
-        assert.deepEqual(await evaluate(`(() => {
-          const app = document.querySelector('.ref-app');
-          const header = app.querySelector('.bf-shell-header');
-          return [header === window.demoHeader, app.dir, getComputedStyle(app).getPropertyValue('--ui-font-fa').trim(),
-            app.firstElementChild.dataset.palette, app.firstElementChild.dataset.theme,
-            header.querySelector('button[aria-pressed]').getAttribute('aria-pressed'),
-            header.querySelector('.ref-appearance-link').getAttribute('href')];
-        })()`), [true, 'ltr', 'system-ui, sans-serif', 'jade', 'dark', 'true', '#/settings']);
+        assert.equal(await evaluate(`document.querySelector('.bf-shell-header') === window.demoHeader`), true);
+        await expectAppearance('dark', 'jade', 'ltr', 'system-ui, sans-serif');
         await evaluate(`document.querySelector('.bf-shell-side a[href="#/docs/categories/data"]').click()`);
         await expectPage('#/docs/categories/data', 'داده و گردش‌کار', true);
         await expectSidebar('منوی مستندات', docsLinks, ['#/docs/categories/data']);
@@ -155,7 +163,7 @@ test('reference app restores deep links and browser history under a site subdire
         await clickHeader('#/demo');
         await expectPage('#/demo', 'نمای کلی', true);
         await expectSidebar('منوی دمو', demoLinks, ['#/demo']);
-        assert.equal(await evaluate(`document.querySelector('.ref-app > .bf-shell').dataset.theme`), 'dark');
+        await expectAppearance('dark', 'jade', 'ltr', 'system-ui, sans-serif');
 
         await send('Emulation.setDeviceMetricsOverride', {width: 375, height: 812, deviceScaleFactor: 1, mobile: false});
         await clickHeader('#/docs');
@@ -181,6 +189,19 @@ test('reference app restores deep links and browser history under a site subdire
         assert.equal(await evaluate(`getComputedStyle(document.querySelector('.bf-shell-side nav')).display`), 'none');
         await send('Emulation.clearDeviceMetricsOverride');
 
+        await send('Page.reload');
+        await waitFor('a fresh document after reload', async () => await evaluate(
+          `document.readyState === 'complete' && !window.demoHeader`) || undefined);
+        await expectPage('#/docs/categories/data', 'داده و گردش‌کار');
+        await expectAppearance('dark', 'jade', 'ltr', 'system-ui, sans-serif');
+        await clickHeader('#/settings');
+        await expectPage('#/settings', 'تنظیمات', true);
+        assert.deepEqual(await evaluate(`Array.from(document.querySelectorAll('.settings select[name]'), select => select.value)`),
+          ['jade', 'dark', 'ltr', 'system']);
+        await selectSetting('theme', 'light');
+        await expectAppearance('light', 'jade', 'ltr', 'system-ui, sans-serif');
+        await selectSetting('theme', 'dark');
+
         // Distinct queries force full document loads rather than only a hash change.
         for (const [hash, heading] of Object.entries({overview: 'نمای کلی', orders: 'پیگیری سفارش‌ها',
           dispatch: 'هماهنگی ارسال', settings: 'تنظیمات', editor: 'ویرایشگر متن', gallery: 'کتابخانهٔ کامپوننت‌ها',
@@ -188,7 +209,10 @@ test('reference app restores deep links and browser history under a site subdire
           await open(`?direct=${hash}#/${hash}`, heading);
           if (hash === 'overview') await expectSidebar('منوی دمو', demoLinks, ['#/demo']);
           if (hash === 'docs/categories/data') await expectSidebar('منوی مستندات', docsLinks, ['#/docs/categories/data']);
-          if (hash === 'docs/components/data-grid') await expectSidebar('منوی مستندات', docsLinks);
+          if (hash === 'docs/components/data-grid') {
+            await expectSidebar('منوی مستندات', docsLinks);
+            await expectAppearance('dark', 'jade', 'ltr', 'system-ui, sans-serif');
+          }
         }
         await evaluate(`window.location.hash = '#/docs/components/button'`);
         await expectPage('?direct=docs/components/data-grid#/docs/components/button', 'دکمه', true);
