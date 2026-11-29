@@ -30,7 +30,10 @@ export function DocsExampleCode({snippets, onCopyResult, vueSource}: {
   const {framework} = useDocsFramework();
   const snippet = snippets.find(item => item.framework === framework);
   return <>
-    <div className="ref-docs-code-toolbar"><DocsFrameworkSelect /></div>
+    <div className="ref-docs-code-toolbar">
+      <DocsFrameworkSelect />
+      <p>انتخاب شما برای بقیهٔ نمونه‌کدها هم ذخیره می‌شود.</p>
+    </div>
     {snippet ? <DocsCodeSnippet key={snippet.framework} {...snippet} onCopyResult={onCopyResult} /> :
       framework === 'Vue' && vueSource ? vueSource :
         <p className="ref-docs-code-message" role="status">برای این فریم‌ورک نمونه‌کدی وجود ندارد.</p>}

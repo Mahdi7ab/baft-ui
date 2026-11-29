@@ -45,11 +45,11 @@ export function DocsFrameworkSelect() {
   const {framework, selectFramework} = useDocsFramework();
   return <label className="ref-docs-framework-select">
     <span>فریم‌ورک کد</span>
-    <Select name="docs-framework" controlSize="lg" dir="ltr" lang="en" value={framework} onChange={event => {
+    <Select name="docs-framework" controlSize="lg" dir="ltr" value={framework} onChange={event => {
       const next = frameworks.find(value => value === event.currentTarget.value);
       if (next) selectFramework(next);
     }}>
-      {frameworks.map(value => <option key={value} value={value}>{value}</option>)}
+      {frameworks.map(value => <option key={value} value={value} lang="en">{value}</option>)}
     </Select>
   </label>;
 }

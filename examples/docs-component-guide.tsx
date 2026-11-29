@@ -23,7 +23,7 @@ export function DocsComponentGuide({guide}: {guide: ComponentGuide}) {
 
     <section aria-labelledby={`${id}-example`}>
       <h2 id={`${id}-example`}>نمونه و کد</h2>
-      <p className="ref-lead">پیش‌نمایش این کادر با <bdi lang="en">React</bdi> اجرا می‌شود. انتخاب فریم‌ورک در زبانهٔ «کد» برای همهٔ کامپوننت‌ها ذخیره می‌شود.</p>
+      <p className="ref-lead">پیش‌نمایش زنده با <bdi lang="en">React</bdi> اجرا می‌شود.</p>
       <div className="ref-docs-example">
         {guide.example.controls}
         <BaftTabs idPrefix={`${id}-view`} label="نمایش نمونه" selectedIndex={view} onSelectedIndexChange={next => {
