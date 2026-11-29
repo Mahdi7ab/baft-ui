@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "ngc -p angular/tsconfig.json && ngc -p examples/tsconfig.angular.json && tsc -p react/tsconfig.json && tsc -p examples/tsconfig.json && vite build examples --base=./ --outDir ../dist/demo --emptyOutDir",
+    "build": "ngc -p angular/tsconfig.json && ngc -p examples/tsconfig.angular.json && tsc -p react/tsconfig.json && tsc -p vue/tsconfig.json && tsc -p examples/tsconfig.json && vite build examples --base=./ --outDir ../dist/demo --emptyOutDir",
     "dev": "vite examples",
     "test": "tsx --test tests/*.test.tsx",
     "smoke:pages": "tsx --test tests/pages-smoke.test.ts"
@@ -20,7 +20,8 @@
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
     "rxjs": "^7.8.2",
-    "tslib": "^2.8.1"
+    "tslib": "^2.8.1",
+    "vue": "^3.5.46"
   },
   "devDependencies": {
     "@angular/compiler-cli": "21.2.13",
