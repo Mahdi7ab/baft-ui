@@ -5,7 +5,7 @@
 .widget { display: flex; flex-direction: column; overflow: hidden; }
 .widget-header { display: flex; flex-wrap: wrap; align-items: start; justify-content: space-between; gap: var(--ui-space-3); padding: var(--ui-space-4); border-bottom: 1px solid var(--ui-border); }
 h3, .card-title { margin: 0; display: flex; align-items: center; gap: var(--ui-space-2); font-size: var(--ui-font-md); font-weight: 700; }
-mat-icon { flex-shrink: 0; color: var(--ui-primary); }
+.material-icons { flex-shrink: 0; inline-size: 1em; block-size: 1em; overflow: hidden; color: var(--ui-primary); }
 .support { margin: var(--ui-space-2) 0 0; color: var(--ui-text-muted); font-size: max(12px, var(--ui-font-sm)); line-height: 1.7; overflow-wrap: anywhere; }
 .widget-body { padding: var(--ui-space-4); flex: 1; min-width: 0; position: relative; }
 .widget-footer:empty, .extras:empty, .actions:empty { display: none; }
@@ -22,7 +22,7 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--ui-primary); ou
 .state { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--ui-space-3); min-height: 9rem; padding: var(--ui-space-4); text-align: center; border: 1px dashed var(--ui-border-strong); border-radius: var(--ui-radius-md); background: var(--ui-surface-muted); }
 .state-title { margin: var(--ui-space-2) 0; font-weight: 600; font-size: var(--ui-font-md); }
 .badge { display: inline-flex; align-items: center; gap: var(--ui-space-1); border: 1px solid var(--ui-border-strong); border-radius: var(--ui-radius-sm); padding: var(--ui-space-1) var(--ui-space-2); font-size: max(12px, var(--ui-font-xs)); font-weight: 600; background: var(--ui-surface-muted); color: var(--ui-text); }
-.badge mat-icon { font-size: 18px; width: 18px; height: 18px; color: inherit; }
+.badge .material-icons { font-size: 18px; width: 18px; height: 18px; color: inherit; }
 .badge[data-tone='success'] { border-inline-start: 4px solid var(--ui-status-success, #16a34a); }
 .badge[data-tone='warning'] { border-inline-start: 4px solid var(--ui-status-warning, #d97706); }
 .badge[data-tone='danger'] { border-inline-start: 4px solid var(--ui-status-danger, #dc2626); }
@@ -32,7 +32,7 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--ui-primary); ou
 @keyframes spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .spin { animation: none; } }
 @media (prefers-contrast: more) { .widget, .action-card, .state, .badge { border-width: 2px; } }
-@media (forced-colors: active) { .widget, .action-card, .state, .badge { background: Canvas; color: CanvasText; border-color: CanvasText; } .support, mat-icon { color: CanvasText; } a { color: LinkText; } button:disabled { color: GrayText; } :focus-visible { outline-color: Highlight; } }
+@media (forced-colors: active) { .widget, .action-card, .state, .badge { background: Canvas; color: CanvasText; border-color: CanvasText; } .support, .material-icons { color: CanvasText; } a { color: LinkText; } button:disabled { color: GrayText; } :focus-visible { outline-color: Highlight; } }
 
 
 .widget-body--flush { padding: 0; }

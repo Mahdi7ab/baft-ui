@@ -1,11 +1,10 @@
 import { booleanAttribute, ChangeDetectionStrategy, Component, input, output } from '@angular/core';
-import { MatIconModule } from '@angular/material/icon';
 import { UiDataState, UiDataStateComponent } from './ui-data-state.component';
 @Component({
-  selector: 'app-widget-shell', standalone: true, imports: [MatIconModule, UiDataStateComponent],
+  selector: 'app-widget-shell', standalone: true, imports: [UiDataStateComponent],
   changeDetection: ChangeDetectionStrategy.OnPush, styleUrl: './ui-widgets.css',
   template: `<section class="widget" [attr.aria-label]="title()" [attr.aria-busy]="state() === 'loading'">
-    <header class="widget-header" [hidden]="!showHeader()"><div><h3>@if (icon()) { <mat-icon aria-hidden="true">{{ icon() }}</mat-icon> }{{ title() }}</h3>
+    <header class="widget-header" [hidden]="!showHeader()"><div><h3>@if (icon()) { <span class="material-icons" aria-hidden="true">{{ icon() }}</span> }{{ title() }}</h3>
     @if (subtitle()) { <p class="support">{{ subtitle() }}</p> }</div><div class="actions"><ng-content select="[widget-actions]" /></div></header>
     <div class="widget-body" [class.widget-body--flush]="!padded()">
       <div [hidden]="state() !== 'ready'"><ng-content /></div>

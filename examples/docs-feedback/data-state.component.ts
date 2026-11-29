@@ -16,7 +16,7 @@ import {UiButtonComponent, UiDataStateComponent, type UiDataState} from '../../a
     [data-demo="data-state"] li { padding-block: var(--ui-space-2); text-wrap: pretty; }
     [data-demo="data-state"] li + li { border-block-start: 1px solid var(--ui-border); }
     /* The public component's icon is decorative; keep this standalone example text-only. */
-    [data-demo="data-state"] app-data-state mat-icon { display: none; }
+    [data-demo="data-state"] app-data-state .material-icons { display: none; }
     [data-demo="data-state"] .report-status { margin: 0; color: var(--ui-text-muted); font-size: 0.875rem; }
   `,
   template: `

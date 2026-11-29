@@ -50,7 +50,7 @@ test('Material Icons is reachable from Docs, renders ligatures, and supports sea
     assert.equal(await evaluate(`document.querySelector('${tile} .material-icons').getAttribute('aria-hidden')`), 'true');
     assert.deepEqual(await evaluate(`[...document.querySelectorAll('.ref-icon-snippets pre code')].map(code => code.textContent)`), [
       '<span className="material-icons" aria-hidden="true">calendar_today</span>',
-      '<mat-icon aria-hidden="true">calendar_today</mat-icon>',
+      '<span class="material-icons" aria-hidden="true">calendar_today</span>',
       '<!-- در فایل Vue -->\n<template>\n  <span class="material-icons" aria-hidden="true">calendar_today</span>\n</template>',
     ]);
     await evaluate(`navigator.clipboard.writeText = () => Promise.reject(Error('denied'))`);

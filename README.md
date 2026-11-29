@@ -114,7 +114,7 @@ The **آیکن‌ها** section of Docs (`#/docs/icons`) lists the classic fille
 <span className="material-icons" aria-hidden="true">search</span>
 ```
 
-In Angular, import `MatIconModule` from `@angular/material/icon` and use `<mat-icon aria-hidden="true">search</mat-icon>` with the same stylesheet. For icon-only buttons, put the accessible name on the button. See the [font source and license](styles/fonts/material-icons/README.md).
+In Angular and Vue templates, use `class="material-icons"` instead of `className`. No icon component or Angular module is required. For icon-only buttons, put the accessible name on the button. See the [font source and license](styles/fonts/material-icons/README.md).
 
 ### Colony component families
 
@@ -134,7 +134,7 @@ Use **Baft Data Grid** for custom cells, sorting, column filters, selection, pag
 
 Menus and dialogs report intents through Angular outputs, React callbacks, or Vue event listeners. The application owns permissions, fetching, navigation and mutations. Mount a result-bearing dialog when requested and remove it after handling its result. The simple and wizard editors are forms: supply your own modal container if needed.
 
-**Angular**: import standalone components from `angular/index.ts` into a consumer component. Load `styles/tokens.css` and `styles/angular-controls.css` globally. Angular Material widgets use `MatIcon`; load `styles/material-icons.css` if using Material Icons ligatures. `app-select` and `app-choice` preserve native forms behavior. **React**: import from `react/index.tsx` and load `styles/tokens.css` and `styles/react.css`. These are source entry points; no npm package is published. Framework APIs intentionally follow native conventions rather than matching prop for prop. Angular uses RouterLink; React action cards accept a standard `href`.
+**Angular**: import standalone components from `angular/index.ts` into a consumer component. Load `styles/tokens.css` and `styles/angular-controls.css` globally. Load `styles/material-icons.css` if using the optional Material Icons ligatures in widgets. `app-select` and `app-choice` preserve native forms behavior. **React**: import from `react/index.tsx` and load `styles/tokens.css` and `styles/react.css`. These are source entry points; no npm package is published. Framework APIs intentionally follow native conventions rather than matching prop for prop. Angular uses RouterLink; React action cards accept a standard `href`.
 
 ```tsx
 <FormField label="Order number" hint="Enter the number on your receipt">

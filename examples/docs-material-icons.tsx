@@ -67,7 +67,7 @@ export default function DocsMaterialIcons() {
 
   const reactCode = `<span className="material-icons" aria-hidden="true">${selected}</span>`;
   const vueCode = `<!-- در فایل Vue -->\n<template>\n  <span class="material-icons" aria-hidden="true">${selected}</span>\n</template>`;
-  const angularCode = `<mat-icon aria-hidden="true">${selected}</mat-icon>`;
+  const angularCode = `<span class="material-icons" aria-hidden="true">${selected}</span>`;
 
   return <div className="ref-docs ref-icon-docs">
     <BaftBreadcrumb items={[docsCrumb, {label: pages['docs/icons']}]} />
@@ -122,7 +122,7 @@ export default function DocsMaterialIcons() {
       <h2 id="material-icon-usage" ref={usage} tabIndex={-1}>استفاده در <bdi lang="en">React</bdi>، <bdi lang="en">Angular</bdi> و <bdi lang="en">Vue</bdi></h2>
       <p className="ref-lead">فایل <code dir="ltr">styles/material-icons.css</code> را بارگذاری کنید. فونت از فایل‌های خود پروژه خوانده می‌شود و نیازی به سرویس خارجی ندارد.</p>
       <pre className="ref-icon-import" dir="ltr" lang="en"><code>{"@import '../baft-ui/styles/material-icons.css';"}</code></pre>
-      <p className="ref-lead">در <bdi lang="en">Angular</bdi>، <code dir="ltr">MatIconModule</code> را از <code dir="ltr">@angular/material/icon</code> وارد کنید و در آرایهٔ <code dir="ltr">imports</code> بگذارید.</p>
+      <p className="ref-lead">در قالب <bdi lang="en">Angular</bdi> هم از همین <code dir="ltr">span</code> استفاده کنید؛ به ماژول آیکن جداگانه نیازی نیست.</p>
       <div className="ref-docs-example ref-icon-snippets">
         <DocsCodeSnippet framework="React" code={reactCode} onCopyResult={announceCopyResult} />
         <DocsCodeSnippet framework="Angular" code={angularCode} onCopyResult={announceCopyResult} />
