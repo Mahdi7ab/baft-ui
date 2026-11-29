@@ -1,0 +1,3 @@
+.bf-capacity { display:grid; gap:var(--ui-space-1); }
+.bf-capacity meter { inline-size:100%; accent-color:var(--ui-primary); }
+.bf-key-hint kbd { padding:.15em .4em; border:1px solid var(--ui-border-strong); border-radius:var(--ui-radius-sm); background:var(--ui-surface-muted); }
