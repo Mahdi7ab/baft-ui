@@ -7,7 +7,13 @@ import {UiButtonComponent} from '../angular';
   standalone: true,
   imports: [UiButtonComponent],
   template: `
-    <button app-button (click)="increment()">افزایش شمارنده</button>
+    <button app-button
+      variant="primary"
+      size="md"
+      [disabled]="false"
+      [loading]="false"
+      [fullWidth]="false"
+      (click)="increment()">افزایش شمارنده</button>
     <span role="status">تعداد: {{ formatCount() }}</span>
   `,
 })

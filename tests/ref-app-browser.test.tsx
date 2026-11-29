@@ -877,6 +877,15 @@ test('reference app restores deep links and history and displays consistent demo
         await press('Tab');
         await press('Tab');
         assert.equal(await evaluate(`document.activeElement.matches('${searchField}')`), true);
+        const controls = `${example} .ref-docs-example-controls`;
+        const control = (name: string) => `${controls} [name="${name}"]`;
+        const previewButton = `${example} .ref-docs-button-example button`;
+        for (const name of ['variant', 'size', 'disabled', 'loading', 'fullWidth']) {
+          await press('Tab');
+          assert.equal(await evaluate(`document.activeElement.matches('${control(name)}')`), true);
+        }
+        await press('Tab');
+        assert.equal(await evaluate(`document.activeElement.textContent`), 'بازنشانی');
         await press('Tab');
         await expectExampleTab(0);
         await press('Tab');
@@ -895,10 +904,16 @@ test('reference app restores deep links and history and displays consistent demo
           [node.name.value, node.properties.find((p: any) => p.name === 'selected')?.value.value]), [['پیش‌نمایش', false], ['کد', true]]);
         assert.deepEqual(buttonDocNodes.filter((node: any) => !node.ignored && node.role?.value === 'tabpanel').map((node: any) =>
           node.name.value), ['کد']);
+        const namesByRole = (role: string) => buttonDocNodes.filter((node: any) => !node.ignored && node.role?.value === role)
+          .map((node: any) => node.name?.value);
+        assert.ok(namesByRole('group').includes('تنظیمات نمونه'));
+        assert.deepEqual(namesByRole('combobox'), ['ظاهر', 'اندازه']);
+        assert.deepEqual(namesByRole('checkbox'), ['غیرفعال', 'در حال بارگذاری', 'تمام‌عرض']);
         const code = `${example} pre`;
+        const readSnippets = () => evaluate(`Array.from(document.querySelectorAll('${code} code'), block => block.textContent)`);
         const sources = await Promise.all(['docs-button-example.tsx', 'docs-button-example.component.ts'].map(file =>
           readFile(join('examples', file), 'utf8')));
-        assert.deepEqual(await evaluate(`Array.from(document.querySelectorAll('${code} code'), block => block.textContent)`), sources);
+        assert.deepEqual(await readSnippets(), sources);
         await press('Tab');
         assert.equal(await evaluate(`document.activeElement.matches('${example} [role="tabpanel"]:not([hidden])')`), true);
 
@@ -942,10 +957,81 @@ test('reference app restores deep links and history and displays consistent demo
         await press(' ');
         assert.equal(await readCopyStatus('React'), manualCopyMessage);
         await expectCopyFocus('React');
-        await evaluate(`delete navigator.clipboard; document.querySelector('${example} [aria-selected="true"]').focus();`);
+        async function changeOption(name: string, key: 'End' | ' ') {
+          await evaluate(`document.querySelector('${control(name)}').focus()`);
+          await press(key);
+        }
+        const readPreview = () => evaluate(`(() => {
+          const button = document.querySelector('${previewButton}');
+          return [button.dataset.variant, button.dataset.size, button.disabled, button.getAttribute('aria-busy'),
+            button.classList.contains('full-width')];
+        })()`);
+
+        // The same controls are reachable on the code tab; the hidden preview updates without remounting.
+        await changeOption('variant', 'End');
+        await press('Tab');
+        assert.equal(await evaluate(`document.activeElement.matches('${control('size')}')`), true);
+        await press('End');
+        await changeOption('disabled', ' ');
+        assert.deepEqual(await readPreview(), ['danger', 'lg', true, null, false]);
+        await changeOption('disabled', ' ');
+        assert.deepEqual(await readPreview(), ['danger', 'lg', false, null, false]);
+        await changeOption('disabled', ' ');
+        await changeOption('loading', ' ');
+        await changeOption('fullWidth', ' ');
+        await expectExampleTab(1, false);
+        const changedSnippets = [
+          sources[0].replace("variant: 'primary'", "variant: 'danger'").replace("size: 'md'", "size: 'lg'")
+            .replace('disabled: false', 'disabled: true').replace('loading: false', 'loading: true').replace('fullWidth: false', 'fullWidth: true'),
+          sources[1].replace('variant="primary"', 'variant="danger"').replace('size="md"', 'size="lg"')
+            .replace('[disabled]="false"', '[disabled]="true"').replace('[loading]="false"', '[loading]="true"').replace('[fullWidth]="false"', '[fullWidth]="true"'),
+        ];
+        assert.deepEqual(await readSnippets(), changedSnippets);
+        assert.deepEqual(await readPreview(), ['danger', 'lg', true, 'true', true]);
+        assert.equal(await readCopyStatus('React'), '');
+        assert.equal(await readCopyStatus('Angular'), '');
+        await evaluate(`window.docsClipboard.writeText = function(text) { this.writes.push(text); return Promise.resolve(); };
+          Object.defineProperty(navigator, 'clipboard', {configurable: true, value: window.docsClipboard});`);
+        for (const framework of ['React', 'Angular']) {
+          await evaluate(`document.querySelector('${snippet(framework)} button').focus()`);
+          await press('Enter');
+          await waitFor(`${framework} updated copy`, async () => await readCopyStatus(framework) === 'کد کپی شد.' || undefined);
+        }
+        assert.deepEqual(await evaluate('window.docsClipboard.writes'), [...sources, ...changedSnippets]);
+        await evaluate(`window.docsClipboard.writeText = () => new Promise(resolve => { window.finishDocsCopy = resolve; });`);
+        await press('Enter');
+        assert.equal(await readCopyStatus('Angular'), 'در حال کپی…');
+        await evaluate(`document.querySelector('${example} [aria-selected="true"]').focus()`);
         await press('Home');
         await expectExampleTab(0);
         assert.equal(await evaluate(`document.querySelector('${exampleStatus}').textContent`), 'تعداد: ۲');
+        assert.equal(await evaluate(`(() => {
+          const button = document.querySelector('${previewButton}');
+          const count = button.nextElementSibling;
+          return button.getBoundingClientRect().bottom <= count.getBoundingClientRect().top;
+        })()`), true);
+        await press('End');
+        await expectExampleTab(1);
+        await evaluate(`document.querySelector('${controls} button').focus()`);
+        await press('Enter');
+        assert.equal(await evaluate(`document.activeElement.textContent`), 'بازنشانی');
+        await expectExampleTab(1, false);
+        assert.deepEqual(await readSnippets(), sources);
+        assert.deepEqual(await readPreview(), ['primary', 'md', false, null, false]);
+        assert.deepEqual(await evaluate(`Array.from(document.querySelectorAll('${controls} [name]'), el =>
+          el.matches('select') ? el.value : el.checked)`), ['primary', 'md', false, false, false]);
+        assert.equal(await readCopyStatus('React'), '');
+        await evaluate(`window.finishDocsCopy(); delete navigator.clipboard; document.querySelector('${example} [aria-selected="true"]').focus();`);
+        await waitFor('outdated copy completion', async () => await readCopyStatus('Angular') === '' || undefined);
+        await press('Home');
+        await expectExampleTab(0);
+        assert.equal(await evaluate(`document.querySelector('${exampleStatus}').textContent`), 'تعداد: ۰');
+        await press('Tab');
+        await press('Tab');
+        assert.equal(await evaluate(`document.activeElement.matches('${previewButton}')`), true);
+        await press('Enter');
+        assert.equal(await evaluate(`document.querySelector('${exampleStatus}').textContent`), 'تعداد: ۱');
+        await evaluate(`document.querySelector('${example} [aria-selected="true"]').focus()`);
         await press('End');
         await expectExampleTab(1);
         await press('ArrowLeft');
@@ -969,8 +1055,12 @@ test('reference app restores deep links and history and displays consistent demo
         assert.deepEqual(await evaluate(`(() => {
           const blocks = Array.from(document.querySelectorAll('${code}'), pre =>
             [getComputedStyle(pre).direction, pre.scrollWidth <= pre.clientWidth]);
-          return [blocks, document.documentElement.scrollWidth === document.documentElement.clientWidth];
-        })()`), [[['ltr', true], ['ltr', true]], true]);
+          const group = document.querySelector('${controls}');
+          const bounds = group.getBoundingClientRect();
+          const controlsFit = Array.from(group.querySelectorAll('select, label, button'), element => element.getBoundingClientRect())
+            .every(rect => rect.left >= bounds.left && rect.right <= bounds.right);
+          return [blocks, document.documentElement.scrollWidth === document.documentElement.clientWidth, controlsFit];
+        })()`), [[['ltr', true], ['ltr', true]], true, true]);
         await send('Emulation.clearDeviceMetricsOverride');
 
         await open(`?direct=action${filteredOrdersHref}`, 'پیگیری سفارش‌ها');
