@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {featuredOrder, sampleDestinations, sampleOrders, sampleShipmentForOrder, sampleShipments} from '../examples/demo-data';
+import {featuredOrder, sampleDestinations, sampleOrders, sampleShipments} from '../examples/demo-data';
 import {shipmentFields} from '../examples/shipment-fields';
 import {readValue} from '../shared/calendar';
 
@@ -19,13 +19,10 @@ test('the synthetic demo data links each coordinated order to one valid shipment
     assert.ok(destinations.has(shipment.destinationKey), `Unknown destination: ${shipment.destinationKey}`);
     assert.ok(readValue('date', shipment.deliveryDate).every(part => part !== null));
     assert.ok(readValue('time', shipment.deliveryTime).every(part => part !== null));
-    assert.equal(sampleShipmentForOrder(shipment.orderId), shipment);
   }
   for (const order of sampleOrders) {
     assert.equal(shipmentOrderIds.has(order.id), order.status !== 'needs-scheduling');
   }
-  assert.equal(sampleShipmentForOrder(featuredOrder.id), undefined);
-  assert.equal(sampleShipmentForOrder('ناموجود'), undefined);
 });
 
 test('shipment details resolve the destination and format the local delivery date and time in Persian', () => {

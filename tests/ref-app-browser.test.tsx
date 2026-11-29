@@ -9,6 +9,7 @@ import test from 'node:test';
 import {setTimeout as delay} from 'node:timers/promises';
 import {createServer} from 'vite';
 import {componentCategories, componentCount} from '../examples/component-catalog';
+import {dispatchHref} from '../examples/routes';
 import {actionRequiredStatus, featuredOrder, orderStatuses, sampleDestinations, sampleOrders, sampleShipments} from '../examples/demo-data';
 
 const browser = [process.env.CHROME_BIN, 'C:/Program Files/Google/Chrome/Application/chrome.exe',
@@ -335,9 +336,17 @@ test('reference app restores deep links and history and displays consistent demo
             assert.equal(record[label], orderDetails[shipment.orderId][label]);
           }
         }
-        await evaluate(`document.querySelector('#dispatch-tab-1').click()`);
-        assert.deepEqual(await evaluate(`Array.from(document.querySelectorAll('#dispatch-panel-1 label:has(input[type="checkbox"])'),
-          label => label.textContent.trim())`), sampleDestinations.map(destination => destination.label));
+        assert.deepEqual(await evaluate(`Array.from(document.querySelector('#dispatch-order').options).slice(1).map(option => option.value)`),
+          needsAction.map(order => order.id));
+        assert.deepEqual(await evaluate(`Array.from(document.querySelector('#dispatch-destination').options).slice(1).map(option => option.textContent)`),
+          sampleDestinations.map(destination => destination.label));
+        await evaluate(`document.querySelector('.dispatch-options button[type="submit"]').click()`);
+        await waitFor('general form error summary focus', async () => await evaluate(
+          `document.activeElement.matches('.bf-error-summary')`) || undefined);
+        assert.equal(await evaluate(`document.querySelectorAll('.bf-error-summary__action').length`), 4);
+        await evaluate(`document.querySelector('.bf-error-summary__action').click()`);
+        assert.equal(await evaluate(`document.activeElement.id`), 'dispatch-order');
+        assert.equal(await evaluate(`document.querySelectorAll('.dispatch-records li').length`), sampleShipments.length);
         assert.equal(await evaluate('document.documentElement.scrollWidth'), 320);
         assert.deepEqual(await evaluate(`performance.getEntriesByType('resource').filter(entry =>
           ['fetch', 'xmlhttprequest'].includes(entry.initiatorType) || new URL(entry.name).origin !== location.origin
@@ -346,6 +355,128 @@ test('reference app restores deep links and history and displays consistent demo
         await expectPage('#/demo', 'میز عملیات سفارش', true);
         await evaluate('history.back()');
         await expectPage('', 'بافت UI', true);
+
+        // Dispatch from the same filtered order detail, with no option to choose a different order.
+        await clickHeader('#/demo');
+        await expectPage('#/demo', 'میز عملیات سفارش', true);
+        await evaluate(`document.querySelector('.ref-demo-filter-link').click()`);
+        await expectPage(filteredOrdersHref, 'پیگیری سفارش‌ها', true);
+        assert.deepEqual(await evaluate(visibleOrderIds), [featuredOrder.id]);
+        await evaluate(`${openOrder}.click()`);
+        const dispatchLink = '.ref-order-detail a[data-variant="primary"]';
+        const boundDispatchHref = dispatchHref(featuredOrder.id);
+        assert.equal(await evaluate(`document.querySelector('${dispatchLink}').getAttribute('href')`), boundDispatchHref);
+        await evaluate(`document.querySelector('${dispatchLink}').focus()`);
+        await press('Enter');
+        await expectPage(boundDispatchHref, 'هماهنگی ارسال', true);
+        await expectSidebar('منوی دمو', demoLinks, ['#/dispatch']);
+        const assertBoundForm = async () => assert.deepEqual(await evaluate(`[
+          document.querySelector('.dispatch-order-context bdi').textContent,
+          document.querySelector('#dispatch-order') === null, document.documentElement.scrollWidth
+        ]`), [featuredOrder.id, true, 320]);
+        await assertBoundForm();
+        await evaluate('history.back()');
+        await expectPage(filteredOrdersHref, 'پیگیری سفارش‌ها', true);
+        assert.deepEqual(await evaluate(visibleOrderIds), [featuredOrder.id]);
+        await evaluate('history.forward()');
+        await expectPage(boundDispatchHref, 'هماهنگی ارسال', true);
+        await assertBoundForm();
+
+        const submit = `document.querySelector('.dispatch-options button[type="submit"]')`;
+        const selectDispatchPart = (selector: string, value: string) => evaluate(`(() => {
+          const field = document.querySelector(${JSON.stringify(selector)});
+          field.value = ${JSON.stringify(value)};
+          field.dispatchEvent(new Event('change', {bubbles: true}));
+        })()`);
+        // An incomplete date/time has no canonical value. A failed submit must not write even a partial shipment.
+        await selectDispatchPart('#dispatch-date', '1405');
+        await selectDispatchPart('#dispatch-time', '9');
+        await evaluate(`${submit}.focus()`);
+        await press('Enter');
+        await waitFor('bound form error summary focus', async () => await evaluate(
+          `document.activeElement.matches('.bf-error-summary')`) || undefined);
+        assert.equal(await evaluate(`document.querySelectorAll('.bf-error-summary__action').length`), 3);
+        await evaluate(`document.querySelectorAll('.bf-error-summary__action')[1].focus()`);
+        await press('Enter');
+        assert.deepEqual(await evaluate(`(() => {
+          const field = document.activeElement;
+          return [field.id, field.value, field.getAttribute('aria-invalid'),
+            document.getElementById(field.getAttribute('aria-describedby')).textContent];
+        })()`), ['dispatch-date', '1405', 'true', 'سال، ماه و روز تحویل را انتخاب کنید.']);
+        assert.equal(await evaluate(`document.querySelectorAll('.dispatch-records li').length`), sampleShipments.length);
+        assert.equal(await evaluate(`document.documentElement.scrollWidth`), 320);
+        await selectDispatchPart('#dispatch-destination', 'north');
+        await selectDispatchPart('fieldset:has(#dispatch-date) label:nth-child(2) select', '9');
+        await selectDispatchPart('fieldset:has(#dispatch-date) label:nth-child(3) select', '10');
+        await selectDispatchPart('fieldset:has(#dispatch-time) label:nth-child(2) select', '5');
+        assert.equal(await evaluate(`document.querySelector('.bf-error-summary') === null`), true);
+        await evaluate(`${submit}.focus()`);
+        await press('Enter');
+        await waitFor('shipment confirmation focus', async () => await evaluate(
+          `document.activeElement.textContent === 'زمان و مقصد ارسال ثبت شد'`) || undefined);
+        const submittedFields = {'مقصد ارسال': 'انبار شمال', 'تاریخ تحویل': '۱۰ آذر ۱۴۰۵', 'ساعت تحویل': '۰۹:۰۵'};
+        assert.deepEqual(await evaluate(`Array.from(document.querySelectorAll('.dispatch-records .bf-record-details'), ${recordFields}).at(-1)`),
+          {'شماره سفارش': featuredOrder.id, ...submittedFields});
+        assert.equal(await evaluate(`document.querySelectorAll('.dispatch-records li').length`), sampleShipments.length + 1);
+        assert.equal(await evaluate(`document.querySelector('.dispatch-order-context .bf-badge').textContent`), orderStatuses['ready-to-ship'].label);
+        assert.equal(await evaluate(`document.documentElement.scrollWidth`), 320);
+        await evaluate(`document.querySelector('.dispatch-actions a[href="#/demo"]').click()`);
+        await expectPage('#/demo', 'میز عملیات سفارش', true);
+        assert.deepEqual(await evaluate(`Array.from(document.querySelectorAll('.ref-demo-stats .bf-value'), value => value.textContent)`), ['۱', '۴', '۳']);
+        assert.deepEqual(await evaluate(`Array.from(document.querySelectorAll('.ref-demo-queue tbody tr'), row => row.cells[0].textContent)`),
+          needsAction.filter(order => order !== featuredOrder).map(order => order.id));
+        await evaluate(`document.querySelector('.ref-demo-filter-link').click()`);
+        await expectPage(filteredOrdersHref, 'پیگیری سفارش‌ها', true);
+        assert.deepEqual(await evaluate(visibleOrderIds), []);
+        assert.equal(await evaluate(`document.querySelector(${JSON.stringify(recipientInput)}).value`), 'آبان');
+        await evaluate(`${clearOrderFilters}.click()`);
+        await expectPage('#/orders', 'پیگیری سفارش‌ها', true);
+        await evaluate(`${openOrder}.click()`);
+        assert.deepEqual(await evaluate(`(() => {
+          const detail = document.querySelector('.ref-order-detail');
+          return [detail.querySelector('a') === null, (${recordFields})(detail.querySelector('.bf-record-details'))];
+        })()`), [true, {'شماره سفارش': featuredOrder.id, 'گیرنده': featuredOrder.recipient,
+          'تعداد': featuredOrder.quantity.toLocaleString('fa'), 'وضعیت': orderStatuses['ready-to-ship'].label, ...submittedFields}]);
+
+        for (const [href, heading] of [[boundDispatchHref, 'وضعیت هماهنگی سفارش'],
+          [dispatchHref('missing'), 'سفارش پیدا نشد']]) {
+          await evaluate(`location.hash = ${JSON.stringify(href)}`);
+          await expectPage(href, 'هماهنگی ارسال', true);
+          assert.deepEqual(await evaluate(`[document.querySelector('.dispatch-panel h2').textContent,
+            document.querySelector('.dispatch-options') === null, document.querySelectorAll('.dispatch-records li').length]`),
+            [heading, true, sampleShipments.length + 1]);
+        }
+        assert.deepEqual(await evaluate(`performance.getEntriesByType('resource').filter(entry =>
+          ['fetch', 'xmlhttprequest'].includes(entry.initiatorType) || new URL(entry.name).origin !== location.origin
+        ).map(entry => entry.name)`), []);
+        await evaluate(`document.querySelector('.dispatch-actions a[href="#/dispatch"]').click()`);
+        await expectPage('#/dispatch', 'هماهنگی ارسال', true);
+        const remainingOrder = needsAction.find(order => order.id !== featuredOrder.id)!;
+        assert.deepEqual(await evaluate(`Array.from(document.querySelector('#dispatch-order').options).slice(1).map(option => option.value)`),
+          [remainingOrder.id]);
+        await selectDispatchPart('#dispatch-order', remainingOrder.id);
+        await selectDispatchPart('#dispatch-destination', 'west');
+        await selectDispatchPart('#dispatch-date', '1405');
+        await selectDispatchPart('fieldset:has(#dispatch-date) label:nth-child(2) select', '9');
+        await selectDispatchPart('fieldset:has(#dispatch-date) label:nth-child(3) select', '11');
+        await selectDispatchPart('#dispatch-time', '0');
+        await selectDispatchPart('fieldset:has(#dispatch-time) label:nth-child(2) select', '0');
+        await evaluate(`${submit}.click()`);
+        await waitFor('second shipment confirmation', async () => await evaluate(
+          `document.activeElement.textContent === 'زمان و مقصد ارسال ثبت شد'`) || undefined);
+        assert.deepEqual(await evaluate(`Array.from(document.querySelectorAll('.dispatch-records .bf-record-details'), ${recordFields}).at(-1)`),
+          {'شماره سفارش': remainingOrder.id, 'مقصد ارسال': 'انبار غرب', 'تاریخ تحویل': '۱۱ آذر ۱۴۰۵', 'ساعت تحویل': '۰۰:۰۰'});
+        await clickHeader('#/demo');
+        await expectPage('#/demo', 'میز عملیات سفارش', true);
+        assert.deepEqual(await evaluate(`Array.from(document.querySelectorAll('.ref-demo-stats .bf-value'), value => value.textContent)`), ['۰', '۴', '۴']);
+        await evaluate(`document.querySelector('.ref-shortcuts a[href="#/dispatch"]').click()`);
+        await expectPage('#/dispatch', 'هماهنگی ارسال', true);
+        assert.equal(await evaluate(`document.querySelector('.dispatch-panel h2').textContent`), 'سفارشی در انتظار هماهنگی نیست');
+        assert.equal(await evaluate(`document.querySelector('.dispatch-options') === null`), true);
+        await clickHeader('#/');
+        await expectPage('#/', 'بافت UI', true);
+        assert.equal(await evaluate(`document.querySelector('.ref-landing-preview .bf-badge').textContent`),
+          orderStatuses['ready-to-ship'].label);
         await send('Emulation.setDeviceMetricsOverride', {width: 1280, height: 800, deviceScaleFactor: 1, mobile: false});
         await evaluate('document.querySelector(\'.ref-content a[href="#/get-started"]\').click()');
         await expectPage('#/get-started', 'شروع کار', true);
@@ -379,7 +510,7 @@ test('reference app restores deep links and history and displays consistent demo
         await evaluate('history.back()');
         await expectPage('#/get-started', 'شروع کار', true);
         await evaluate('history.back()');
-        await expectPage('', 'بافت UI', true);
+        await expectPage('#/', 'بافت UI', true);
         await evaluate('history.forward()');
         await expectPage('#/get-started', 'شروع کار', true);
 

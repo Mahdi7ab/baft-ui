@@ -19,8 +19,10 @@ export const pages = {
 type Page = keyof typeof pages;
 type CatalogComponent = typeof componentCatalog[number];
 
-type Route = {page: Exclude<Page, 'orders'>} |
+type BasePage = Exclude<Page, 'orders' | 'dispatch'>;
+type Route = {page: BasePage} |
   {page: 'orders'; status?: OrderStatus} |
+  {page: 'dispatch'; orderId?: string} |
   {page: 'doc-category'; category: ComponentCategory} |
   {page: 'doc-component'; component: CatalogComponent} |
   {page: 'not-found'};
@@ -33,6 +35,10 @@ export function pageHref(page: Page) {
 
 export function ordersHref(status?: OrderStatus) {
   return status ? `${pageHref('orders')}?status=${status}` : pageHref('orders');
+}
+
+export function dispatchHref(orderId: string) {
+  return `${pageHref('dispatch')}?order=${encodeURIComponent(orderId)}`;
 }
 
 const categoryHref = (category: ComponentCategory) => `#/docs/categories/${category}`;
@@ -76,7 +82,13 @@ export function routeFromHash(hash: string): Route {
     return status && Object.hasOwn(orderStatuses, status) ? {page: 'orders', status: status as OrderStatus} : {page: 'orders'};
   }
   if (key === 'orders') return {page: 'orders'};
-  if (Object.hasOwn(pages, key)) return {page: key as Exclude<Page, 'orders'>};
+  if (key === 'dispatch') return {page: 'dispatch'};
+  if (key.startsWith('dispatch?')) {
+    const ids = new URLSearchParams(key.slice('dispatch?'.length)).getAll('order');
+    // Ambiguous or empty order links must not turn into an unbound form.
+    return ids.length === 0 ? {page: 'dispatch'} : {page: 'dispatch', orderId: ids.length === 1 ? ids[0] : ''};
+  }
+  if (Object.hasOwn(pages, key)) return {page: key as BasePage};
 
   const [section, kind, id, ...rest] = key.split('/');
   if (section === 'docs' && id && rest.length === 0) {

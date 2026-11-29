@@ -46,7 +46,3 @@ export const sampleShipments: readonly SampleShipment[] = [
   {orderId: '۱۰۲۶', destinationKey: 'west', deliveryDate: '2026-12-01', deliveryTime: '09:30'},
   {orderId: '۱۰۲۷', destinationKey: 'central', deliveryDate: '2026-11-26', deliveryTime: '14:15'},
 ];
-
-export function sampleShipmentForOrder(orderId: SampleOrder['id']): SampleShipment | undefined {
-  return sampleShipments.find(shipment => shipment.orderId === orderId);
-}

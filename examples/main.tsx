@@ -34,8 +34,9 @@ import {componentCount} from './component-catalog';
 import {GetStarted} from './get-started';
 import {AngularQuickStart} from './angular-quick-start';
 import {OrderSnapshot} from './order-snapshot';
-import {featuredOrder, orderStatuses, type OrderStatus} from './demo-data';
+import {featuredOrder, orderStatuses, sampleOrders, sampleShipments, type OrderStatus} from './demo-data';
 import {OrderDashboard} from './order-dashboard';
+import {scheduleShipment, type OrderOperations, type ShipmentDraft} from './shipment-scheduling';
 import {activePageHref, ordersHref, pageHref, routeFromHash, routeTitle, sidebarForRoute, siteLinks} from './routes';
 
 const Gallery = lazy(async () => {
@@ -76,6 +77,13 @@ function ReferenceApp() {
   const [appearance, setAppearance] = useState(readAppearance);
   const {palette, theme, font, direction} = appearance;
   const [state, set] = useState<State>('ready');
+  const [operations, setOperations] = useState<OrderOperations>({orders: sampleOrders, shipments: sampleShipments});
+  const previewOrder = operations.orders.find(order => order.id === featuredOrder.id) ?? featuredOrder;
+  function submitShipment(draft: ShipmentDraft) {
+    const result = scheduleShipment(operations, draft);
+    if (result.ok) setOperations(result.data);
+    return result;
+  }
   // Keep searches in one view from silently narrowing another view's results.
   const [orderViews, setOrderViews] = useState<Partial<Record<OrderStatus | 'all', OrderView>>>({});
   const status = route.page === 'orders' ? route.status : undefined;
@@ -106,7 +114,7 @@ function ReferenceApp() {
         accountActions={<a className="ref-appearance-link" href={pageHref('settings')} aria-current={page === 'settings' ? 'page' : undefined}>
           تنظیمات ظاهر
         </a>}>
-        <article className="ref-content">
+        <article className="ref-content" data-page={page}>
           {page === 'home' ? <section className="ref-landing" aria-labelledby="ref-landing-title">
             <div className="ref-landing-copy">
               <h1 id="ref-landing-title" ref={heading} tabIndex={-1}>{title}</h1>
@@ -117,7 +125,7 @@ function ReferenceApp() {
                 <a className="ref-landing-demo" href={pageHref('demo')}>مشاهدهٔ دمو</a>
               </div>
             </div>
-            <div className="ref-landing-preview"><OrderSnapshot order={featuredOrder} showDemoLink /></div>
+            <div className="ref-landing-preview"><OrderSnapshot order={previewOrder} showDemoLink /></div>
           </section> : <h1 ref={heading} tabIndex={-1}>{title}</h1>}
           {page === 'get-started' && <GetStarted />}
           {page === 'get-started/angular' && <AngularQuickStart />}
@@ -142,7 +150,7 @@ function ReferenceApp() {
             {page === 'gallery' && <Gallery />}
             {page === 'editor' && <TextEditor label="یادداشت سفارش" value={note} onChange={setNote} showCharacterCount />}
           </Suspense>
-          {page === 'demo' && <OrderDashboard state={state} onRetry={() => set('ready')} />}
+          {page === 'demo' && <OrderDashboard data={operations} state={state} onRetry={() => set('ready')} />}
           {page === 'settings' && <div className="ref-settings">
             <WidgetShell title="ظاهر سایت"><div className="settings">
               <label>
@@ -209,10 +217,11 @@ function ReferenceApp() {
                 <Button variant="secondary" disabled={!hasFilters && !marked && !status} onClick={clearOrderFilters}>پاک کردن فیلترها</Button>
               </div>
             </WidgetShell>
-            <OrderGrid key={orderView} query={query} onQueryChange={next => updateOrderView({query: next})}
+            <OrderGrid key={orderView} data={operations} query={query} onQueryChange={next => updateOrderView({query: next})}
               marked={marked} status={status} state={state} />
           </>}
-          <div hidden={page !== 'dispatch'}><DispatchControls /></div>
+          {route.page === 'dispatch' && <DispatchControls key={hash} orderId={route.orderId}
+            data={operations} onSchedule={submitShipment} />}
         </article>
       </BaftAppShell>
     </div>

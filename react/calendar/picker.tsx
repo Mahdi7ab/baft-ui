@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useId, useState } from 'react';
 import type { Parts } from '../../shared/calendar';
 import { decode, edit, encode, fields, fieldText, limits, options, pickerTitles, validation, type BaftDateRange, type CalendarKind, type CalendarValue } from '../../shared/calendar/composition';
 
@@ -10,13 +10,18 @@ export interface CalendarPickerProps<T = string> {
   disabled?: boolean;
   label?: string;
   name?: string;
+  /** Id of the first focusable part, for linking to the picker from a form error summary. */
+  firstControlId?: string;
+  /** An external validation message, such as a missing required value. */
+  error?: string;
   min?: string;
   max?: string;
 }
 
 type Props = (CalendarPickerProps & {kind: Exclude<CalendarKind,'range'>}) | (CalendarPickerProps<BaftDateRange> & {kind:'range'});
 export function Picker(props: Props) {
-  const {kind, value, defaultValue, onBlur, disabled, label, name, min, max} = props;
+  const {kind, value, defaultValue, onBlur, disabled, label, name, min, max, firstControlId, error} = props;
+  const errorId = useId();
   const [local, setLocal] = useState<CalendarValue | null>(defaultValue ?? null);
   const model = value === undefined ? local : value;
   const bounds = limits(kind, min, max);
@@ -40,17 +45,20 @@ export function Picker(props: Props) {
     if (props.kind === 'range') props.onChange?.(typeof result === 'object' ? result : null);
     else props.onChange?.(typeof result === 'string' ? result : null);
   }
-  return <fieldset className="bf-calendar" disabled={disabled} aria-invalid={invalid ? true : undefined} onBlur={e => {
+  return <fieldset className="bf-calendar" disabled={disabled} aria-invalid={invalid || error ? true : undefined} onBlur={e => {
     if (!e.currentTarget.contains(e.relatedTarget)) onBlur?.();
   }}>
     <legend>{label ?? pickerTitles[kind]}</legend>
     <div className="bf-calendar-parts">{fields(kind).map((field, i) => {
       const available = options(kind, parts, field, bounds);
-      return <label key={field.label}>{field.label}<select disabled={!available.length} value={parts[i] ?? ''} onChange={e => change(i, e.target.value)}>
+      return <label key={field.label}>{field.label}<select id={i === 0 ? firstControlId : undefined}
+        aria-invalid={error ? true : undefined} aria-describedby={error ? errorId : undefined}
+        disabled={!available.length} value={parts[i] ?? ''} onChange={e => change(i, e.target.value)}>
         <option value="">—</option>
         {available.map(n => <option key={n} value={n}>{fieldText(field, n)}</option>)}
       </select></label>;
     })}</div>
+    {error && <p className="bf-calendar-error" id={errorId}>{error}</p>}
     {name && (kind === 'range' ? (['from','to'] as const).map(k => <input key={k} type="hidden" name={`${name}.${k}`} value={canonical && typeof canonical === 'object' ? canonical[k] : ''} />)
       : <input type="hidden" name={name} value={typeof canonical === 'string' ? canonical : ''} />)}
   </fieldset>;

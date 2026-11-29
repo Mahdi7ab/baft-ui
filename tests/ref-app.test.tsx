@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {activePageHref, ordersHref, pageHref, routeFromHash, routeTitle, sidebarForRoute, siteLinks} from '../examples/routes';
+import {activePageHref, dispatchHref, ordersHref, pageHref, routeFromHash, routeTitle, sidebarForRoute, siteLinks} from '../examples/routes';
 import {componentCatalog, componentCategories} from '../examples/component-catalog';
 import {actionRequiredStatus, orderStatuses, type OrderStatus} from '../examples/demo-data';
 
@@ -50,6 +50,19 @@ test('order status deep links restore known filters without changing the sidebar
   for (const query of ['status=missing', 'status=__proto__', 'status=', 'other=shipped']) {
     assert.deepEqual(routeFromHash(`#/orders?${query}`), unfiltered);
   }
+});
+
+test('dispatch links bind a single order without changing the navigation location', () => {
+  const dispatch = routeFromHash('#/dispatch');
+  for (const orderId of ['۱۰۲۴', 'unknown', '120 & 5']) {
+    const route = routeFromHash(dispatchHref(orderId));
+    assert.deepEqual(route, {page: 'dispatch', orderId});
+    assert.equal(activePageHref(route), '#/dispatch');
+    assert.equal(sidebarForRoute(route), sidebarForRoute(dispatch));
+  }
+  assert.deepEqual(routeFromHash('#/dispatch?other=value'), dispatch);
+  assert.deepEqual(routeFromHash('#/dispatch?order='), {page: 'dispatch', orderId: ''});
+  assert.deepEqual(routeFromHash('#/dispatch?order=first&order=second'), {page: 'dispatch', orderId: ''});
 });
 
 test('the framework quick starts have distinct titles and permalinks inside the site shell', () => {

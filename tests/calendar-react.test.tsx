@@ -27,3 +27,13 @@ test('composed React controls preserve bounded timezone-free native form values'
   assert.match(invalid,/aria-invalid="true"/);
   assert.match(invalid,/name="when" value=""/);
 });
+
+test('React pickers associate form errors with their labeled, focusable parts', () => {
+  const html = renderToStaticMarkup(<BaftDatePicker name="when" firstControlId="delivery-date" error="Choose a date" />);
+  assert.match(html, /<fieldset[^>]*aria-invalid="true"/);
+  const messageId = html.match(/class="bf-calendar-error" id="([^"]+)">Choose a date<\/p>/)?.[1];
+  assert.ok(messageId);
+  assert.ok(html.includes(`<select id="delivery-date" aria-invalid="true" aria-describedby="${messageId}"`));
+  assert.equal(html.split('id="delivery-date"').length, 2);
+  assert.match(html, /name="when" value=""/);
+});
