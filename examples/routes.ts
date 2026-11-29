@@ -10,6 +10,7 @@ export const pages = {
   'get-started': 'شروع کار',
   'get-started/react': 'شروع کار با React',
   'get-started/angular': 'شروع کار با Angular',
+  'get-started/vue': 'شروع کار با Vue',
   demo: 'میز عملیات سفارش',
   orders: 'پیگیری سفارش‌ها',
   dispatch: 'هماهنگی ارسال',

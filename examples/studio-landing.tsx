@@ -7,7 +7,7 @@ import {componentHref, landingHeading, pageHref} from './routes';
 import './studio-landing.css';
 
 const examples = {
-  React: {file: 'order-search.tsx', code: `import { Button, Input } from '../react';
+  React: {guide: 'get-started/react', file: 'order-search.tsx', code: `import { Button, Input } from '../react';
 
 export const OrderSearch = () => (
   <form>
@@ -17,7 +17,7 @@ export const OrderSearch = () => (
     <Button type="submit">جست‌وجوی سفارش</Button>
   </form>
 );`},
-  Angular: {file: 'order-search.component.html', code: `<form>
+  Angular: {guide: 'get-started/angular', file: 'order-search.component.html', code: `<form>
   <label for="order">شمارهٔ سفارش</label>
   <input id="order" name="order" app-input
     inputmode="numeric" required />
@@ -25,10 +25,22 @@ export const OrderSearch = () => (
     جست‌وجوی سفارش
   </button>
 </form>`},
+  Vue: {guide: 'get-started/vue', file: 'OrderSearch.vue', code: `<script setup lang="ts">
+import { Button, Input } from '../vue';
+</script>
+
+<template>
+  <form>
+    <label for="order">شمارهٔ سفارش</label>
+    <Input id="order" name="order"
+      inputmode="numeric" required />
+    <Button type="submit">جست‌وجوی سفارش</Button>
+  </form>
+</template>`},
 } as const;
 
 type Framework = keyof typeof examples;
-const frameworks = ['React', 'Angular'] as const satisfies readonly Framework[];
+const frameworks = Object.keys(examples) as Framework[];
 const highlights = [
   {id: 'data-grid', title: 'گرید داده', description: 'مرتب‌سازی، فیلتر و انتخاب ردیف'},
   {id: 'date-picker', title: 'تقویم جلالی', description: 'انتخاب تاریخ شمسی در فرم'},
@@ -43,6 +55,12 @@ function Arrow() {
 // React geometry: reactjs/react.dev, src/components/Logo.tsx (MIT).
 // Angular geometry: angular/angular, adev/shared-docs/pipeline/shared/marked/test/docs-card/angular.svg (MIT).
 function FrameworkIcon({framework}: {framework: Framework}) {
+  if (framework === 'Vue') return (
+    <svg className="studio-logo studio-logo-vue" viewBox="0 0 24 24" aria-hidden="true">
+      <path fill="currentColor" d="M0 2h5l7 12 7-12h5L12 22Z" />
+      <path fill="var(--ui-text)" d="M5 2h4l3 5 3-5h4l-7 12Z" />
+    </svg>
+  );
   return framework === 'React' ? (
     <svg className="studio-logo studio-logo-react" viewBox="-10.7 -9.7 21.4 19.4" aria-hidden="true">
       <circle r="2" fill="currentColor" />
@@ -61,7 +79,7 @@ function FrameworkIcon({framework}: {framework: Framework}) {
 function StudioWorkbench({orders}: {orders: readonly SampleOrder[]}) {
   const [framework, setFramework] = useState<Framework>('React');
   const [result, setResult] = useState<SampleOrder | 'missing' | null>(null);
-  const {file, code} = examples[framework];
+  const {file, code, guide} = examples[framework];
   const lines = code.split('\n');
 
   function search(event: FormEvent<HTMLFormElement>) {
@@ -78,7 +96,7 @@ function StudioWorkbench({orders}: {orders: readonly SampleOrder[]}) {
           <FrameworkIcon framework={choice} /><bdi lang="en">{choice}</bdi>
         </Button>)}
       </div>
-      <a className="studio-guide-link" href={pageHref(framework === 'React' ? 'get-started/react' : 'get-started/angular')}>
+      <a className="studio-guide-link" href={pageHref(guide)}>
         راهنمای <bdi lang="en">{framework}</bdi> <Arrow />
       </a>
     </div>
@@ -119,7 +137,7 @@ export function StudioLanding({headingRef, orders}: {headingRef: Ref<HTMLHeading
           <a className="bf-button" data-variant="primary" data-size="lg" href={pageHref('get-started')}>شروع کار<Arrow /></a>
           <a className="bf-button" data-variant="secondary" data-size="lg" href={pageHref('demo')}>مشاهدهٔ دمو</a>
         </div>
-        <p className="ref-landing-count"><strong>{componentCount.toLocaleString('fa')}</strong> کامپوننت در کاتالوگ <bdi lang="en">React</bdi></p>
+        <p className="ref-landing-count"><strong>{componentCount.toLocaleString('fa')}</strong> کامپوننت در کاتالوگ بافت</p>
       </div>
       <StudioWorkbench orders={orders} />
     </section>

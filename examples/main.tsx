@@ -54,6 +54,8 @@ const TextEditor = lazy(async () => {
 // Keep the quick-start example on the public barrel without adding it to the initial route.
 const ReactQuickStart = lazy(() => import('./react-quick-start').then(({ReactQuickStart}) => ({default: ReactQuickStart})));
 
+const VueQuickStart = lazy(() => import('./vue-quick-start').then(({VueQuickStart}) => ({default: VueQuickStart})));
+
 function subscribeToHash(changed: () => void) {
   window.addEventListener('hashchange', changed);
   return () => window.removeEventListener('hashchange', changed);
@@ -152,6 +154,7 @@ function ReferenceApp() {
           </>}
           <Suspense fallback={<p role="status">در حال بارگیری صفحه…</p>}>
             {page === 'get-started/react' && <ReactQuickStart />}
+            {page === 'get-started/vue' && <VueQuickStart />}
             {page === 'docs/icons' && <DocsMaterialIcons />}
             {page === 'gallery' && <Gallery />}
             {page === 'editor' && <TextEditor label="یادداشت سفارش" value={note} onChange={setNote} showCharacterCount />}

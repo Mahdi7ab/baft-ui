@@ -31,6 +31,11 @@ export function GetStarted() {
           <p>بافت ورودی Angular دارد، اما این مخزن دموی جداگانهٔ Angular ندارد. کامپوننت‌های مستقل را از <code dir="ltr">angular/index.ts</code> وارد کنید و استایل‌های سراسری <code dir="ltr">styles/tokens.css</code> و <code dir="ltr">styles/angular-controls.css</code> را بارگذاری کنید.</p>
           <p><a href={pageHref('get-started/angular')}>ساخت اولین فرم با Angular</a></p>
         </div>
+        <div>
+          <h3><bdi lang="en">Vue</bdi></h3>
+          <p>در پروژهٔ Vue 3، کامپوننت‌ها را از <code dir="ltr">vue/index.ts</code> وارد کنید و استایل‌های <code dir="ltr">styles/vue.css</code> را بارگذاری کنید.</p>
+          <p><a href={pageHref('get-started/vue')}>ساخت اولین فرم با Vue</a></p>
+        </div>
       </div>
     </section>
   </div>;

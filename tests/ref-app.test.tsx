@@ -116,7 +116,7 @@ test('dispatch links bind a single order without changing the navigation locatio
 });
 
 test('the framework quick starts have distinct titles and permalinks inside the site shell', () => {
-  for (const [framework, title] of [['react', 'شروع کار با React'], ['angular', 'شروع کار با Angular']] as const) {
+  for (const [framework, title] of [['react', 'شروع کار با React'], ['angular', 'شروع کار با Angular'], ['vue', 'شروع کار با Vue']] as const) {
     const page = `get-started/${framework}` as const;
     const href = pageHref(page);
     assert.equal(href, `#/${page}`);

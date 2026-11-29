@@ -104,7 +104,7 @@ test('reference app restores deep links and history and displays consistent demo
         await expectAppearance('dark', 'blue', 'rtl', "'Baft Vazir', Tahoma, sans-serif");
         const landingActions = '.ref-landing-actions a';
         assert.equal(await evaluate(`document.querySelector('.ref-landing-count').textContent`),
-          `${componentCount.toLocaleString('fa')} کامپوننت در کاتالوگ React`);
+          `${componentCount.toLocaleString('fa')} کامپوننت در کاتالوگ بافت`);
         assert.deepEqual(await evaluate(`Array.from(document.querySelectorAll('${landingActions}'), a =>
           [a.textContent, a.getAttribute('href')])`), [['شروع کار', '#/get-started'], ['مشاهدهٔ دمو', '#/demo']]);
         assert.deepEqual(await evaluate(`Array.from(document.querySelectorAll('.studio-highlights a'), a => a.hash)`),
@@ -116,8 +116,8 @@ test('reference app restores deep links and history and displays consistent demo
         assert.match(await evaluate(`document.querySelector('${source} code').textContent`), /<Input /);
         assert.deepEqual(await evaluate(`Array.from(document.querySelectorAll('${frameworkButtons}'), button =>
           [button.textContent, button.getAttribute('aria-pressed'), !!button.querySelector('svg')])`),
-          [['React', 'true', true], ['Angular', 'false', true]]);
-        await evaluate(`document.querySelector('${frameworkButtons}:last-child').focus()`);
+          [['React', 'true', true], ['Angular', 'false', true], ['Vue', 'false', true]]);
+        await evaluate(`document.querySelector('${frameworkButtons}:nth-child(2)').focus()`);
         await press(' ');
         assert.equal(await evaluate(`document.querySelector('${guide}').hash`), '#/get-started/angular');
         assert.match(await evaluate(`document.querySelector('${source} code').textContent`), /app-input/);
@@ -578,6 +578,7 @@ test('reference app restores deep links and history and displays consistent demo
           frameworks: [
             ['React', 'react/index.tsx', 'styles/tokens.css', 'styles/react.css'],
             ['Angular', 'angular/index.ts', 'styles/tokens.css', 'styles/angular-controls.css'],
+            ['Vue', 'vue/index.ts', 'styles/vue.css'],
           ],
         });
         await send('Emulation.setDeviceMetricsOverride', {width: 320, height: 720, deviceScaleFactor: 1, mobile: false});
