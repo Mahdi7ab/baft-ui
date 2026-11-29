@@ -1,7 +1,16 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import React from 'react';
+import {renderToStaticMarkup} from 'react-dom/server';
+import {RefIcon} from '../examples/ref-icon';
 import {baftMenuIcons as icons} from '../shared/menu/icons';
 import {browser, pressReferenceKey, waitFor, withReferenceBrowser} from './helpers/reference-browser';
+
+test('reference icons render without a browser or icon font', () => {
+  const glyph = renderToStaticMarkup(<RefIcon name="settings" />);
+  assert.match(glyph, /<svg[^>]*aria-hidden="true"[^>]*focusable="false"/);
+  assert.ok(glyph.includes(icons.settings));
+});
 
 test('appearance uses decorative icons and keeps the header toggle in sync with the settings',
   {skip: !browser && 'Set CHROME_BIN to run', timeout: 45_000}, () => withReferenceBrowser(async ({base, send, evaluate}) => {
@@ -40,7 +49,9 @@ test('appearance uses decorative icons and keeps the header toggle in sync with 
     assert.deepEqual(await state(), ['false', icons.sun, 'light']);
     assert.equal(await evaluate(`document.activeElement.matches('${theme}')`), true);
     await send('Page.reload');
-    await waitFor('persisted appearance', async () => await evaluate(`!!document.querySelector('.settings select')`) || undefined);
+    await waitFor('persisted appearance on the reloaded document', async () => await evaluate(`
+      performance.getEntriesByType('navigation')[0]?.type === 'reload' &&
+      !!document.querySelector('.settings select')`) || undefined);
     assert.deepEqual(await state(), ['false', icons.sun, 'light']);
     await evaluate(`for (const [name, value] of [['theme', 'dark'], ['direction', 'ltr']]) {
       const select = document.querySelector('select[name=' + name + ']');

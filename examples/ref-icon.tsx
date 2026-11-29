@@ -1,3 +1,4 @@
+import React from 'react';
 import {baftMenuIcons} from '../shared/menu/icons';
 
 type RefIconProps = ({name: keyof typeof baftMenuIcons; path?: never} | {path: string; name?: never}) & {
