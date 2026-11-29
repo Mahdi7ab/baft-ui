@@ -1,5 +1,6 @@
 import React, {useEffect, useRef, useState} from 'react';
 import {clampGridWidth, resolveGridColumns, setGridColumnVisible, type GridColumnPreferences, type GridPin} from '../../grid/columns';
+import {GridIcon} from './icon';
 import type {DataGridColumn, GridExportRequest} from './types';
 
 export function PageCheckbox({checked, mixed, disabled, onChange}: {checked: boolean; mixed: boolean; disabled: boolean; onChange(): void}) {
@@ -10,7 +11,7 @@ export function PageCheckbox({checked, mixed, disabled, onChange}: {checked: boo
 
 export function ColumnSettings<T>({columns, prefs, change}: {columns: readonly DataGridColumn<T>[]; prefs: GridColumnPreferences; change(p: GridColumnPreferences): void}) {
   const visible = resolveGridColumns(columns, prefs);
-  return <details className="bf-grid-settings"><summary>تنظیم ستون‌ها</summary>{columns.map(c => {
+  return <details className="bf-grid-settings"><summary><GridIcon name="columns" />تنظیم ستون‌ها</summary>{columns.map(c => {
     const resolved = visible.find(v => v.field === c.field);
     const title = c.header || c.field;
     return <fieldset key={c.field}><legend>{title}</legend>
@@ -35,5 +36,5 @@ export function ExportControls({formats, selectable, disabled, run}: {formats: r
   const format = formats.includes(chosenFormat) ? chosenFormat : formats[0];
   return <><label>محدوده خروجی <select value={scope} onChange={e => setScope(e.target.value as Scope)}><option value="page">این صفحه</option>{selectable && <option value="selected">ردیف‌های انتخابی</option>}<option value="all">همه نتایج</option></select></label>
     <label>قالب خروجی <select value={format ?? ''} onChange={e => setFormat(e.target.value)}>{formats.map(f => <option key={f} value={f}>{f.toUpperCase()}</option>)}</select></label>
-    <button type="button" disabled={disabled || !format} onClick={() => run(scope, format)}>دریافت خروجی</button></>;
+    <button type="button" disabled={disabled || !format} onClick={() => run(scope, format)}><GridIcon name="download" />دریافت خروجی</button></>;
 }

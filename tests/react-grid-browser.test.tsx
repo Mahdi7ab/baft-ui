@@ -25,6 +25,10 @@ test('grid interactions preserve page selection, dispatch scoped exports and ign
       const render=p=>flushSync(()=>root.render(<BaftDataGrid {...p}/>));
       const tick=()=>new Promise(r=>setTimeout(r,10));
       (async()=>{render(props);
+        const hasIcon=el=>{const icon=el.querySelector('svg.bf-grid-icon');return !!icon?.querySelector('path').getAttribute('d') &&
+        icon.getAttribute('aria-hidden')==='true' && icon.getAttribute('focusable')==='false'};
+        check(hasIcon(button('دریافت خروجی')) && hasIcon(button('صفحه بعد')) &&
+          button('صفحه بعد').querySelector('svg').hasAttribute('data-directional'),'decorative export and pager icons');
         click(q('thead input'));click(button('صفحه بعد'));click(q('thead input'));
         check(changes.at(-1).keys.join()==='1,2','page toggle lost off-page keys');
         click(button('انتخاب همه نتایج'));click(q('tbody input'));
@@ -35,6 +39,7 @@ test('grid interactions preserve page selection, dispatch scoped exports and ign
         check(out.scope==='selected' && out.format==='xlsx' && out.rows.map(rowKey).join()==='1,3','scoped export');
         const prefs=[],queries=[];
         render({...props,sortable:true,configurable:true,columnPreferences:{},query:{page:0,pageSize:1,sort:null,filters:{}},onQueryChange:q=>queries.push(q),onColumnPreferencesChange:p=>prefs.push(p),columns:[...columns,{field:'other',header:'Other'}]});
+        check(hasIcon(q('.bf-grid-sort')) && hasIcon(q('.bf-grid-settings summary')),'sortable-header and column-settings icons');
         click(q('.bf-grid-sort'));check(queries.at(-1).sort.direction==='asc' && !q('th[aria-sort]'),'controlled sort');
         click(q('.bf-grid-settings summary'));click(q('.bf-grid-settings input[type=checkbox]'));
         check(prefs.at(-1).hidden.includes('id') && q('.bf-grid-sort').textContent.includes('ID'),'controlled visibility');
@@ -44,7 +49,10 @@ test('grid interactions preserve page selection, dispatch scoped exports and ign
         await tick();check(Number(q('tbody tr[aria-rowindex]').getAttribute('aria-rowindex'))>15,'scroll did not advance the window');
         const tree={parentKey:r=>r.parent,hasChildren:r=>r.id===1,loadChildren:()=>new Promise(resolve=>pending.push(resolve))};
         render({rows,columns,rowKey,tree});const toggle=()=>click(q('tbody button'));
-        toggle();await tick();toggle();await tick();toggle();await tick();
+        const branch=q('tbody button'), branchPath=()=>branch.querySelector('path').getAttribute('d');
+        const closed=branchPath();check(hasIcon(branch) && branch.getAttribute('aria-expanded')==='false','closed tree icon');
+        toggle();check(branchPath()!==closed && branch.getAttribute('aria-expanded')==='true','open tree icon');
+        await tick();toggle();await tick();toggle();await tick();
         check(pending.length===2,'lazy request not invalidated');pending[0]([{id:111,parent:1}]);await tick();check(!q('tbody').textContent.includes('111'),'stale child accepted');
         pending[1]([{id:222,parent:1}]);await tick();check(q('tbody').textContent.includes('222'),'current child missing');
         document.getElementById('result').textContent='PASSED';

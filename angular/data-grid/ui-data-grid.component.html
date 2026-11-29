@@ -6,7 +6,7 @@
       <button type="button" (click)="selection.set({all:false,keys:[]})">پاک کردن انتخاب</button>
     }
     @if (configurable()) {
-      <details class="bf-grid-settings"><summary>تنظیم ستون‌ها</summary>
+      <details class="bf-grid-settings"><summary><svg class="bf-grid-icon" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path [attr.d]="icons.columns" /></svg>تنظیم ستون‌ها</summary>
         @for (c of schema(); track c.field) { @let v = layout().get(c.field);
           <fieldset><legend>{{ c.header || c.field }}</legend>
             <label><input #showCol type="checkbox" [checked]="!!v" [disabled]="!!v && resolved().length === 1" (change)="show(c.field,showCol.checked)">نمایش</label>
@@ -21,7 +21,7 @@
     @if (exportable()) {
       <label>محدوده خروجی <select #scope><option value="page">این صفحه</option>@if (selectable()) {<option value="selected">ردیف‌های انتخابی</option>}<option value="all">همه نتایج</option></select></label>
       <label>قالب خروجی <select #fmt>@for (f of exportFormats(); track f) {<option [value]="f">{{ f.toUpperCase() }}</option>}</select></label>
-      <button type="button" [disabled]="!!state() || !exportFormats().length" (click)="export(scope.value,fmt.value)">دریافت خروجی</button>
+      <button type="button" [disabled]="!!state() || !exportFormats().length" (click)="export(scope.value,fmt.value)"><svg class="bf-grid-icon" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path [attr.d]="icons.download" /></svg>دریافت خروجی</button>
     }
     <ng-content select="[baftGridToolbar]" />
     @if (toolbar(); as tpl) { <ng-container [ngTemplateOutlet]="tpl" [ngTemplateOutletContext]="{$implicit:selection()}" /> }
@@ -35,7 +35,7 @@
       @for (c of resolved(); track c.field) {
         <th role="columnheader" scope="col" [style.position]="c.pinned ? 'sticky' : null" [style.inset-inline-start.px]="c.pinned === 'start' ? c.pinnedOffset : null" [style.inset-inline-end.px]="c.pinned === 'end' ? c.pinnedOffset : null" [style.z-index]="c.pinned ? 2 : null"
           [attr.aria-sort]="sortable() && c.sortable !== false && query().sort?.field === c.field ? (query().sort?.direction === 'asc' ? 'ascending' : 'descending') : null">
-          @if (sortable() && c.sortable !== false) { <button type="button" class="bf-grid-sort" (click)="sort(c.field)">{{ c.header || c.field }} @if (query().sort?.field === c.field) {<span aria-hidden="true">{{ query().sort?.direction === 'asc' ? '↑' : '↓' }}</span>}</button> } @else { {{ c.header }} }
+          @if (sortable() && c.sortable !== false) { <button type="button" class="bf-grid-sort" (click)="sort(c.field)">{{ c.header || c.field }}<svg class="bf-grid-icon" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path [attr.d]="query().sort?.field === c.field ? (query().sort?.direction === 'asc' ? icons.asc : icons.desc) : icons.sort" /></svg></button> } @else { {{ c.header }} }
           @if (filterable() && c.filterable !== false) { <input #term type="search" class="bf-grid-filter" [attr.aria-label]="'فیلتر ' + (c.header || c.field)" [value]="query().filters[c.field] || ''" (input)="filter(c.field,term.value)"> }
         </th>
       }
@@ -48,11 +48,11 @@
           <tr role="row" [attr.aria-rowindex]="window().virtualized ? window().start + index + 2 : null" [style.height.px]="rowHeight()" [style.grid-template-rows]="rowHeight() ? 'minmax(0,1fr)' : null" [style.overflow]="rowHeight() ? 'clip' : null">
             @if (selectable()) { <td role="cell"><input type="checkbox" [attr.aria-label]="'انتخاب ' + item.key" [checked]="selected(item.key)" (change)="toggle(item.key)"></td> }
             @if (tree()) { <td role="cell" class="ui-grid-toggle-cell">
-              @if (item.hasChildren) { <button type="button" [attr.aria-label]="'زیرمجموعه ' + item.key" [attr.aria-expanded]="item.expanded" (click)="expand(item)">{{ item.expanded ? '−' : '+' }}</button> }
+              @if (item.hasChildren) { <button type="button" [attr.aria-label]="'زیرمجموعه ' + item.key" [attr.aria-expanded]="item.expanded" (click)="expand(item)"><svg class="bf-grid-icon" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path [attr.d]="item.expanded ? icons.collapse : icons.expand" /></svg></button> }
             </td> }
             @if (detail()) { <td role="cell" class="ui-grid-toggle-cell">
               @if (!detailRowDisabled()?.(row)) { <button type="button" [attr.aria-expanded]="expandedRow() === row" [attr.aria-controls]="expandedRow() === row ? detailId : null"
-                [attr.aria-label]="(expandedRow() === row ? 'بستن جزئیات ' : 'باز کردن جزئیات ') + (detailRowLabel()?.(row) ?? item.key)" (click)="expandedRow.set(expandedRow() === row ? null : row)">{{ expandedRow() === row ? '−' : '+' }}</button> }
+                [attr.aria-label]="(expandedRow() === row ? 'بستن جزئیات ' : 'باز کردن جزئیات ') + (detailRowLabel()?.(row) ?? item.key)" (click)="expandedRow.set(expandedRow() === row ? null : row)"><svg class="bf-grid-icon" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path [attr.d]="expandedRow() === row ? icons.collapse : icons.expand" /></svg></button> }
             </td> }
             @for (c of resolved(); track c.field; let first=$first) {
               <td role="cell" [style.padding-inline-start]="first && item.depth ? 'calc(var(--ui-space-4) + ' + item.depth + 'rem)' : null"
@@ -77,6 +77,6 @@
   </table>
 </div>
 @if (paginated()) {
-  <nav class="bf-grid-pager" [attr.aria-label]="label() + ': صفحه‌بندی'"><label>تعداد در صفحه <select #size (change)="changeSize(+size.value)">@for (n of sizes(); track n) {<option [value]="n" [selected]="query().pageSize === n">{{ n }}</option>}</select></label><button type="button" [disabled]="loading() || page().index <= 0" (click)="go(page().index-1)">قبلی</button>
-    <span aria-live="polite">صفحه {{ page().index + 1 }} از {{ pageCount() }}</span><button type="button" [disabled]="loading() || page().index >= pageCount()-1" (click)="go(page().index+1)">بعدی</button></nav>
+  <nav class="bf-grid-pager" [attr.aria-label]="label() + ': صفحه‌بندی'"><label>تعداد در صفحه <select #size (change)="changeSize(+size.value)">@for (n of sizes(); track n) {<option [value]="n" [selected]="query().pageSize === n">{{ n }}</option>}</select></label><button type="button" [disabled]="loading() || page().index <= 0" (click)="go(page().index-1)"><svg class="bf-grid-icon" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-directional="true"><path [attr.d]="icons.previous" /></svg>قبلی</button>
+    <span aria-live="polite">صفحه {{ page().index + 1 }} از {{ pageCount() }}</span><button type="button" [disabled]="loading() || page().index >= pageCount()-1" (click)="go(page().index+1)"><svg class="bf-grid-icon" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-directional="true"><path [attr.d]="icons.next" /></svg>بعدی</button></nav>
 }

@@ -5,6 +5,7 @@ import { defaultQuery, nextSort, toggleKey, columnValue, type BaftGridQuery, typ
 import { resolveGridColumns, setGridColumnVisible, clampGridWidth, type GridColumnPreferences, type GridLayoutColumn, type GridPin } from '../../grid/columns';
 import { LazyChildren, type TreeRow } from '../../grid/tree';
 import { viewportWindow, type ViewportOptions } from '../../grid/virtual';
+import { gridIcons } from '../../grid/icons';
 import { gridPage, selectPage, type UiGridTree } from './grid-page';
 import { UiGridColumnDirective, UiGridDetailRowDirective } from './ui-grid-templates.directive';
 export type { UiGridTree } from './grid-page';
@@ -20,6 +21,7 @@ export interface UiGridExportRequest<T> {
   styleUrl: '../../styles/data-grid.css', templateUrl: './ui-data-grid.component.html',
 })
 export class UiDataGridComponent<T extends object> {
+  protected readonly icons = gridIcons;
   private static nextId = 0;
   readonly detailId = `baft-grid-detail-${UiDataGridComponent.nextId++}`;
   readonly rows = input.required<readonly T[]>();

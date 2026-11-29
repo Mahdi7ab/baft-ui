@@ -1,4 +1,5 @@
 import React, {Fragment, useEffect, useId, useMemo, useRef, useState, type CSSProperties} from 'react';
+import {GridIcon} from './grid/icon';
 import {columnValue, defaultQuery, isSelected, nextSort, toggleKey, type BaftGridQuery, type BaftGridSelection} from '../grid/core';
 import {resolveGridColumns, type GridColumnPreferences, type ResolvedGridColumn} from '../grid/columns';
 import {viewportWindow} from '../grid/virtual';
@@ -98,7 +99,7 @@ export function BaftDataGrid<T extends object>(props: DataGridProps<T>) {
       {renderDetail && <th role="columnheader" scope="col" aria-label="جزئیات"/>}
       {visible.map(c => { const sort = query.sort?.field === c.field ? query.sort.direction : null;
         return <th role="columnheader" scope="col" key={c.field} style={sticky(c, true)} aria-sort={sort ? sort === 'asc' ? 'ascending' : 'descending' : undefined}>
-          {props.sortable && c.sortable !== false ? <button className="bf-grid-sort" type="button" aria-label={`مرتب‌سازی ${c.header || c.field}`} onClick={() => change(nextSort(query,c.field))}>{c.header}<span aria-hidden="true">{sort === 'asc' ? ' ↑' : sort === 'desc' ? ' ↓' : ' ↕'}</span></button> : c.header}
+          {props.sortable && c.sortable !== false ? <button className="bf-grid-sort" type="button" aria-label={`مرتب‌سازی ${c.header || c.field}`} onClick={() => change(nextSort(query,c.field))}>{c.header}<GridIcon name={sort ?? 'sort'} /></button> : c.header}
           {props.filterable && c.filterable !== false && <input className="bf-grid-filter" type="search" aria-label={`فیلتر ${c.header || c.field}`} value={query.filters[c.field] ?? ''} onChange={e => change({...query, page: 0, filters: {...query.filters, [c.field]: e.target.value}})}/>}
         </th>;
       })}</tr></thead>
@@ -108,10 +109,10 @@ export function BaftDataGrid<T extends object>(props: DataGridProps<T>) {
       return <Fragment key={`${typeof key}:${key}`}><tr role="row" aria-rowindex={window.virtualized ? window.start + index + 2 : undefined} style={window.virtualized ? {height: virtual!.rowHeight} : undefined}>
         {selectable && <td role="cell" style={fixed}><input type="checkbox" aria-label={`انتخاب ردیف ${key}`} checked={isSelected(selection,key)} onChange={() => select(toggleKey(selection,key))}/></td>}
         {renderDetail && <td role="cell" className="ui-grid-toggle-cell" style={fixed}>{!detailRowDisabled?.(row) && <button ref={open ? detailToggle : undefined} type="button" aria-label={`${open ? 'بستن جزئیات' : 'باز کردن جزئیات'} ${detailRowLabel?.(row) ?? key}`} aria-expanded={open} aria-controls={open ? id : undefined}
-          onClick={() => changeDetail(open ? null : row)}><span aria-hidden="true">{open ? '−' : '+'}</span></button>}</td>}
+          onClick={() => changeDetail(open ? null : row)}><GridIcon name={open ? 'collapse' : 'expand'} /></button>}</td>}
         {visible.map((c, i) => { const value = c.render ? c.render(row) : String(columnValue(row,c) ?? '');
           return <td role="cell" key={c.field} style={{...fixed, ...sticky(c)}}>{tree && !i ? <div style={{paddingInlineStart: `${item.depth}rem`}}>
-            {item.hasChildren && <button type="button" aria-expanded={item.expanded} aria-label={`زیرردیف‌های ${key}`} onClick={() => grid.toggle(row,item.expanded)}>{item.expanded ? '−' : '+'}</button>} {value}
+            {item.hasChildren && <button type="button" aria-expanded={item.expanded} aria-label={`زیرردیف‌های ${key}`} onClick={() => grid.toggle(row,item.expanded)}><GridIcon name={item.expanded ? 'collapse' : 'expand'} /></button>} {value}
             {status === 'loading' && <small role="status">{loadingText}</small>}{status === 'error' && <><small role="alert">دریافت زیرردیف‌ها ناموفق بود</small><button type="button" onClick={() => grid.load(row)}>تلاش دوباره</button></>}
           </div> : value}</td>;
         })}</tr>{open && renderDetail && <tr role="row"><td role="cell" className="ui-grid-span ui-grid-detail" colSpan={span} id={id}>{renderDetail(row, {close: closeDetail})}</td></tr>}</Fragment>;
@@ -119,9 +120,9 @@ export function BaftDataGrid<T extends object>(props: DataGridProps<T>) {
     {(props.footer != null || visible.some(c => c.footer != null)) && <tfoot role="rowgroup"><tr role="row">{props.footer != null ? <td role="cell" colSpan={span} className="ui-grid-span">{props.footer}</td> : <>{Array.from({length:utilityCount}, (_,i) => <td role="cell" key={i}/>)}{visible.map(c => <td role="cell" key={c.field} style={sticky(c,true)}>{typeof c.footer === 'function' ? c.footer(pageRows) : c.footer}</td>)}</>}</tr></tfoot>}
     </table></div>
     {props.paginated && <nav className="bf-grid-pager" aria-label={`${label}: صفحه‌بندی`}>
-      <button type="button" disabled={!!loading || grid.page === 0} onClick={() => change({...query,page:grid.page-1})}>صفحه قبل</button>
+      <button type="button" disabled={!!loading || grid.page === 0} onClick={() => change({...query,page:grid.page-1})}><GridIcon name="previous" />صفحه قبل</button>
       <span role="status">صفحه {grid.page+1} از {grid.pages} ({grid.count} ردیف)</span>
-      <button type="button" disabled={!!loading || grid.page+1 >= grid.pages} onClick={() => change({...query,page:grid.page+1})}>صفحه بعد</button>
+      <button type="button" disabled={!!loading || grid.page+1 >= grid.pages} onClick={() => change({...query,page:grid.page+1})}><GridIcon name="next" />صفحه بعد</button>
       <label>تعداد در صفحه <select value={query.pageSize} onChange={e => change({...query,page:0,pageSize:Number(e.target.value)})}>{[...new Set([10,30,50,100,query.pageSize])].sort((a,b) => a-b).map(n => <option key={n} value={n}>{n}</option>)}</select></label>
     </nav>}
   </>;

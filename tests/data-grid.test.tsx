@@ -24,6 +24,7 @@ test('detail follows its master, spans all columns, and identifies the controlli
   assert.ok(id);
   assert.ok(mark.includes(`id="${id}">Detail 1`));
   assert.match(mark, /aria-expanded="true"/);
+  assert.match(mark, /<svg[^>]*class="bf-grid-icon"[^>]*aria-hidden="true"[^>]*focusable="false"/);
   assert.match(mark, /colSpan="3"/i);
   assert.ok(mark.indexOf('Detail 1') < mark.indexOf('>12</td>'));
 });
@@ -47,7 +48,9 @@ test('Angular compiles a standalone consumer with typed rows, cell and detail te
   try {
     await cp(path('angular/data-grid'), join(temp, 'angular/data-grid'), {recursive: true});
     await mkdir(join(temp, 'grid'));
-    for (const file of ['core.ts','columns.ts','tree.ts','virtual.ts']) await cp(path('grid/' + file), join(temp, 'grid',file));
+    for (const file of ['core.ts','columns.ts','tree.ts','virtual.ts','icons.ts']) await cp(path('grid/' + file), join(temp, 'grid',file));
+    await mkdir(join(temp, 'shared/menu'), {recursive: true});
+    await cp(path('shared/menu/icons.ts'), join(temp, 'shared/menu/icons.ts'));
     await mkdir(join(temp, 'styles'));
     await cp(path('styles/data-grid.css'), join(temp, 'styles/data-grid.css'));
     await writeFile(join(temp, 'consumer.ts'), `

@@ -69,6 +69,17 @@
   min-block-size: var(--ui-control-compact); border: 1px solid var(--ui-border-strong);
   border-radius: var(--ui-radius-sm); padding-inline: var(--ui-space-2);
 }
+.bf-grid-icon {
+  vertical-align: middle;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.bf-grid-icon[data-directional]:dir(rtl) { transform: scaleX(-1); }
+:is(.bf-grid-toolbar, .bf-grid-pager) .bf-grid-icon { margin-inline-end: var(--ui-space-1); }
+.bf-grid-sort .bf-grid-icon { margin-inline-start: var(--ui-space-1); }
 .bf-grid-sort { color: inherit; font: inherit; background: transparent; border: 0; padding: 0; }
 .bf-grid-filter { display: block; inline-size: 8rem; max-inline-size: 100%; min-inline-size: 4rem; margin-block-start: var(--ui-space-1); }
 :is(.bf-grid-toolbar, .bf-grid-pager, .bf-grid-settings, .ui-data-grid) :is(button, summary):not(:disabled) { cursor: pointer; }

@@ -27,14 +27,18 @@ test('Angular grid controls update models and exports; virtual scrolling and sta
         const app=await createApplication(), ref=createComponent(BaftDataGridComponent,{environmentInjector:app.injector,hostElement:one('#app')});
         const set=(k,v)=>ref.setInput(k,v), tick=()=>app.tick(), click=e=>{e.click();tick()}, grid=ref.instance;
         const rows=Array.from({length:100},(_,i)=>({id:i+1}));
-        set('rows',rows);set('rowKey',r=>r.id);set('columns',[{field:'id',header:'ID'}]);set('paginated',true);set('selectable',true);set('exportable',true);
+        set('rows',rows);set('rowKey',r=>r.id);set('columns',[{field:'id',header:'ID'}]);set('paginated',true);set('selectable',true);set('exportable',true);set('sortable',true);
         set('query',{page:0,pageSize:1,sort:null,filters:{}});app.attachView(ref.hostView);tick();
+        const hasIcon=el=>{const icon=el.querySelector('svg.bf-grid-icon');return !!icon?.querySelector('path').getAttribute('d') &&
+        icon.getAttribute('aria-hidden')==='true' && icon.getAttribute('focusable')==='false'};
+        check(hasIcon(btn('دریافت خروجی')) && hasIcon(btn('بعدی')) && hasIcon(one('.bf-grid-sort')), 'decorative grid icons');
         click(one('thead input'));click(btn('بعدی'));click(one('thead input'));check(grid.selection().keys.join()==='1,2','off-page selection');
         click(btn('انتخاب همه نتایج'));click(one('tbody input'));check(grid.selection().all && grid.selection().keys.join()==='2','all exclusions');
         let out; grid.exportRequest.subscribe(e=>out=e);const [scope,fmt]=document.querySelectorAll('.bf-grid-toolbar select'); scope.value='selected';fmt.value='xlsx';click(btn('دریافت خروجی'));check(out.rows.length===99 && out.format==='xlsx','selected export');
         set('paginated',false);set('virtual',{rowHeight:24,viewportHeight:96,overscan:0});tick();const view=one('.ui-data-grid');view.scrollTop=600;view.dispatchEvent(new Event('scroll'));tick();check(Number(one('tbody tr:not(.bf-grid-spacer) td:last-child').textContent)>10,'virtual window did not scroll');
         const pending=[];set('virtual',undefined);set('rows',[{id:1}]);set('tree',{parentKey:r=>r.parent,hasChildren:r=>r.id===1,loadChildren:()=>new Promise(resolve=>pending.push(resolve))});tick();
-        const toggle=()=>click(one('tbody button'));toggle();toggle();toggle();check(pending.length===2,'request count');
+        const branch=one('tbody button'), path=()=>branch.querySelector('path').getAttribute('d'), closed=path();
+        const toggle=()=>click(branch);toggle();check(hasIcon(branch) && path()!==closed && branch.getAttribute('aria-expanded')==='true','open tree icon');toggle();toggle();check(pending.length===2,'request count');
         pending[0]([{id:333,parent:1}]);await Promise.resolve();tick();check(!one('tbody').textContent.includes('333'),'stale child');
         pending[1]([{id:444,parent:1}]);await Promise.resolve();await Promise.resolve();tick();check(one('tbody').textContent.includes('444'),'missing child');
         one('#result').textContent='PASSED';app.destroy();

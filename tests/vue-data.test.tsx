@@ -71,7 +71,10 @@ test('Vue DATA interactions in an actual DOM', {skip: !browser && 'Set CHROME_BI
         const selections=[],exports=[];
         await mount(BaftDataGrid,{rows,columns,rowKey,sortable:true,filterable:true,selectable:true,paginated:true,pageSize:2,
           'onUpdate:selection':s=>selections.push(s),onExport:r=>exports.push(r)});
+        const hasIcon=el=>{const icon=el.querySelector('svg.bf-grid-icon');return !!icon?.querySelector('path').getAttribute('d') &&
+        icon.getAttribute('aria-hidden')==='true' && icon.getAttribute('focusable')==='false'};
         check(ids()==='1,2','client first page');
+        check(hasIcon(button('دریافت خروجی')) && hasIcon(button('صفحه بعد')) && hasIcon(q('.bf-grid-sort')),'decorative grid icons');
         await click(q('tbody input'));
         check(q('thead input[type=checkbox]').indeterminate,'mixed page selection');
         await click(button('صفحه بعد'));
@@ -98,6 +101,7 @@ test('Vue DATA interactions in an actual DOM', {skip: !browser && 'Set CHROME_BI
         const serverFilter=all('.bf-grid-filter')[1];
         await input(serverFilter,'not accepted');
         check(requests.at(-1).filters.name==='not accepted' && serverFilter.value==='server-only','controlled filter rejection');
+        check(hasIcon(q('.bf-grid-settings summary')),'column settings icon');
         await click(q('.bf-grid-settings input[type=checkbox]'));
         check(prefs.at(-1).hidden.includes('id') && q('.bf-grid-settings input[type=checkbox]').checked,'controlled visibility rejection');
 
@@ -111,7 +115,10 @@ test('Vue DATA interactions in an actual DOM', {skip: !browser && 'Set CHROME_BI
         pending[1]([{id:11,parent:1,name:'Child'}]); await tick();
         check(q('tbody').textContent.includes('Child'),'active lazy result rendered');
         const toggle=q('.ui-grid-toggle-cell button');
-        await click(toggle); await click(button('Close detail'));
+        const closedIcon=toggle.querySelector('path').getAttribute('d');
+        await click(toggle);
+        check(hasIcon(toggle) && toggle.getAttribute('aria-expanded')==='true' && toggle.querySelector('path').getAttribute('d')!==closedIcon,'expanded row icon');
+        await click(button('Close detail'));
         check(!q('.ui-grid-detail') && document.activeElement===toggle,'detail close restores focus');
 
         const many=Array.from({length:80},(_,i)=>({id:i+1,name:'City'}));
