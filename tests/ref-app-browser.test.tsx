@@ -1183,6 +1183,94 @@ test('reference app restores deep links and history and displays consistent demo
           assert.deepEqual(await readSnippets(), expected, `${component.id} snippets match source`);
           assert.equal(await evaluate('document.documentElement.scrollWidth === document.documentElement.clientWidth'), true, `${component.id} code fits`);
         }
+        // Every editing guide reads the emitted model, with its exact sources available to copy.
+        const editingPreview = `${example} .ref-docs-editing-example`;
+        const pickerParts = `${editingPreview} .bf-calendar select`;
+        const editingModel = () => evaluate(`Array.from(document.querySelectorAll('${editingPreview} [role="status"] :is(bdi, code)'),
+          value => value.textContent)`);
+        async function changePickerPart(index: number, value: number | '') {
+          await evaluate(`(() => {
+            const select = document.querySelectorAll('${pickerParts}')[${index}];
+            const value = ${JSON.stringify(String(value))};
+            if (select.disabled || !Array.from(select.options).some(option => option.value === value)) throw Error('Unavailable picker option');
+            select.value = value;
+            select.dispatchEvent(new Event('change', {bubbles: true}));
+          })()`);
+        }
+        for (const component of componentCatalog.filter(entry => entry.category === 'editing')) {
+          await open(`?direct=editing-${component.id}#/docs/components/${component.id}`, component.nameFa);
+          await waitFor(`${component.id} live example`, async () => await evaluate(
+            `!!document.querySelector('${editingPreview} :is(.bf-calendar select, .bf-editor-content)')`) || undefined);
+          await expectExampleTab(0, false);
+          assert.deepEqual(await evaluate(`Array.from(document.querySelectorAll('.ref-docs section h2'), heading => heading.textContent)`),
+            ['نمونه و کد', 'ویژگی‌های اصلی React', 'دسترس‌پذیری'], component.id);
+          switch (component.id) {
+            case 'date-picker':
+              assert.deepEqual(await editingModel(), ['2025-03-21']);
+              await changePickerPart(2, 2);
+              assert.deepEqual(await editingModel(), ['2025-03-22']);
+              break;
+            case 'time-picker':
+              assert.deepEqual(await editingModel(), ['09:30']);
+              await changePickerPart(1, 45);
+              assert.deepEqual(await editingModel(), ['09:45']);
+              break;
+            case 'date-time-picker':
+              assert.deepEqual(await editingModel(), ['2025-03-21T09:30']);
+              await changePickerPart(2, 2);
+              await changePickerPart(3, 10);
+              assert.deepEqual(await editingModel(), ['2025-03-22T10:30']);
+              break;
+            case 'date-range-picker':
+              assert.deepEqual(await editingModel(), ['2025-03-21', '2025-03-25']);
+              await changePickerPart(5, 7);
+              assert.deepEqual(await editingModel(), ['2025-03-21', '2025-03-27']);
+              await changePickerPart(5, '');
+              for (const [index, value] of [1404, 1, 2].entries()) await changePickerPart(index, value);
+              assert.deepEqual(await editingModel(), ['null'], 'The start date alone is not a range');
+              for (const [index, value] of [1404, 1, 6].entries()) await changePickerPart(index + 3, value);
+              assert.deepEqual(await editingModel(), ['2025-03-22', '2025-03-26']);
+              break;
+            case 'text-editor': {
+              const textbox = `${editingPreview} .bf-editor-content`;
+              const html = `${editingPreview} figure pre code`;
+              assert.deepEqual(await evaluate(`(() => {
+                const field = document.querySelector('${textbox}');
+                return [field.getAttribute('aria-label'), field.isContentEditable,
+                  getComputedStyle(document.querySelector('${editingPreview} .bf-editor-tools')).display];
+              })()`), ['یادداشت سفارش', true, 'flex']);
+              assert.match(await evaluate(`document.querySelector('${html}').textContent`), /<strong>نوبت صبح<\/strong>/);
+              await evaluate(`(() => {
+                const field = document.querySelector('${textbox}');
+                field.focus();
+                getSelection().collapse(field, field.childNodes.length);
+              })()`);
+              await send('Input.insertText', {text: 'آمادهٔ تحویل <b>'});
+              assert.match(await evaluate(`document.querySelector('${html}').textContent`), /آمادهٔ تحویل &lt;b&gt;/);
+              assert.equal(await evaluate(`document.querySelector('${html}').childElementCount`), 0, 'HTML is displayed as text');
+              break;
+            }
+          }
+          if (component.id !== 'text-editor') {
+            await changePickerPart(0, '');
+            assert.deepEqual(await editingModel(), ['null'], `${component.id} clear`);
+            assert.deepEqual(await evaluate(`performance.getEntriesByType('resource').map(entry => new URL(entry.name).pathname)
+              .filter(path => path.endsWith('/docs-text-editor.tsx') || path.endsWith('/styles/editor.css'))`), []);
+          }
+          assert.equal(await evaluate('document.documentElement.scrollWidth === document.documentElement.clientWidth'), true, `${component.id} preview fits`);
+          await evaluate(`document.querySelector('${example} [aria-selected="true"]').focus()`);
+          await press('ArrowLeft');
+          await expectExampleTab(1);
+          const sourceFiles = await Promise.all(['tsx', 'component.ts'].map(extension =>
+            readFile(join('examples', 'docs-editing', `${component.id}.${extension}`), 'utf8')));
+          const snippetCode = `${example} .ref-docs-snippet pre`;
+          assert.deepEqual(await evaluate(`Array.from(document.querySelectorAll('${snippetCode} code'), code => code.textContent)`),
+            sourceFiles, `${component.id} snippets match source`);
+          assert.deepEqual(await evaluate(`[
+            Array.from(document.querySelectorAll('${snippetCode}'), pre => getComputedStyle(pre).direction),
+            document.documentElement.scrollWidth === document.documentElement.clientWidth,
+          ]`), [['ltr', 'ltr'], true], `${component.id} code fits`);
+        }
         await send('Emulation.clearDeviceMetricsOverride');
 
         await open(`?direct=action${filteredOrdersHref}`, 'پیگیری سفارش‌ها');

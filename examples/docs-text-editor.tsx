@@ -1,0 +1,23 @@
+import {DocsComponentGuide, type ComponentGuide} from './docs-component-guide';
+import TextEditor from './docs-editing/text-editor';
+import TextEditorReact from './docs-editing/text-editor.tsx?raw';
+import TextEditorAngular from './docs-editing/text-editor.component.ts?raw';
+
+const guide = {
+  usage: <>برای محتوایی مثل یادداشت سفارش که به قالب‌بندی نیاز دارد، از ویرایشگر متن غنی استفاده کنید.
+    یادداشت را تغییر دهید یا بخشی از آن را با نوار ابزار قالب‌بندی کنید؛ خروجی <bdi lang="en">HTML</bdi> به‌صورت متن زیر ویرایشگر دیده می‌شود.</>,
+  example: {
+    preview: <div className="ref-docs-editing-example"><TextEditor /></div>,
+    snippets: [{framework: 'React', code: TextEditorReact}, {framework: 'Angular', code: TextEditorAngular}],
+  },
+  api: [
+    {name: 'value / onChange', values: 'string / callback', description: 'محتوا را به صورت HTML نگه دارید و رشتهٔ جدید را بعد از ویرایش دریافت کنید. برای نمایش کد خروجی، آن را به‌صورت متن درج کنید.'},
+    {name: 'label / dir', values: 'string / rtl | ltr', description: 'برای خود ویرایشگر برچسب خوانا تعیین کنید و راستای متن را با زبان محتوا هماهنگ کنید.'},
+    {name: 'toolbar', values: 'readonly BaftTextEditorAction[]', description: 'ابزارهایی را که کاربر برای قالب‌بندی نیاز دارد مشخص می‌کند.'},
+  ],
+  accessibility: 'برای ناحیهٔ ویرایش برچسب کوتاه و پایدار بگذارید. نام دکمه‌های نوار ابزار باید کارشان را توضیح دهد. بهتر است خروجی HTML در هر بار تایپ به گویشگر اعلام نشود.',
+} satisfies ComponentGuide;
+
+export default function TextEditorGuide() {
+  return <DocsComponentGuide guide={guide} />;
+}

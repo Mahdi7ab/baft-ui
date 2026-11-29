@@ -1,0 +1,71 @@
+import type {ComponentType} from 'react';
+import type {CatalogComponent} from './component-catalog';
+import {DocsComponentGuide, type ComponentGuide} from './docs-component-guide';
+import DatePicker from './docs-editing/date-picker';
+import DatePickerReact from './docs-editing/date-picker.tsx?raw';
+import DatePickerAngular from './docs-editing/date-picker.component.ts?raw';
+import TimePicker from './docs-editing/time-picker';
+import TimePickerReact from './docs-editing/time-picker.tsx?raw';
+import TimePickerAngular from './docs-editing/time-picker.component.ts?raw';
+import DateTimePicker from './docs-editing/date-time-picker';
+import DateTimePickerReact from './docs-editing/date-time-picker.tsx?raw';
+import DateTimePickerAngular from './docs-editing/date-time-picker.component.ts?raw';
+import DateRangePicker from './docs-editing/date-range-picker';
+import DateRangePickerReact from './docs-editing/date-range-picker.tsx?raw';
+import DateRangePickerAngular from './docs-editing/date-range-picker.component.ts?raw';
+
+type PickerGuideId = Exclude<Extract<CatalogComponent, {category: 'editing'}>['id'], 'text-editor'>;
+
+function example(Preview: ComponentType, react: string, angular: string): ComponentGuide['example'] {
+  return {
+    preview: <div className="ref-docs-editing-example"><Preview /></div>,
+    snippets: [{framework: 'React', code: react}, {framework: 'Angular', code: angular}],
+  };
+}
+
+const guides = {
+  'date-picker': {
+    usage: <>تاریخ را در تقویم شمسی انتخاب کنید. نمونه، تاریخ میلادی متناظر را به شکل
+      {' '}<code dir="ltr">YYYY-MM-DD</code> نشان می‌دهد؛ این مقدار یک تاریخ است، نه یک زمان.</>,
+    example: example(DatePicker, DatePickerReact, DatePickerAngular),
+    api: [
+      {name: 'value / onChange', values: 'string | null / callback', description: 'با کامل شدن انتخاب، تاریخ میلادی را دریافت می‌کنید. پاک کردن انتخاب مقدار null می‌دهد.'},
+      {name: 'min / max', values: 'YYYY-MM-DD', description: 'ابتدا و انتهای مجاز را با قالب میلادی مدل تعیین کنید، نه با رقمی که در فهرست شمسی نشان داده می‌شود.'},
+    ],
+    accessibility: 'برای گروه سال، ماه و روز، برچسبی بنویسید که هدف انتخاب را مشخص کند. فهرست‌ها مستقل و با صفحه‌کلید قابل استفاده‌اند؛ گزینه‌های روز پس از انتخاب سال و ماه در دسترس قرار می‌گیرند.',
+  },
+  'time-picker': {
+    usage: <>برای ساعتی که به تاریخ وابسته نیست، مثل ساعت آغاز کار، از انتخاب ساعت استفاده کنید. نمونه ساعت و دقیقهٔ انتخابی را
+      در قالب ۲۴ساعتهٔ <code dir="ltr">HH:mm</code> نمایش می‌دهد.</>,
+    example: example(TimePicker, TimePickerReact, TimePickerAngular),
+    api: [
+      {name: 'value / onChange', values: 'string | null / callback', description: 'ساعت کامل را بدون ثانیه و منطقهٔ زمانی می‌دهد. با پاک کردن یکی از بخش‌ها، مقدار null است.'},
+      {name: 'min / max', values: 'HH:mm', description: 'در صورت نیاز، بازهٔ ساعت مجاز را با همین قالب ۲۴ساعته محدود کنید.'},
+    ],
+    accessibility: 'در برچسب گروه بگویید این ساعت مربوط به چه کاری است. ساعت و دقیقه دو فهرست برچسب‌دار هستند و با Tab می‌توان بین آن‌ها حرکت کرد.',
+  },
+  'date-time-picker': {
+    usage: <>برای زمان‌بندی کاری مثل تحویل سفارش، تاریخ شمسی و ساعت را با هم انتخاب کنید. خروجی نمونه یک رشتهٔ محلی با قالب
+      {' '}<code dir="ltr">YYYY-MM-DDTHH:mm</code> است؛ ساعت به UTC تبدیل نمی‌شود و رشته منطقهٔ زمانی ندارد.</>,
+    example: example(DateTimePicker, DateTimePickerReact, DateTimePickerAngular),
+    api: [
+      {name: 'value / onChange', values: 'string | null / callback', description: 'پس از انتخاب کامل، تاریخ میلادی و ساعت ۲۴ساعته را در یک رشته می‌دهد. انتخاب ناقص مقدار تازه‌ای منتشر نمی‌کند.'},
+      {name: 'min / max', values: 'YYYY-MM-DD | YYYY-MM-DDTHH:mm', description: 'مرز را با تاریخ میلادی یا تاریخ و ساعت محلی مشخص کنید. مرزِ فقط تاریخ، کل آن روز را در بازه نگه می‌دارد.'},
+    ],
+    accessibility: 'در عنوان گروه، هدف تاریخ و ساعت را مشخص کنید. اگر برنامه برای ثبت زمان به منطقهٔ زمانی نیاز دارد، آن را در راهنمای کنار فیلد بنویسید.',
+  },
+  'date-range-picker': {
+    usage: <>برای فیلتر کردن گزارش‌ها بر اساس تاریخ، آغاز و پایان بازه را جداگانه انتخاب کنید. نمونه هر دو تاریخ را از فیلدهای
+      {' '}<code dir="ltr">from</code> و <code dir="ltr">to</code> می‌خواند.</>,
+    example: example(DateRangePicker, DateRangePickerReact, DateRangePickerAngular),
+    api: [
+      {name: 'value / onChange', values: 'BaftDateRange | null / callback', description: 'هر دو سر بازه رشتهٔ میلادی YYYY-MM-DD هستند. با انتخاب یک سر، هنوز بازه‌ای منتشر نمی‌شود؛ پاک کردن انتخاب مقدار null می‌دهد.'},
+      {name: 'min / max', values: 'YYYY-MM-DD', description: 'حدود کل بازه را تعیین می‌کند. تاریخ پایان نمی‌تواند قبل از تاریخ آغاز باشد.'},
+    ],
+    accessibility: 'برچسب‌های فهرست‌ها مشخص می‌کنند هر گزینه مربوط به آغاز است یا پایان. کنار کنترل توضیح دهید که برای ساختن بازه، هر دو تاریخ لازم‌اند.',
+  },
+} satisfies Record<PickerGuideId, ComponentGuide>;
+
+export default function PickerGuide({id}: {id: PickerGuideId}) {
+  return <DocsComponentGuide guide={guides[id]} />;
+}

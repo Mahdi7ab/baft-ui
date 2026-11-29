@@ -228,6 +228,10 @@ body { margin: 0; font-size: 1rem; line-height: 1.65; }
 .ref-docs-form-example input[type="file"] { inline-size: 100%; }
 .ref-docs-form-example .bf-file-list li > * { min-inline-size: 0; }
 .ref-docs-form-example .bf-file-list img { flex: none; }
+.ref-docs-editing-example { padding: var(--ui-space-4); overflow-wrap: anywhere; }
+.ref-docs-editing-example [role='status'] { color: var(--ui-text-muted); }
+.ref-docs-editing-example .bf-calendar legend { margin-block-end: var(--ui-space-1); }
+.ref-docs-editing-example .bf-calendar select { min-block-size: var(--ui-control-touch); }
 .ref-docs-api { margin: 0; border-block-start: 1px solid var(--ui-border); }
 .ref-docs-api > div {
   display: grid;

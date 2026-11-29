@@ -14,8 +14,10 @@ const categoryCrumb = (category: ComponentCategory) => ({label: componentCategor
 // Guides use the framework public entry points; load them only when their component page opens.
 const guides: Partial<Record<CatalogComponent['id'], ComponentType>> = {
   button: lazy(() => import('./docs-button').then(({ButtonGuide}) => ({default: ButtonGuide}))),
+  'text-editor': lazy(() => import('./docs-text-editor')),
 };
 const FormGuide = lazy(() => import('./docs-forms'));
+const PickerGuide = lazy(() => import('./docs-editing'));
 
 function ComponentLinks({components, onLinkClick}: {
   components: readonly CatalogComponent[]; onLinkClick?: MouseEventHandler<HTMLAnchorElement>;
@@ -102,7 +104,8 @@ export function DocsCategory({category}: {category: ComponentCategory}) {
 export function DocsComponent({component}: {component: CatalogComponent}) {
   const Guide = guides[component.id];
   const guide = Guide ? <Guide /> : component.category === 'forms' && component.id !== 'button' ?
-    <FormGuide id={component.id} /> : null;
+    <FormGuide id={component.id} /> : component.category === 'editing' && component.id !== 'text-editor' ?
+      <PickerGuide id={component.id} /> : null;
   return <div className="ref-docs">
     <BaftBreadcrumb items={[docsCrumb, categoryCrumb(component.category), {label: component.nameFa}]} />
     <DocsSearch key={component.id}>
