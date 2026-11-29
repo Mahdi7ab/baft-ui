@@ -30,8 +30,8 @@ function modalDemo(name: string, opener: string, modal: (finish: (message: strin
 
 function snippet(components: string, markup: string, setup = '', vueImports = '') {
   return `<script setup lang="ts">
-${vueImports ? `import { ${vueImports} } from 'vue';\n` : ''}import { ${components} } from '../../vue/feedback';
-import '../../styles/vue.css';${setup ? `\n\n${setup}` : ''}
+${vueImports ? `import { ${vueImports} } from 'vue';\n` : ''}import { ${components} } from '../baft-ui/vue';
+import '../baft-ui/styles/vue.css';${setup ? `\n\n${setup}` : ''}
 </script>
 
 <template>

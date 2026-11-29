@@ -44,6 +44,9 @@ async function runInBrowser(contents: string) {
       import {createApp, h, nextTick, ref, shallowRef} from 'vue';
       import {BaftDatePicker, BaftTimePicker, BaftDateRangePicker, BaftDateTimePicker, BaftTextEditor} from './vue/editing';
       import {demos} from './examples/vue-demos/editing';
+      import './styles/tokens.css';
+      import './styles/calendar.css';
+      import './styles/editor.css';
       const host = document.querySelector('main'), outside = document.getElementById('outside');
       function check(ok, message) { if (!ok) throw Error(message); }
       function same(actual, expected, message) {
@@ -233,7 +236,7 @@ test('the five Vue editing demos expose SFC snippets and mount with live state',
   await runInBrowser(`
     same(Object.keys(demos).sort(), ['date-picker', 'date-range-picker', 'date-time-picker', 'text-editor', 'time-picker'], 'Demo keys');
     for (const {code} of Object.values(demos)) {
-      check(code.includes('<script setup lang="ts">') && code.includes("from '../../vue/editing'"), 'SFC imports the Vue editing adapter');
+      check(code.includes('<script setup lang="ts">') && code.includes("from '../baft-ui/vue'"), 'SFC imports the Vue editing adapter');
       check(code.slice(code.indexOf('<template>')).includes('v-model='), 'SFC uses v-model');
     }
     for (const [id, demo] of Object.entries(demos)) {

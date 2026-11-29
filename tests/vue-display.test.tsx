@@ -92,7 +92,7 @@ test('presentation and widget primitives expose the intended semantics and slot 
 test('accordion normalizes initial IDs and record views retain semantic structure and source order', async () => {
   const openCount = (markup: string) => (markup.match(/<details[^>]+\bopen(?= |>)/g) ?? []).length;
   const options = {items, label: ' جزئیات ', defaultOpenIds: ['missing', 'address', 'delivery', 'delivery']};
-  const accordion = await render(h(BaftAccordion, options, {panel: ({item}) => h('em', item.content as string)}));
+  const accordion = await render(h(BaftAccordion, options, {panel: ({item}: {item: display.BaftAccordionItem}) => h('em', [item.content])}));
   assert.equal(openCount(accordion), 1);
   assert.match(accordion, /role="group" aria-label="جزئیات"/);
   assert.match(accordion, /data-baft-accordion-id="delivery" name="[^"]+" open><summary/);
@@ -124,6 +124,7 @@ test('Vue display bundle uses no React or Angular runtime and interactions use n
       stdin: {resolveDir: resolve('.'), contents: `
         import {createApp, h, ref} from 'vue';
         import {ActionCard, BaftAccordion, BaftAvatar, BaftChip, BaftTimeline, WidgetShell} from './vue/display';
+        import {demos} from './examples/vue-demos/display';
         import './styles/vue.css';
         const items = ${JSON.stringify(items)}, events = ${JSON.stringify(events)};
         const itemsRef = ref(items), list = ref(events), defaultIds = ref(['delivery']), multiple = ref(false);
@@ -145,6 +146,8 @@ test('Vue display bundle uses no React or Angular runtime and interactions use n
           }),
           h(BaftAccordion, {id: 'sibling', items, defaultOpenIds: ['delivery']}),
           h(BaftTimeline, {id: 'timeline', events: list.value}),
+          h('div', {id: 'demos'}, Object.entries(demos).map(([id, {component}]) =>
+            h(component, {key: id, 'data-demo': id}))),
         ]) }).mount('#fixture');
         const query = selector => document.querySelector(selector);
         const open = () => Array.from(document.querySelectorAll('#primary > details[open]'), element => element.dataset.baftAccordionId);
@@ -177,6 +180,8 @@ test('Vue display bundle uses no React or Angular runtime and interactions use n
         const check = (expression: string) => evaluate(`(() => { const {query, open, counts, changes} = window.displayFixture; return (${expression}); })()`);
         const click = (selector: string) => check(`query(${JSON.stringify(selector)}).click()`);
         const openState = () => check('open()');
+        assert.equal(await check('query("#demos").children.length'), 13);
+        assert.equal(await check('query("[data-demo=widget-shell] footer")?.textContent.includes("گزارش آزمایشی")'), true);
         await waitFor('broken image fallback', async () => await check('query("#avatar").textContent === "سر"') || undefined);
         assert.equal(await check('query("#avatar").tagName'), 'SPAN');
         await evaluate('displayFixture.updateAvatar()');

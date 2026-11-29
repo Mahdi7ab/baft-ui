@@ -128,6 +128,19 @@ body { margin: 0; font-size: 1rem; line-height: 1.65; }
 .ref-docs-example [role='tab'] { min-block-size: var(--ui-control-touch); }
 .ref-docs-example [role='tab'][aria-selected='true'] { font-weight: 600; }
 .ref-docs-example [role='tabpanel']:focus-visible { outline-offset: -2px; border-radius: 0 0 var(--ui-radius-md) var(--ui-radius-md); }
+.ref-docs-vue { margin-block: var(--ui-space-6); }
+.ref-docs-vue > summary {
+  cursor: pointer;
+  min-block-size: var(--ui-control-touch);
+  padding: var(--ui-space-3) var(--ui-space-4);
+  font-weight: 600;
+  color: var(--ui-primary);
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius-md);
+}
+.ref-docs-vue-example { margin-block-start: var(--ui-space-3); }
+.ref-docs-vue-preview { min-inline-size: 0; padding: var(--ui-space-4); overflow-wrap: anywhere; border-block-end: 1px solid var(--ui-border); }
+.ref-docs-vue-preview .bf-shell-layout { min-block-size: 12rem; }
 .ref-docs-snippet + .ref-docs-snippet { border-block-start: 1px solid var(--ui-border); }
 .ref-docs-snippet-header {
   display: flex;

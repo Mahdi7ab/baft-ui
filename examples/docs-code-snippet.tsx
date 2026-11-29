@@ -2,7 +2,7 @@ import {useEffect, useId, useState} from 'react';
 import {Button, Textarea} from '../react/primitives';
 
 export interface DocsSnippet {
-  framework: 'React' | 'Angular';
+  framework: 'React' | 'Angular' | 'Vue';
   code: string;
 }
 

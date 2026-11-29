@@ -3,9 +3,6 @@ import {
   BaftDatePicker, BaftDateRangePicker, BaftDateTimePicker, BaftTextEditor, BaftTimePicker,
   type BaftDateRange, type BaftTextEditorAction,
 } from '../../vue/editing';
-import '../../styles/tokens.css';
-import '../../styles/calendar.css';
-import '../../styles/editor.css';
 
 const date = '2025-03-21';
 const time = '09:30';
@@ -37,8 +34,8 @@ export const demos = {
       h(BaftDatePicker, {label: 'تاریخ تحویل', modelValue, 'onUpdate:modelValue': update})),
     code: `<script setup lang="ts">
 import {ref} from 'vue';
-import {BaftDatePicker} from '../../vue/editing';
-import '../../styles/vue.css';
+import {BaftDatePicker} from '../baft-ui/vue';
+import '../baft-ui/styles/vue.css';
 
 const date = ref<string | null>('${date}');
 </script>
@@ -55,8 +52,8 @@ const date = ref<string | null>('${date}');
       h(BaftTimePicker, {label: 'ساعت تحویل', modelValue, 'onUpdate:modelValue': update})),
     code: `<script setup lang="ts">
 import {ref} from 'vue';
-import {BaftTimePicker} from '../../vue/editing';
-import '../../styles/vue.css';
+import {BaftTimePicker} from '../baft-ui/vue';
+import '../baft-ui/styles/vue.css';
 
 const time = ref<string | null>('${time}');
 </script>
@@ -73,8 +70,8 @@ const time = ref<string | null>('${time}');
       h(BaftDateTimePicker, {label: 'تاریخ و ساعت تحویل', min: date, modelValue, 'onUpdate:modelValue': update})),
     code: `<script setup lang="ts">
 import {ref} from 'vue';
-import {BaftDateTimePicker} from '../../vue/editing';
-import '../../styles/vue.css';
+import {BaftDateTimePicker} from '../baft-ui/vue';
+import '../baft-ui/styles/vue.css';
 
 const dateTime = ref<string | null>('${dateTime}');
 </script>
@@ -91,8 +88,8 @@ const dateTime = ref<string | null>('${dateTime}');
       h(BaftDateRangePicker, {label: 'بازهٔ تاریخ گزارش', modelValue, 'onUpdate:modelValue': update})),
     code: `<script setup lang="ts">
 import {ref} from 'vue';
-import {BaftDateRangePicker, type BaftDateRange} from '../../vue/editing';
-import '../../styles/vue.css';
+import {BaftDateRangePicker, type BaftDateRange} from '../baft-ui/vue';
+import '../baft-ui/styles/vue.css';
 
 const range = ref<BaftDateRange | null>({from: '${range.from}', to: '${range.to}'});
 </script>
@@ -125,8 +122,8 @@ const range = ref<BaftDateRange | null>({from: '${range.from}', to: '${range.to}
     }),
     code: `<script setup lang="ts">
 import {ref} from 'vue';
-import {BaftTextEditor, type BaftTextEditorAction} from '../../vue/editing';
-import '../../styles/vue.css';
+import {BaftTextEditor, type BaftTextEditorAction} from '../baft-ui/vue';
+import '../baft-ui/styles/vue.css';
 
 const html = ref('${initialHtml}');
 const toolbar: readonly BaftTextEditorAction[] = ['bold', 'italic', 'link', 'table'];

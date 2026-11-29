@@ -45,6 +45,8 @@ async function withPagesServer(run: (base: string) => Promise<void>) {
 
 const entries = [
   {name: 'landing', suffix: '', heading: 'از کد تا رابط فارسی', selector: '.ref-landing-preview', text: 'پیش‌نمایش تعاملی با دادهٔ آزمایشی'},
+  {name: 'Vue quick start', suffix: '#/get-started/vue', heading: 'شروع کار با Vue',
+    selector: '#vue-order-form[data-v-app]', text: 'شمارهٔ سفارش'},
   {name: 'demo', suffix: '#/demo', heading: 'میز عملیات سفارش',
     selector: '.ref-order-dashboard table[aria-label="صف هماهنگی ارسال"] tbody tr', text: '۱۰۲۴'},
   {name: 'Docs / Data Grid', suffix: '#/docs/components/data-grid', heading: 'گرید داده',
@@ -98,6 +100,14 @@ test('GitHub Pages build supports direct entry under /baft-ui/', {timeout: 60_00
             await waitFor(`the bundled Vazir font on ${name}`, async () => await evaluate(`
               [...document.fonts].some(font => font.family === 'Baft Vazir' && font.status === 'loaded')`) || undefined);
 
+            if (suffix === '#/docs/components/data-grid') {
+              await evaluate(`document.querySelector('.ref-docs-vue > summary').click()`);
+              await waitFor('Vue Data Grid in its lazy Pages chunk', async () => await evaluate(`
+                document.querySelector('.ref-docs-vue .ui-data-grid')?.checkVisibility()`) || undefined);
+              assert.match(await evaluate(`document.querySelector('.ref-docs-vue pre code').textContent`), /<BaftDataGrid/);
+              await evaluate(`document.querySelector('.ref-docs-vue .bf-grid-pager button:nth-of-type(2)').click()`);
+              assert.match(await evaluate(`document.querySelector('.ref-docs-vue .ui-data-grid tbody').textContent`), /شیراز/);
+            }
             if (suffix === '#/docs/components/menu') {
               const group = 'main .bf-menu-group:last-child';
               const isOpen = () => evaluate(`document.querySelector('${group}').open`);

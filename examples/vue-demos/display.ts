@@ -34,8 +34,8 @@ function staticDemo(name: string, view: () => VNode) {
 
 function sfc(component: string, template: string, script = '', reactive = false) {
   return `<script setup lang="ts">
-${reactive ? "import {ref} from 'vue';\n" : ''}import {${component}} from '../../vue/display';
-import '../../styles/vue.css';${script ? `\n\n${script}` : ''}
+${reactive ? "import {ref} from 'vue';\n" : ''}import {${component}} from '../baft-ui/vue';
+import '../baft-ui/styles/vue.css';${script ? `\n\n${script}` : ''}
 </script>
 
 <template>

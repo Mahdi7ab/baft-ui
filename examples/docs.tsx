@@ -5,6 +5,7 @@ import {
   catalogSections, componentCategories, componentCount, componentsInCategory, formatCatalogCount,
   type CatalogComponent, type ComponentCategory,
 } from './component-catalog';
+import {DocsVueDemo} from './docs-vue-demo';
 import {searchDocs} from './docs-search-index';
 import {categoryHref, componentHref, pageHref, pages} from './routes';
 
@@ -134,6 +135,7 @@ export function DocsComponent({component, search}: {component: CatalogComponent;
         {guide}
       </Suspense> :
         <p>راهنمای این کامپوننت در حال آماده‌سازی است. <a href={pageHref('gallery')}>نمونه‌ها را در گالری ببینید.</a></p>}
+      <DocsVueDemo component={component} />
     </DocsSearchContent>
   </div>;
 }
