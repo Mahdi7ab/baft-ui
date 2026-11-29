@@ -59,7 +59,7 @@ function keyboardJourney({base, send, evaluate}: Parameters<Parameters<typeof wi
   async function openHome(hash = '') {
     await send('Emulation.setDeviceMetricsOverride', {width: 1280, height: 900, deviceScaleFactor: 1, mobile: false});
     await send('Page.navigate', {url: base + hash});
-    await expectPage(hash, 'بافت UI', false);
+    await expectPage(hash, 'از کد تا رابط فارسی', false);
   }
 
   return {press, expectFocus, tab, reverseTab, expectPage, openHome};
@@ -71,7 +71,7 @@ test('keyboard journey: skip the site navigation and open Get Started from Home'
     await openHome('#/');
     await tab('.bf-shell-skip');
     await press('Enter');
-    await expectPage('#/', 'بافت UI', false);
+    await expectPage('#/', 'از کد تا رابط فارسی', false);
     assert.equal(await session.evaluate(`document.activeElement === document.querySelector('main')`), true);
     await tab(mainLink('#/get-started'));
     await press('Enter');

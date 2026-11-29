@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readAppearance, saveAppearancePreference} from '../examples/appearance';
 
-const defaults = {theme: 'light', palette: 'blue', direction: 'rtl', font: 'vazir'};
+const defaults = {theme: 'dark', palette: 'blue', direction: 'rtl', font: 'vazir'};
 
 function memoryStorage(initial: Record<string, string> = {}) {
   const values = new Map(Object.entries(initial));
@@ -12,20 +12,20 @@ function memoryStorage(initial: Record<string, string> = {}) {
   };
 }
 
-test('defaults are light, blue, RTL and Vazir; the legacy palette is retained', () => {
+test('defaults are dark, blue, RTL and Vazir; the legacy palette is retained', () => {
   assert.deepEqual(readAppearance(memoryStorage()), defaults);
   assert.deepEqual(readAppearance(memoryStorage({'baft.workbench.palette': 'plum'})), {...defaults, palette: 'plum'});
 });
 
 test('appearance changes round-trip independently through storage', () => {
   const storage = memoryStorage();
-  saveAppearancePreference('theme', 'dark', storage);
+  saveAppearancePreference('theme', 'light', storage);
   saveAppearancePreference('palette', 'jade', storage);
   saveAppearancePreference('direction', 'ltr', storage);
   saveAppearancePreference('font', 'system', storage);
-  assert.deepEqual(readAppearance(storage), {theme: 'dark', palette: 'jade', direction: 'ltr', font: 'system'});
+  assert.deepEqual(readAppearance(storage), {theme: 'light', palette: 'jade', direction: 'ltr', font: 'system'});
   saveAppearancePreference('font', 'vazir', storage);
-  assert.deepEqual(readAppearance(storage), {theme: 'dark', palette: 'jade', direction: 'ltr', font: 'vazir'});
+  assert.deepEqual(readAppearance(storage), {theme: 'light', palette: 'jade', direction: 'ltr', font: 'vazir'});
 });
 
 test('invalid values fall back independently, and unavailable storage does not throw', () => {

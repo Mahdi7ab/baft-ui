@@ -10,7 +10,7 @@ const viewports = [
   {width: 1280, height: 900, mobile: false},
 ];
 const routes = [
-  {hash: '#/', ready: '.ref-landing-preview', title: 'بافت UI', prose: '.ref-landing-intro'},
+  {hash: '#/', ready: '.ref-landing-preview', title: 'از کد تا رابط فارسی', prose: '.ref-landing-intro'},
   {hash: '#/demo', ready: '.ref-order-dashboard', title: 'میز عملیات سفارش', prose: '.ref-demo-intro'},
   {hash: '#/docs', ready: '.ref-docs-directory', title: 'مستندات', prose: '.ref-docs > .ref-lead'},
   {hash: '#/docs/components/button', ready: '.ref-docs-example-controls', title: 'دکمه', prose: '.ref-docs-usage'},
@@ -126,7 +126,9 @@ test('reference app keeps Persian text and LTR code readable across widths, dire
               innerWidth, getComputedStyle(document.querySelector('main')).direction,
               getComputedStyle(document.querySelector('.ref-app > .bf-shell')).backgroundColor,
               document.fonts.check('16px "Baft Vazir"', 'متن فارسی')
-            ]`), [viewport.width, direction, theme === 'light' ? 'rgb(248, 250, 252)' : 'rgb(11, 18, 32)', true], context);
+            ]`), [viewport.width, direction, hash === '#/'
+              ? (theme === 'light' ? 'rgb(243, 245, 255)' : 'rgb(17, 21, 40)')
+              : (theme === 'light' ? 'rgb(248, 250, 252)' : 'rgb(11, 18, 32)'), true], context);
             if (viewport.mobile && hash !== '#/') {
               await evaluate(`document.querySelector('.ref-app > .bf-shell .bf-shell-toggle').click()`);
               await waitFor('mobile menu', async () => await evaluate(`
@@ -135,6 +137,9 @@ test('reference app keeps Persian text and LTR code readable across widths, dire
             await checkLayout(context);
 
             assert.equal(await evaluate(proseEndingIsRtl(prose)), true, `${context}: Persian punctuation`);
+            if (hash === '#/') {
+              await checkCode('.studio-source pre', 1, context);
+            }
             if (hash === '#/docs/components/tabs') {
               assert.deepEqual(await evaluate(readApiOverflow), [], `${context}: API names must fit their columns`);
             }

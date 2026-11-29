@@ -2,8 +2,10 @@ import type {BaftShellGroup} from '../react/shell';
 import {catalogSections, componentCatalog, componentCategories, type CatalogComponent, type ComponentCategory} from './component-catalog';
 import {orderStatuses, type OrderStatus} from './demo-data';
 
+export const landingHeading = {lead: 'از کد تا', accent: 'رابط فارسی'} as const;
+
 export const pages = {
-  home: 'بافت UI',
+  home: `${landingHeading.lead} ${landingHeading.accent}`,
   'get-started': 'شروع کار',
   'get-started/react': 'شروع کار با React',
   'get-started/angular': 'شروع کار با Angular',

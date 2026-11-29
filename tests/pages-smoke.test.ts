@@ -44,7 +44,7 @@ async function withPagesServer(run: (base: string) => Promise<void>) {
 }
 
 const entries = [
-  {name: 'landing', suffix: '', heading: 'بافت UI', selector: '.ref-landing-preview', text: 'فروشگاه آبان'},
+  {name: 'landing', suffix: '', heading: 'از کد تا رابط فارسی', selector: '.ref-landing-preview', text: 'پیش‌نمایش تعاملی با دادهٔ آزمایشی'},
   {name: 'demo', suffix: '#/demo', heading: 'میز عملیات سفارش',
     selector: '.ref-order-dashboard table[aria-label="صف هماهنگی ارسال"] tbody tr', text: '۱۰۲۴'},
   {name: 'Docs / Data Grid', suffix: '#/docs/components/data-grid', heading: 'گرید داده',

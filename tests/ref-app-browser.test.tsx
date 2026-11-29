@@ -63,15 +63,22 @@ test('reference app restores deep links and history and displays consistent demo
           assert.deepEqual(state, [label, links, active]);
         }
         const preview = '.ref-landing-preview';
-        const snapshotStatus = orderStatuses[featuredOrder.status];
-        async function expectSnapshot(container: string) {
-          assert.deepEqual(await evaluate(`(() => {
-            const root = document.querySelector('${container}');
-            const order = root.querySelector('.ref-order-snapshot-row');
-            const badge = order.querySelector('.bf-badge');
-            return [root.querySelector('header span').textContent, order.querySelector('bdi').textContent,
-              order.querySelector('dd').textContent, badge.textContent, badge.dataset.tone];
-          })()`), ['دادهٔ آزمایشی', featuredOrder.id, featuredOrder.recipient, snapshotStatus.label, snapshotStatus.tone]);
+        const featuredStatus = orderStatuses[featuredOrder.status];
+        const searchInput = `${preview} input[name="order"]`;
+        const searchResult = `${preview} [role="status"]`;
+        async function searchFromHome(query: string) {
+          await evaluate(`(() => {
+            const input = document.querySelector(${JSON.stringify(searchInput)});
+            input.focus(); input.select();
+          })()`);
+          await send('Input.insertText', {text: query});
+          await press('Enter');
+        }
+        async function expectFeaturedOrder(number: string, orderStatus = featuredStatus.label as string) {
+          await searchFromHome(number);
+          await waitFor('featured order in the live preview', async () =>
+            await evaluate(`document.querySelector('${searchResult} strong')?.textContent`) === featuredOrder.recipient || undefined);
+          assert.equal(await evaluate(`document.querySelector('${searchResult} .bf-badge').textContent`), orderStatus);
         }
         async function expectNoHeavyRoutes() {
           assert.equal(await evaluate(`document.querySelector('.catalog, .bf-editor') === null`), true);
@@ -93,41 +100,61 @@ test('reference app restores deep links and history and displays consistent demo
         const directory = '.ref-docs-directory a';
         await send('Emulation.setDeviceMetricsOverride', {width: 1280, height: 800, deviceScaleFactor: 1, mobile: false});
 
-        await open('', 'بافت UI');
-        await expectAppearance('light', 'blue', 'rtl', "'Baft Vazir', Tahoma, sans-serif");
+        await open('', 'از کد تا رابط فارسی');
+        await expectAppearance('dark', 'blue', 'rtl', "'Baft Vazir', Tahoma, sans-serif");
         const landingActions = '.ref-landing-actions a';
         assert.equal(await evaluate(`document.querySelector('.ref-landing-count').textContent`),
-          `${componentCount.toLocaleString('fa')} کامپوننت React در کاتالوگ`);
+          `${componentCount.toLocaleString('fa')} کامپوننت در کاتالوگ React`);
         assert.deepEqual(await evaluate(`Array.from(document.querySelectorAll('${landingActions}'), a =>
           [a.textContent, a.getAttribute('href')])`), [['شروع کار', '#/get-started'], ['مشاهدهٔ دمو', '#/demo']]);
-        await expectSnapshot(preview);
+        assert.deepEqual(await evaluate(`Array.from(document.querySelectorAll('.studio-highlights a'), a => a.hash)`),
+          ['#/docs/components/data-grid', '#/docs/components/date-picker', '#/docs/components/text-editor']);
+        const source = '.studio-source';
+        const frameworkButtons = '.studio-frameworks button';
+        const guide = '.studio-guide-link';
+        assert.equal(await evaluate(`document.querySelector('${guide}').hash`), '#/get-started/react');
+        assert.match(await evaluate(`document.querySelector('${source} code').textContent`), /<Input /);
+        assert.deepEqual(await evaluate(`Array.from(document.querySelectorAll('${frameworkButtons}'), button =>
+          [button.textContent, button.getAttribute('aria-pressed'), !!button.querySelector('svg')])`),
+          [['React', 'true', true], ['Angular', 'false', true]]);
+        await evaluate(`document.querySelector('${frameworkButtons}:last-child').focus()`);
+        await press(' ');
+        assert.equal(await evaluate(`document.querySelector('${guide}').hash`), '#/get-started/angular');
+        assert.match(await evaluate(`document.querySelector('${source} code').textContent`), /app-input/);
+        assert.equal(await evaluate(`document.activeElement.getAttribute('aria-pressed')`), 'true');
+        await expectFeaturedOrder('۱۰۲۴');
+        await expectFeaturedOrder('١٠٢٤');
+        await searchFromHome('9999');
+        assert.match(await evaluate(`document.querySelector('${searchResult}').textContent`), /پیدا نشد/);
+        assert.equal(await evaluate('location.href'), base);
         await expectNoHeavyRoutes();
         assert.equal(await evaluate(`(() => {
           const copy = document.querySelector('.ref-landing-copy').getBoundingClientRect();
-          const preview = document.querySelector('${preview}').getBoundingClientRect();
-          return preview.right <= copy.left && preview.top < copy.bottom;
+          const workbench = document.querySelector('${preview}').getBoundingClientRect();
+          const source = document.querySelector('.studio-source').getBoundingClientRect();
+          const live = document.querySelector('.studio-live').getBoundingClientRect();
+          return workbench.top >= copy.bottom && source.right === live.left && source.top === live.top;
         })()`), true);
         await send('Emulation.setDeviceMetricsOverride', {width: 320, height: 568, deviceScaleFactor: 1, mobile: true});
         assert.deepEqual(await evaluate(`(() => {
           const [primary, demo] = Array.from(document.querySelectorAll('${landingActions}'), a => a.getBoundingClientRect());
-          const snapshot = document.querySelector('${preview}').getBoundingClientRect();
-          const link = document.querySelector('${preview} a').getBoundingClientRect();
+          const workbench = document.querySelector('${preview}').getBoundingClientRect();
+          const source = document.querySelector('.studio-source').getBoundingClientRect();
+          const live = document.querySelector('.studio-live').getBoundingClientRect();
           return [innerWidth, document.documentElement.scrollWidth === document.documentElement.clientWidth,
             primary.left >= 0 && primary.right <= innerWidth && primary.top >= 0 && primary.bottom <= innerHeight,
-            primary.height >= 44, primary.bottom <= demo.top,
-            demo.bottom <= snapshot.top && snapshot.left >= 0 && snapshot.right <= innerWidth, link.height >= 44];
-        })()`), [320, true, true, true, true, true, true]);
+            primary.height >= 44 && demo.height >= 44,
+            Math.max(primary.bottom, demo.bottom) <= workbench.top && workbench.left >= 0 && workbench.right <= innerWidth,
+            live.bottom <= source.top];
+        })()`), [320, true, true, true, true, true]);
         await evaluate(`document.querySelector('.ref-landing h1').focus()`);
         for (const [selector, href] of [[`${landingActions}:first-child`, '#/get-started'],
-          [`${landingActions}:last-child`, '#/demo'], [`${preview} a`, '#/demo']]) {
-          await send('Input.dispatchKeyEvent', {type: 'keyDown', key: 'Tab', code: 'Tab', windowsVirtualKeyCode: 9});
-          await send('Input.dispatchKeyEvent', {type: 'keyUp', key: 'Tab', code: 'Tab', windowsVirtualKeyCode: 9});
-          assert.deepEqual(await evaluate(`[
-            document.activeElement.matches('${selector}'), document.activeElement.getAttribute('href')
-          ]`), [true, href]);
+          [`${landingActions}:last-child`, '#/demo']]) {
+          await press('Tab');
+          assert.deepEqual(await evaluate(`[document.activeElement.matches('${selector}'), document.activeElement.getAttribute('href')]`),
+            [true, href]);
         }
-        await send('Input.dispatchKeyEvent', {type: 'keyDown', key: 'Enter', code: 'Enter', text: '\r', windowsVirtualKeyCode: 13});
-        await send('Input.dispatchKeyEvent', {type: 'keyUp', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13});
+        await press('Enter');
         await expectPage('#/demo', 'میز عملیات سفارش', true);
         await expectNoHeavyRoutes();
         assert.deepEqual(await evaluate(`Array.from(document.querySelectorAll('.ref-demo-stats .bf-widget'), card =>
@@ -138,10 +165,11 @@ test('reference app restores deep links and history and displays consistent demo
         ]);
         assert.deepEqual(await evaluate(`Array.from(document.querySelectorAll('.ref-demo-queue tbody tr'), row =>
           [row.cells[0].textContent, row.cells[1].textContent, row.cells[2].textContent, row.querySelector('.bf-badge').dataset.tone])`),
-          needsAction.map(order => [order.id, order.recipient, snapshotStatus.label, snapshotStatus.tone]));
+          needsAction.map(order => [order.id, order.recipient, featuredStatus.label, featuredStatus.tone]));
         assert.deepEqual(await evaluate(`(() => {
           const card = document.querySelector('.ref-demo-priority');
           const link = card.querySelector('a');
+          card.scrollIntoView({block: 'nearest'});
           const bounds = card.getBoundingClientRect();
           return [document.documentElement.scrollWidth, ...Array.from(document.querySelectorAll('.ref-demo-queue .ui-data-grid'), grid => grid.scrollWidth === grid.clientWidth), link.getAttribute('href'),
             link.getBoundingClientRect().height >= 44,
@@ -302,7 +330,7 @@ test('reference app restores deep links and history and displays consistent demo
         await evaluate('history.back()');
         await expectPage('#/demo', 'میز عملیات سفارش', true);
         await evaluate('history.back()');
-        await expectPage('', 'بافت UI', true);
+        await expectPage('', 'از کد تا رابط فارسی', true);
 
         // Dispatch from the same filtered order detail, with no option to choose a different order.
         await clickHeader('#/demo');
@@ -422,9 +450,8 @@ test('reference app restores deep links and history and displays consistent demo
         assert.equal(await evaluate(`document.querySelector('.dispatch-panel h2').textContent`), 'سفارشی در انتظار هماهنگی نیست');
         assert.equal(await evaluate(`document.querySelector('.dispatch-options') === null`), true);
         await clickHeader('#/');
-        await expectPage('#/', 'بافت UI', true);
-        assert.equal(await evaluate(`document.querySelector('.ref-landing-preview .bf-badge').textContent`),
-          orderStatuses['ready-to-ship'].label);
+        await expectPage('#/', 'از کد تا رابط فارسی', true);
+        await expectFeaturedOrder('1024', orderStatuses['ready-to-ship'].label);
 
         // Simulated results are repeatable, shared by the order routes, and preserve session edits until reset.
         await evaluate(`location.hash = '#/editor'`);
@@ -505,7 +532,7 @@ test('reference app restores deep links and history and displays consistent demo
         await delay(900);
         assert.deepEqual(await evaluate(statValues), ['۲', '۴', '۲']);
         assert.equal(await evaluate(`document.querySelector('${scenarioSelect}').value`), 'ready');
-        await expectAppearance('light', 'plum', 'rtl', "'Baft Vazir', Tahoma, sans-serif");
+        await expectAppearance('dark', 'plum', 'rtl', "'Baft Vazir', Tahoma, sans-serif");
         await evaluate(`document.querySelector('.ref-shortcuts a[href="#/orders"]').click()`);
         await expectPage('#/orders', 'پیگیری سفارش‌ها', true);
         assert.equal(await evaluate(`document.querySelector(${JSON.stringify(numberInput)}).value`), '');
@@ -527,8 +554,8 @@ test('reference app restores deep links and history and displays consistent demo
         await clickScenarioButton(scenarioReset);
         assert.deepEqual(await evaluate(statValues), ['۲', '۴', '۲']);
         await clickHeader('#/');
-        await expectPage('#/', 'بافت UI', true);
-        await expectSnapshot(preview);
+        await expectPage('#/', 'از کد تا رابط فارسی', true);
+        await expectFeaturedOrder('1024');
         assert.deepEqual(await evaluate(`performance.getEntriesByType('resource').filter(entry =>
           ['fetch', 'xmlhttprequest'].includes(entry.initiatorType) || new URL(entry.name).origin !== location.origin
         ).map(entry => entry.name)`), []);
@@ -565,7 +592,7 @@ test('reference app restores deep links and history and displays consistent demo
         await evaluate('history.back()');
         await expectPage('#/get-started', 'شروع کار', true);
         await evaluate('history.back()');
-        await expectPage('#/', 'بافت UI', true);
+        await expectPage('#/', 'از کد تا رابط فارسی', true);
         await evaluate('history.forward()');
         await expectPage('#/get-started', 'شروع کار', true);
 
@@ -622,7 +649,8 @@ test('reference app restores deep links and history and displays consistent demo
         await clickHeader('#/settings');
         await expectPage('#/settings', 'تنظیمات', true);
         assert.equal(await evaluate(`document.querySelector('header [aria-current="page"]').getAttribute('href')`), '#/settings');
-        assert.equal(await evaluate(`document.querySelector('select[name="theme"]').value`), 'dark');
+        assert.equal(await evaluate(`document.querySelector('select[name="theme"]').value`), 'light');
+        await selectSetting('theme', 'dark');
         await selectSetting('palette', 'jade');
         await selectSetting('font', 'system');
         await selectSetting('direction', 'ltr');
@@ -980,7 +1008,7 @@ test('reference app restores deep links and history and displays consistent demo
         await evaluate(`window.location.hash = '#/docs/components/missing'`);
         await expectPage('?direct=docs/components/data-grid#/docs/components/missing', 'صفحه پیدا نشد', true);
         await evaluate(`document.querySelector('.ref-content a[href="#/"]').click()`);
-        await expectPage('?direct=docs/components/data-grid#/', 'بافت UI', true);
+        await expectPage('?direct=docs/components/data-grid#/', 'از کد تا رابط فارسی', true);
 
         // Open the documented component directly in narrow RTL, with code kept in LTR.
         await clickHeader('#/settings');

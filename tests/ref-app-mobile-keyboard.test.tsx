@@ -108,7 +108,7 @@ test('reference app mobile sidebar follows tab order, restores focus on Escape, 
 
 test('reference app closes the expanded Demo sidebar on header navigation to Docs without stealing heading focus', browserOptions, () =>
   mobileReference(async ({open, expectPage, expectMenu, expectFocus, tabTo, press}) => {
-    await open('', 'بافت UI');
+    await open('', 'از کد تا رابط فارسی');
     for (const selector of ['.bf-shell-skip', headerLink('#/'), headerLink('#/demo')]) await tabTo(selector);
     await press('Enter');
     await expectPage('#/demo', demoTitle);

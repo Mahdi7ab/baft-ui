@@ -15,7 +15,7 @@ const storageKeys = {
   font: 'baft.workbench.font',
 } as const satisfies Record<keyof AppearancePreferences, string>;
 
-export const normalizeTheme = (value: unknown) => value === 'dark' ? 'dark' : 'light';
+export const normalizeTheme = (value: unknown) => value === 'light' ? 'light' : 'dark';
 export const normalizeDirection = (value: unknown) => value === 'ltr' ? 'ltr' : 'rtl';
 export const normalizeFont = (value: unknown) => value === 'system' ? 'system' : 'vazir';
 

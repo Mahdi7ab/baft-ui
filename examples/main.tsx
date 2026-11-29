@@ -29,12 +29,11 @@ import "../styles/colony.css";
 import {palettes, normalizePalette} from './palettes';
 import {normalizeDirection, normalizeFont, normalizeTheme, readAppearance, saveAppearancePreference, type AppearancePreferences} from './appearance';
 
-import {componentCount} from './component-catalog';
 import {GetStarted} from './get-started';
 import {DocsCategory, DocsComponent, DocsIndex} from './docs';
 import {AngularQuickStart} from './angular-quick-start';
-import {OrderSnapshot} from './order-snapshot';
-import {featuredOrder, orderStatuses, sampleOrders, sampleShipments, type OrderStatus} from './demo-data';
+import {StudioLanding} from './studio-landing';
+import {orderStatuses, sampleOrders, sampleShipments, type OrderStatus} from './demo-data';
 import {OrderDashboard} from './order-dashboard';
 import {useDemoScenario} from './demo-scenario';
 import {DemoDataState, DemoScenarioControls} from './demo-scenario-controls';
@@ -84,7 +83,6 @@ function ReferenceApp() {
   const {state} = scenario;
   const isOrderDemo = page === 'demo' || page === 'orders' || page === 'dispatch';
   const [operations, setOperations] = useState(initialOperations);
-  const previewOrder = operations.orders.find(order => order.id === featuredOrder.id) ?? featuredOrder;
   function submitShipment(draft: ShipmentDraft) {
     const result = scheduleShipment(operations, draft);
     if (result.ok) setOperations(result.data);
@@ -121,7 +119,7 @@ function ReferenceApp() {
     saveAppearancePreference(key, value);
   }
   return (
-    <div className="ref-app" lang="fa" dir={direction} style={font === 'system' ? {"--ui-font-fa": "system-ui, sans-serif"} as React.CSSProperties : undefined}>
+    <div className="ref-app" data-page={page} lang="fa" dir={direction} style={font === 'system' ? {"--ui-font-fa": "system-ui, sans-serif"} as React.CSSProperties : undefined}>
       <BaftAppShell groups={sidebar?.groups} currentRoute={currentHref} navigationLabel={sidebar?.label} palette={palette}
         theme={theme} onThemeChange={value => updateAppearance('theme', value)}
         brand={<strong className="ref-brand">بافت <bdi lang="en">UI</bdi></strong>}
@@ -132,18 +130,7 @@ function ReferenceApp() {
           تنظیمات ظاهر
         </a>}>
         <article className="ref-content" data-page={page}>
-          {page === 'home' ? <section className="ref-landing" aria-labelledby="ref-landing-title">
-            <div className="ref-landing-copy">
-              <h1 id="ref-landing-title" ref={heading} tabIndex={-1}>{title}</h1>
-              <p className="ref-landing-intro">بافت، کتابخانه‌ای برای ساخت رابط‌های فارسی و راست‌به‌چپ با <bdi lang="en">React</bdi> و <bdi lang="en">Angular</bdi> است.</p>
-              <p className="ref-landing-count"><strong>{componentCount.toLocaleString('fa')}</strong> کامپوننت <bdi lang="en">React</bdi> در کاتالوگ</p>
-              <div className="ref-landing-actions">
-                <a className="bf-button" data-variant="primary" data-size="lg" href={pageHref('get-started')}>شروع کار</a>
-                <a className="ref-landing-demo" href={pageHref('demo')}>مشاهدهٔ دمو</a>
-              </div>
-            </div>
-            <div className="ref-landing-preview"><OrderSnapshot order={previewOrder} showDemoLink /></div>
-          </section> : <h1 ref={heading} tabIndex={-1}>{title}</h1>}
+          {page === 'home' ? <StudioLanding headingRef={heading} orders={operations.orders} /> : <h1 ref={heading} tabIndex={-1}>{title}</h1>}
           {page === 'get-started' && <GetStarted />}
           {page === 'get-started/angular' && <AngularQuickStart />}
           {page === 'docs' && <DocsIndex />}
