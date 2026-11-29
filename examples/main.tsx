@@ -23,7 +23,7 @@ import {palettes, normalizePalette, readPalette, savePalette} from './palettes';
 
 import {Gallery} from './gallery';
 import {BaftTextEditor} from '../react';
-import {activePageHref, groups, pageHref, routeFromHash, routeTitle} from './routes';
+import {activePageHref, pageHref, routeFromHash, routeTitle, sidebarForRoute, siteLinks} from './routes';
 
 function subscribeToHash(changed: () => void) {
   window.addEventListener('hashchange', changed);
@@ -37,6 +37,8 @@ function ReferenceApp() {
   const route = routeFromHash(hash);
   const {page} = route;
   const title = routeTitle(route);
+  const currentHref = activePageHref(route);
+  const sidebar = sidebarForRoute(route);
   const heading = useRef<HTMLHeadingElement>(null);
   const previous = useRef(hash);
   useEffect(() => {
@@ -52,9 +54,15 @@ function ReferenceApp() {
     [marked, mark] = useState(false);
   return (
     <div className="ref-app" lang="fa" dir={rtl ? 'rtl' : 'ltr'} style={systemFont ? {"--ui-font-fa": "system-ui, sans-serif"} as React.CSSProperties : undefined}>
-      <BaftAppShell groups={groups} currentRoute={activePageHref(route)} navigationLabel="منوی اصلی" palette={palette}
+      <BaftAppShell groups={sidebar?.groups} currentRoute={currentHref} navigationLabel={sidebar?.label} palette={palette}
         theme={dark ? 'dark' : 'light'} onThemeChange={value => theme(value === 'dark')}
-        brand={<strong className="ref-brand">بافت <span>میز عملیات سفارش</span></strong>}>
+        brand={<strong className="ref-brand">بافت <bdi lang="en">UI</bdi></strong>}
+        toolbar={<nav aria-label="بخش‌های سایت" className="ref-site-nav">
+          {siteLinks.map(({href, label}) => <a key={href} href={href} aria-current={href === currentHref ? 'page' : undefined}>{label}</a>)}
+        </nav>}
+        accountActions={<a className="ref-appearance-link" href={pageHref('settings')} aria-current={page === 'settings' ? 'page' : undefined}>
+          تنظیمات ظاهر
+        </a>}>
         <article className="ref-content">
           <h1 ref={heading} tabIndex={-1}>{title}</h1>
           {page === 'home' && <>

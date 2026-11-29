@@ -27,13 +27,36 @@ export function pageHref(page: Page) {
   return page === 'home' ? '#/' : `#/${page}`;
 }
 
-const link = (page: Page) => ({label: page === 'home' ? 'خانه' : pages[page], href: pageHref(page)});
-export const groups: BaftShellGroup[] = [
-  {label: 'راهنمای بافت', links: [link('home'), link('get-started'), link('docs')]},
-  {label: 'میز عملیات', links: [link('demo'), link('orders'), link('dispatch')]},
-  {label: 'ابزارها', links: [link('editor'), link('gallery')]},
-  {label: 'ترجیحات', links: [link('settings')]},
+const categoryHref = (category: ComponentCategory) => `#/docs/categories/${category}`;
+const link = (page: Page, label: string = pages[page]) => ({label, href: pageHref(page)});
+
+export const siteLinks = [link('home', 'خانه'), link('demo', 'دمو'), link('docs')];
+
+const demoGroups: readonly BaftShellGroup[] = [
+  {label: 'میز عملیات سفارش', links: [link('demo'), link('orders'), link('dispatch'), link('editor')]},
 ];
+const docsGroups: readonly BaftShellGroup[] = [
+  {label: 'دسته‌های کامپوننت‌ها', links: (Object.keys(componentCategories) as ComponentCategory[]).map(category => ({
+    label: componentCategories[category], href: categoryHref(category),
+  }))},
+];
+
+const demoSidebar = {label: 'منوی دمو', groups: demoGroups};
+const docsSidebar = {label: 'منوی مستندات', groups: docsGroups};
+
+export function sidebarForRoute(route: Route) {
+  switch (route.page) {
+    case 'demo':
+    case 'orders':
+    case 'dispatch':
+    case 'editor': return demoSidebar;
+    case 'docs':
+    case 'doc-category':
+    case 'doc-component':
+    case 'gallery': return docsSidebar;
+    default: return undefined;
+  }
+}
 
 export function routeFromHash(hash: string): Route {
   if (hash === '' || hash === '#' || hash === '#/') return {page: 'home'};
@@ -66,8 +89,8 @@ export function routeTitle(route: Route): string {
 
 export function activePageHref(route: Route): string | undefined {
   switch (route.page) {
-    case 'doc-category':
-    case 'doc-component':
+    case 'doc-category': return categoryHref(route.category);
+    case 'doc-component': return `#/docs/components/${route.component.id}`;
     case 'not-found': return undefined;
     default: return pageHref(route.page);
   }

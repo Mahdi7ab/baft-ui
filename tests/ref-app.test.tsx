@@ -1,16 +1,29 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {activePageHref, groups, pageHref, pages, routeFromHash, routeTitle} from '../examples/routes';
+import {activePageHref, pageHref, routeFromHash, routeTitle, sidebarForRoute, siteLinks} from '../examples/routes';
 import {componentCatalog, componentCategories} from '../examples/component-catalog';
 
-test('menu links resolve to distinct screens without leaving the static site', () => {
-  const links = groups.flatMap(group => group.links);
-  assert.equal(new Set(links.map(link => link.href)).size, Object.keys(pages).length);
-  for (const {href, label} of links) {
+test('the site header links to the three main destinations', () => {
+  assert.deepEqual(siteLinks.map(({href}) => routeFromHash(href).page), ['home', 'demo', 'docs']);
+});
+
+test('the demo and docs sidebars stay within their own destinations', () => {
+  const demo = sidebarForRoute(routeFromHash('#/demo'));
+  const docs = sidebarForRoute(routeFromHash('#/docs'));
+  assert.ok(demo && docs);
+  const demoLinks = demo.groups.flatMap(group => group.links);
+  assert.deepEqual(demoLinks.map(({href}) => routeFromHash(href).page), ['demo', 'orders', 'dispatch', 'editor']);
+  const docsLinks = docs.groups.flatMap(group => group.links);
+  assert.deepEqual(docsLinks.map(({href, label}) => [href, label]), Object.entries(componentCategories)
+    .map(([category, label]) => [`#/docs/categories/${category}`, label]));
+  for (const {href, label} of [...demoLinks, ...docsLinks]) {
     const route = routeFromHash(href);
     assert.equal(activePageHref(route), href);
-    assert.equal(route.page === 'home' ? 'خانه' : routeTitle(route), label);
+    assert.equal(routeTitle(route), label);
+    assert.equal(sidebarForRoute(route), href.startsWith('#/docs/') ? docs : demo);
   }
+  assert.equal(sidebarForRoute(routeFromHash('#/docs/components/data-grid')), docs);
+  assert.equal(sidebarForRoute(routeFromHash('#/settings')), undefined);
 });
 
 test('home is the default and all six old fragments still resolve', () => {
@@ -33,6 +46,7 @@ test('docs deep links resolve only real catalog categories and stable component 
     const route = routeFromHash(`#/docs/components/${component.id}`);
     assert.deepEqual(route, {page: 'doc-component', component});
     assert.equal(routeTitle(route), component.nameFa);
+    assert.equal(activePageHref(route), `#/docs/components/${component.id}`);
   }
   for (const href of ['#missing', '#/constructor', '#/missing', '#/docs/categories/__proto__',
     '#/docs/components/', '#/docs/components/BaftDataGrid', '#/docs/components/%', '#/docs/components/button/extra']) {

@@ -8,7 +8,7 @@ import {join} from 'node:path';
 import test from 'node:test';
 import {setTimeout as delay} from 'node:timers/promises';
 import {createServer} from 'vite';
-import {componentCount} from '../examples/component-catalog';
+import {componentCategories, componentCount} from '../examples/component-catalog';
 
 const browser = [process.env.CHROME_BIN, 'C:/Program Files/Google/Chrome/Application/chrome.exe',
   '/usr/bin/chromium', '/usr/bin/google-chrome', '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome']
@@ -90,6 +90,21 @@ test('reference app restores deep links and browser history under a site subdire
           await expectPage(suffix, heading);
         }
 
+        async function clickHeader(href: string) {
+          await evaluate(`document.querySelector('header a[href="${href}"]').click()`);
+        }
+        async function expectSidebar(label: string, links: string[], active: string[] = []) {
+          const state = await evaluate(`(() => {
+            const nav = document.querySelector('.bf-shell-side nav');
+            return [nav.getAttribute('aria-label'), Array.from(nav.querySelectorAll('a'), a => a.getAttribute('href')),
+              Array.from(nav.querySelectorAll('[aria-current="page"]'), a => a.getAttribute('href'))];
+          })()`);
+          assert.deepEqual(state, [label, links, active]);
+        }
+        const demoLinks = ['#/demo', '#/orders', '#/dispatch', '#/editor'];
+        const docsLinks = Object.keys(componentCategories).map(category => `#/docs/categories/${category}`);
+        await send('Emulation.setDeviceMetricsOverride', {width: 1280, height: 800, deviceScaleFactor: 1, mobile: false});
+
         await open('', 'بافت UI');
         await evaluate('document.querySelector(\'.ref-content a[href="#/get-started"]\').click()');
         await expectPage('#/get-started', 'شروع کار', true);
@@ -102,12 +117,78 @@ test('reference app restores deep links and browser history under a site subdire
         await evaluate('history.forward()');
         await expectPage('#/get-started', 'شروع کار', true);
 
+        await clickHeader('#/demo');
+        await expectPage('#/demo', 'نمای کلی', true);
+        await expectSidebar('منوی دمو', demoLinks, ['#/demo']);
+        assert.deepEqual(await evaluate(`Array.from(document.querySelectorAll('header nav a'), a => a.getAttribute('href'))`),
+          ['#/', '#/demo', '#/docs']);
+        await evaluate(`window.demoHeader = document.querySelector('.bf-shell-header');
+          window.demoHeader.querySelector('button[aria-pressed]').click()`);
+        await clickHeader('#/settings');
+        await expectPage('#/settings', 'تنظیمات', true);
+        assert.equal(await evaluate(`document.querySelector('header [aria-current="page"]').getAttribute('href')`), '#/settings');
+        await evaluate(`(() => {
+          const [palette, font] = document.querySelectorAll('.settings select');
+          for (const [select, value] of [[palette, 'jade'], [font, 'system']]) {
+            select.value = value;
+            select.dispatchEvent(new Event('change', {bubbles: true}));
+          }
+          document.querySelector('.settings button[aria-pressed]').click();
+        })()`);
+        await clickHeader('#/docs');
+        await expectPage('#/docs', 'مستندات', true);
+        await expectSidebar('منوی مستندات', docsLinks);
+        assert.deepEqual(await evaluate(`(() => {
+          const app = document.querySelector('.ref-app');
+          const header = app.querySelector('.bf-shell-header');
+          return [header === window.demoHeader, app.dir, getComputedStyle(app).getPropertyValue('--ui-font-fa').trim(),
+            app.firstElementChild.dataset.palette, app.firstElementChild.dataset.theme,
+            header.querySelector('button[aria-pressed]').getAttribute('aria-pressed'),
+            header.querySelector('.ref-appearance-link').getAttribute('href')];
+        })()`), [true, 'ltr', 'system-ui, sans-serif', 'jade', 'dark', 'true', '#/settings']);
+        await evaluate(`document.querySelector('.bf-shell-side a[href="#/docs/categories/data"]').click()`);
+        await expectPage('#/docs/categories/data', 'داده و گردش‌کار', true);
+        await expectSidebar('منوی مستندات', docsLinks, ['#/docs/categories/data']);
+        await evaluate(`location.hash = '#/docs/components/data-grid'`);
+        await expectPage('#/docs/components/data-grid', 'گرید داده', true);
+        await expectSidebar('منوی مستندات', docsLinks);
+        await clickHeader('#/demo');
+        await expectPage('#/demo', 'نمای کلی', true);
+        await expectSidebar('منوی دمو', demoLinks, ['#/demo']);
+        assert.equal(await evaluate(`document.querySelector('.ref-app > .bf-shell').dataset.theme`), 'dark');
+
+        await send('Emulation.setDeviceMetricsOverride', {width: 375, height: 812, deviceScaleFactor: 1, mobile: false});
+        await clickHeader('#/docs');
+        await expectPage('#/docs', 'مستندات', true);
+        assert.equal(await evaluate(`document.documentElement.scrollWidth`), 375);
+        assert.equal(await evaluate(`getComputedStyle(document.querySelector('.bf-shell-side nav')).display`), 'none');
+        await evaluate(`document.querySelector('.bf-shell-toggle').focus()`);
+        await send('Input.dispatchKeyEvent', {type: 'keyDown', key: 'Enter', code: 'Enter', text: '\r', windowsVirtualKeyCode: 13});
+        await send('Input.dispatchKeyEvent', {type: 'keyUp', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13});
+        assert.equal(await evaluate(`document.querySelector('.bf-shell-toggle').getAttribute('aria-expanded')`), 'true');
+        await evaluate(`document.querySelector('.bf-shell-side a[href="#/docs/categories/data"]').focus()`);
+        await send('Input.dispatchKeyEvent', {type: 'keyDown', key: 'Escape', windowsVirtualKeyCode: 27});
+        await send('Input.dispatchKeyEvent', {type: 'keyUp', key: 'Escape', windowsVirtualKeyCode: 27});
+        assert.deepEqual(await evaluate(`(() => {
+          const toggle = document.querySelector('.bf-shell-toggle');
+          return [toggle.getAttribute('aria-expanded'), document.activeElement === toggle];
+        })()`), ['false', true]);
+        await evaluate(`document.querySelector('.bf-shell-toggle').click()`);
+        await waitFor('expanded docs menu', async () => await evaluate(
+          `document.querySelector('.bf-shell-toggle').getAttribute('aria-expanded') === 'true'`) || undefined);
+        await evaluate(`document.querySelector('.bf-shell-side a[href="#/docs/categories/data"]').click()`);
+        await expectPage('#/docs/categories/data', 'داده و گردش‌کار', true);
+        assert.equal(await evaluate(`getComputedStyle(document.querySelector('.bf-shell-side nav')).display`), 'none');
+        await send('Emulation.clearDeviceMetricsOverride');
+
         // Distinct queries force full document loads rather than only a hash change.
         for (const [hash, heading] of Object.entries({overview: 'نمای کلی', orders: 'پیگیری سفارش‌ها',
           dispatch: 'هماهنگی ارسال', settings: 'تنظیمات', editor: 'ویرایشگر متن', gallery: 'کتابخانهٔ کامپوننت‌ها',
           docs: 'مستندات', 'docs/categories/data': 'داده و گردش‌کار', 'docs/components/data-grid': 'گرید داده'})) {
           await open(`?direct=${hash}#/${hash}`, heading);
-          if (hash === 'overview') assert.equal(await evaluate(`document.querySelector('nav [aria-current="page"]').getAttribute('href')`), '#/demo');
+          if (hash === 'overview') await expectSidebar('منوی دمو', demoLinks, ['#/demo']);
+          if (hash === 'docs/categories/data') await expectSidebar('منوی مستندات', docsLinks, ['#/docs/categories/data']);
+          if (hash === 'docs/components/data-grid') await expectSidebar('منوی مستندات', docsLinks);
         }
         await evaluate(`window.location.hash = '#/docs/components/button'`);
         await expectPage('?direct=docs/components/data-grid#/docs/components/button', 'دکمه', true);

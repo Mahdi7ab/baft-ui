@@ -1,15 +1,20 @@
 * { box-sizing: border-box; }
 body { margin: 0; font-size: 1rem; line-height: 1.65; }
-.ref-app .bf-shell-layout { grid-template-rows: auto 1fr; }
+.ref-app > .bf-shell > .bf-shell-layout { grid-template-rows: auto 1fr; }
 .ref-content { max-inline-size: 64rem; margin-inline: auto; }
 .ref-content h1 { font-size: var(--ui-font-2xl); margin: 0 0 var(--ui-space-4); }
 .ref-lead { color: var(--ui-text-muted); }
-.ref-brand { color: var(--ui-primary); font-size: var(--ui-font-xl); }
-.ref-brand span { border-inline-start: 1px solid var(--ui-border-strong); margin-inline-start: var(--ui-space-2); padding-inline-start: var(--ui-space-3); font-size: var(--ui-font-md); color: var(--ui-text); }
+.ref-brand { color: var(--ui-primary); font-size: var(--ui-font-xl); white-space: nowrap; }
+.ref-site-nav { display: flex; flex-wrap: wrap; gap: var(--ui-space-1); }
+.ref-site-nav a, .ref-appearance-link { display: inline-flex; align-items: center; min-block-size: var(--ui-control-touch); padding-inline: var(--ui-space-2); border-radius: var(--ui-radius-sm); color: var(--ui-text); text-decoration: none; }
+.ref-site-nav a:hover, .ref-appearance-link:hover { text-decoration: underline; text-underline-offset: .2em; }
+.ref-site-nav a[aria-current='page'], .ref-appearance-link[aria-current='page'] { background: var(--ui-surface-muted); color: var(--ui-primary); text-decoration: underline; text-underline-offset: .2em; }
 .ref-shortcuts, .settings { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: var(--ui-space-4); margin-block: var(--ui-space-4); }
 .settings { align-items: end; }
 .settings label { display: grid; gap: var(--ui-space-1); }
-@media (max-width: 48rem) { .ref-app .bf-shell-layout { grid-template-rows: auto auto 1fr; } }
+@media (max-width: 48rem) {
+  .ref-app > .bf-shell > .bf-shell-layout:has(> .bf-shell-side) { grid-template-rows: auto auto 1fr; }
+}
 .order-grid { margin-block-start: var(--ui-space-8); }
 .order-grid h2 { margin: 0 0 var(--ui-space-3); font-size: var(--ui-font-xl); }
 .dispatch-controls { margin-block-start: var(--ui-space-8); }
