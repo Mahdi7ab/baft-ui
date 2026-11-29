@@ -21,9 +21,12 @@ import { OrderGrid } from "./order-grid";
 import "../styles/colony.css";
 import {palettes, normalizePalette, readPalette, savePalette} from './palettes';
 
+import {Gallery} from './gallery';
+import {BaftTextEditor} from '../react';
 import {groups, pages, pageFromHash} from './routes';
 
 function ReferenceApp() {
+  const [note, setNote] = useState('<p>یادداشت تحویل را اینجا بنویسید.</p>');
   const [page, navigate] = useState(() => pageFromHash(location.hash));
   const heading = useRef<HTMLHeadingElement>(null);
   const previous = useRef(page);
@@ -50,6 +53,8 @@ function ReferenceApp() {
         brand={<strong className="ref-brand">بافت <span>میز عملیات سفارش</span></strong>}>
         <article className="ref-content">
           <h1 ref={heading} tabIndex={-1}>{pages[page]}</h1>
+          {page === 'gallery' && <Gallery/>}
+          {page === 'editor' && <BaftTextEditor label="یادداشت سفارش" value={note} onChange={setNote} showCharacterCount/>}
           {page === 'overview' && <>
             <p className="ref-lead">سفارش‌ها را بررسی کنید و زمان تحویل آن‌ها را هماهنگ کنید.</p>
             <StatCard title="سفارش‌های نمونه" value="۴" unit="سفارش" state={state} onRetry={() => set('ready')}>
