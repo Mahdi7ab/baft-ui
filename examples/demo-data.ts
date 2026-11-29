@@ -1,3 +1,4 @@
+/* Synthetic records shared by the reference app. No requests or persistence. */
 export const orderStatuses = {
   'needs-scheduling': {label: 'در انتظار هماهنگی ارسال', tone: 'warning'},
   'ready-to-ship': {label: 'آمادهٔ ارسال', tone: 'success'},
@@ -23,3 +24,26 @@ export const sampleOrders: readonly SampleOrder[] = [
   {id: '۱۰۲۷', recipient: 'تعاونی سپید', quantity: 8, marked: false, note: 'تحویل به انبار مرکزی', status: 'shipped'},
   {id: '۱۰۲۵', recipient: 'فروشگاه بهار', quantity: 2, marked: false, note: 'هماهنگی پیش از ارسال', status: 'needs-scheduling'},
 ];
+
+export const sampleDestinations = [
+  {key: 'central', label: 'انبار مرکزی'},
+  {key: 'west', label: 'انبار غرب'},
+  {key: 'north', label: 'انبار شمال'},
+] as const;
+
+export type SampleShipment = Readonly<{
+  orderId: SampleOrder['id'];
+  destinationKey: (typeof sampleDestinations)[number]['key'];
+  // Calendar date and local wall-clock time, not a UTC instant.
+  deliveryDate: string;
+  deliveryTime: string;
+}>;
+
+export const sampleShipments: readonly SampleShipment[] = [
+  {orderId: '۱۰۲۶', destinationKey: 'west', deliveryDate: '2026-12-01', deliveryTime: '09:30'},
+  {orderId: '۱۰۲۷', destinationKey: 'central', deliveryDate: '2026-11-26', deliveryTime: '14:15'},
+];
+
+export function sampleShipmentForOrder(orderId: SampleOrder['id']): SampleShipment | undefined {
+  return sampleShipments.find(shipment => shipment.orderId === orderId);
+}

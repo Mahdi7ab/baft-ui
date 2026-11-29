@@ -1,7 +1,7 @@
 import {BaftCard} from '../react/presentation/display';
 import {StatusBadge} from '../react/primitives';
 import {pageHref} from './routes';
-import {orderStatuses, type SampleOrder} from './sample-orders';
+import {orderStatuses, type SampleOrder} from './demo-data';
 
 export function OrderSnapshot({order, showDemoLink = false}: {order: SampleOrder; showDemoLink?: boolean}) {
   return <BaftCard>

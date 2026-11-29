@@ -35,7 +35,7 @@ import {componentCount} from './component-catalog';
 import {GetStarted} from './get-started';
 import {AngularQuickStart} from './angular-quick-start';
 import {OrderSnapshot} from './order-snapshot';
-import {featuredOrder, sampleOrders} from './sample-orders';
+import {featuredOrder, sampleOrders, sampleShipments} from './demo-data';
 import {activePageHref, pageHref, routeFromHash, routeTitle, sidebarForRoute, siteLinks} from './routes';
 
 const Gallery = lazy(async () => {
@@ -127,9 +127,12 @@ function ReferenceApp() {
           </Suspense>
           {page === 'demo' && <>
             <p className="ref-lead">سفارش‌ها را بررسی کنید و زمان تحویل آن‌ها را هماهنگ کنید.</p>
-            <StatCard title="سفارش‌های نمونه" value={sampleOrders.length.toLocaleString('fa')} unit="سفارش" state={state} onRetry={() => set('ready')}>
-              <StatusBadge label="دادهٔ آزمایشی" tone="info" />
-            </StatCard>
+            <div className="ref-demo-stats">
+              <StatCard title="سفارش‌های نمونه" value={sampleOrders.length.toLocaleString('fa')} unit="سفارش" state={state} onRetry={() => set('ready')}>
+                <StatusBadge label="دادهٔ آزمایشی" tone="info" />
+              </StatCard>
+              <StatCard title="ارسال‌های نمونه" value={sampleShipments.length.toLocaleString('fa')} unit="ارسال" state={state} onRetry={() => set('ready')} />
+            </div>
             <div className="ref-shortcuts">
               <ActionCard href="#/orders" title="پیگیری سفارش‌ها" description="جست‌وجو، مشاهدهٔ جزئیات و دریافت خروجی" />
               <ActionCard href="#/dispatch" title="هماهنگی ارسال" description="انتخاب زمان تحویل، مقصد و اطلاعات تماس" />

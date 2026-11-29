@@ -4,7 +4,8 @@ import {BaftDataGrid, type DataGridColumn} from '../react/data-grid';
 import {StatusBadge, type State} from '../react/primitives';
 import {BaftRecordDetails} from '../react/record-views';
 import {toCsv} from '../grid';
-import {orderStatuses, sampleOrders, type SampleOrder} from './sample-orders';
+import {orderStatuses, sampleOrders, sampleShipmentForOrder, type SampleOrder} from './demo-data';
+import {shipmentFields} from './shipment-fields';
 
 const digits = new Intl.NumberFormat('fa');
 const columns: DataGridColumn<SampleOrder>[] = [
@@ -28,12 +29,16 @@ export function OrderGrid({ filter, marked, state }: { filter: string; marked: b
     }} label="سفارش‌ها" rows={rows} columns={columns} rowKey={row => row.id}
       loading={state === 'loading'} loadError={state === 'error' ? 'دریافت سفارش‌ها ناموفق بود.' : null}
       emptyText="سفارشی پیدا نشد." detailRowLabel={row => `سفارش ${row.id}`}
-      renderDetail={row => <>
-        <BaftRecordDetails label={`جزئیات سفارش ${row.id}`} fields={[
-          {label:'شماره سفارش',value:row.id}, {label:'گیرنده',value:row.recipient},
-          {label:'تعداد',value:digits.format(row.quantity)}, {label:'وضعیت',value:orderStatuses[row.status].label},
-        ]}/>
-        <BaftAccordion label="اطلاعات تحویل" items={[{id:'note',label:'یادداشت تحویل',content:row.note}]}/>
-      </>} />
+      renderDetail={row => {
+        const shipment = sampleShipmentForOrder(row.id);
+        return <>
+          <BaftRecordDetails label={`جزئیات سفارش ${row.id}`} fields={[
+            {label:'شماره سفارش',value:row.id}, {label:'گیرنده',value:row.recipient},
+            {label:'تعداد',value:digits.format(row.quantity)}, {label:'وضعیت',value:orderStatuses[row.status].label},
+            ...(shipment ? shipmentFields(shipment) : [{label: 'ارسال', value: 'هنوز هماهنگ نشده است'}]),
+          ]}/>
+          <BaftAccordion label="اطلاعات تحویل" items={[{id:'note',label:'یادداشت تحویل',content:row.note}]}/>
+        </>;
+      }} />
   </section>;
 }

@@ -9,7 +9,7 @@ import test from 'node:test';
 import {setTimeout as delay} from 'node:timers/promises';
 import {createServer} from 'vite';
 import {componentCategories, componentCount} from '../examples/component-catalog';
-import {featuredOrder, orderStatuses} from '../examples/sample-orders';
+import {featuredOrder, orderStatuses, sampleDestinations, sampleOrders, sampleShipments} from '../examples/demo-data';
 
 const browser = [process.env.CHROME_BIN, 'C:/Program Files/Google/Chrome/Application/chrome.exe',
   '/usr/bin/chromium', '/usr/bin/google-chrome', '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome']
@@ -44,7 +44,7 @@ function cdp(socket: WebSocket) {
   });
 }
 
-test('reference app restores deep links and browser history under a site subdirectory',
+test('reference app restores deep links and history and displays consistent demo data',
   {skip: !browser && 'Set CHROME_BIN to run', timeout: 60_000}, async () => {
     const profile = await mkdtemp(join(tmpdir(), 'baft-navigation-'));
     const server = await createServer({root: 'examples', base: '/baft-ui/', configFile: false, logLevel: 'silent',
@@ -178,11 +178,65 @@ test('reference app restores deep links and browser history under a site subdire
         await expectPage('#/demo', 'نمای کلی', true);
         await expectSnapshot(demoSnapshot);
         await expectNoHeavyRoutes();
+        assert.deepEqual(await evaluate(`Array.from(document.querySelectorAll('.ref-demo-stats .bf-widget'), card =>
+          [card.getAttribute('aria-label'), card.querySelector('.bf-value').textContent])`), [
+          ['سفارش‌های نمونه', sampleOrders.length.toLocaleString('fa')],
+          ['ارسال‌های نمونه', sampleShipments.length.toLocaleString('fa')],
+        ]);
+        assert.equal(await evaluate('document.documentElement.scrollWidth'), 320);
         await evaluate(`document.querySelector('.ref-shortcuts a[href="#/orders"]').click()`);
         await expectPage('#/orders', 'پیگیری سفارش‌ها', true);
-        await evaluate(`document.querySelector('button[aria-label="باز کردن جزئیات سفارش ${featuredOrder.id}"]').click()`);
-        assert.equal(await evaluate(`Array.from(document.querySelectorAll('.order-grid .bf-record-details-field'))
-          .find(field => field.querySelector('dt').textContent === 'وضعیت')?.querySelector('dd').textContent`), snapshotStatus.label);
+
+        const recordFields = `record => Object.fromEntries(Array.from(record.querySelectorAll('.bf-record-details-field'),
+          field => [field.querySelector('dt').textContent, field.querySelector('dd').textContent]))`;
+        const gridRows: string[][] = [];
+        const orderDetails: Record<string, Record<string, string>> = {};
+        async function readOrderPage() {
+          const rows: string[][] = await evaluate(`Array.from(document.querySelectorAll('.order-grid tbody tr:has(.ui-grid-toggle-cell)'),
+            row => Array.from(row.cells).slice(2, 5).map(cell => cell.textContent))`);
+          gridRows.push(...rows);
+          for (const [id] of rows) {
+            assert.ok(!Object.hasOwn(orderDetails, id), `Order ${id} repeated across pages`);
+            await evaluate(`document.querySelector('button[aria-label="باز کردن جزئیات سفارش ${id}"]').click()`);
+            orderDetails[id] = await evaluate(`(${recordFields})(document.querySelector('.order-grid .bf-record-details'))`);
+          }
+        }
+        const nextPage = `Array.from(document.querySelectorAll('.order-grid .bf-grid-pager button'))
+          .find(button => button.textContent === 'صفحه بعد')`;
+        await readOrderPage();
+        while (await evaluate(`!(${nextPage}).disabled`)) {
+          await evaluate(`(${nextPage}).click()`);
+          await readOrderPage();
+        }
+        assert.deepEqual(gridRows, sampleOrders.map(order => [order.id, order.recipient, order.quantity.toLocaleString('fa')]));
+        for (const order of sampleOrders) {
+          assert.equal(orderDetails[order.id]['شماره سفارش'], order.id);
+          assert.equal(orderDetails[order.id]['وضعیت'], orderStatuses[order.status].label);
+        }
+        assert.equal(orderDetails[featuredOrder.id]['ارسال'], 'هنوز هماهنگ نشده است');
+
+        await evaluate('history.back()');
+        await expectPage('#/demo', 'نمای کلی', true);
+        await evaluate(`document.querySelector('.ref-shortcuts a[href="#/dispatch"]').click()`);
+        await expectPage('#/dispatch', 'هماهنگی ارسال', true);
+        const dispatchDetails: Record<string, string>[] = await evaluate(`Array.from(
+          document.querySelectorAll('.dispatch-records .bf-record-details'), ${recordFields})`);
+        assert.deepEqual(dispatchDetails.map(record => record['شماره سفارش']), sampleShipments.map(shipment => shipment.orderId));
+        for (const [index, shipment] of sampleShipments.entries()) {
+          const record = dispatchDetails[index];
+          assert.equal(record['مقصد ارسال'], sampleDestinations.find(destination => destination.key === shipment.destinationKey)?.label);
+          for (const label of ['مقصد ارسال', 'تاریخ تحویل', 'ساعت تحویل']) {
+            assert.ok(record[label]);
+            assert.equal(record[label], orderDetails[shipment.orderId][label]);
+          }
+        }
+        await evaluate(`document.querySelector('#dispatch-tab-1').click()`);
+        assert.deepEqual(await evaluate(`Array.from(document.querySelectorAll('#dispatch-panel-1 label:has(input[type="checkbox"])'),
+          label => label.textContent.trim())`), sampleDestinations.map(destination => destination.label));
+        assert.equal(await evaluate('document.documentElement.scrollWidth'), 320);
+        assert.deepEqual(await evaluate(`performance.getEntriesByType('resource').filter(entry =>
+          ['fetch', 'xmlhttprequest'].includes(entry.initiatorType) || new URL(entry.name).origin !== location.origin
+        ).map(entry => entry.name)`), []);
         await evaluate('history.back()');
         await expectPage('#/demo', 'نمای کلی', true);
         await evaluate('history.back()');
