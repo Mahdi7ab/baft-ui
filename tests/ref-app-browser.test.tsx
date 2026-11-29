@@ -399,6 +399,7 @@ test('reference app restores deep links and history and displays consistent demo
         await evaluate(`document.querySelector('.dispatch-actions a[href="#/demo"]').click()`);
         await expectPage('#/demo', 'میز عملیات سفارش', true);
         assert.deepEqual(await evaluate(`Array.from(document.querySelectorAll('.ref-demo-stats .bf-value'), value => value.textContent)`), ['۱', '۴', '۳']);
+        assert.deepEqual(await evaluate(`Array.from(document.querySelectorAll('.ref-demo-chart tbody td'), cell => cell.textContent)`), ['۱', '۲', '۱']);
         assert.deepEqual(await evaluate(`Array.from(document.querySelectorAll('.ref-demo-queue tbody tr'), row => row.cells[0].textContent)`),
           needsAction.filter(order => order !== featuredOrder).map(order => order.id));
         await evaluate(`document.querySelector('.ref-demo-filter-link').click()`);
