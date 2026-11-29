@@ -1,0 +1,189 @@
+import type {ComponentType} from 'react';
+import type {CatalogComponent} from './component-catalog';
+import {DocsComponentGuide, type ComponentGuide} from './docs-component-guide';
+import {SplashDemo} from './docs-feedback/splash';
+import SplashReact from './docs-feedback/splash.tsx?raw';
+import SplashAngular from './docs-feedback/splash.component.ts?raw';
+import {LoadingBarDemo} from './docs-feedback/loading-bar';
+import LoadingBarReact from './docs-feedback/loading-bar.tsx?raw';
+import LoadingBarAngular from './docs-feedback/loading-bar.component.ts?raw';
+import {SkeletonDemo} from './docs-feedback/skeleton';
+import SkeletonReact from './docs-feedback/skeleton.tsx?raw';
+import SkeletonAngular from './docs-feedback/skeleton.component.ts?raw';
+import {BusyIndicatorDemo} from './docs-feedback/busy-indicator';
+import BusyIndicatorReact from './docs-feedback/busy-indicator.tsx?raw';
+import BusyIndicatorAngular from './docs-feedback/busy-indicator.component.ts?raw';
+import {DataStateDemo} from './docs-feedback/data-state';
+import DataStateReact from './docs-feedback/data-state.tsx?raw';
+import DataStateAngular from './docs-feedback/data-state.component.ts?raw';
+import {ErrorSummaryDemo} from './docs-feedback/error-summary';
+import ErrorSummaryReact from './docs-feedback/error-summary.tsx?raw';
+import ErrorSummaryAngular from './docs-feedback/error-summary.component.ts?raw';
+import {NotificationDemo} from './docs-feedback/notification';
+import NotificationReact from './docs-feedback/notification.tsx?raw';
+import NotificationAngular from './docs-feedback/notification.component.ts?raw';
+import {NotificationOutletDemo} from './docs-feedback/notification-outlet';
+import NotificationOutletReact from './docs-feedback/notification-outlet.tsx?raw';
+import NotificationOutletAngular from './docs-feedback/notification-outlet.component.ts?raw';
+import {DialogDemo} from './docs-feedback/dialog';
+import DialogReact from './docs-feedback/dialog.tsx?raw';
+import DialogAngular from './docs-feedback/dialog.component.ts?raw';
+import {MessageBoxDemo} from './docs-feedback/message-box';
+import MessageBoxReact from './docs-feedback/message-box.tsx?raw';
+import MessageBoxAngular from './docs-feedback/message-box.component.ts?raw';
+import {ConfirmDialogDemo} from './docs-feedback/confirm-dialog';
+import ConfirmDialogReact from './docs-feedback/confirm-dialog.tsx?raw';
+import ConfirmDialogAngular from './docs-feedback/confirm-dialog.component.ts?raw';
+import {NotificationDetailsDialogDemo} from './docs-feedback/notification-details-dialog';
+import NotificationDetailsDialogReact from './docs-feedback/notification-details-dialog.tsx?raw';
+import NotificationDetailsDialogAngular from './docs-feedback/notification-details-dialog.component.ts?raw';
+import {SetupPrerequisiteDialogDemo} from './docs-feedback/setup-prerequisite-dialog';
+import SetupPrerequisiteDialogReact from './docs-feedback/setup-prerequisite-dialog.tsx?raw';
+import SetupPrerequisiteDialogAngular from './docs-feedback/setup-prerequisite-dialog.component.ts?raw';
+import {SelectPublicProductDialogDemo} from './docs-feedback/select-public-product-dialog';
+import SelectPublicProductDialogReact from './docs-feedback/select-public-product-dialog.tsx?raw';
+import SelectPublicProductDialogAngular from './docs-feedback/select-public-product-dialog.component.ts?raw';
+
+type FeedbackGuideId = Extract<CatalogComponent, {category: 'feedback'}>['id'];
+
+function example(Preview: ComponentType, react: string, angular: string): ComponentGuide['example'] {
+  return {
+    preview: <div className="ref-docs-feedback-example" lang="fa" dir="rtl"><Preview /></div>,
+    snippets: [{framework: 'React', code: react}, {framework: 'Angular', code: angular}],
+  };
+}
+
+function Key({children}: {children: string}) {
+  return <kbd lang="en" dir="ltr">{children}</kbd>;
+}
+
+const dialogKeyboard = <>وقتی پنجره باز است، <Key>Tab</Key> میان کنترل‌های آن حرکت می‌کند و <Key>Escape</Key> درخواست بستن می‌دهد. پس از بستن نمونه، فوکوس به همان دکمهٔ بازکننده برمی‌گردد.</>;
+
+const guides = {
+  splash: {
+    usage: 'صفحهٔ آغازین را برای آماده‌سازی اولیهٔ برنامه نشان دهید، نه برای هر درخواست داده. این نمونه فقط داخل قاب پیش‌نمایش نمایش داده می‌شود.',
+    example: example(SplashDemo, SplashReact, SplashAngular),
+    api: [
+      {name: 'children', values: 'ReactNode', description: 'متن یا محتوای سادهٔ وضعیت آغاز برنامه را بدهید. برنامه تصمیم می‌گیرد چه زمانی صفحهٔ آغازین را بردارد.'},
+    ],
+    accessibility: <>متن وضعیت علت انتظار را توضیح می‌دهد. صفحهٔ آغازین مودال نیست و ورودی و فوکوس را مدیریت نمی‌کند؛ زمان نمایش و دسترس‌پذیری محتوای پشت آن بر عهدهٔ برنامه است.</>,
+  },
+  'loading-bar': {
+    usage: 'وقتی عملیاتی در جریان است اما درصد پیشرفت معلوم نیست، نوار بارگذاری را نشان دهید. بعد از پایان کار، آن را از نما بردارید.',
+    example: example(LoadingBarDemo, LoadingBarReact, LoadingBarAngular),
+    api: [
+      {name: 'label', values: 'string', description: 'نام عملیات جاری را بدهید. این نوار درصد یا مقدار عددی نمی‌پذیرد.'},
+    ],
+    accessibility: <>نوار از عنصر بومی <code lang="en" dir="ltr">progress</code> بدون مقدار استفاده می‌کند. آن را با نام عملیات مشخص کنید و نتیجهٔ پایان را با متن نشان دهید.</>,
+  },
+  skeleton: {
+    usage: 'جای‌نگهدار اندازهٔ تقریبی محتوای در حال دریافت را نشان می‌دهد. پس از دریافت، آن را با محتوای واقعی جایگزین کنید.',
+    example: example(SkeletonDemo, SkeletonReact, SkeletonAngular),
+    api: [
+      {name: 'lines', values: 'number', description: 'تعداد تقریبی سطرهای محتوا را تعیین کنید؛ این تعداد پیشرفت عملیات یا تعداد واقعی نتایج نیست.'},
+    ],
+    accessibility: <>جای‌نگهدار تزئینی است و فناوری کمکی آن را نمی‌خواند. برنامه باید وضعیت بارگیری را جداگانه اعلام کند؛ پیام زنده را بیرون از ناحیه‌ای که بارگیری آن هنوز ادامه دارد قرار دهید.</>,
+  },
+  'busy-indicator': {
+    usage: 'زمانی که استفادهٔ دوباره از یک بخش ممکن است عملیات جاری را تکرار کند، فقط همان بخش را موقتاً غیرقابل تعامل کنید. بقیهٔ صفحه در دسترس می‌ماند.',
+    example: example(BusyIndicatorDemo, BusyIndicatorReact, BusyIndicatorAngular),
+    api: [
+      {name: 'busy / label / children', values: 'boolean / string / ReactNode', description: 'در زمان پردازش، کنترل‌های داخل قاب غیرفعال می‌شوند ولی در صفحه می‌مانند. در label کاری را که در جریان است بنویسید.'},
+    ],
+    accessibility: <>هنگام پردازش، محتوای داخل قاب از ترتیب فوکوس خارج می‌شود و پیام وضعیت بیرون از همان بخش می‌ماند. اگر فوکوس داخل قاب بوده، جایی برای ادامهٔ کار مشخص کنید.</>,
+  },
+  'data-state': {
+    usage: 'بارگیری، نبودن داده و خطا سه حالت متفاوت‌اند. برای هرکدام دلیل و در صورت نیاز راه ادامه را نشان دهید. حالت آماده را با خود محتوا نمایش دهید.',
+    example: example(DataStateDemo, DataStateReact, DataStateAngular),
+    api: [
+      {name: 'state / stateTitle / description', values: 'ready | loading | empty | error / string / string', description: 'به‌جای دادهٔ قدیمی، نمای مربوط به وضعیت را نشان دهید. کامپوننت React در حالت ready چیزی رندر نمی‌کند.'},
+      {name: 'onRetry / retryLabel', values: '() => void / string', description: 'اگر خطا با درخواست دوباره قابل بازیابی است، تابع تلاش مجدد بدهید؛ این تابع رفتار دریافت داده را در برنامه اجرا می‌کند.'},
+    ],
+    accessibility: <>عنوان وضعیت متنی است و دکمهٔ تلاش مجدد فقط برای خطای قابل بازیابی نمایش داده می‌شود. اگر آن دکمه با شروع بارگیری حذف می‌شود، فوکوس را به مقصد مناسب منتقل کنید.</>,
+  },
+  'error-summary': {
+    usage: 'بعد از اعتبارسنجی فرم، خطاها را در یک جا نشان دهید. هر خطای مربوط به فیلد باید راهی برای رفتن مستقیم به همان فیلد داشته باشد.',
+    example: example(ErrorSummaryDemo, ErrorSummaryReact, ErrorSummaryAngular),
+    api: [
+      {name: 'errors / heading', values: 'readonly BaftErrorSummaryItem[] / string', description: 'برای هر خطا پیام روشن بنویسید و در صورت امکان شناسهٔ کنترل مقصد را با fieldId مشخص کنید.'},
+      {name: 'autoFocus', values: 'boolean', description: 'در صورت نیاز، هنگام ظاهر شدن خلاصه بعد از ارسال ناموفق فرم، فوکوس را به آن منتقل کنید.'},
+    ],
+    accessibility: <>خلاصه وجود خطاها را اعلام می‌کند. دکمهٔ هر خطای دارای شناسه، فوکوس را به کنترل خطادار می‌برد؛ توضیح خطا را کنار همان کنترل هم نگه دارید.</>,
+  },
+  notification: {
+    usage: 'اعلان کوتاه را برای بازخورد یک عمل یا خبر قابل چشم‌پوشی به کار ببرید. برای پیام‌هایی که باید بلافاصله خوانده شوند، فقط به ظاهرشدن یک اعلان تکی تکیه نکنید.',
+    example: example(NotificationDemo, NotificationReact, NotificationAngular),
+    api: [
+      {name: 'item / dismissLabel', values: 'ToastMessage / string', description: 'متن، نوع و در صورت نیاز عنوان و عمل اعلان را بدهید. نام دکمهٔ بستن را متناسب با کاربرد انتخاب کنید.'},
+      {name: 'onDismiss / onAction', values: 'callbacks', description: 'بستن اعلان و اجرای عمل اختیاری را در برنامه مدیریت کنید.'},
+    ],
+    accessibility: <>عنوان و متن باید بدون رنگ هم معنی‌دار باشند. اعلان تکی ناحیهٔ زنده نیست؛ از جایگاه اعلان یا پیام وضعیت مناسب استفاده کنید. اگر بستن، کنترل دارای فوکوس را حذف می‌کند، فوکوس را به یک کنترل مرتبط برگردانید.</>,
+  },
+  'notification-outlet': {
+    usage: 'جایگاه اعلان‌ها چند پیام را از یک صف نمایش می‌دهد. در نمونه فقط از صف محلی استفاده می‌شود و اعلان‌های دیگر صفحه تغییری نمی‌کنند.',
+    example: example(NotificationOutletDemo, NotificationOutletReact, NotificationOutletAngular),
+    api: [
+      {name: 'queue / dismissLabel', values: 'ToastQueue / string', description: 'در React صف را به جایگاه بدهید. Angular صف را از تزریق وابستگی می‌گیرد. برچسب دکمهٔ بستن اعلان قابل تنظیم است.'},
+      {name: 'notify / dismiss / clear', values: 'ToastQueue methods', description: 'صف، افزودن، بستن و پاک‌کردن پیام‌ها را مدیریت می‌کند. برای پیام ماندگار duration را صفر بگذارید.'},
+    ],
+    accessibility: <>جایگاه، افزوده‌شدن پیام‌ها را با اولویت معمول اعلام می‌کند و به‌خودی‌خود فوکوس نمی‌گیرد. برای پیام دارای عمل، فرصت کافی بگذارید و برای حذف اعلانِ دارای فوکوس، مقصد جایگزین داشته باشید.</>,
+  },
+  dialog: {
+    usage: 'برای کاری که باید پیش از ادامه در یک پنجره انجام شود از دیالوگ استفاده کنید. برنامه هنگام درخواست بستن، نمونه را از صفحه برمی‌دارد.',
+    example: example(DialogDemo, DialogReact, DialogAngular),
+    api: [
+      {name: 'title / children', values: 'string / ReactNode', description: 'عنوان روشن و محتوای پنجره را بدهید. رندر کامپوننت، پنجره را باز می‌کند.'},
+      {name: 'onDismiss / showClose / closeLabel', values: 'callback / boolean / string', description: 'به درخواست بستن پاسخ دهید و در صورت نیاز دکمهٔ بستن پیش‌فرض را جایگزین کنید.'},
+    ],
+    accessibility: <>{dialogKeyboard} برای پنجره‌ای با دکمهٔ بستن سفارشی هم یک راه روشن برای خروج بگذارید.</>,
+  },
+  'message-box': {
+    usage: 'برای پیامی کوتاه که کاربر باید آن را ببیند یا به آن پاسخ دهد، از پنجرهٔ پیام استفاده کنید. پیام غیرضروری بهتر است به‌صورت اعلان یا متن درون صفحه نمایش داده شود.',
+    example: example(MessageBoxDemo, MessageBoxReact, MessageBoxAngular),
+    api: [
+      {name: 'title / message / actions', values: 'string / string / readonly MessageAction[]', description: 'برای هر انتخاب، متن دکمه و مقدار نتیجه را مشخص کنید. بدون انتخاب سفارشی، دکمهٔ تأیید نشان داده می‌شود.'},
+      {name: 'onResult', values: '(value: string | null) => void', description: 'با انتخاب دکمه مقدار آن و با بستن بدون انتخاب مقدار null را دریافت می‌کنید.'},
+    ],
+    accessibility: <>{dialogKeyboard} نام دکمه باید نتیجهٔ انتخاب را روشن کند.</>,
+  },
+  'confirm-dialog': {
+    usage: 'برای تصمیمی که نتیجهٔ مهم دارد، موضوع و پیامد آن را پیش از تأیید توضیح دهید. انصراف باید کاربر را بدون اجرای عملیات به همان صفحه برگرداند.',
+    example: example(ConfirmDialogDemo, ConfirmDialogReact, ConfirmDialogAngular),
+    api: [
+      {name: 'data', values: 'ConfirmDialogData', description: 'عنوان، پیام، متن دو دکمه و در صورت نیاز جزئیات تغییر قیمت یا کد را بدهید.'},
+      {name: 'onResult', values: '(confirmed: boolean) => void', description: 'تأیید مقدار true و انصراف یا بستن مقدار false می‌دهد. اجرای تصمیم بر عهدهٔ برنامه است.'},
+    ],
+    accessibility: <>{dialogKeyboard} برای گزینهٔ تأیید نام مشخصی مثل «حذف پیش‌نویس» بگذارید تا کاربر برای فهم عمل به رنگ دکمه متکی نباشد.</>,
+  },
+  'notification-details-dialog': {
+    usage: 'وقتی متن اعلان به زمینه یا توضیح بیشتری نیاز دارد، جزئیات آن را در پنجره‌ای که کاربر خودش باز می‌کند نشان دهید.',
+    example: example(NotificationDetailsDialogDemo, NotificationDetailsDialogReact, NotificationDetailsDialogAngular),
+    api: [
+      {name: 'item / closeLabel / targetLabel', values: 'NotificationItem / string / string', description: 'عنوان، متن، زمان و در صورت نیاز مقصد را بدهید. متن دکمه‌های بستن و رفتن به بخش مرتبط قابل تنظیم است.'},
+      {name: 'onDismiss / onNavigate', values: 'callbacks', description: 'بستن و رفتن به بخش مرتبط را مدیریت کنید؛ نمونه به نشانی خارجی نمی‌رود.'},
+    ],
+    accessibility: <>{dialogKeyboard} عنوان اعلان نام پنجره است و دکمهٔ رفتن به مقصد باید به‌روشنی بگوید چه بخشی را باز می‌کند.</>,
+  },
+  'setup-prerequisite-dialog': {
+    usage: 'اگر کاری بدون تکمیل یک مرحله شروع نمی‌شود، پیش‌نیاز را توضیح دهید و راه ادامه یا موکول‌کردن آن به بعد را نشان دهید.',
+    example: example(SetupPrerequisiteDialogDemo, SetupPrerequisiteDialogReact, SetupPrerequisiteDialogAngular),
+    api: [
+      {name: 'title / detail / requiredStep', values: 'string / string / string', description: 'مرحلهٔ لازم و دلیل نیاز به آن را مشخص کنید.'},
+      {name: 'onDismiss / onSetup', values: 'callbacks', description: 'بستن یا شناسهٔ مرحلهٔ انتخاب‌شده را دریافت کنید. برنامه تصمیم می‌گیرد مرحله را کجا باز کند.'},
+    ],
+    accessibility: <>{dialogKeyboard} توضیح دهید چه چیزی ناقص است و رفتن به راه‌اندازی چه کاری انجام می‌دهد.</>,
+  },
+  'select-public-product-dialog': {
+    usage: 'در یک کاتالوگ گروه‌بندی‌شده، ابتدا تأمین‌کننده و بعد محصول را انتخاب کنید. این نمونه فقط از دادهٔ محلی استفاده می‌کند.',
+    example: example(SelectPublicProductDialogDemo, SelectPublicProductDialogReact, SelectPublicProductDialogAngular),
+    api: [
+      {name: 'products / title / isLoading / hasMore', values: 'readonly PublicProduct[] / string / boolean / boolean', description: 'فهرست و وضعیت دریافت را جداگانه بدهید. وقتی دریافت کامل نیست، نتیجهٔ جست‌وجو هم ممکن است کامل نباشد.'},
+      {name: 'onSelect / onDismiss / onLoadMore / onRetry', values: 'callbacks', description: 'محصول انتخاب‌شده، بستن، درخواست صفحهٔ بعد و تلاش دوباره را در برنامه مدیریت کنید.'},
+    ],
+    accessibility: <>{dialogKeyboard} فیلدهای جست‌وجو برچسب دارند و گزینه‌ها با صفحه‌کلید قابل انتخاب‌اند؛ نتیجهٔ خالی یا خطا هم با متن توضیح داده می‌شود.</>,
+  },
+} satisfies Record<FeedbackGuideId, ComponentGuide>;
+
+export default function FeedbackGuide({id}: {id: FeedbackGuideId}) {
+  return <DocsComponentGuide guide={guides[id]} />;
+}

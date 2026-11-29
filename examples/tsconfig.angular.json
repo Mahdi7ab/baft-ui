@@ -3,5 +3,5 @@
   "compilerOptions": { "noEmit": true },
   "angularCompilerOptions": { "compilationMode": "full" },
   "files": ["angular-order-alerts.component.ts", "docs-button-example.component.ts"],
-  "include": ["docs-forms/*.component.ts", "docs-editing/*.component.ts", "docs-data/*.component.ts", "docs-navigation/*.component.ts", "docs-display/*.component.ts"]
+  "include": ["docs-forms/*.component.ts", "docs-editing/*.component.ts", "docs-data/*.component.ts", "docs-navigation/*.component.ts", "docs-display/*.component.ts", "docs-feedback/*.component.ts"]
 }

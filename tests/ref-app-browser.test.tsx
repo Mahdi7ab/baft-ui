@@ -46,7 +46,7 @@ function cdp(socket: WebSocket) {
 }
 
 test('reference app restores deep links and history and displays consistent demo data',
-  {skip: !browser && 'Set CHROME_BIN to run', timeout: 60_000}, async () => {
+  {skip: !browser && 'Set CHROME_BIN to run', timeout: 90_000}, async () => {
     const profile = await mkdtemp(join(tmpdir(), 'baft-navigation-'));
     const server = await createServer({root: 'examples', base: '/baft-ui/', configFile: false, logLevel: 'silent',
       server: {host: '127.0.0.1', port: 0, watch: null, ws: false}});
@@ -1830,6 +1830,215 @@ test('reference app restores deep links and history and displays consistent demo
               await waitFor(`${framework} display source copied`, async () => await readCopyStatus(framework) === 'کد کپی شد.' || undefined);
             }
             assert.deepEqual(await evaluate('window.displayGuideCopies'), displaySources);
+          }
+          assert.equal(await fits(), true, `${component.id} code fits`);
+        }
+        // Feedback examples stay local; modal exit must restore the exact opener, not the page body.
+        const feedbackPreview = `${example} .ref-docs-feedback-example`;
+        const feedbackSelector = (selector: string) => JSON.stringify(`${feedbackPreview} ${selector}`);
+        const feedbackText = (selector: string) => evaluate(`document.querySelector(${feedbackSelector(selector)})?.textContent.trim()`);
+        const feedbackFocused = (selector: string) => evaluate(`document.activeElement.matches(${feedbackSelector(selector)})`);
+        async function focusFeedback(selector: string) {
+          await evaluate(`document.querySelector(${feedbackSelector(selector)}).focus()`);
+          assert.equal(await feedbackFocused(selector), true, `Focus feedback control: ${selector}`);
+        }
+        const feedbackDialog = 'dialog[open]';
+        const dialogOpener = '[data-dialog-trigger]';
+        const openFeedbackCategory = '#/docs/categories/feedback';
+        const modalCloseLabels: Partial<Record<string, string>> = {
+          dialog: 'بستن',
+          'message-box': 'تأیید',
+          'confirm-dialog': 'انصراف',
+          'notification-details-dialog': 'بستن',
+          'setup-prerequisite-dialog': 'بعداً',
+          'select-public-product-dialog': 'بستن',
+        };
+        async function waitForFeedbackDialog(id: string) {
+          await waitFor(`${id} opens as a native modal`, async () => await evaluate(`(() => {
+            const modal = document.querySelector(${feedbackSelector('dialog:modal')});
+            return !!modal?.contains(document.activeElement);
+          })()`) || undefined);
+        }
+        async function activateFeedbackButton(label: string, container: string, exact = true) {
+          const focused = await evaluate(`(() => {
+            const buttons = document.querySelectorAll(${feedbackSelector(`${container} button`)});
+            const label = ${JSON.stringify(label)};
+            const button = [...buttons].find(button => ${exact}
+              ? button.textContent.trim() === label : button.textContent.trim().startsWith(label));
+            button?.focus();
+            return document.activeElement === button;
+          })()`);
+          assert.equal(focused, true, `Keyboard-focusable “${label}” action in ${container}`);
+          await press('Enter');
+        }
+        async function expectFeedbackDialogClosed(id: string, action: string) {
+          await waitFor(`${id} restores its original opener after ${action}`, async () =>
+            await evaluate(`document.activeElement === window.feedbackDialogOpener && !document.querySelector(${feedbackSelector(feedbackDialog)})`)
+              || undefined);
+        }
+        async function verifyFeedbackDialog(id: string, closeLabel: string) {
+          assert.equal(await feedbackText(feedbackDialog), undefined, `${id} waits for the opener`);
+          await focusFeedback(dialogOpener);
+          await evaluate(`void (window.feedbackDialogOpener = document.activeElement)`);
+          for (const dismissWithEscape of [false, true]) {
+            await press('Enter');
+            await waitForFeedbackDialog(id);
+            assert.deepEqual(await evaluate(`(() => {
+              const dialog = document.querySelector(${feedbackSelector(feedbackDialog)});
+              const bounds = dialog.getBoundingClientRect();
+              return [getComputedStyle(document.querySelector('.ref-app')).direction, getComputedStyle(dialog).direction,
+                bounds.left >= 0 && bounds.right <= innerWidth && bounds.top >= 0 && bounds.bottom <= innerHeight,
+                dialog.scrollWidth <= dialog.clientWidth + 1, /[\u0600-\u06ff]/.test(dialog.getAttribute('aria-label'))];
+            })()`), ['ltr', 'rtl', true, true, true], `${id} is a named RTL modal that fits at 320px`);
+            await evaluate(`window.feedbackDialogOpener.focus()`);
+            assert.equal(await feedbackFocused(`${feedbackDialog} :focus`), true, `${id} blocks background focus`);
+            if (dismissWithEscape) await press('Escape');
+            else await activateFeedbackButton(closeLabel, feedbackDialog);
+            await expectFeedbackDialogClosed(id, dismissWithEscape ? 'Escape' : closeLabel);
+          }
+        }
+        await open('?direct=feedback-settings#/settings', 'تنظیمات');
+        await selectSetting('direction', 'ltr');
+        await open(`?direct=feedback-category${openFeedbackCategory}`, componentCategories.feedback);
+        await expectSidebar('منوی مستندات', docsSidebarLinks('feedback'), [openFeedbackCategory]);
+        assert.deepEqual(await evaluate(`Array.from(document.querySelectorAll('${directory}'), link => link.getAttribute('href'))`),
+          members('feedback').map(({id}) => `#/docs/components/${id}`));
+        for (const component of members('feedback')) {
+          const suffix = `?direct=feedback-${component.id}#/docs/components/${component.id}`;
+          await open(suffix, component.nameFa);
+          await waitFor(`${component.id} live feedback example`, async () =>
+            await evaluate(`!!document.querySelector('${feedbackPreview}')`) || undefined);
+          await expectExampleTab(0, false);
+          assert.deepEqual(await evaluate(`(() => {
+            const preview = document.querySelector('${feedbackPreview}');
+            return [preview.lang, getComputedStyle(preview).direction, window.innerWidth];
+          })()`), ['fa', 'rtl', 320]);
+          assert.match(await evaluate(`document.querySelector('${feedbackPreview}').textContent`), /[\u0600-\u06ff]/);
+          const closeLabel = modalCloseLabels[component.id];
+          if (closeLabel) await verifyFeedbackDialog(component.id, closeLabel);
+          switch (component.id) {
+            case 'splash':
+              await focusFeedback('[data-action="show"]');
+              await press('Enter');
+              assert.match(await feedbackText('.bf-shell-splash'), /خواندن تنظیمات انبار/);
+              await press('Enter');
+              assert.equal(await feedbackText('.bf-shell-splash'), undefined);
+              break;
+            case 'loading-bar':
+              await focusFeedback('[data-action="toggle"]');
+              await press('Enter');
+              assert.equal(await evaluate(`document.querySelector(${feedbackSelector('progress:not([value])')})?.getAttribute('aria-label')`),
+                'در حال تازه‌سازی فهرست مرسوله‌ها');
+              await press('Enter');
+              assert.equal(await feedbackText('progress'), undefined);
+              break;
+            case 'skeleton':
+              assert.equal(await evaluate(`document.querySelector(${feedbackSelector('.bf-skeleton')})?.getAttribute('aria-hidden')`), 'true');
+              await focusFeedback('[data-action="toggle"]');
+              await press('Enter');
+              assert.match(await feedbackText('dl'), /انبار تهران/);
+              break;
+            case 'busy-indicator':
+              await focusFeedback('[data-action="toggle"]');
+              await press('Enter');
+              assert.match(await feedbackText('.bf-busy-status'), /آماده‌سازی برچسب‌ها/);
+              assert.equal(await evaluate(`!!document.querySelector(${feedbackSelector('.bf-busy-region [inert][aria-busy="true"] [data-action="check"]')})`), true);
+              await evaluate(`document.querySelector(${feedbackSelector('[data-action="check"]')}).focus()`);
+              assert.equal(await feedbackFocused('[data-action="toggle"]'), true);
+              await press('Enter');
+              await focusFeedback('[data-action="check"]');
+              await press('Enter');
+              assert.match(await feedbackText('.bf-support[role="status"]'), /آمادهٔ تحویل به پیک/);
+              break;
+            case 'data-state':
+              for (const [state, message] of [
+                ['loading', /در حال دریافت گزارش ارسال/], ['empty', /مرسوله‌ای برای این نوبت ثبت نشده است/],
+                ['error', /گزارش ارسال در دسترس نیست/],
+              ] as const) {
+                await focusFeedback(`[data-action="${state}"]`);
+                await press('Enter');
+                assert.match(await feedbackText('[data-panel]'), message);
+              }
+              await activateFeedbackButton('تلاش مجدد', '[data-panel]');
+              assert.match(await feedbackText('[data-panel] li'), /سفارش ۱۰۴۲/);
+              await waitFor('retry focuses the ready control', async () =>
+                await feedbackFocused('[data-action="ready"]') || undefined);
+              break;
+            case 'error-summary':
+              await focusFeedback('[data-error-submit]');
+              await press('Enter');
+              await waitFor('validation focuses the error summary', async () => await feedbackFocused('.bf-error-summary') || undefined);
+              await press('Tab');
+              assert.equal(await feedbackFocused('.bf-error-summary__action'), true);
+              await press('Enter');
+              assert.equal(await feedbackFocused('[data-error-field="phone"][aria-invalid="true"]'), true);
+              break;
+            case 'notification':
+              await activateFeedbackButton('مشاهدهٔ جزئیات', '.bf-notice');
+              assert.match(await feedbackText('[data-notification-result]'), /پیش از ارسال ویرایش/);
+              await focusFeedback('.bf-notice button[aria-label="بستن"]');
+              await press('Enter');
+              assert.equal(await feedbackText('.bf-notice'), undefined);
+              await waitFor('notification dismissal focuses the restore control', async () =>
+                await feedbackFocused('[data-notification-restore]') || undefined);
+              await press('Enter');
+              assert.match(await feedbackText('.bf-notice strong'), /پیش‌نویس سفارش ذخیره شد/);
+              break;
+            case 'notification-outlet':
+              await focusFeedback('[data-notification-push="success"]');
+              await press('Enter');
+              await focusFeedback('[data-notification-push="warning"]');
+              await press('Enter');
+              await activateFeedbackButton('تلاش دوباره', '.bf-notice[data-variant="warning"]');
+              assert.match(await feedbackText('[data-notification-result]'), /در تلاش دوم انجام شد/);
+              assert.equal(await feedbackText('.bf-notice[data-variant="warning"]'), undefined);
+              assert.equal(await feedbackFocused('[data-notification-push="warning"]'), true);
+              await focusFeedback('.bf-notice[data-variant="success"] button[aria-label="بستن"]');
+              await press('Enter');
+              assert.equal(await feedbackText('.bf-notice'), undefined);
+              assert.equal(await feedbackFocused('[data-notification-push="success"]'), true);
+              break;
+            case 'confirm-dialog':
+            case 'notification-details-dialog':
+            case 'setup-prerequisite-dialog':
+            case 'select-public-product-dialog': {
+              await press('Enter');
+              await waitForFeedbackDialog(component.id);
+              if (component.id === 'select-public-product-dialog') {
+                await activateFeedbackButton('کاغذ سپید', feedbackDialog, false);
+                await activateFeedbackButton('کاغذ چاپ آ۴', feedbackDialog, false);
+              } else {
+                await activateFeedbackButton(component.id === 'setup-prerequisite-dialog'
+                  ? 'تکمیل راه‌اندازی' : component.id === 'confirm-dialog'
+                    ? 'حذف پیش‌نویس' : 'مشاهدهٔ سفارش مرتبط', feedbackDialog);
+              }
+              await expectFeedbackDialogClosed(component.id, 'the primary action');
+              assert.match(await feedbackText('[data-example] > [role="status"]'),
+                /حذف پیش‌نویس تأیید شد|پیش‌نمایش سفارش ۱۰۴۲|مرحلهٔ بعد در این نمونه: انتخاب انبار ارسال|محصول انتخاب‌شده: کاغذ چاپ آ۴/);
+              break;
+            }
+          }
+          assert.equal(await evaluate('location.href'), base + suffix, `${component.id} demo stays in the docs`);
+          assert.equal(await fits(), true, `${component.id} preview fits`);
+          await evaluate(`document.querySelector('${example} > [role="tablist"] [aria-selected="true"]').focus()`);
+          await press('ArrowLeft');
+          await expectExampleTab(1);
+          const sources = await Promise.all(['tsx', 'component.ts'].map(extension =>
+            readFile(join('examples', 'docs-feedback', `${component.id}.${extension}`), 'utf8')));
+          assert.deepEqual(await readSnippets(), sources, `${component.id} snippets match source`);
+          if (component.id === 'dialog') {
+            await evaluate(`(() => {
+              const writes = window.feedbackGuideCopies = [];
+              Object.defineProperty(navigator, 'clipboard', {configurable: true, value: {
+                writeText(text) { writes.push(text); return Promise.resolve(); },
+              }});
+            })()`);
+            for (const framework of ['React', 'Angular']) {
+              await evaluate(`document.querySelector('${snippet(framework)} button').focus()`);
+              await press('Enter');
+              await waitFor(`${framework} feedback source copied`, async () => await readCopyStatus(framework) === 'کد کپی شد.' || undefined);
+            }
+            assert.deepEqual(await evaluate('window.feedbackGuideCopies'), sources);
           }
           assert.equal(await fits(), true, `${component.id} code fits`);
         }

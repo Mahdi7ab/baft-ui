@@ -260,6 +260,8 @@ body { margin: 0; font-size: 1rem; line-height: 1.65; }
 .ref-docs-display-example { padding: var(--ui-space-4); min-inline-size: 0; overflow-wrap: anywhere; }
 .ref-docs-display-example section { margin-block-start: 0; }
 .ref-docs-display-example [role='status'] { color: var(--ui-text-muted); }
+.ref-docs-feedback-example { padding: var(--ui-space-4); min-inline-size: 0; overflow-wrap: anywhere; }
+.ref-docs-feedback-example section { margin-block-start: 0; }
 .ref-docs-api { margin: 0; border-block-start: 1px solid var(--ui-border); }
 .ref-docs-api > div {
   display: grid;
