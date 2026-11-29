@@ -5,13 +5,16 @@ export const orderStatuses = {
   shipped: {label: 'ارسال‌شده', tone: 'info'},
 } as const;
 
+export type OrderStatus = keyof typeof orderStatuses;
+export const actionRequiredStatus = 'needs-scheduling';
+
 export type SampleOrder = Readonly<{
   id: string;
   recipient: string;
   quantity: number;
   marked: boolean;
   note: string;
-  status: keyof typeof orderStatuses;
+  status: OrderStatus;
 }>;
 
 export const featuredOrder: SampleOrder = {

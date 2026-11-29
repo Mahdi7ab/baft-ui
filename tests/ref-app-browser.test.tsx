@@ -9,7 +9,7 @@ import test from 'node:test';
 import {setTimeout as delay} from 'node:timers/promises';
 import {createServer} from 'vite';
 import {componentCategories, componentCount} from '../examples/component-catalog';
-import {featuredOrder, orderStatuses, sampleDestinations, sampleOrders, sampleShipments} from '../examples/demo-data';
+import {actionRequiredStatus, featuredOrder, orderStatuses, sampleDestinations, sampleOrders, sampleShipments} from '../examples/demo-data';
 
 const browser = [process.env.CHROME_BIN, 'C:/Program Files/Google/Chrome/Application/chrome.exe',
   '/usr/bin/chromium', '/usr/bin/google-chrome', '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome']
@@ -120,7 +120,6 @@ test('reference app restores deep links and history and displays consistent demo
           assert.deepEqual(state, [label, links, active]);
         }
         const preview = '.ref-landing-preview';
-        const demoSnapshot = '.ref-demo-snapshot';
         const snapshotStatus = orderStatuses[featuredOrder.status];
         async function expectSnapshot(container: string) {
           assert.deepEqual(await evaluate(`(() => {
@@ -136,6 +135,8 @@ test('reference app restores deep links and history and displays consistent demo
           const loadedPaths: string[] = await evaluate(`performance.getEntriesByType('resource').map(entry => new URL(entry.name).pathname)`);
           assert.deepEqual(loadedPaths.filter(path => /\/(?:examples\/gallery\.tsx|(?:react|shared)\/editor\/|styles\/editor\.css)/.test(path)), []);
         }
+        const filteredOrdersHref = '#/orders?status=needs-scheduling';
+        const needsAction = sampleOrders.filter(order => order.status === actionRequiredStatus);
         const demoLinks = ['#/demo', '#/orders', '#/dispatch', '#/editor'];
         const docsLinks = Object.keys(componentCategories).map(category => `#/docs/categories/${category}`);
         await send('Emulation.setDeviceMetricsOverride', {width: 1280, height: 800, deviceScaleFactor: 1, mobile: false});
@@ -175,15 +176,43 @@ test('reference app restores deep links and history and displays consistent demo
         }
         await send('Input.dispatchKeyEvent', {type: 'keyDown', key: 'Enter', code: 'Enter', text: '\r', windowsVirtualKeyCode: 13});
         await send('Input.dispatchKeyEvent', {type: 'keyUp', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13});
-        await expectPage('#/demo', 'نمای کلی', true);
-        await expectSnapshot(demoSnapshot);
+        await expectPage('#/demo', 'میز عملیات سفارش', true);
         await expectNoHeavyRoutes();
         assert.deepEqual(await evaluate(`Array.from(document.querySelectorAll('.ref-demo-stats .bf-widget'), card =>
           [card.getAttribute('aria-label'), card.querySelector('.bf-value').textContent])`), [
+          ['نیازمند اقدام', needsAction.length.toLocaleString('fa')],
           ['سفارش‌های نمونه', sampleOrders.length.toLocaleString('fa')],
           ['ارسال‌های نمونه', sampleShipments.length.toLocaleString('fa')],
         ]);
-        assert.equal(await evaluate('document.documentElement.scrollWidth'), 320);
+        assert.deepEqual(await evaluate(`Array.from(document.querySelectorAll('.ref-demo-queue tbody tr'), row =>
+          [row.cells[0].textContent, row.cells[1].textContent, row.cells[2].textContent, row.querySelector('.bf-badge').dataset.tone])`),
+          needsAction.map(order => [order.id, order.recipient, snapshotStatus.label, snapshotStatus.tone]));
+        assert.deepEqual(await evaluate(`(() => {
+          const card = document.querySelector('.ref-demo-priority');
+          const link = card.querySelector('a');
+          const bounds = card.getBoundingClientRect();
+          return [document.documentElement.scrollWidth, ...Array.from(document.querySelectorAll('.ref-demo-queue .ui-data-grid'), grid => grid.scrollWidth === grid.clientWidth), link.getAttribute('href'),
+            link.getBoundingClientRect().height >= 44,
+            document.elementFromPoint(bounds.x + 8, bounds.y + 8) === link];
+        })()`), [320, true, filteredOrdersHref, true, true]);
+        await send('Input.dispatchKeyEvent', {type: 'keyDown', key: 'Tab', code: 'Tab', windowsVirtualKeyCode: 9});
+        await send('Input.dispatchKeyEvent', {type: 'keyUp', key: 'Tab', code: 'Tab', windowsVirtualKeyCode: 9});
+        assert.equal(await evaluate(`document.activeElement.classList.contains('ref-demo-filter-link')`), true);
+        await send('Input.dispatchKeyEvent', {type: 'keyDown', key: 'Enter', code: 'Enter', text: '\r', windowsVirtualKeyCode: 13});
+        await send('Input.dispatchKeyEvent', {type: 'keyUp', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13});
+        await expectPage(filteredOrdersHref, 'پیگیری سفارش‌ها', true);
+        const visibleOrderIds = `Array.from(document.querySelectorAll('.order-grid tbody tr:has(.ui-grid-toggle-cell)'), row => row.cells[2].textContent)`;
+        const orderStatusSelect = `document.querySelector('select[name="order-status"]')`;
+        assert.equal(await evaluate(`${orderStatusSelect}.value`), actionRequiredStatus);
+        assert.deepEqual(await evaluate(visibleOrderIds), needsAction.map(order => order.id));
+        await expectSidebar('منوی دمو', demoLinks, ['#/orders']);
+        await evaluate('history.back()');
+        await expectPage('#/demo', 'میز عملیات سفارش', true);
+        await evaluate('history.forward()');
+        await expectPage(filteredOrdersHref, 'پیگیری سفارش‌ها', true);
+        assert.deepEqual(await evaluate(visibleOrderIds), needsAction.map(order => order.id));
+        await evaluate('history.back()');
+        await expectPage('#/demo', 'میز عملیات سفارش', true);
         await evaluate(`document.querySelector('.ref-shortcuts a[href="#/orders"]').click()`);
         await expectPage('#/orders', 'پیگیری سفارش‌ها', true);
 
@@ -216,7 +245,7 @@ test('reference app restores deep links and history and displays consistent demo
         assert.equal(orderDetails[featuredOrder.id]['ارسال'], 'هنوز هماهنگ نشده است');
 
         await evaluate('history.back()');
-        await expectPage('#/demo', 'نمای کلی', true);
+        await expectPage('#/demo', 'میز عملیات سفارش', true);
         await evaluate(`document.querySelector('.ref-shortcuts a[href="#/dispatch"]').click()`);
         await expectPage('#/dispatch', 'هماهنگی ارسال', true);
         const dispatchDetails: Record<string, string>[] = await evaluate(`Array.from(
@@ -238,7 +267,7 @@ test('reference app restores deep links and history and displays consistent demo
           ['fetch', 'xmlhttprequest'].includes(entry.initiatorType) || new URL(entry.name).origin !== location.origin
         ).map(entry => entry.name)`), []);
         await evaluate('history.back()');
-        await expectPage('#/demo', 'نمای کلی', true);
+        await expectPage('#/demo', 'میز عملیات سفارش', true);
         await evaluate('history.back()');
         await expectPage('', 'بافت UI', true);
         await send('Emulation.setDeviceMetricsOverride', {width: 1280, height: 800, deviceScaleFactor: 1, mobile: false});
@@ -270,7 +299,7 @@ test('reference app restores deep links and history and displays consistent demo
         })()`), [320, true, true]);
         await send('Emulation.setDeviceMetricsOverride', {width: 1280, height: 800, deviceScaleFactor: 1, mobile: false});
         await evaluate('document.querySelector(\'.ref-content a[href="#/demo"]\').click()');
-        await expectPage('#/demo', 'نمای کلی', true);
+        await expectPage('#/demo', 'میز عملیات سفارش', true);
         await evaluate('history.back()');
         await expectPage('#/get-started', 'شروع کار', true);
         await evaluate('history.back()');
@@ -322,7 +351,7 @@ test('reference app restores deep links and history and displays consistent demo
         await expectPage('#/get-started', 'شروع کار', true);
 
         await clickHeader('#/demo');
-        await expectPage('#/demo', 'نمای کلی', true);
+        await expectPage('#/demo', 'میز عملیات سفارش', true);
         await expectSidebar('منوی دمو', demoLinks, ['#/demo']);
         assert.deepEqual(await evaluate(`Array.from(document.querySelectorAll('header nav a'), a => a.getAttribute('href'))`),
           ['#/', '#/demo', '#/docs']);
@@ -347,7 +376,7 @@ test('reference app restores deep links and history and displays consistent demo
         await expectPage('#/docs/components/data-grid', 'گرید داده', true);
         await expectSidebar('منوی مستندات', docsLinks);
         await clickHeader('#/demo');
-        await expectPage('#/demo', 'نمای کلی', true);
+        await expectPage('#/demo', 'میز عملیات سفارش', true);
         await expectSidebar('منوی دمو', demoLinks, ['#/demo']);
         await expectAppearance('dark', 'jade', 'ltr', 'system-ui, sans-serif');
 
@@ -389,7 +418,7 @@ test('reference app restores deep links and history and displays consistent demo
         await selectSetting('theme', 'dark');
 
         // Distinct queries force full document loads rather than only a hash change.
-        for (const [hash, heading] of Object.entries({overview: 'نمای کلی', orders: 'پیگیری سفارش‌ها',
+        for (const [hash, heading] of Object.entries({overview: 'میز عملیات سفارش', orders: 'پیگیری سفارش‌ها',
           dispatch: 'هماهنگی ارسال', settings: 'تنظیمات', editor: 'ویرایشگر متن', gallery: 'کتابخانهٔ کامپوننت‌ها',
           'get-started/react': 'شروع کار با React', 'get-started/angular': 'شروع کار با Angular',
           docs: 'مستندات', 'docs/categories/data': 'داده و گردش‌کار', 'docs/components/data-grid': 'گرید داده'})) {
@@ -407,6 +436,15 @@ test('reference app restores deep links and history and displays consistent demo
         await expectPage('?direct=docs/components/data-grid#/docs/components/missing', 'صفحه پیدا نشد', true);
         await evaluate(`document.querySelector('.ref-content a[href="#/"]').click()`);
         await expectPage('?direct=docs/components/data-grid#/', 'بافت UI', true);
+
+        await open(`?direct=action${filteredOrdersHref}`, 'پیگیری سفارش‌ها');
+        assert.equal(await evaluate(`${orderStatusSelect}.value`), actionRequiredStatus);
+        assert.deepEqual(await evaluate(visibleOrderIds), needsAction.map(order => order.id));
+        await evaluate(`Array.from(document.querySelectorAll('button.bf-action'))
+          .find(button => button.textContent === 'پاک کردن فیلترها').click()`);
+        await expectPage('?direct=action#/orders', 'پیگیری سفارش‌ها', true);
+        assert.equal(await evaluate(`${orderStatusSelect}.value`), '');
+        assert.deepEqual(await evaluate(visibleOrderIds), sampleOrders.slice(0, 2).map(order => order.id));
 
         await open('?direct=lazy-editor#/editor', 'ویرایشگر متن');
         await waitFor('the lazy text editor', async () => await evaluate(`Boolean(document.querySelector('.bf-editor-content'))`) || undefined);

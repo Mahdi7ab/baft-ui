@@ -1,12 +1,13 @@
 import type {BaftShellGroup} from '../react/shell';
 import {componentCatalog, componentCategories, type ComponentCategory} from './component-catalog';
+import {orderStatuses, type OrderStatus} from './demo-data';
 
 export const pages = {
   home: 'بافت UI',
   'get-started': 'شروع کار',
   'get-started/react': 'شروع کار با React',
   'get-started/angular': 'شروع کار با Angular',
-  demo: 'نمای کلی',
+  demo: 'میز عملیات سفارش',
   orders: 'پیگیری سفارش‌ها',
   dispatch: 'هماهنگی ارسال',
   settings: 'تنظیمات',
@@ -18,7 +19,8 @@ export const pages = {
 type Page = keyof typeof pages;
 type CatalogComponent = typeof componentCatalog[number];
 
-type Route = {page: Page} |
+type Route = {page: Exclude<Page, 'orders'>} |
+  {page: 'orders'; status?: OrderStatus} |
   {page: 'doc-category'; category: ComponentCategory} |
   {page: 'doc-component'; component: CatalogComponent} |
   {page: 'not-found'};
@@ -29,13 +31,17 @@ export function pageHref(page: Page) {
   return page === 'home' ? '#/' : `#/${page}`;
 }
 
+export function ordersHref(status?: OrderStatus) {
+  return status ? `${pageHref('orders')}?status=${status}` : pageHref('orders');
+}
+
 const categoryHref = (category: ComponentCategory) => `#/docs/categories/${category}`;
 const link = (page: Page, label: string = pages[page]) => ({label, href: pageHref(page)});
 
 export const siteLinks = [link('home', 'خانه'), link('demo', 'دمو'), link('docs')];
 
 const demoGroups: readonly BaftShellGroup[] = [
-  {label: 'میز عملیات سفارش', links: [link('demo'), link('orders'), link('dispatch'), link('editor')]},
+  {label: 'میز عملیات سفارش', links: [link('demo', 'نمای کلی'), link('orders'), link('dispatch'), link('editor')]},
 ];
 const docsGroups: readonly BaftShellGroup[] = [
   {label: 'دسته‌های کامپوننت‌ها', links: (Object.keys(componentCategories) as ComponentCategory[]).map(category => ({
@@ -65,7 +71,12 @@ export function routeFromHash(hash: string): Route {
   if (!hash.startsWith('#/')) return {page: 'not-found'};
   const key = hash.slice(2);
   if (key === 'overview') return {page: 'demo'};
-  if (Object.hasOwn(pages, key)) return {page: key as Page};
+  if (key.startsWith('orders?')) {
+    const status = new URLSearchParams(key.slice('orders?'.length)).get('status');
+    return status && Object.hasOwn(orderStatuses, status) ? {page: 'orders', status: status as OrderStatus} : {page: 'orders'};
+  }
+  if (key === 'orders') return {page: 'orders'};
+  if (Object.hasOwn(pages, key)) return {page: key as Exclude<Page, 'orders'>};
 
   const [section, kind, id, ...rest] = key.split('/');
   if (section === 'docs' && id && rest.length === 0) {

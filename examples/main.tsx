@@ -6,8 +6,6 @@ import {
   Input,
   Choice,
   Select,
-  StatCard,
-  StatusBadge,
   ActionCard,
   WidgetShell,
   type State,
@@ -35,8 +33,9 @@ import {componentCount} from './component-catalog';
 import {GetStarted} from './get-started';
 import {AngularQuickStart} from './angular-quick-start';
 import {OrderSnapshot} from './order-snapshot';
-import {featuredOrder, sampleOrders, sampleShipments} from './demo-data';
-import {activePageHref, pageHref, routeFromHash, routeTitle, sidebarForRoute, siteLinks} from './routes';
+import {featuredOrder, orderStatuses, type OrderStatus} from './demo-data';
+import {OrderDashboard} from './order-dashboard';
+import {activePageHref, ordersHref, pageHref, routeFromHash, routeTitle, sidebarForRoute, siteLinks} from './routes';
 
 const Gallery = lazy(async () => {
   const [{Gallery}] = await Promise.all([import('./gallery'), import('../styles/editor.css')]);
@@ -55,6 +54,9 @@ function subscribeToHash(changed: () => void) {
 }
 const readHash = () => window.location.hash;
 
+type OrderFilters = {filter: string; marked: boolean};
+const blankOrderFilters: OrderFilters = {filter: '', marked: false};
+
 function ReferenceApp() {
   const [note, setNote] = useState('<p>یادداشت تحویل را اینجا بنویسید.</p>');
   const hash = useSyncExternalStore(subscribeToHash, readHash);
@@ -71,9 +73,19 @@ function ReferenceApp() {
   }, [hash, title]);
   const [appearance, setAppearance] = useState(readAppearance);
   const {palette, theme, font, direction} = appearance;
-  const [state, set] = useState<State>("ready"),
-    [filter, search] = useState(""),
-    [marked, mark] = useState(false);
+  const [state, set] = useState<State>('ready');
+  // Keep searches in one view from silently narrowing another view's results.
+  const [orderFilters, setOrderFilters] = useState<Partial<Record<OrderStatus | 'all', OrderFilters>>>({});
+  const status = route.page === 'orders' ? route.status : undefined;
+  const orderView = status ?? 'all';
+  const {filter, marked} = orderFilters[orderView] ?? blankOrderFilters;
+  const updateOrderFilters = (next: Partial<OrderFilters>) => setOrderFilters(previous => ({
+    ...previous, [orderView]: {...(previous[orderView] ?? blankOrderFilters), ...next},
+  }));
+  function clearOrderFilters() {
+    setOrderFilters(previous => ({...previous, [orderView]: blankOrderFilters, all: blankOrderFilters}));
+    if (status) window.location.hash = ordersHref();
+  }
   function updateAppearance<K extends keyof AppearancePreferences>(key: K, value: AppearancePreferences[K]) {
     setAppearance(previous => ({...previous, [key]: value}));
     saveAppearancePreference(key, value);
@@ -125,20 +137,7 @@ function ReferenceApp() {
             {page === 'gallery' && <Gallery />}
             {page === 'editor' && <TextEditor label="یادداشت سفارش" value={note} onChange={setNote} showCharacterCount />}
           </Suspense>
-          {page === 'demo' && <>
-            <p className="ref-lead">سفارش‌ها را بررسی کنید و زمان تحویل آن‌ها را هماهنگ کنید.</p>
-            <div className="ref-demo-stats">
-              <StatCard title="سفارش‌های نمونه" value={sampleOrders.length.toLocaleString('fa')} unit="سفارش" state={state} onRetry={() => set('ready')}>
-                <StatusBadge label="دادهٔ آزمایشی" tone="info" />
-              </StatCard>
-              <StatCard title="ارسال‌های نمونه" value={sampleShipments.length.toLocaleString('fa')} unit="ارسال" state={state} onRetry={() => set('ready')} />
-            </div>
-            <div className="ref-shortcuts">
-              <ActionCard href="#/orders" title="پیگیری سفارش‌ها" description="جست‌وجو، مشاهدهٔ جزئیات و دریافت خروجی" />
-              <ActionCard href="#/dispatch" title="هماهنگی ارسال" description="انتخاب زمان تحویل، مقصد و اطلاعات تماس" />
-            </div>
-            {state === 'ready' && <div className="ref-demo-snapshot"><OrderSnapshot order={featuredOrder} /></div>}
-          </>}
+          {page === 'demo' && <OrderDashboard state={state} onRetry={() => set('ready')} />}
           {page === 'settings' && <div className="ref-settings">
             <WidgetShell title="ظاهر سایت"><div className="settings">
               <label>
@@ -181,32 +180,39 @@ function ReferenceApp() {
           </div>}
           {page === 'orders' && <>
           <WidgetShell title="فیلتر سفارش‌ها">
+            <label className="ref-order-status-filter">
+              وضعیت سفارش
+              <Select name="order-status" value={status ?? ''} onChange={event => {
+                const value = event.target.value as OrderStatus | '';
+                window.location.hash = ordersHref(value || undefined);
+              }}>
+                <option value="">همهٔ وضعیت‌ها</option>
+                {Object.entries(orderStatuses).map(([value, {label}]) => <option key={value} value={value}>{label}</option>)}
+              </Select>
+            </label>
             <FormField label="شماره سفارش" hint="برای نمونه ۱۰۲۴ را وارد کنید.">
               {(props) => (
                 <Input
                   {...props}
                   value={filter}
-                  onChange={(e) => search(e.target.value)}
+                  onChange={(e) => updateOrderFilters({filter: e.target.value})}
                 />
               )}
             </FormField>
             <label>
               <Choice
                 checked={marked}
-                onChange={(e) => mark(e.target.checked)}
+                onChange={(e) => updateOrderFilters({marked: e.target.checked})}
               />{" "}
               فقط سفارش‌های نشان‌شده
             </label>
             <ActionCard
               title="پاک کردن فیلترها"
-              disabled={!filter && !marked}
-              onActivate={() => {
-                search("");
-                mark(false);
-              }}
+              disabled={!filter && !marked && !status}
+              onActivate={clearOrderFilters}
             />
           </WidgetShell>
-          <OrderGrid filter={filter} marked={marked} state={state} /></>}
+          <OrderGrid key={orderView} filter={filter} marked={marked} status={status} state={state} /></>}
           <div hidden={page !== 'dispatch'}><DispatchControls /></div>
         </article>
       </BaftAppShell>

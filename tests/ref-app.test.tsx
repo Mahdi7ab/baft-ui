@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {activePageHref, pageHref, routeFromHash, routeTitle, sidebarForRoute, siteLinks} from '../examples/routes';
+import {activePageHref, ordersHref, pageHref, routeFromHash, routeTitle, sidebarForRoute, siteLinks} from '../examples/routes';
 import {componentCatalog, componentCategories} from '../examples/component-catalog';
+import {actionRequiredStatus, orderStatuses, type OrderStatus} from '../examples/demo-data';
 
 test('the site header links to the three main destinations', () => {
   assert.deepEqual(siteLinks.map(({href}) => routeFromHash(href).page), ['home', 'demo', 'docs']);
@@ -19,7 +20,7 @@ test('the demo and docs sidebars stay within their own destinations', () => {
   for (const {href, label} of [...demoLinks, ...docsLinks]) {
     const route = routeFromHash(href);
     assert.equal(activePageHref(route), href);
-    assert.equal(routeTitle(route), label);
+    assert.equal(routeTitle(route), route.page === 'demo' ? 'میز عملیات سفارش' : label);
     assert.equal(sidebarForRoute(route), href.startsWith('#/docs/') ? docs : demo);
   }
   assert.equal(sidebarForRoute(routeFromHash('#/docs/components/data-grid')), docs);
@@ -33,6 +34,21 @@ test('home is the default and all six old fragments still resolve', () => {
   assert.equal(activePageHref(routeFromHash('#/overview')), '#/demo');
   for (const page of ['orders', 'dispatch', 'settings', 'editor', 'gallery']) {
     assert.deepEqual(routeFromHash(`#/${page}`), {page});
+  }
+});
+
+test('order status deep links restore known filters without changing the sidebar location', () => {
+  const unfiltered = routeFromHash('#/orders');
+  assert.equal(ordersHref(), '#/orders');
+  assert.equal(ordersHref(actionRequiredStatus), '#/orders?status=needs-scheduling');
+  for (const status of Object.keys(orderStatuses) as OrderStatus[]) {
+    const route = routeFromHash(ordersHref(status));
+    assert.deepEqual(route, {page: 'orders', status});
+    assert.equal(activePageHref(route), '#/orders');
+    assert.equal(sidebarForRoute(route), sidebarForRoute(unfiltered));
+  }
+  for (const query of ['status=missing', 'status=__proto__', 'status=', 'other=shipped']) {
+    assert.deepEqual(routeFromHash(`#/orders?${query}`), unfiltered);
   }
 });
 
