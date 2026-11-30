@@ -13,13 +13,6 @@ const groups: readonly BaftShellGroup[] = [{label: 'عملیات انبار', li
 const exampleStyles = `
   .docs-app-shell-preview { container: app-shell-demo / inline-size; min-inline-size: 0; }
   .docs-app-shell-preview .bf-shell { border: 1px solid var(--ui-border); border-radius: var(--ui-radius-md); isolation: isolate; }
-  /* Light is also selectable inside an otherwise dark host. */
-  .docs-app-shell-preview .bf-shell[data-theme='light'] {
-    --ui-page: #f8fafc; --ui-surface: #fff; --ui-surface-muted: #f1f5f9;
-    --ui-text: #172033; --ui-text-muted: #526176;
-    --ui-border: #dbe3ee; --ui-border-strong: #c4d0df;
-    --ui-primary: #2563eb; --ui-info: #1e40af; --ui-info-surface: #eff6ff;
-  }
   .docs-app-shell-preview .bf-shell-layout { min-block-size: 15rem; }
   .docs-app-shell-preview .bf-shell-header { border-radius: var(--ui-radius-md) var(--ui-radius-md) 0 0; }
   .docs-app-shell-preview .bf-shell-side { inline-size: min(12rem, 30vw); }
@@ -61,7 +54,7 @@ export function AppShellDemo() {
       onClick={selectView} onAuxClick={selectView}>
       <style>{exampleStyles}</style>
       <BaftAppShell groups={groups} currentRoute={view.href} navigationLabel="ناوبری انبار"
-        skipLabel="رفتن به محتوای نمونه" themeLabel="حالت تیرهٔ نمونه"
+        skipLabel="رفتن به محتوای نمونه" themeLabel="حالت نمایش نمونه"
         brand={<strong>میز عملیات ارسال</strong>} toolbar={<span>انبار تهران</span>}>
         <h3>{view.label}</h3>
         <p>{view.summary}</p>

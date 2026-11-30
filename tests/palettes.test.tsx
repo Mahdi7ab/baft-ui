@@ -12,7 +12,7 @@ test('every offered palette has legible primary and hover buttons in both modes'
   for (const key of Object.keys(palettes)) {
     assert.equal(normalizePalette(key),key);
     for (const dark of [false,true]) {
-      const selector = key === 'blue' ? (dark ? '.dark, [data-theme="dark"]' : ':root') : `[data-palette="${key}"]${dark ? ':is(.dark, [data-theme="dark"])' : ''}`;
+      const selector = key === 'blue' ? (dark ? '.dark, [data-theme="dark"]' : ':root, [data-theme="light"]') : `[data-palette="${key}"]${dark ? ':is(.dark, [data-theme="dark"])' : ''}`;
       const block = css.split(`${selector} {`)[1].split('}')[0];
       const lum = (name:string) => luminance(block.match(new RegExp(`--ui-${name}: #(\\w{6});`))![1]);
       for (const background of ['primary','primary-hover']) {

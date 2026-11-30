@@ -52,8 +52,8 @@ test('reference app restores deep links and history and displays consistent demo
             const shell = app.firstElementChild;
             return [shell.dataset.theme, shell.dataset.palette, getComputedStyle(app).direction,
               getComputedStyle(app).getPropertyValue('--ui-font-fa').trim(),
-              shell.querySelector('.bf-shell-header button[aria-pressed]').getAttribute('aria-pressed')];
-          })()`), [theme, palette, direction, fontStack, String(theme === 'dark')]);
+              shell.querySelector('.bf-shell-header .bf-shell-theme input:checked').value];
+          })()`), [theme, palette, direction, fontStack, theme]);
         }
         async function selectSetting(name: string, value: string) {
           await evaluate(`(() => {
@@ -661,7 +661,7 @@ test('reference app restores deep links and history and displays consistent demo
         assert.deepEqual(await evaluate(`Array.from(document.querySelectorAll('header nav a'), a => a.getAttribute('href'))`),
           ['#/', '#/demo', '#/docs']);
         await evaluate(`window.demoHeader = document.querySelector('.bf-shell-header');
-          window.demoHeader.querySelector('button[aria-pressed]').click()`);
+          window.demoHeader.querySelector('.bf-shell-theme input[value=light]').click()`);
         await openAppearance();
         assert.equal(await evaluate(`document.querySelector('select[name="theme"]').value`), 'light');
         await selectSetting('theme', 'dark');
@@ -1580,6 +1580,24 @@ test('reference app restores deep links and history and displays consistent demo
               await press(' ');
               assert.equal(await navText(manage), undefined);
               assert.match(await navText('[data-example-status="workspace-view"]'), /سفارش‌ها/);
+              break;
+            }
+            case 'theme-toggle': {
+              await focusNav('input[value=system]');
+              await press('ArrowLeft');
+              const selection = () => evaluate(`document.querySelector(${navSelector('input:checked')}).value`);
+              assert.notEqual(await selection(), 'system');
+              await evaluate(`document.querySelector(${navSelector('input[value=dark]')}).click()`);
+              assert.equal(await selection(), 'dark');
+              const preview = navSelector('.ref-theme-sample');
+              assert.equal(await evaluate(`document.querySelector(${preview}).dataset.theme`), 'dark');
+              await evaluate(`document.querySelector(${navSelector('input[value=light]')}).click()`);
+              assert.deepEqual(await evaluate(`(() => {
+                const shell = document.querySelector('.ref-app > .bf-shell');
+                const sample = document.querySelector(${preview});
+                return [shell.dataset.theme, sample.dataset.theme,
+                  getComputedStyle(shell).getPropertyValue('--ui-page') !== getComputedStyle(sample).getPropertyValue('--ui-page')];
+              })()`), ['dark', 'light', true]);
               break;
             }
             case 'app-shell': {

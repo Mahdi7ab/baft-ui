@@ -14,9 +14,11 @@ Use the `$baft-ui` skill to build or refactor React, Angular, and Vue 3 interfac
 
 با Skill به نام `$baft-ui` می‌توانید از عامل بخواهید یک صفحهٔ React، Angular یا Vue 3 را با بافت بسازد، رابط موجود را مرحله‌ای ریفکتور کند یا خود کامپوننت‌های بافت را توسعه دهد. MCP لازم نیست. [نصب Skill، اتصال سورس و پرامپت‌های نمونه](docs/agent-skill.fa.md).
 
-## گالری: ۶۳ کامپوننت مستقل
+کنترل سه‌حالتهٔ هدر (روشن، تیره یا مطابق سیستم) با «تنظیمات ظاهر» همگام است و انتخاب را در مرورگر نگه می‌دارد. برای استفادهٔ مستقل، `BaftThemeToggle` در React و Vue و `BaftThemeToggleComponent` در Angular را ببینید: `#/docs/components/theme-toggle`. همراه توکن‌ها، `styles/theme-toggle.css` را بارگذاری کنید؛ `styles/shell.css` آن را از قبل وارد می‌کند.
 
-[![تصویر گالری کامل بافت با ۶۳ کامپوننت](docs/components.png)](docs/components.png)
+## گالری: ۶۴ کامپوننت مستقل
+
+[![تصویر گالری کامل بافت با ۶۴ کامپوننت](docs/components.png)](docs/components.png)
 
 گالری (`#/gallery`) برای هر ردیف از [کاتالوگ کامپوننت‌ها](examples/component-catalog.ts) یک نمونهٔ React دارد. نام‌های مستعار (مثل `DataGrid` و `BaftDataGrid`)، سرویس‌ها، توابع و معادل‌های Angular و Vue جداگانه شمرده نمی‌شوند. نمونهٔ کامل ویرایشگر متن در `#/editor` در دسترس است.
 
@@ -68,7 +70,7 @@ BaftChart renders six chart types with native SVG and no charting dependency: co
 
 ### Vue 3
 
-برای استفاده در یک پروژهٔ Vue 3، سورس بافت را کنار برنامه قرار دهید و از ورودی `vue/index.ts` و استایل `styles/vue.css` استفاده کنید. آداپتور Vue برای هر ۶۳ کامپوننت کاتالوگ یک پیاده‌سازی دارد و در اجرا به React یا Angular وابسته نیست. این ورودی از سورس استفاده می‌شود؛ بستهٔ npm مجزا منتشر نشده است. برای Vue 3.0 و 3.1، اگر ابزار ساخت پروژه `<script setup>` را پشتیبانی نمی‌کند، از `<script>` معمولی با `defineComponent` و `setup()` استفاده کنید. [جزئیات سازگاری، SSR و اجرای مجدد تست‌ها](docs/vue-compatibility.fa.md).
+برای استفاده در یک پروژهٔ Vue 3، سورس بافت را کنار برنامه قرار دهید و از ورودی `vue/index.ts` و استایل `styles/vue.css` استفاده کنید. آداپتور Vue برای هر ۶۴ کامپوننت کاتالوگ یک پیاده‌سازی دارد و در اجرا به React یا Angular وابسته نیست. این ورودی از سورس استفاده می‌شود؛ بستهٔ npm مجزا منتشر نشده است. برای Vue 3.0 و 3.1، اگر ابزار ساخت پروژه `<script setup>` را پشتیبانی نمی‌کند، از `<script>` معمولی با `defineComponent` و `setup()` استفاده کنید. [جزئیات سازگاری، SSR و اجرای مجدد تست‌ها](docs/vue-compatibility.fa.md).
 
 ```vue
 <script setup lang="ts">

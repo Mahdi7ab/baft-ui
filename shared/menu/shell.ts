@@ -10,5 +10,3 @@ export const menuModeIcons = {
   closed: 'M4 4v16 M19 12H8m4-4-4 4 4 4',
 } as const;
 export const defaultNavigationModeLabels = {open: 'باز کردن منو', icons: 'نمایش فقط آیکن‌های منو', closed: 'بستن منو'};
-
-export const themeIcons = {light: baftMenuIcons.sun, dark: baftMenuIcons.moon} as const;

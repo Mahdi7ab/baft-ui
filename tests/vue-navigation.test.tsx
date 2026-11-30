@@ -27,6 +27,7 @@ test('Vue navigation exports every catalog component and renders without a brows
     GlobalSearch: () => h(nav.GlobalSearch, {query: 'cart', label: 'Find', emptyLabel: 'No matches'}),
     SmartGuideAssistant: () => h(nav.SmartGuideAssistant, {title: 'Guide', open: true, command: 'help', message: 'Try this'}),
     WorkspaceMenu: () => h(nav.WorkspaceMenu, {allowed: false}, {default: () => h('a', {href: '/private'}, 'Do not render')}),
+    BaftThemeToggle: () => h(nav.BaftThemeToggle, {modelValue: 'system', iconsOnly: true}),
     BaftAppShell: () => h(nav.BaftAppShell, {theme: 'dark', loading: true, currentRoute: '/active',
       groups: [{label: 'Initially closed', defaultOpen: false, links: [{label: 'Active page', href: '/active'}]}]}, {default: () => 'Shell body'}),
     PlatformAdminPageShell: () => h(nav.PlatformAdminPageShell, {title: 'Admin'}, {actions: () => h('button', 'Create'), default: () => 'Admin body'}),
@@ -46,6 +47,7 @@ test('Vue navigation exports every catalog component and renders without a brows
   assert.match(markup.GlobalSearch, /role="search".*type="search".*role="status">No matches/);
   assert.match(markup.SmartGuideAssistant, /aria-expanded="true".*role="status">Try this.*<form/);
   assert.doesNotMatch(markup.WorkspaceMenu, /\/private/);
+  assert.match(markup.BaftThemeToggle, /role="radiogroup"[^>]*aria-label="حالت نمایش".*value="system" checked/);
   assert.match(markup.BaftAppShell, /data-theme="dark".*<progress.*<details[^>]* open.*aria-current="page".*<main[^>]*aria-busy="true">Shell body/);
   assert.match(markup.PlatformAdminPageShell, /<h1>Admin<\/h1>.*<button>Create<\/button>.*Admin body/);
 });
@@ -84,12 +86,13 @@ test('Vue navigation: native disclosures, events, RTL tabs, and responsive shell
         check(document.activeElement===main && location.hash===hash,'skip focuses main without URL change');
         check(q('progress') && main.getAttribute('aria-busy')==='true','loading semantics');
         const theme=q('.bf-shell-theme'), glyph=theme.querySelector('svg');
-        const lightPath=glyph.firstElementChild.getAttribute('d');
-        check(theme.textContent==='حالت تیره' && theme.getAttribute('aria-pressed')==='false' &&
+        const selected=()=>theme.querySelector('input:checked').value;
+        check(theme.getAttribute('aria-label')==='حالت نمایش' && selected()==='light' &&
           glyph.getAttribute('aria-hidden')==='true' && glyph.getAttribute('focusable')==='false','decorative light icon');
-        await click(theme);
-        check(props.theme==='dark' && q('.bf-shell').dataset.theme==='dark' && theme.getAttribute('aria-pressed')==='true' &&
-          glyph.firstElementChild.getAttribute('d')!==lightPath && theme.textContent==='حالت تیره','theme model and dark icon');
+        await click(theme.querySelector('input[value=dark]'));
+        check(props.theme==='dark' && q('.bf-shell').dataset.theme==='dark' && selected()==='dark','explicit dark preference');
+        await click(theme.querySelector('input[value=system]'));
+        check(props.theme==='system' && selected()==='system' && q('.bf-shell').dataset.theme===(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'),'system preference resolves separately');
         if (innerWidth > 768) {
           check(visible(desktop) && !visible(trigger) && visible(sidebar) && sidebar.dataset.mode==='open','desktop open');
           const width=main.getBoundingClientRect().width;
@@ -202,6 +205,13 @@ test('Vue navigation: native disclosures, events, RTL tabs, and responsive shell
           demo.host.dataset.demo = id;
           mounted.set(id,demo);
         }
+        const firstToggle = mount(nav.BaftThemeToggle, {defaultValue: 'dark'});
+        const secondToggle = mount(nav.BaftThemeToggle, {defaultValue: 'system', disabled: true});
+        check(firstToggle.q('input').name!==secondToggle.q('input').name, 'theme instances have distinct native radio groups');
+        await click(firstToggle.q('input[value=light]'));
+        await click(secondToggle.q('input[value=dark]'));
+        check(firstToggle.q('input:checked').value==='light' && secondToggle.q('input:checked').value==='system' &&
+          secondToggle.all('input:disabled').length===3, 'native radio selection stays within its own group and respects disabled');
         const nested = mount(nav.BaftMenu,{label:'Nested',currentHref:'#first',groups:[
           {label:'Category', badge:'۲', defaultOpen:false, links:[], groups:[
             {label:'Topic', defaultOpen:false, links:[{label:'First',href:'#first'},{label:'Second',href:'#second'}]},

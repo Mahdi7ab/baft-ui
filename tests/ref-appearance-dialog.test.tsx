@@ -24,7 +24,7 @@ test('appearance dialog keeps route and scroll, applies preferences live, and re
       const shell = app.firstElementChild;
       const heading = document.querySelector('main h1');
       return {theme: shell.dataset.theme, palette: shell.dataset.palette, direction: app.dir,
-        darkPressed: shell.querySelector('.bf-shell-theme').getAttribute('aria-pressed'),
+        mode: shell.querySelector('.bf-shell-theme input:checked').value,
         font: getComputedStyle(app).getPropertyValue('--ui-font-fa').trim(),
         headingSize: parseFloat(getComputedStyle(heading).fontSize),
         padding: parseFloat(getComputedStyle(document.querySelector('${main}')).paddingBlockStart)};
@@ -57,7 +57,7 @@ test('appearance dialog keeps route and scroll, applies preferences live, and re
     assert.deepEqual(await context(), ['#/demo', 0, scroll, true]);
     assert.equal(await active(`${dialog} select[name="palette"]`), true);
     assert.equal(await evaluate(`document.querySelector('${dialog}').getAttribute('aria-label')`), 'تنظیمات ظاهر');
-    await evaluate(`document.querySelector('.bf-shell-theme').focus()`);
+    await evaluate(`document.querySelector('.bf-shell-theme input:checked').focus()`);
     assert.equal(await active(`${dialog} select[name="palette"]`), true, 'background controls are inert');
     await pressReferenceKey(send, 'Escape');
     await closed();
@@ -68,7 +68,7 @@ test('appearance dialog keeps route and scroll, applies preferences live, and re
     assert.equal((await surface()).theme, 'light');
     await media('dark');
     await waitFor('system dark theme', async () => (await surface()).theme === 'dark' || undefined);
-    assert.equal((await surface()).darkPressed, 'true');
+    assert.equal((await surface()).mode, 'system');
     assert.equal(await evaluate(`getComputedStyle(document.querySelector('${dialog}')).backgroundColor ===
       getComputedStyle(document.querySelector('.bf-shell-header')).backgroundColor`), true);
     await select('palette', 'jade');
@@ -84,7 +84,7 @@ test('appearance dialog keeps route and scroll, applies preferences live, and re
     await click(`${dialog} .ref-appearance-close`);
     await closed();
     // The quick toggle overrides the system preference with an explicit theme.
-    await click('.bf-shell-theme');
+    await click('.bf-shell-theme input[value=light]');
     assert.equal((await surface()).theme, 'light');
     await media('light');
     await media('dark');

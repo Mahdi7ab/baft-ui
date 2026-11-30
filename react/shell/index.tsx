@@ -1,8 +1,11 @@
 import React, {useId, useRef, useState, useSyncExternalStore} from 'react';
 import type {ReactNode} from 'react';
 import {BaftMenu, baftMenuIcons, type BaftMenuIcon, type BaftMenuMode} from '../navigation/menu';
-import {defaultNavigationModeLabels, menuModeIcons, narrowShellQuery, nextMenuMode, themeIcons} from '../../shared/menu/shell';
-import type {BaftShellGroup, BaftShellTheme} from './types';
+import {defaultNavigationModeLabels, menuModeIcons, narrowShellQuery, nextMenuMode} from '../../shared/menu/shell';
+import type {BaftShellGroup} from './types';
+import {listenForColorScheme, resolveTheme, systemDarkQuery, type BaftThemeMode, type BaftThemeModeLabels} from '../../shared/menu/theme';
+import {BaftThemeToggle} from './theme-toggle';
+export * from './theme-toggle';
 export type * from './types';
 
 function subscribeToNarrowShell(notify: () => void) {
@@ -11,7 +14,11 @@ function subscribeToNarrowShell(notify: () => void) {
   return () => query.removeEventListener('change', notify);
 }
 const isNarrowShell = () => window.matchMedia(narrowShellQuery).matches;
-const serverIsNarrow = () => false;
+const serverMediaFallback = () => false;
+const systemMedia = () => window.matchMedia?.(systemDarkQuery);
+const subscribeToSystem = (notify: () => void) => listenForColorScheme(systemMedia(), notify);
+const isSystemDark = () => systemMedia()?.matches ?? false;
+const noSubscription = () => () => {};
 
 function ShellNavigationIcon({path}: {path: BaftMenuIcon}) {
   return <svg className="bf-menu-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d={path}/></svg>;
@@ -28,19 +35,19 @@ export interface BaftAppShellProps {
   /** Exact link href supplied by the host router. Changing it closes the mobile navigation. */
   currentRoute?: string;
   brand?: ReactNode; toolbar?: ReactNode; accountActions?: ReactNode; notifications?: ReactNode; children?: ReactNode;
-  palette?: string; theme?: BaftShellTheme; onThemeChange?: (theme: BaftShellTheme) => void;
+  palette?: string; theme?: BaftThemeMode; onThemeChange?: (theme: BaftThemeMode) => void;
   loading?: boolean; showSplash?: boolean; splash?: ReactNode;
   /** Adds a three-state sidebar without changing the default disclosure behavior. */
   collapsibleNavigation?: boolean;
   navigationModeLabels?: Readonly<Record<BaftMenuMode, string>>;
-  navigationLabel?: string; themeLabel?: string; loadingLabel?: string; skipLabel?: string;
+  navigationLabel?: string; themeLabel?: string; themeModeLabels?: BaftThemeModeLabels; loadingLabel?: string; skipLabel?: string;
 }
 export function BaftAppShell({groups = [], currentRoute, brand, toolbar, accountActions, notifications, children,
-  palette, theme, onThemeChange, loading, showSplash, splash, navigationLabel = 'ناوبری', themeLabel = 'حالت تیره',
+  palette, theme, onThemeChange, loading, showSplash, splash, navigationLabel = 'ناوبری', themeLabel = 'حالت نمایش', themeModeLabels,
   collapsibleNavigation = false, navigationModeLabels = defaultNavigationModeLabels, loadingLabel = 'در حال بارگذاری', skipLabel = 'رفتن به محتوا'}: BaftAppShellProps) {
   const id = useId(), trigger = useRef<HTMLButtonElement>(null), main = useRef<HTMLElement>(null);
-  const [expanded, setExpanded] = useState(false), [localTheme, setLocalTheme] = useState<BaftShellTheme>('light');
-  const narrow = useSyncExternalStore(subscribeToNarrowShell, isNarrowShell, serverIsNarrow);
+  const [expanded, setExpanded] = useState(false), [localTheme, setLocalTheme] = useState<BaftThemeMode>('light');
+  const narrow = useSyncExternalStore(subscribeToNarrowShell, isNarrowShell, serverMediaFallback);
   const [desktopMode, setDesktopMode] = useState<BaftMenuMode>('open');
   const [mobileIcons, setMobileIcons] = useState(false);
   const mobileMode = !expanded ? 'closed' : mobileIcons ? 'icons' : 'open';
@@ -52,12 +59,15 @@ export function BaftAppShell({groups = [], currentRoute, brand, toolbar, account
     setPreviousRoute(currentRoute);
     setExpanded(false);
   }
-  const dark = (theme ?? localTheme) === 'dark';
+  const mode = theme ?? localTheme;
+  const systemDark = useSyncExternalStore(mode === 'system' ? subscribeToSystem : noSubscription,
+    mode === 'system' ? isSystemDark : serverMediaFallback, serverMediaFallback);
+  const resolvedTheme = resolveTheme(mode, systemDark);
   function close(destination: HTMLElement | null) {
     if (!expanded || !trigger.current?.getClientRects().length) return;
     setExpanded(false); destination?.focus();
   }
-  return <div className="bf-shell" data-palette={palette} data-theme={dark ? 'dark' : 'light'}>
+  return <div className="bf-shell" data-palette={palette} data-theme={resolvedTheme}>
     {showSplash && <BaftSplash>{splash ?? loadingLabel}</BaftSplash>}
     <div className="bf-shell-layout" hidden={showSplash}>
       <a className="bf-shell-skip" href={'#'+id+'-main'} onClick={e => { e.preventDefault(); main.current?.focus(); }}>{skipLabel}</a>
@@ -68,9 +78,8 @@ export function BaftAppShell({groups = [], currentRoute, brand, toolbar, account
           <ShellNavigationIcon path={menuModeIcons[nextMode]} />
         </button>}
         {brand}{toolbar}<div className="bf-shell-actions">{notifications}{accountActions}
-          <button type="button" className="bf-shell-theme" aria-pressed={dark} onClick={() => {
-            const next = dark ? 'light' : 'dark'; if (theme === undefined) setLocalTheme(next); onThemeChange?.(next);
-          }}><ShellNavigationIcon path={themeIcons[dark ? 'dark' : 'light']} />{themeLabel}</button>
+          <BaftThemeToggle className="bf-shell-theme" iconsOnly value={mode} label={themeLabel} labels={themeModeLabels}
+            onValueChange={next => { if (theme === undefined) setLocalTheme(next); onThemeChange?.(next); }} />
         </div>
       </header>
       {loading && <BaftLoadingBar label={loadingLabel}/>}

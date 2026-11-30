@@ -36,30 +36,34 @@ test('appearance uses decorative icons and keeps the header toggle in sync with 
     assert.deepEqual(link.slice(0, 3), ['dialog', 'true', 'false']);
     assert.ok(link[3] >= 16);
     const {nodes} = await tree();
-    for (const [role, name] of [['button', 'تنظیمات ظاهر'], ['button', 'حالت تیره'],
+    for (const [role, name] of [['button', 'تنظیمات ظاهر'], ['radiogroup', 'حالت نمایش'], ['radio', 'روشن'], ['radio', 'تیره'], ['radio', 'مطابق سیستم'],
       ['combobox', 'پالت رنگی'], ['combobox', 'حالت نمایش'], ['combobox', 'جهت چیدمان'], ['combobox', 'فونت فارسی']]) {
       assert.ok(nodes.some((node: {role?: {value: string}; name?: {value: string}}) => node.role?.value === role && node.name?.value === name), name);
     }
     const state = () => evaluate(`(() => {
       const toggle = document.querySelector('${theme}');
-      return [toggle.getAttribute('aria-pressed'), toggle.querySelector('path').getAttribute('d'), document.querySelector('select[name=theme]').value];
+      const checked = toggle.querySelector('input:checked');
+      return [checked.value, checked.nextElementSibling.querySelector('path').getAttribute('d'), document.querySelector('select[name=theme]').value];
     })()`);
-    assert.deepEqual(await state(), ['true', icons.moon, 'dark']);
-    await evaluate(`document.querySelector('${theme}').focus()`);
-    await pressReferenceKey(send, ' ');
-    assert.deepEqual(await state(), ['false', icons.sun, 'light']);
-    assert.equal(await evaluate(`document.activeElement.matches('${theme}')`), true);
+    assert.deepEqual(await state(), ['dark', icons.moon, 'dark']);
+    await evaluate(`document.querySelector('${theme} input:checked').focus()`);
+    await pressReferenceKey(send, 'ArrowDown');
+    assert.deepEqual(await state(), ['system', icons.display, 'system']);
+    assert.equal(await evaluate(`document.activeElement.matches('${theme} input:checked')`), true);
     await send('Page.reload');
     await waitFor('persisted appearance on the reloaded document', async () => await evaluate(`
       performance.getEntriesByType('navigation')[0]?.type === 'reload' &&
       !!document.querySelector('.settings select')`) || undefined);
-    assert.deepEqual(await state(), ['false', icons.sun, 'light']);
+    assert.deepEqual(await state(), ['system', icons.display, 'system']);
+    await evaluate(`document.querySelector('${theme} input:checked').focus()`);
+    await pressReferenceKey(send, 'ArrowDown');
+    assert.deepEqual(await state(), ['light', icons.sun, 'light']);
     await evaluate(`for (const [name, value] of [['theme', 'dark'], ['direction', 'ltr']]) {
       const select = document.querySelector('select[name=' + name + ']');
       select.value = value;
       select.dispatchEvent(new Event('change', {bubbles: true}));
     }`);
-    assert.deepEqual(await state(), ['true', icons.moon, 'dark']);
+    assert.deepEqual(await state(), ['dark', icons.moon, 'dark']);
     assert.equal((await evaluate(`(${names.toString()})()`))[2].glyph, icons.textLtr);
     assert.equal(await evaluate('document.documentElement.scrollWidth'), 390);
   }));

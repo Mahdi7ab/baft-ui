@@ -1,9 +1,9 @@
-import {computed, defineComponent, h, ref, type VNodeChild} from 'vue';
+import {computed, defineComponent, h, onMounted, onUnmounted, ref, type VNodeChild} from 'vue';
 import type {CatalogComponent} from '../component-catalog';
 import {
-  BaftAppShell, BaftBreadcrumb, BaftMenu, BaftStepbar, BaftTabs, CartMenu, GlobalSearch,
+  BaftAppShell, BaftBreadcrumb, BaftMenu, BaftStepbar, BaftTabs, BaftThemeToggle, CartMenu, GlobalSearch,
   NotificationMenu, PlatformAdminPageShell, QuickAccessMenu, SmartGuideAssistant, WorkspaceMenu, baftMenuIcons,
-  type BaftMenuGroup, type BaftMenuMode, type GuideStep,
+  type BaftMenuGroup, type BaftMenuMode, type BaftThemeMode, type GuideStep,
 } from '../../vue/navigation';
 
 const preview = (children: VNodeChild[]) => h('div', {lang: 'fa', dir: 'rtl'}, children);
@@ -257,6 +257,42 @@ const allowed = ref(false), message = ref('')
   <p role="status">{{ message }}</p>
 </template>`),
 
+  'theme-toggle': demo('VueThemeToggleDemo', () => {
+    const mode = ref<BaftThemeMode>('system');
+    const dark = ref(false);
+    let media: MediaQueryList | undefined;
+    const sync = () => { dark.value = media?.matches ?? false; };
+    onMounted(() => {
+      media = window.matchMedia('(prefers-color-scheme: dark)');
+      sync();
+      media.addEventListener('change', sync);
+    });
+    onUnmounted(() => media?.removeEventListener('change', sync));
+    return () => h('div', {dir: 'rtl', lang: 'fa', class: 'ref-theme-sample', 'data-theme': mode.value === 'system' ? (dark.value ? 'dark' : 'light') : mode.value}, [
+      h(BaftThemeToggle, {modelValue: mode.value, 'onUpdate:modelValue': value => { mode.value = value; }}),
+      h('p', 'این انتخاب فقط در همین نمونه اعمال می‌شود.'),
+    ]);
+  }, `<script setup lang="ts">
+import { computed, onMounted, onUnmounted, ref } from 'vue'
+import { BaftThemeToggle, type BaftThemeMode } from '../baft-ui/vue'
+
+const mode = ref<BaftThemeMode>('system')
+const dark = ref(false)
+let media: MediaQueryList | undefined
+const sync = () => { dark.value = media?.matches ?? false }
+onMounted(() => {
+  media = window.matchMedia('(prefers-color-scheme: dark)')
+  sync()
+  media.addEventListener('change', sync)
+})
+onUnmounted(() => media?.removeEventListener('change', sync))
+const theme = computed(() => mode.value === 'system' ? (dark.value ? 'dark' : 'light') : mode.value)
+</script>
+<template>
+  <div dir="rtl" lang="fa" :data-theme="theme">
+    <BaftThemeToggle v-model="mode" />
+  </div>
+</template>`),
   'app-shell': demo('VueAppShellDemo', () => {
     const current = ref(pages[0].href);
     return () => h('div', {dir: 'rtl', lang: 'fa', class: 'vue-navigation-demo-shell', onClick: (event: MouseEvent) => {

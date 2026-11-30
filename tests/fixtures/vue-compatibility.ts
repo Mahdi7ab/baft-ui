@@ -1,5 +1,5 @@
 import {createApp, createSSRApp, createVNode, defineComponent, h, nextTick, ref} from 'vue';
-import {BaftAccordion, BaftDataGrid, BaftTabs, Button, FormField, Input, baftIdPrefix} from '../../vue';
+import {BaftAccordion, BaftDataGrid, BaftTabs, BaftThemeToggle, Button, FormField, Input, baftIdPrefix} from '../../vue';
 
 const tabs = [{label: 'First', content: 'First panel'}, {label: 'Second', content: 'Second panel'}];
 const rows = [{id: 2}, {id: 1}];
@@ -13,6 +13,7 @@ const View = defineComponent({
     return () => h('main', [
       field('First input'), field('Second input'), append.value ? field('Extra input') : null,
       h('output', value.value), h(Button, {onClick: () => {append.value = true;}}, () => 'Add'),
+      h(BaftThemeToggle, {defaultValue: 'light'}),
       h(BaftTabs, {tabs}), h(BaftAccordion, {items: [{id: 'one', label: 'Details'}]}),
       h(BaftDataGrid<{id: number}>, {rows, columns: [{field: 'id', header: 'ID'}], rowKey: (row: {id: number}) => row.id,
         sortable: true, renderDetail: () => 'Record details'}),
@@ -41,6 +42,12 @@ export async function verifyBrowser() {
   assert(JSON.stringify([...read(left), ...read(right)]) === JSON.stringify(original), 'preserve each SSR id');
   assert(warnings.length === 0, warnings.join('\n'));
 
+  const system = right.querySelector<HTMLInputElement>('.bf-theme-toggle input[value=system]')!;
+  system.click();
+  await nextTick();
+  assert(system.checked && left.querySelector<HTMLInputElement>('.bf-theme-toggle input[value=light]')?.checked,
+    'choose the system theme after hydration without changing the other app');
+
   const tab = right.querySelectorAll<HTMLButtonElement>('[role=tab]')[1];
   tab.click();
   const input = right.querySelector('input')!;
@@ -62,6 +69,8 @@ export async function verifyBrowser() {
   for (const selector of ['#client-a', '#client-b']) createApp(View).mount(selector);
   const ids = [...document.querySelectorAll<HTMLElement>('[id]')].map(node => node.id);
   assert(ids.length === new Set(ids).size, 'keep IDs unique across SSR and client-only roots');
+  const radios = [...document.querySelectorAll<HTMLInputElement>('.bf-theme-toggle input:checked')].map(node => node.name);
+  assert(radios.length === 4 && new Set(radios).size === radios.length, 'keep theme groups separate');
   const names = [...document.querySelectorAll('details[name]')].map(node => node.getAttribute('name'));
   assert(names.length === 4 && new Set(names).size === names.length, 'keep accordion groups separate');
   for (const host of document.querySelectorAll<HTMLElement>('.fixture')) {

@@ -2,12 +2,15 @@ import {computed, defineComponent, h, onMounted, onUnmounted, ref, watch, type P
 import {withBaftSlots} from '../typed-slots';
 import {useBaftId} from '../ids';
 import {baftMenuIcons} from '../../shared/menu/icons';
-import {defaultNavigationModeLabels, menuModeIcons, narrowShellQuery, nextMenuMode, themeIcons} from '../../shared/menu/shell';
+import {defaultNavigationModeLabels, menuModeIcons, narrowShellQuery, nextMenuMode} from '../../shared/menu/shell';
 import type {BaftMenuGroup, BaftMenuLink, BaftMenuMode} from '../../shared/menu/types';
 import {BaftMenu, menuIcon} from './menu';
 
+import {defaultThemeModeLabels, listenForColorScheme, resolveTheme, systemDarkQuery, type BaftThemeMode, type BaftThemeModeLabels} from '../../shared/menu/theme';
+import {BaftThemeToggle} from './theme-toggle';
+
 export type {BaftMenuGroup as BaftShellGroup, BaftMenuLink as BaftShellLink};
-export type BaftShellTheme = 'light' | 'dark';
+export type {BaftShellTheme} from '../../shared/menu/theme';
 
 type ShellSlots = Partial<Record<'default' | 'brand' | 'toolbar' | 'notifications' | 'accountActions' | 'splash', () => VNodeChild>>;
 
@@ -18,8 +21,8 @@ export const BaftAppShell = withBaftSlots<ShellSlots>()(defineComponent({
     /** Exact href supplied by the host router; a route change closes mobile navigation. */
     currentRoute: String,
     palette: String,
-    theme: String as PropType<BaftShellTheme>,
-    onThemeChange: Function as PropType<(theme: BaftShellTheme) => void>,
+    theme: String as PropType<BaftThemeMode>,
+    onThemeChange: Function as PropType<(theme: BaftThemeMode) => void>,
     loading: Boolean,
     showSplash: Boolean,
     collapsibleNavigation: Boolean,
@@ -27,11 +30,12 @@ export const BaftAppShell = withBaftSlots<ShellSlots>()(defineComponent({
       type: Object as PropType<Readonly<Record<BaftMenuMode, string>>>, default: () => defaultNavigationModeLabels,
     },
     navigationLabel: {type: String, default: 'ناوبری'},
-    themeLabel: {type: String, default: 'حالت تیره'},
+    themeLabel: {type: String, default: 'حالت نمایش'},
+    themeModeLabels: {type: Object as PropType<BaftThemeModeLabels>, default: () => defaultThemeModeLabels},
     loadingLabel: {type: String, default: 'در حال بارگذاری'},
     skipLabel: {type: String, default: 'رفتن به محتوا'},
   },
-  emits: {'update:theme': (_theme: BaftShellTheme) => true},
+  emits: {'update:theme': (_theme: BaftThemeMode) => true},
   setup(props, {slots, emit}) {
     const {id, anchor} = useBaftId();
     const navId = `${id}-nav`, mainId = `${id}-main`;
@@ -42,20 +46,28 @@ export const BaftAppShell = withBaftSlots<ShellSlots>()(defineComponent({
     const expanded = ref(false);
     const desktopMode = ref<BaftMenuMode>('open');
     const mobileIcons = ref(false);
-    const localTheme = ref<BaftShellTheme>('light');
-    const dark = computed(() => (props.theme ?? localTheme.value) === 'dark');
+    const localTheme = ref<BaftThemeMode>('light');
+    const mode = computed(() => props.theme ?? localTheme.value);
+    const systemDark = ref(false);
+    const resolvedTheme = computed(() => resolveTheme(mode.value, systemDark.value));
     const sideMode = computed<BaftMenuMode>(() => !props.collapsibleNavigation ? 'open' : !narrow.value ? desktopMode.value
       : !expanded.value ? 'closed' : mobileIcons.value ? 'icons' : 'open');
 
     let media: MediaQueryList | undefined;
+    let stopColorScheme: (() => void) | undefined;
     const syncViewport = () => { narrow.value = media?.matches ?? false; };
     onMounted(() => {
       media = main.value?.ownerDocument.defaultView?.matchMedia?.(narrowShellQuery);
-      if (!media) return;
-      syncViewport();
-      media.addEventListener('change', syncViewport);
+      if (media) {
+        syncViewport();
+        media.addEventListener('change', syncViewport);
+      }
+      const colorScheme = main.value?.ownerDocument.defaultView?.matchMedia?.(systemDarkQuery);
+      const syncColorScheme = () => { systemDark.value = colorScheme?.matches ?? false; };
+      syncColorScheme();
+      stopColorScheme = listenForColorScheme(colorScheme, syncColorScheme);
     });
-    onUnmounted(() => media?.removeEventListener('change', syncViewport));
+    onUnmounted(() => { media?.removeEventListener('change', syncViewport); stopColorScheme?.(); });
 
     watch(() => props.currentRoute, () => {
       if (expanded.value && narrow.value && side.value?.contains(side.value.ownerDocument.activeElement)) trigger.value?.focus();
@@ -67,8 +79,7 @@ export const BaftAppShell = withBaftSlots<ShellSlots>()(defineComponent({
       expanded.value = false;
       destination?.focus();
     }
-    function toggleTheme() {
-      const next = dark.value ? 'light' : 'dark';
+    function changeTheme(next: BaftThemeMode) {
       if (props.theme === undefined) localTheme.value = next;
       emit('update:theme', next);
       props.onThemeChange?.(next);
@@ -78,7 +89,7 @@ export const BaftAppShell = withBaftSlots<ShellSlots>()(defineComponent({
       const next = nextMenuMode[desktopMode.value];
       const desktopLabel = props.navigationModeLabels[next];
       const iconLabel = props.navigationModeLabels.icons;
-      return h('div', {...anchor, class: 'bf-shell', 'data-palette': props.palette, 'data-theme': dark.value ? 'dark' : 'light'}, [
+      return h('div', {...anchor, class: 'bf-shell', 'data-palette': props.palette, 'data-theme': resolvedTheme.value}, [
         props.showSplash ? h('div', {class: 'bf-shell-splash', role: 'status'}, slots.splash ? slots.splash() : props.loadingLabel) : null,
         h('div', {class: 'bf-shell-layout', hidden: props.showSplash}, [
           h('a', {class: 'bf-shell-skip', href: `#${mainId}`, onClick: (event: MouseEvent) => {
@@ -94,9 +105,8 @@ export const BaftAppShell = withBaftSlots<ShellSlots>()(defineComponent({
             }, [menuIcon(menuModeIcons[next])]) : null,
             slots.brand?.(), slots.toolbar?.(), h('div', {class: 'bf-shell-actions'}, [
               slots.notifications?.(), slots.accountActions?.(),
-              h('button', {type: 'button', class: 'bf-shell-theme', 'aria-pressed': dark.value, onClick: toggleTheme}, [
-                menuIcon(themeIcons[dark.value ? 'dark' : 'light']), props.themeLabel,
-              ]),
+              h(BaftThemeToggle, {class: 'bf-shell-theme', iconsOnly: true, label: props.themeLabel, labels: props.themeModeLabels,
+                modelValue: mode.value, onValueChange: changeTheme}),
             ]),
           ]),
           props.loading ? h('progress', {class: 'bf-shell-progress', 'aria-label': props.loadingLabel}) : null,

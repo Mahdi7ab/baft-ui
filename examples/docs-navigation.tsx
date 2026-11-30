@@ -32,6 +32,9 @@ import SmartGuideAssistantAngular from './docs-navigation/smart-guide-assistant.
 import {WorkspaceMenuDemo} from './docs-navigation/workspace-menu';
 import WorkspaceMenuReact from './docs-navigation/workspace-menu.tsx?raw';
 import WorkspaceMenuAngular from './docs-navigation/workspace-menu.component.ts?raw';
+import {ThemeToggleDemo} from './docs-navigation/theme-toggle';
+import ThemeToggleReact from './docs-navigation/theme-toggle.tsx?raw';
+import ThemeToggleAngular from './docs-navigation/theme-toggle.component.ts?raw';
 import {AppShellDemo} from './docs-navigation/app-shell';
 import AppShellReact from './docs-navigation/app-shell.tsx?raw';
 import AppShellAngular from './docs-navigation/app-shell.component.ts?raw';
@@ -180,6 +183,17 @@ const guides = {
     ],
     accessibility: <>با <Key>Tab</Key> فقط به کنترل‌های نمایش‌داده‌شده می‌رسید. قطعهٔ شرطی نه توقف فوکوس اضافه می‌کند، نه میان‌بر جهت‌نما؛ کلید فعال‌سازی به نوع پیوند یا دکمهٔ داخل آن بستگی دارد.</>,
   },
+  'theme-toggle': {
+    usage: 'سه گزینهٔ روشن، تیره و مطابق سیستم را مستقیم انتخاب کنید. نمونه فقط ظاهر خودش را عوض می‌کند؛ برای تغییر ظاهر کل سایت از کنترل هدر استفاده کنید.',
+    example: example(ThemeToggleDemo, ThemeToggleReact, ThemeToggleAngular),
+    api: [
+      {name: 'value / modelValue', values: 'light | dark | system', description: 'ترجیح کاربر؛ مقدار system را جدا از تم اعمال‌شده نگه دارید.'},
+      {name: 'onValueChange / valueChange / update:modelValue', values: 'event', description: 'ترجیح انتخاب‌شده را دریافت کنید. BaftAppShell تم را اعمال می‌کند؛ برای استفادهٔ مستقل، اعمال و ذخیرهٔ تم با برنامهٔ میزبان است.'},
+      {name: 'label / labels', values: 'string / BaftThemeModeLabels', description: 'نام گروه و نام هریک از گزینه‌ها برای نمایش یا ترجمه.'},
+      {name: 'iconsOnly / disabled', values: 'boolean', description: 'نمایش فشردهٔ آیکن‌ها یا غیرفعال کردن گروه؛ نام گزینه‌ها در حالت آیکن برای صفحه‌خوان باقی می‌ماند.'},
+    ],
+    accessibility: <>با <Key>Tab</Key> به گزینهٔ انتخاب‌شده بروید و با کلیدهای جهت بین گزینه‌ها جابه‌جا شوید.</>,
+  },
   'app-shell': {
     usage: 'پوستهٔ برنامه، ناوبری اصلی، نوار بالا و محتوای مسیر جاری را کنار هم قرار می‌دهد. در نمونه می‌توانید بخش جاری را عوض کنید، بدون اینکه صفحهٔ مستندات تغییر کند.',
     example: example(ShellPreview, AppShellReact, AppShellAngular),
@@ -187,7 +201,7 @@ const guides = {
       {name: 'groups / currentRoute', values: 'BaftShellGroup[] / string', description: 'پیوندها را گروه‌بندی کنید و نشانی دقیق مسیر جاری را بدهید تا پیوند مناسب به‌عنوان صفحهٔ جاری مشخص شود.'},
       {name: 'collapsibleNavigation / navigationModeLabels', values: 'boolean / Record<BaftMenuMode, string>', description: 'کنترل سه‌حالتهٔ منوی کناری را فعال کنید. در دسکتاپ کنترل در سربرگ و در موبایل کنار دکمهٔ ناوبری است؛ عنوان کنترل‌ها قابل ترجمه است.'},
       {name: 'brand / toolbar / children', values: 'ReactNode', description: 'نشان، کنترل‌های نوار بالا و محتوای هر مسیر را از برنامه وارد کنید.'},
-      {name: 'theme / onThemeChange', values: 'light | dark / callback', description: 'در صورت نیاز، حالت روشن یا تیره را از برنامه کنترل کنید.'},
+      {name: 'theme / onThemeChange', values: 'light | dark | system / callback', description: 'تم پوسته را کنترل کنید. در حالت system پوسته با تغییر تنظیمات سیستم، تم را به‌روز می‌کند.'},
     ],
     accessibility: <>پیوند «رفتن به محتوا» با <Key>Tab</Key> در دسترس است و هنگام فوکوس دیده می‌شود و با <Key>Enter</Key> از سربرگ و ناوبری عبور می‌کند.
       در عرض کم، دکمهٔ ناوبری را با <Key>Enter</Key> یا <Key>Space</Key> باز کنید و با <Key>Tab</Key> به عنوان گروه‌ها و پیوندها بروید. <Key>Escape</Key> داخل ناوبریِ باز، آن را می‌بندد و فوکوس را به دکمهٔ ناوبری برمی‌گرداند.</>,

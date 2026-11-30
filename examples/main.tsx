@@ -65,14 +65,6 @@ function subscribeToHash(changed: () => void) {
 }
 const readHash = () => window.location.hash;
 
-const systemThemeQuery = '(prefers-color-scheme: dark)';
-function subscribeToSystemTheme(changed: () => void) {
-  const media = window.matchMedia(systemThemeQuery);
-  media.addEventListener('change', changed);
-  return () => media.removeEventListener('change', changed);
-}
-const readSystemTheme = () => window.matchMedia(systemThemeQuery).matches ? 'dark' : 'light';
-
 type OrderView = {query: BaftGridQuery; marked: boolean};
 const initialOrderView: OrderView = {query: defaultQuery(2), marked: false};
 const initialOperations: OrderOperations = {orders: sampleOrders, shipments: sampleShipments};
@@ -106,8 +98,6 @@ function ReferenceApp() {
   }, [hash, title]);
   const [appearance, setAppearance] = useState(readAppearance);
   const {palette, theme, font, direction, textSize, density} = appearance;
-  const systemTheme = useSyncExternalStore(subscribeToSystemTheme, readSystemTheme);
-  const effectiveTheme = theme === 'system' ? systemTheme : theme;
   const scenario = useDemoScenario();
   const {state} = scenario;
   const isOrderDemo = page === 'demo' || page === 'orders' || page === 'dispatch';
@@ -152,7 +142,7 @@ function ReferenceApp() {
     <div className="ref-app" data-text-size={textSize} data-density={density} data-page={page} data-poster={page === 'gallery' && new URLSearchParams(location.search).has('poster') || undefined}
       lang="fa" dir={direction} style={font === 'system' ? {"--ui-font-fa": "system-ui, sans-serif"} as React.CSSProperties : undefined}>
       <BaftAppShell collapsibleNavigation groups={sidebar?.groups} currentRoute={currentHref} navigationLabel={sidebar?.label} palette={palette}
-        theme={effectiveTheme} onThemeChange={value => updateAppearance('theme', value)}
+        theme={theme} onThemeChange={value => updateAppearance('theme', value)}
         brand={<strong className="ref-brand">
           <img className="ref-brand-mark" src={baftMark} alt="" width={32} height={32} />
           <span dir="rtl">بافت <bdi lang="en">UI</bdi></span>

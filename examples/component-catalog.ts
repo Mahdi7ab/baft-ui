@@ -70,6 +70,7 @@ export const componentCatalog = [
   component('global-search', 'navigation', 'جست‌وجوی سراسری', 'Global Search', 'GlobalSearch', 'UiGlobalSearchComponent'),
   component('smart-guide-assistant', 'navigation', 'راهنمای هوشمند', 'Smart Guide Assistant', 'SmartGuideAssistant', 'UiSmartGuideAssistantComponent'),
   component('workspace-menu', 'navigation', 'منوی فضای کاری', 'Workspace Menu', 'WorkspaceMenu', 'UiWorkspaceMenuDirective'),
+  component('theme-toggle', 'navigation', 'تغییر حالت نمایش', 'Theme Toggle', 'BaftThemeToggle', 'BaftThemeToggleComponent', ['Dark Mode', 'Light Mode', 'System Theme', 'حالت تیره', 'حالت روشن']),
   component('app-shell', 'navigation', 'پوستهٔ برنامه', 'App Shell', 'BaftAppShell', 'BaftAppShell'),
   component('platform-admin-page-shell', 'navigation', 'پوستهٔ صفحهٔ مدیریت', 'Platform Admin Page Shell', 'PlatformAdminPageShell', 'PlatformAdminPageShellComponent'),
   component('splash', 'feedback', 'صفحهٔ آغازین', 'Splash Screen', 'BaftSplash', 'BaftSplash'),

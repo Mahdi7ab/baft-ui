@@ -80,7 +80,7 @@ test('reference app mobile sidebar follows tab order, restores focus on Escape, 
     await open('#/orders', 'پیگیری سفارش‌ها');
     await expectMenu(demoMenu, false);
     for (const selector of ['.bf-shell-skip', headerLink('#/'), headerLink('#/demo'), headerLink('#/docs'),
-      '.ref-appearance-trigger', '.bf-shell-header button[aria-pressed]', toggle, orderSearch]) {
+      '.ref-appearance-trigger', '.bf-shell-header .bf-shell-theme input:checked', toggle, orderSearch]) {
       await tabTo(selector);
     }
 
@@ -126,7 +126,7 @@ test('reference app closes the expanded Demo sidebar on header navigation to Doc
     await press(' ');
     await expectFocus(toggle);
     await expectMenu(demoMenu, true);
-    for (const selector of ['.bf-shell-header button[aria-pressed]', '.ref-appearance-trigger', headerLink('#/docs')]) {
+    for (const selector of ['.bf-shell-header .bf-shell-theme input:checked', '.ref-appearance-trigger', headerLink('#/docs')]) {
       await tabTo(selector, true);
     }
     await press('Enter');

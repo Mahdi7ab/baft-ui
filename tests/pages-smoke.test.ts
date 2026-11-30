@@ -55,6 +55,8 @@ const entries = [
     selector: '.ref-docs-chart-example .bf-chart', text: 'سفارش‌های نیمهٔ اول سال'},
   {name: 'Docs / Navigation Menu', suffix: '#/docs/components/menu', heading: 'منوی ناوبری',
     selector: '.ref-docs-navigation-example .bf-menu', text: 'راهنماها'},
+  {name: 'Docs / Theme Toggle', suffix: '#/docs/components/theme-toggle', heading: 'تغییر حالت نمایش',
+    selector: '.ref-theme-sample', text: 'مطابق سیستم'},
   {name: 'Docs / Material Icons', suffix: '#/docs/icons', heading: 'آیکن‌ها', selector: '.ref-icon-grid', text: 'search'},
 ] as const;
 
@@ -154,6 +156,15 @@ test('GitHub Pages build supports direct entry under /baft-ui/', {timeout: 60_00
               assert.deepEqual(await exampleMode(), ['icons', true]);
               await evaluate(`document.querySelector('${mode}').value = 'closed'; document.querySelector('${mode}').dispatchEvent(new Event('change', {bubbles: true}))`);
               assert.deepEqual(await exampleMode(), ['closed', false]);
+            }
+            if (suffix === '#/docs/components/theme-toggle') {
+              const sample = 'main .ref-theme-sample';
+              await evaluate(`document.querySelector('${sample} input[value=light]').click()`);
+              assert.deepEqual(await evaluate(`[
+                document.querySelector('${sample} input:checked').value,
+                document.querySelector('${sample}').dataset.theme,
+                document.querySelector('.ref-app > .bf-shell').dataset.theme,
+              ]`), ['light', 'light', 'dark']);
             }
             if (suffix === '#/docs/icons') {
               await waitFor('the local Material Icons font', async () => await evaluate(`

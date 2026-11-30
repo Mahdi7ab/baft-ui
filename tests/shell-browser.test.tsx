@@ -23,6 +23,7 @@ import {BaftAppShell} from './angular/shell/index';
 const originalMatch = window.matchMedia.bind(window);
 let change, override, subscribed;
 window.matchMedia = query => {
+  if (query !== '(max-width: 48rem)') return originalMatch(query);
   const media = originalMatch(query);
   return {get matches() {return override ?? media.matches},
     addEventListener(type, listener) {if (type === 'change') {change = listener; subscribed = query;}},
@@ -65,12 +66,13 @@ for (const framework of ['angular','react']) test(`${framework} shell: slots, re
       check(q('header').textContent.includes('ToolsInboxAccount') && q('main').textContent==='Body','slots');
       check(q('progress') && q('main').getAttribute('aria-busy')==='true','loading');
       const theme=q('.bf-shell-theme'), icon=theme.querySelector('svg');
-      const lightPath=icon.firstElementChild.getAttribute('d');
-      check(theme.textContent.trim()==='حالت تیره' && theme.getAttribute('aria-pressed')==='false' &&
-        icon.getAttribute('aria-hidden')==='true' && icon.getAttribute('focusable')==='false' && visible(icon),'decorative light icon and stable toggle label');
-      click(theme);check(changed==='dark' && q('[data-theme]').dataset.theme==='dark','theme');
-      check(theme.getAttribute('aria-pressed')==='true' && icon.firstElementChild.getAttribute('d')!==lightPath &&
-        theme.textContent.trim()==='حالت تیره','dark icon and pressed state');
+      const selected=()=>theme.querySelector('input:checked').value;
+      check(theme.getAttribute('aria-label')==='حالت نمایش' && selected()==='light' &&
+        icon.getAttribute('aria-hidden')==='true' && icon.getAttribute('focusable')==='false' && visible(icon),'named radio group and decorative icons');
+      click(theme.querySelector('input[value=dark]'));
+      check(changed==='dark' && selected()==='dark' && q('[data-theme]').dataset.theme==='dark','explicit dark theme');
+      click(theme.querySelector('input[value=system]'));
+      check(changed==='system' && selected()==='system' && q('[data-theme]').dataset.theme===(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'),'system mode resolves separately from the emitted preference');
       if ('${framework}' === 'angular') {
         check(subscribed === '(max-width: 48rem)' && typeof change === 'function','uses the native viewport query');
         override = innerWidth > 768; change(); render();

@@ -1,9 +1,12 @@
 import {ChangeDetectionStrategy, Component, computed, input, linkedSignal, model, signal} from '@angular/core';
 import {injectBaftId} from '../utilities/id';
 import {injectMediaQuery} from '../utilities/media-query';
-import {defaultNavigationModeLabels, menuModeIcons, narrowShellQuery, nextMenuMode, themeIcons} from '../../shared/menu/shell';
+import {defaultNavigationModeLabels, menuModeIcons, narrowShellQuery, nextMenuMode} from '../../shared/menu/shell';
 import {BaftMenuComponent, baftMenuIcons, type BaftMenuMode} from '../navigation/menu.component';
-import type {BaftShellGroup, BaftShellTheme} from './types';
+import type {BaftShellGroup} from './types';
+import {defaultThemeModeLabels, resolveTheme, systemDarkQuery, type BaftThemeMode, type BaftThemeModeLabels} from '../../shared/menu/theme';
+import {BaftThemeToggleComponent} from './theme-toggle.component';
+export * from './theme-toggle.component';
 export type * from './types';
 
 @Component({selector: 'baft-loading-bar', standalone: true, changeDetection: ChangeDetectionStrategy.OnPush,
@@ -15,10 +18,10 @@ export class BaftLoadingBar {
   template: `<div class="bf-shell-splash" role="status"><ng-content>در حال بارگذاری…</ng-content></div>`})
 export class BaftSplash {}
 
-@Component({selector: 'baft-app-shell', standalone: true, imports: [BaftLoadingBar, BaftSplash, BaftMenuComponent],
+@Component({selector: 'baft-app-shell', standalone: true, imports: [BaftLoadingBar, BaftSplash, BaftMenuComponent, BaftThemeToggleComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div class="bf-shell" [attr.data-theme]="theme()">
+    <div class="bf-shell" [attr.data-theme]="resolvedTheme()">
       @if (showSplash()) { <baft-splash><ng-content select="[baftShellSplash]">{{ loadingLabel() }}</ng-content></baft-splash> }
       <div class="bf-shell-layout" [hidden]="showSplash()">
         <a class="bf-shell-skip" [href]="'#'+id+'-main'">{{ skipLabel() }}</a>
@@ -32,9 +35,8 @@ export class BaftSplash {}
           }
           <ng-content select="[baftShellBrand]"/><ng-content select="[baftShellToolbar]"/>
           <div class="bf-shell-actions"><ng-content select="[baftShellNotifications]"/><ng-content select="[baftShellAccountActions]"/>
-            <button type="button" class="bf-shell-theme" [attr.aria-pressed]="theme() === 'dark'" (click)="theme.set(theme() === 'dark' ? 'light' : 'dark')">
-              <svg class="bf-menu-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path [attr.d]="themeIcons[theme()]" /></svg>{{ themeLabel() }}
-            </button>
+            <baft-theme-toggle class="bf-shell-theme" [iconsOnly]="true" [label]="themeLabel()" [labels]="themeModeLabels()"
+              [value]="theme()" (valueChange)="theme.set($event)" />
           </div>
         </header>
         @if (loading()) { <baft-loading-bar [label]="loadingLabel()"/> }
@@ -75,7 +77,6 @@ export class BaftAppShell {
   protected readonly narrow = injectMediaQuery(narrowShellQuery);
   protected readonly desktopMode = signal<BaftMenuMode>('open');
   protected readonly mobileIcons = signal(false);
-  protected readonly themeIcons = themeIcons;
   protected readonly modeIcons = menuModeIcons;
   protected readonly menuIcon = baftMenuIcons.menu;
   protected readonly nextMode = computed(() => nextMenuMode[this.desktopMode()]);
@@ -83,11 +84,14 @@ export class BaftAppShell {
     const mobileMode = !this.expanded() ? 'closed' : this.mobileIcons() ? 'icons' : 'open';
     return !this.collapsibleNavigation() ? 'open' : this.narrow() ? mobileMode : this.desktopMode();
   });
-  readonly theme = model<BaftShellTheme>('light');
+  readonly theme = model<BaftThemeMode>('light');
+  protected readonly systemDark = injectMediaQuery(systemDarkQuery);
+  protected readonly resolvedTheme = computed(() => resolveTheme(this.theme(), this.systemDark()));
   readonly loading = input(false);
   readonly showSplash = input(false);
   readonly navigationLabel = input('ناوبری');
-  readonly themeLabel = input('حالت تیره');
+  readonly themeLabel = input('حالت نمایش');
+  readonly themeModeLabels = input<BaftThemeModeLabels>(defaultThemeModeLabels);
   readonly loadingLabel = input('در حال بارگذاری');
   readonly skipLabel = input('رفتن به محتوا');
   protected follow(event: MouseEvent, trigger: HTMLElement, main: HTMLElement) {

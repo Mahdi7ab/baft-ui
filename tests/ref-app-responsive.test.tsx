@@ -29,7 +29,7 @@ const readLayout = `(() => {
     if (!/[\u0600-\u06ff]/.test(node.textContent)) continue;
     const element = node.parentElement;
     if (!element.getClientRects().length || element.closest(
-      'pre, textarea, select, .bf-shell-skip, .ref-demo-announcement, .ref-docs-copy-announcement'
+      'pre, textarea, select, .bf-shell-skip, .ref-demo-announcement, .ref-docs-copy-announcement, .bf-theme-toggle[data-icons-only] .bf-theme-label'
     )) continue;
     if (getComputedStyle(element).visibility !== 'visible') continue;
     let left = 0, right = page.clientWidth, top = -Infinity, bottom = Infinity;

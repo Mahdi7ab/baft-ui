@@ -69,7 +69,7 @@ const componentIcons: Partial<Record<CatalogComponent['id'], BaftMenuIcon>> = {
   'audit-log-table': icons.clock, 'price-tier-display': icons.tag,
   menu: icons.menu, tabs: icons.tabs, stepbar: icons.steps, breadcrumb: icons.trail, 'cart-menu': icons.cart,
   'quick-access-menu': icons.star, 'notification-menu': icons.bell, 'global-search': icons.search,
-  'smart-guide-assistant': icons.chat, 'workspace-menu': icons.folder, 'app-shell': icons.panel, 'platform-admin-page-shell': icons.dashboard,
+  'smart-guide-assistant': icons.chat, 'workspace-menu': icons.folder, 'theme-toggle': icons.sun, 'app-shell': icons.panel, 'platform-admin-page-shell': icons.dashboard,
   'key-hint': icons.button, 'capacity-meter': icons.steps, avatar: icons.user, 'count-badge': icons.numbers,
   chip: icons.tag, 'status-badge': icons.check, card: icons.panel, 'action-card': icons.star, 'stat-card': icons.dashboard, chart: icons.chart,
   'widget-shell': icons.display, accordion: icons.select, 'record-details': icons.fields, timeline: icons.clock,
@@ -100,7 +100,7 @@ const docsTopics = {
   navigation: [
     ['منو و میان‌برها', icons.menu, ['menu', 'cart-menu', 'quick-access-menu', 'notification-menu', 'workspace-menu']],
     ['مسیر و جابه‌جایی', icons.trail, ['tabs', 'stepbar', 'breadcrumb']],
-    ['جست‌وجو و پوسته', icons.panel, ['global-search', 'smart-guide-assistant', 'app-shell', 'platform-admin-page-shell']],
+    ['جست‌وجو و پوسته', icons.panel, ['global-search', 'smart-guide-assistant', 'theme-toggle', 'app-shell', 'platform-admin-page-shell']],
   ],
   display: [
     ['نشان‌ها و برچسب‌ها', icons.tag, ['key-hint', 'avatar', 'count-badge', 'chip', 'status-badge']],

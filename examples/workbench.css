@@ -404,6 +404,14 @@ body { margin: 0; font-size: 1rem; line-height: 1.65; }
   .ref-demo-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .ref-demo-priority { grid-column: 1 / -1; }
 }
+.ref-theme-sample {
+  padding: var(--ui-space-4);
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius-sm);
+  background: var(--ui-page);
+  color: var(--ui-text);
+}
+.ref-theme-sample p { margin-block: var(--ui-space-2) 0; }
 .bf-shell-header > .bf-shell-actions > .ref-appearance-trigger { border-color: transparent; }
 .bf-shell-header > .bf-shell-actions > .ref-appearance-trigger:hover { background: var(--ui-surface-muted); }
 .ref-appearance-panel { max-inline-size: 42rem; }

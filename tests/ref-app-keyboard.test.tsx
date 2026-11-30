@@ -16,15 +16,16 @@ function keyboardJourney({base, send, evaluate}: Parameters<Parameters<typeof wi
   async function expectFocus(selector: string) {
     const actual = await evaluate(`(() => {
       const element = document.activeElement;
-      const {left, right, top, bottom} = element.getBoundingClientRect();
+      const visibleControl = element.matches('.bf-theme-option input') ? element.nextElementSibling : element;
+      const {left, right, top, bottom} = visibleControl.getBoundingClientRect();
       const x1 = Math.max(0, left), x2 = Math.min(document.documentElement.clientWidth, right);
       const y1 = Math.max(0, top), y2 = Math.min(innerHeight, bottom);
-      const style = getComputedStyle(element);
+      const style = getComputedStyle(visibleControl);
       const hit = x2 > x1 && y2 > y1 && document.elementFromPoint((x1 + x2) / 2, (y1 + y2) / 2);
       return {
         element: element.outerHTML.slice(0, 180),
         matches: element.matches(${JSON.stringify(selector)}),
-        visible: !!hit && element.contains(hit),
+        visible: !!hit && visibleControl.contains(hit),
         outlined: element.matches(':focus-visible') && style.outlineStyle !== 'none' && parseFloat(style.outlineWidth) > 0,
       };
     })()`);
@@ -78,7 +79,7 @@ test('keyboard journey: skip the site navigation and open Get Started from Home'
     await expectPage('#/get-started', 'شروع کار');
     await tab(mainLink('#/demo'));
     // The heading is a programmatic stop only; reverse Tab must not land on it.
-    await reverseTab('.bf-shell-header button[aria-pressed]');
+    await reverseTab('.bf-shell-header .bf-shell-theme input:checked');
     const ax: {nodes: AXNode[]} = await session.send('Accessibility.getFullAXTree');
     assert.ok(ax.nodes.some(({ignored, role, name}) =>
       !ignored && role.value === 'heading' && name?.value === 'شروع کار'));
@@ -104,7 +105,7 @@ test('keyboard journey: Home → Demo → Docs → copy the Button example', bro
     const demoSide = 'nav[aria-label="منوی دمو"]';
     await reverseTab(`${demoSide} a[href="#/editor"]`, `${demoSide} a[href="#/dispatch"]`,
       `${demoSide} a[href="#/orders"]`, `${demoSide} a[href="#/demo"]`, `${demoSide} summary`,
-      '.bf-shell-header button[aria-pressed]', '.ref-appearance-trigger', siteLink('#/docs'));
+      '.bf-shell-header .bf-shell-theme input:checked', '.ref-appearance-trigger', siteLink('#/docs'));
     await press('Enter');
     await expectPage('#/docs', 'مستندات');
     await tab(mainLink(forms));
@@ -200,7 +201,7 @@ test('keyboard journey: open, compact and closed sidebar modes keep navigation u
     await send('Page.navigate', {url: base + '#/docs/components/button'});
     await waitFor('the documentation sidebar', async () => await evaluate("document.querySelector('.bf-shell-side')?.dataset.mode === 'open'") || undefined);
     const header = [siteLink('#/'), siteLink('#/demo'), siteLink('#/docs'), search,
-      '.ref-appearance-trigger', '.bf-shell-header button[aria-pressed]'];
+      '.ref-appearance-trigger', '.bf-shell-header .bf-shell-theme input:checked'];
     await tab('.bf-shell-skip', control);
     const mode = () => evaluate("document.querySelector('.bf-shell-side').dataset.mode");
     assert.equal(await mode(), 'open');

@@ -1,8 +1,8 @@
-import type {BaftShellTheme} from '../react/shell';
+import type {BaftThemeMode} from '../react/shell';
 import {normalizePalette, type Palette} from './palettes';
 
 export interface AppearancePreferences {
-  theme: BaftShellTheme | 'system';
+  theme: BaftThemeMode;
   palette: Palette;
   direction: 'rtl' | 'ltr';
   font: 'vazir' | 'system';

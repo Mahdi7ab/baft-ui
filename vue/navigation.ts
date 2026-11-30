@@ -5,3 +5,4 @@ export * from './navigation/action-menus';
 export * from './navigation/search';
 export * from './navigation/guide';
 export * from './navigation/shell';
+export * from './navigation/theme-toggle';
