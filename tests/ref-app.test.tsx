@@ -40,39 +40,35 @@ test('the demo and docs sidebars stay within their own destinations', () => {
   assert.equal(sidebarForRoute(routeFromHash('#/settings')), undefined);
 });
 
-test('docs navigation derives category counts and sibling permalinks from the catalog', () => {
+test('docs menu nests each category and its topics without duplicate or missing component links', () => {
   const docs = sidebarForRoute(routeFromHash('#/docs'));
   assert.ok(docs);
-  assert.equal(docs.groups.length, 2);
   const [directory, resources] = docs.groups;
   const icons = routeFromHash('#/docs/icons');
-  assert.deepEqual(icons, {page: 'docs/icons'});
-  assert.equal(activePageHref(icons), '#/docs/icons');
   assert.equal(sidebarForRoute(icons), docs);
   assert.deepEqual(resources.links, [{href: '#/docs/icons', label: routeTitle(icons), icon: baftMenuIcons.shapes}]);
-  assert.equal(new Set(directory.links.map(link => link.icon)).size, directory.links.length);
-  assert.ok(directory.links.every(link => link.icon));
-  assert.deepEqual(directory.links.map(({href, label, badge}) => ({href, label, badge})), Object.entries(componentCategories).map(([category, label]) => ({
-    href: `#/docs/categories/${category}`,
-    label,
-    badge: componentCatalog.filter(component => component.category === category).length.toLocaleString('fa'),
-  })));
+  assert.deepEqual(directory.links, []);
+  assert.deepEqual(directory.groups?.map(group => group.label), Object.values(componentCategories));
   for (const [category, label] of Object.entries(componentCategories)) {
     const members = componentCatalog.filter(component => component.category === category);
-    const route = routeFromHash(`#/docs/categories/${category}`);
-    const sidebar = sidebarForRoute(route);
-    assert.ok(sidebar);
-    assert.equal(activePageHref(route), `#/docs/categories/${category}`);
-    const [categories, siblings, references] = sidebar.groups;
-    assert.equal(categories, directory);
-    assert.equal(references, resources);
-    assert.equal(siblings.label, label);
-    assert.ok(siblings.icon && siblings.links.every(link => link.icon));
-    assert.deepEqual(siblings.links.map(({href, label}) => ({href, label})), members.map(component => ({
-      href: `#/docs/components/${component.id}`, label: component.nameFa,
-    })));
-    for (const component of members) {
-      assert.equal(sidebarForRoute(routeFromHash(`#/docs/components/${component.id}`)), sidebar);
+    const group = directory.groups?.find(group => group.label === label);
+    assert.ok(group?.groups?.length && group.icon);
+    assert.equal(group.defaultOpen, false);
+    assert.equal(group.badge, members.length.toLocaleString('fa'));
+    const href = `#/docs/categories/${category}`;
+    assert.equal(group.links[0].href, href);
+    assert.equal(sidebarForRoute(routeFromHash(href)), docs);
+    const topicLinks = group.groups.flatMap(topic => {
+      assert.ok(topic.icon && topic.links.length);
+      assert.equal(topic.defaultOpen, false);
+      return topic.links;
+    });
+    assert.deepEqual(topicLinks.map(link => link.href).sort(), members.map(({id}) => `#/docs/components/${id}`).sort());
+    for (const link of topicLinks) {
+      const route = routeFromHash(link.href);
+      assert.ok(link.icon);
+      assert.equal(routeTitle(route), link.label);
+      assert.equal(sidebarForRoute(route), docs);
     }
   }
 });

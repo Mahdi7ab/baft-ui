@@ -80,23 +80,65 @@ const componentIcons: Partial<Record<CatalogComponent['id'], BaftMenuIcon>> = {
 };
 export const iconForComponent = ({id, category}: CatalogComponent) => componentIcons[id] ?? categoryIcons[category];
 
+type DocsTopic = readonly [label: string, icon: BaftMenuIcon, members: readonly CatalogComponent['id'][]];
+
+// Keep taxonomy here, without changing the catalog's order or any existing permalinks.
+const docsTopics = {
+  forms: [
+    ['ورودی‌ها و فیلدها', icons.input, ['button', 'input', 'textarea', 'form-field', 'masked-input']],
+    ['انتخاب و فایل', icons.select, ['select', 'choice', 'file-upload', 'multi-select', 'lookup']],
+    ['عدد و مبلغ', icons.numbers, ['price-input', 'grouped-number-input']],
+  ],
+  editing: [
+    ['تاریخ و زمان', icons.calendar, ['date-picker', 'time-picker', 'date-time-picker', 'date-range-picker']],
+    ['ویرایش محتوا', icons.edit, ['text-editor']],
+  ],
+  data: [
+    ['جدول و گزارش', icons.table, ['data-grid', 'crud-table', 'audit-log-table', 'price-tier-display']],
+    ['فرم و مراحل', icons.steps, ['crud-form', 'crud-wizard']],
+  ],
+  navigation: [
+    ['منو و میان‌برها', icons.menu, ['menu', 'cart-menu', 'quick-access-menu', 'notification-menu', 'workspace-menu']],
+    ['مسیر و جابه‌جایی', icons.trail, ['tabs', 'stepbar', 'breadcrumb']],
+    ['جست‌وجو و پوسته', icons.panel, ['global-search', 'smart-guide-assistant', 'app-shell', 'platform-admin-page-shell']],
+  ],
+  display: [
+    ['نشان‌ها و برچسب‌ها', icons.tag, ['key-hint', 'avatar', 'count-badge', 'chip', 'status-badge']],
+    ['کارت‌ها و جزئیات', icons.panel, ['card', 'action-card', 'widget-shell', 'accordion', 'record-details']],
+    ['آمار و روند', icons.chart, ['capacity-meter', 'stat-card', 'chart', 'timeline']],
+  ],
+  feedback: [
+    ['بارگذاری و وضعیت', icons.clock, ['splash', 'loading-bar', 'skeleton', 'busy-indicator', 'data-state', 'error-summary']],
+    ['اعلان‌ها', icons.bell, ['notification', 'notification-outlet', 'notification-details-dialog']],
+    ['پنجره‌های گفت‌وگو', icons.chat, ['dialog', 'message-box', 'confirm-dialog', 'setup-prerequisite-dialog', 'select-public-product-dialog']],
+  ],
+} as const satisfies Record<ComponentCategory, readonly DocsTopic[]>;
+
 const docsCategoryGroup: BaftShellGroup = {
-  label: 'دسته‌های کامپوننت‌ها', icon: icons.grid,
-  links: catalogSections.map(({id, label, components}) => ({
-    label, badge: components.length.toLocaleString('fa'), href: categoryHref(id), icon: categoryIcons[id],
-  })),
+  label: 'دسته‌های کامپوننت‌ها', icon: icons.grid, links: [],
+  groups: catalogSections.map(({id, label, components}) => {
+    const topics: readonly DocsTopic[] = docsTopics[id];
+    const groupedIds = new Set(topics.flatMap(([, , memberIds]) => memberIds));
+    const menuLink = (component: CatalogComponent) => ({
+      label: component.nameFa, href: componentHref(component.id), icon: iconForComponent(component),
+    });
+    return {
+      label, badge: components.length.toLocaleString('fa'), icon: categoryIcons[id], defaultOpen: false,
+      links: [
+        {label: `نمای کلی ${label}`, href: categoryHref(id), icon: icons.grid},
+        ...components.filter(component => !groupedIds.has(component.id)).map(menuLink),
+      ],
+      groups: topics.map(([topic, icon, memberIds]) => ({
+        label: topic, icon, defaultOpen: false,
+        links: components.filter(component => memberIds.includes(component.id)).map(menuLink),
+      })),
+    };
+  }),
 };
 
 const demoSidebar = {label: 'منوی دمو', groups: demoGroups};
 const docsResources: BaftShellGroup = {label: 'منابع', icon: icons.book, links: [link('docs/icons', icons.shapes)]};
 const docsSidebar = {label: 'منوی مستندات', groups: [docsCategoryGroup, docsResources]};
-// Expose all links within the current category without putting the entire catalog in the tab order.
-const docsSidebarsByCategory = new Map(catalogSections.map(({id, label, components}) => [id, {
-  label: docsSidebar.label,
-  groups: [docsCategoryGroup, {label, icon: categoryIcons[id], links: components.map(component => ({
-    label: component.nameFa, href: componentHref(component.id), icon: iconForComponent(component),
-  }))}, docsResources],
-}]));
 
 export function sidebarForRoute(route: Route) {
   switch (route.page) {
@@ -104,8 +146,8 @@ export function sidebarForRoute(route: Route) {
     case 'orders':
     case 'dispatch':
     case 'editor': return demoSidebar;
-    case 'doc-category': return docsSidebarsByCategory.get(route.category) ?? docsSidebar;
-    case 'doc-component': return docsSidebarsByCategory.get(route.component.category) ?? docsSidebar;
+    case 'doc-category':
+    case 'doc-component':
     case 'docs':
     case 'docs/icons':
     case 'gallery': return docsSidebar;

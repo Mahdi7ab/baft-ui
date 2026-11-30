@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {palettes} from '../examples/palettes';
-import {browser, waitFor, withReferenceBrowser} from './helpers/reference-browser';
+import {browser, pressReferenceKey, waitFor, withReferenceBrowser} from './helpers/reference-browser';
 
 const modes = ['light', 'dark'] as const;
 const directions = ['rtl', 'ltr'] as const;
@@ -411,4 +411,56 @@ test('reference app scrolls the content without moving the header or navigation'
       assert.ok(dimensions.menuScroll > 0 && dimensions.mainHeight > 0, JSON.stringify(dimensions));
       assert.equal(dimensions.mainScroll, 0);
       assert.equal(dimensions.windowScroll, 0);
+    }));
+
+test('docs categories and topics toggle with the keyboard and reveal the deep-linked page',
+  {skip: !browser && 'Set CHROME_BIN to run', timeout: 30_000}, () =>
+    withReferenceBrowser(async ({base, send, evaluate}) => {
+      const nav = '.bf-shell-side .bf-menu';
+      const directory = `${nav} > details:first-child`;
+      const categories = `${directory} > .bf-menu-subgroups > details`;
+      const data = `${categories}:nth-child(3)`;
+      const topic = `${data} > .bf-menu-subgroups > details:first-child`;
+      const link = `${topic} a[href="#/docs/components/data-grid"]`;
+      const isOpen = (selector: string) => evaluate(`document.querySelector(${JSON.stringify(selector)}).open`);
+      const summary = (selector: string) => evaluate(`document.querySelector(${JSON.stringify(selector + ' > summary')}).focus()`);
+      const route = async (href: string) => {
+        await evaluate(`location.hash = ${JSON.stringify(href)}`);
+        await waitFor(href, async () => await evaluate(`document.querySelector('main .bf-breadcrumb a[href="#/docs"]') &&
+          document.querySelector('${nav} [aria-current="page"]')?.hash === ${JSON.stringify(href)}`) || undefined);
+      };
+      await send('Emulation.setDeviceMetricsOverride', {width: 1280, height: 880, deviceScaleFactor: 1, mobile: false});
+      await send('Page.navigate', {url: base + '#/docs'});
+      await waitFor('category tree', async () => await evaluate(`!!document.querySelector('${data}')`) || undefined);
+      assert.equal(await evaluate(`document.querySelectorAll('${categories}[open]').length`), 0);
+      await summary(data);
+      await pressReferenceKey(send, ' ');
+      assert.equal(await isOpen(data), true);
+      await pressReferenceKey(send, 'Tab');
+      assert.equal(await evaluate(`document.activeElement.hash`), '#/docs/categories/data');
+      await pressReferenceKey(send, 'Tab');
+      assert.equal(await evaluate(`document.activeElement.matches('${topic} > summary')`), true);
+      await pressReferenceKey(send, 'Enter');
+      await pressReferenceKey(send, 'Tab');
+      assert.equal(await evaluate(`document.activeElement.matches(${JSON.stringify(link)})`), true);
+      await pressReferenceKey(send, 'Enter');
+      await waitFor('grid route', async () => await evaluate(`document.querySelector('${nav} [aria-current="page"]')?.hash === '#/docs/components/data-grid'`) || undefined);
+      await summary(data);
+      await pressReferenceKey(send, 'Enter');
+      assert.equal(await isOpen(data), false);
+      await evaluate(`document.querySelector('.bf-shell-mode-desktop').click()`);
+      assert.equal(await isOpen(data), false);
+      assert.equal(await evaluate(`document.querySelector('${data} > summary').title`), 'داده و گردش‌کار');
+      await route('#/docs/components/crud-form');
+      assert.equal(await isOpen(data), true);
+      assert.equal(await isOpen(topic), true, 'unrelated branch keeps its manual open state');
+      assert.equal(await isOpen(`${data} > .bf-menu-subgroups > details:nth-child(2)`), true);
+      await send('Emulation.setDeviceMetricsOverride', {width: 390, height: 844, deviceScaleFactor: 1, mobile: true});
+      await waitFor('mobile navigation', async () => await evaluate(`document.querySelector('.bf-shell-toggle').getClientRects().length`) || undefined);
+      await evaluate(`document.querySelector('.bf-shell-toggle').click()`);
+      assert.equal(await evaluate(`document.querySelector('${nav} [aria-current="page"]').checkVisibility()`), true);
+      await summary(directory);
+      await pressReferenceKey(send, 'Enter');
+      assert.equal(await isOpen(directory), false);
+      assert.equal(await evaluate(`document.querySelector('${nav} [aria-current="page"]').checkVisibility()`), false);
     }));

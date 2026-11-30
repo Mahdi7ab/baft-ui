@@ -206,11 +206,12 @@ test('keyboard journey: open, compact and closed sidebar modes keep navigation u
     assert.equal(await mode(), 'open');
     await press('Enter');
     assert.equal(await mode(), 'icons');
-    await tab(...header, sidebar + ' summary', sidebar + ' a[href="#/docs/categories/forms"]');
+    const category = sidebar + ' details:has(> ul a[href="#/docs/categories/forms"]) > summary';
+    await tab(...header, sidebar + ' summary', category, sidebar + ' a[href="#/docs/categories/forms"]');
     const {nodes}: {nodes: AXNode[]} = await send('Accessibility.getFullAXTree');
     assert.ok(nodes.some(node => !node.ignored && node.role.value === 'link' && node.name?.value.includes('فرم و ورود اطلاعات')));
     assert.equal(await evaluate("getComputedStyle(document.activeElement.querySelector('.bf-menu-label')).clipPath"), 'none');
-    await reverseTab(sidebar + ' summary', ...header.toReversed(), control);
+    await reverseTab(category, sidebar + ' summary', ...header.toReversed(), control);
     await press(' ');
     assert.equal(await mode(), 'closed');
     await expectFocus(control + '[aria-expanded="false"]');

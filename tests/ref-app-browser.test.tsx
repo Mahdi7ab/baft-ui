@@ -68,7 +68,15 @@ test('reference app restores deep links and history and displays consistent demo
             return [nav.getAttribute('aria-label'), Array.from(nav.querySelectorAll('a'), a => a.getAttribute('href')),
               Array.from(nav.querySelectorAll('[aria-current="page"]'), a => a.getAttribute('href'))];
           })()`);
-          assert.deepEqual(state, [label, links, active]);
+          assert.equal(state[0], label);
+          assert.deepEqual(state[1].sort(), [...links].sort());
+          assert.deepEqual(state[2], active);
+          assert.deepEqual(await evaluate(`Array.from(document.querySelectorAll('.bf-shell-side nav [aria-current="page"]'), link => {
+            for (let group = link.closest('details'); group; group = group.parentElement.closest('details')) {
+              if (!group.open) return false;
+            }
+            return true;
+          })`), active.map(() => true));
         }
         const preview = '.ref-landing-preview';
         const featuredStatus = orderStatuses[featuredOrder.status];
@@ -99,9 +107,7 @@ test('reference app restores deep links and history and displays consistent demo
         const docsCategories = Object.entries(componentCategories);
         const docsLinks = docsCategories.map(([category]) => `#/docs/categories/${category}`);
         const members = (category: ComponentCategory) => componentCatalog.filter(item => item.category === category);
-        const docsSidebarLinks = (category: ComponentCategory) => [
-          ...docsLinks, ...members(category).map(({id}) => `#/docs/components/${id}`), '#/docs/icons',
-        ];
+        const docsSidebarLinks = [...docsLinks, ...componentCatalog.map(({id}) => `#/docs/components/${id}`), '#/docs/icons'];
         const docsCount = (category: ComponentCategory) => members(category).length.toLocaleString('fa');
         const dataCategoryHref = '#/docs/categories/data';
         const dataGridHref = '#/docs/components/data-grid';
@@ -665,15 +671,16 @@ test('reference app restores deep links and history and displays consistent demo
         await closeAppearance();
         await clickHeader('#/docs');
         await expectPage('#/docs', 'مستندات', true);
-        await expectSidebar('منوی مستندات', [...docsLinks, '#/docs/icons']);
+        await expectSidebar('منوی مستندات', docsSidebarLinks);
         assert.match(await evaluate(`document.querySelector('.ref-docs > .ref-lead').textContent`),
           new RegExp(`^${componentCount.toLocaleString('fa')} کامپوننت`));
         assert.deepEqual(await evaluate(`Array.from(document.querySelectorAll('${directory}'), a =>
           [a.getAttribute('href'), a.querySelector('strong').textContent, a.querySelector('span').textContent])`),
           docsCategories.map(([category, label], i) => [docsLinks[i], label, `${docsCount(category as ComponentCategory)} کامپوننت`]));
-        assert.deepEqual(await evaluate(`Array.from(document.querySelectorAll('.bf-shell-side nav a'), a =>
-          [a.firstElementChild.textContent, a.querySelector('.bf-menu-badge')?.textContent ?? null])`),
-          [...docsCategories.map(([category, label]) => [label, docsCount(category as ComponentCategory)]), ['آیکن‌ها', null]]);
+        const categoryGroups = '.bf-shell-side nav > details:first-child > .bf-menu-subgroups > details';
+        assert.deepEqual(await evaluate(`Array.from(document.querySelectorAll('${categoryGroups}'), group =>
+          [group.querySelector('.bf-menu-label').textContent, group.querySelector('.bf-menu-badge').textContent, group.open])`),
+          docsCategories.map(([category, label]) => [label, docsCount(category as ComponentCategory), false]));
         assert.equal(await evaluate(`document.querySelector('.ref-docs-footer a').getAttribute('href')`), '#/gallery');
         assert.equal(await evaluate(`document.querySelector('.bf-shell-header') === window.demoHeader`), true);
         await expectAppearance('dark', 'jade', 'ltr', 'system-ui, sans-serif');
@@ -708,7 +715,7 @@ test('reference app restores deep links and history and displays consistent demo
         assert.equal(await evaluate(`document.activeElement.matches('main ${searchResults} a[href="${dataGridHref}"]')`), true);
         await press('Enter');
         await expectPage(dataGridHref, 'گرید داده', true);
-        await expectSidebar('منوی مستندات', docsSidebarLinks('data'), [dataGridHref]);
+        await expectSidebar('منوی مستندات', docsSidebarLinks, [dataGridHref]);
         assert.equal(await evaluate(`document.querySelector('.ref-site-nav a[data-menu-section]:not([aria-current])')?.hash`), '#/docs');
         assert.equal(await evaluate(`document.querySelector('${searchField}').value`), '');
         await typeDocsQuery('rrg-ng-grid');
@@ -730,7 +737,7 @@ test('reference app restores deep links and history and displays consistent demo
         await expectPage('#/docs', 'مستندات', true);
         await evaluate(`document.querySelector('${directory}[href="${dataCategoryHref}"]').click()`);
         await expectPage(dataCategoryHref, 'داده و گردش‌کار', true);
-        await expectSidebar('منوی مستندات', docsSidebarLinks('data'), [dataCategoryHref]);
+        await expectSidebar('منوی مستندات', docsSidebarLinks, [dataCategoryHref]);
         await typeDocsQuery('دکمه');
         await expectDocsResults(['#/docs/components/button']);
         await evaluate(`document.querySelector('${clearSearch}').click()`);
@@ -741,16 +748,16 @@ test('reference app restores deep links and history and displays consistent demo
         await evaluate(`document.querySelector('${directory}[href="${dataGridHref}"]').focus()`);
         await press('Enter');
         await expectPage(dataGridHref, 'گرید داده', true);
-        await expectSidebar('منوی مستندات', docsSidebarLinks('data'), [dataGridHref]);
+        await expectSidebar('منوی مستندات', docsSidebarLinks, [dataGridHref]);
         assert.deepEqual(await evaluate(`Array.from(document.querySelectorAll('.bf-breadcrumb a, .bf-breadcrumb [aria-current]'),
           item => [item.getAttribute('href'), item.textContent])`),
           [['#/docs', 'مستندات'], [dataCategoryHref, 'داده و گردش‌کار'], [null, 'گرید داده']]);
         await evaluate(`history.back()`);
         await expectPage(dataCategoryHref, 'داده و گردش‌کار', true);
-        await expectSidebar('منوی مستندات', docsSidebarLinks('data'), [dataCategoryHref]);
+        await expectSidebar('منوی مستندات', docsSidebarLinks, [dataCategoryHref]);
         await evaluate(`history.forward()`);
         await expectPage(dataGridHref, 'گرید داده', true);
-        await expectSidebar('منوی مستندات', docsSidebarLinks('data'), [dataGridHref]);
+        await expectSidebar('منوی مستندات', docsSidebarLinks, [dataGridHref]);
         await clickHeader('#/demo');
         await expectPage('#/demo', 'میز عملیات سفارش', true);
         await expectSidebar('منوی دمو', demoLinks, ['#/demo']);
@@ -776,7 +783,11 @@ test('reference app restores deep links and history and displays consistent demo
         await send('Input.dispatchKeyEvent', {type: 'keyDown', key: 'Enter', code: 'Enter', text: '\r', windowsVirtualKeyCode: 13});
         await send('Input.dispatchKeyEvent', {type: 'keyUp', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13});
         assert.equal(await evaluate(`document.querySelector('.bf-shell-toggle').getAttribute('aria-expanded')`), 'true');
-        await evaluate(`document.querySelector('.bf-shell-side a[href="#/docs/categories/data"]').focus()`);
+        const sidebarData = '.bf-shell-side details:has(> ul a[href="#/docs/categories/data"])';
+        const sidebarGridTopic = `${sidebarData} .bf-menu-subgroups > details:has(> ul a[href="${dataGridHref}"])`;
+        await evaluate(`document.querySelector('${sidebarData} > summary').focus()`);
+        await press('Enter');
+        await evaluate(`document.querySelector('.bf-shell-side a[href="${dataCategoryHref}"]').focus()`);
         await send('Input.dispatchKeyEvent', {type: 'keyDown', key: 'Escape', windowsVirtualKeyCode: 27});
         await send('Input.dispatchKeyEvent', {type: 'keyUp', key: 'Escape', windowsVirtualKeyCode: 27});
         assert.deepEqual(await evaluate(`(() => {
@@ -792,10 +803,12 @@ test('reference app restores deep links and history and displays consistent demo
         await evaluate(`document.querySelector('.bf-shell-toggle').focus()`);
         await press('Enter');
         assert.equal(await evaluate(`document.querySelector('.bf-shell-toggle').getAttribute('aria-expanded')`), 'true');
+        await evaluate(`document.querySelector('${sidebarGridTopic} > summary').focus()`);
+        await press('Enter');
         await evaluate(`document.querySelector('.bf-shell-side a[href="${dataGridHref}"]').focus()`);
         await press('Enter');
         await expectPage(dataGridHref, 'گرید داده', true);
-        await expectSidebar('منوی مستندات', docsSidebarLinks('data'), [dataGridHref]);
+        await expectSidebar('منوی مستندات', docsSidebarLinks, [dataGridHref]);
         assert.deepEqual(await evaluate(`[document.documentElement.scrollWidth === document.documentElement.clientWidth,
           getComputedStyle(document.querySelector('.bf-shell-side nav')).display]`), [true, 'none']);
         await evaluate(`document.querySelector('.bf-breadcrumb a[href="${dataCategoryHref}"]').click()`);
@@ -828,9 +841,9 @@ test('reference app restores deep links and history and displays consistent demo
               'document.querySelectorAll(".catalog:not([data-poster]) .specimen").length === ' + componentCount) || undefined);
             assert.equal(await evaluate('document.querySelectorAll(".catalog iframe, .catalog dialog[open]").length'), 0);
           }
-          if (hash === 'docs/categories/data') await expectSidebar('منوی مستندات', docsSidebarLinks('data'), [dataCategoryHref]);
+          if (hash === 'docs/categories/data') await expectSidebar('منوی مستندات', docsSidebarLinks, [dataCategoryHref]);
           if (hash === 'docs/components/data-grid') {
-            await expectSidebar('منوی مستندات', docsSidebarLinks('data'), [dataGridHref]);
+            await expectSidebar('منوی مستندات', docsSidebarLinks, [dataGridHref]);
             await expectAppearance('dark', 'jade', 'ltr', 'system-ui, sans-serif');
             await waitFor('the data-grid guide on a direct load', async () => await evaluate(
               `!!document.querySelector('.ref-docs-data-example .ui-data-grid')`) || undefined);
@@ -838,7 +851,7 @@ test('reference app restores deep links and history and displays consistent demo
         }
         await evaluate(`window.location.hash = '#/docs/components/button'`);
         await expectPage('?direct=docs/components/data-grid#/docs/components/button', 'دکمه', true);
-        await expectSidebar('منوی مستندات', docsSidebarLinks('forms'), ['#/docs/components/button']);
+        await expectSidebar('منوی مستندات', docsSidebarLinks, ['#/docs/components/button']);
         const buttonDoc = '#/docs/components/button';
         const example = '.ref-docs-example';
         const waitForButtonGuide = () => waitFor('the Button component guide', async () =>
@@ -1675,7 +1688,7 @@ test('reference app restores deep links and history and displays consistent demo
           assert.equal(inBounds, true, `${selector} renders all text inside the preview`);
         }
         await open('?direct=display-category#/docs/categories/display', componentCategories.display);
-        await expectSidebar('منوی مستندات', docsSidebarLinks('display'), ['#/docs/categories/display']);
+        await expectSidebar('منوی مستندات', docsSidebarLinks, ['#/docs/categories/display']);
         assert.deepEqual(await evaluate(`Array.from(document.querySelectorAll('${directory}'), link => link.getAttribute('href'))`),
           members('display').map(({id}) => `#/docs/components/${id}`));
         for (const component of members('display')) {
@@ -1906,7 +1919,7 @@ test('reference app restores deep links and history and displays consistent demo
         await open('?direct=feedback-settings#/settings', 'تنظیمات');
         await selectSetting('direction', 'ltr');
         await open(`?direct=feedback-category${openFeedbackCategory}`, componentCategories.feedback);
-        await expectSidebar('منوی مستندات', docsSidebarLinks('feedback'), [openFeedbackCategory]);
+        await expectSidebar('منوی مستندات', docsSidebarLinks, [openFeedbackCategory]);
         assert.deepEqual(await evaluate(`Array.from(document.querySelectorAll('${directory}'), link => link.getAttribute('href'))`),
           members('feedback').map(({id}) => `#/docs/components/${id}`));
         for (const component of members('feedback')) {
