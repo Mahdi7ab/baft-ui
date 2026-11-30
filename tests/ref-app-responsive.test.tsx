@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import {palettes} from '../examples/palettes';
 import {browser, waitFor, withReferenceBrowser} from './helpers/reference-browser';
 
 const modes = ['light', 'dark'] as const;
@@ -126,9 +127,7 @@ test('reference app keeps Persian text and LTR code readable across widths, dire
               innerWidth, getComputedStyle(document.querySelector('main')).direction,
               getComputedStyle(document.querySelector('.ref-app > .bf-shell')).backgroundColor,
               document.fonts.check('16px "Baft Vazir"', 'متن فارسی')
-            ]`), [viewport.width, direction, hash === '#/'
-              ? (theme === 'light' ? 'rgb(243, 245, 255)' : 'rgb(17, 21, 40)')
-              : (theme === 'light' ? 'rgb(248, 250, 252)' : 'rgb(11, 18, 32)'), true], context);
+            ]`), [viewport.width, direction, theme === 'light' ? 'rgb(248, 250, 252)' : 'rgb(11, 18, 32)', true], context);
             assert.deepEqual(await waitFor('the themed brand mark', () => evaluate(`(() => {
               const brand = document.querySelector('.bf-shell-header .ref-brand');
               const mark = brand.querySelector('img');
@@ -234,4 +233,49 @@ test('reference content and its examples fill the padded main area as navigation
         if (mode !== 'icons') await evaluate(`document.querySelector('${mode === 'closed'
           ? '.bf-shell-toggle' : '.bf-shell-mode-mobile'}').click()`);
       }
+    }));
+
+test('home and demo share the selected appearance across navigation',
+  {skip: !browser && 'Set CHROME_BIN to run', timeout: 60_000}, () =>
+    withReferenceBrowser(async ({base, send, evaluate}) => {
+      const shell = '.ref-app > .bf-shell';
+      const colors = (surface: string) => evaluate(`(() => {
+        const style = selector => getComputedStyle(document.querySelector(selector));
+        const header = style('.bf-shell-header');
+        const panel = style(${JSON.stringify(surface)});
+        return {page: style('${shell}').backgroundColor, text: style('${shell}').color,
+          header: header.backgroundColor, border: header.borderBlockEndColor,
+          accent: style('.ref-brand').color, panel: panel.backgroundColor, panelBorder: panel.borderBlockEndColor};
+      })()`);
+      async function open(hash: string, ready: string) {
+        await evaluate(`document.querySelector('.bf-shell-header a[href="${hash}"]').click()`);
+        await waitFor(hash, async () => await evaluate(`location.hash === '${hash}' &&
+          !!document.querySelector(${JSON.stringify(ready)})`) || undefined);
+      }
+
+      const result = await send('Page.navigate', {url: base + '#/settings'});
+      assert.ok(!result.errorText, result.errorText);
+      await waitFor('appearance settings', async () => await evaluate(`!!document.querySelector('select[name="palette"]')`) || undefined);
+      const appearances = new Set<string>();
+      for (const theme of modes) for (const palette of Object.keys(palettes)) {
+        await evaluate(`for (const [name, value] of ${JSON.stringify(Object.entries({theme, palette}))}) {
+          const select = document.querySelector('select[name="' + name + '"]');
+          select.value = value;
+          select.dispatchEvent(new Event('change', {bubbles: true}));
+        }`);
+        await waitFor(`${theme} ${palette}`, async () => await evaluate(`
+          !!document.querySelector('${shell}[data-theme="${theme}"][data-palette="${palette}"]')`) || undefined);
+
+        const homePanel = '.ref-landing-preview';
+        const demoPanel = '.ref-demo-stats > .bf-widget'; // Compare a neutral card, not the warning callout.
+        await open('#/', homePanel);
+        const home = await colors(homePanel);
+        await open('#/demo', demoPanel);
+        assert.deepEqual(await colors(demoPanel), home, `${theme} · ${palette}`);
+        await open('#/', homePanel);
+        assert.deepEqual(await colors(homePanel), home, `${theme} · ${palette} · return home`);
+        appearances.add(home.page);
+        await open('#/settings', 'select[name="palette"]');
+      }
+      assert.equal(appearances.size, modes.length * Object.keys(palettes).length);
     }));
