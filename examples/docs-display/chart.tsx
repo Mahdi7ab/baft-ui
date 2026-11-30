@@ -1,5 +1,5 @@
 import {useState} from 'react';
-import {BaftChart, FormField, Select, type BaftChartType} from '../../react';
+import {BaftChart, FormField, Select, type BaftChartPoint, type BaftChartType} from '../../react';
 import '../../styles/tokens.css';
 import '../../styles/react.css';
 import '../../styles/chart.css';
@@ -12,10 +12,14 @@ const series = [
 
 export function ChartDemo() {
   const [type, setType] = useState<BaftChartType>('column');
+  const [showTooltip, setShowTooltip] = useState(true);
+  const [interactive, setInteractive] = useState(true);
+  const [animated, setAnimated] = useState(true);
+  const [lastPoint, setLastPoint] = useState<BaftChartPoint>();
   const radial = type === 'pie' || type === 'donut';
   return <div className="ref-docs-chart-example" lang="fa" data-example="chart">
     <FormField label="نوع نمودار">
-      {({id}) => <Select id={id} value={type} onChange={event => setType(event.target.value as BaftChartType)}>
+      {({id}) => <Select id={id} value={type} onChange={event => { setType(event.target.value as BaftChartType); setLastPoint(undefined); }}>
         <option value="column">ستونی</option>
         <option value="bar">میله‌ای افقی</option>
         <option value="line">خطی</option>
@@ -24,7 +28,18 @@ export function ChartDemo() {
         <option value="donut">دونات</option>
       </Select>}
     </FormField>
+    <fieldset className="ref-docs-chart-controls">
+      <legend>رفتار نمودار</legend>
+      <label><input type="checkbox" checked={showTooltip} onChange={event => setShowTooltip(event.target.checked)} /> نمایش جزئیات با نشانگر</label>
+      <label><input type="checkbox" checked={interactive} onChange={event => { setInteractive(event.target.checked); setLastPoint(undefined); }} /> انتخاب نقطه</label>
+      <label><input type="checkbox" checked={animated} onChange={event => setAnimated(event.target.checked)} /> انیمیشن</label>
+    </fieldset>
     <BaftChart label={radial ? 'سهم هر ماه از سفارش‌های ثبت‌شده' : 'سفارش‌های نیمهٔ اول سال'}
-      description="دادهٔ آزمایشی · تعداد سفارش" categories={categories} series={series} type={type} />
+      description="دادهٔ آزمایشی · تعداد سفارش" categories={categories} series={series} type={type}
+      showTooltip={showTooltip} interactive={interactive} animated={animated} onPointClick={setLastPoint} />
+    <p className="ref-docs-chart-status" role="status">
+      {lastPoint ? <>آخرین نقطهٔ فعال‌شده: <bdi>{lastPoint.category} · {lastPoint.series}: {lastPoint.formattedValue}</bdi></>
+        : interactive ? 'برای انتخاب لمس یا کلیک کنید، یا با Tab به نقطه بروید و Enter بزنید.' : 'انتخاب نقطه خاموش است.'}
+    </p>
   </div>;
 }

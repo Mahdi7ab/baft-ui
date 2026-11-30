@@ -3,7 +3,7 @@ import {
   ActionCard, BaftAccordion, BaftAvatar, BaftCapacityMeter, BaftCard, BaftChart, BaftChip, BaftCountBadge, BaftKeyHint,
   BaftRecordDetails, BaftTimeline, StatCard, StatusBadge, WidgetShell,
 } from '../../vue/display';
-import type {BaftChartType} from '../../vue/display';
+import type {BaftChartPoint, BaftChartType} from '../../vue/display';
 import type {CatalogComponent} from '../component-catalog';
 
 const chord = ['Ctrl', 'S'];
@@ -153,24 +153,50 @@ export const demos = {
       name: 'ChartDemo',
       setup() {
         const kind = ref<BaftChartType>('column');
+        const showTooltip = ref(true), interactive = ref(true), animated = ref(true);
+        const lastPoint = ref<BaftChartPoint>();
+        const controls = [[showTooltip, 'نمایش جزئیات با نشانگر'], [interactive, 'انتخاب نقطه'], [animated, 'انیمیشن']] as const;
         return () => local([h('div', {class: 'ref-docs-chart-example'}, [
           h('label', ['نوع نمودار', h('select', {class: 'bf-input', value: kind.value,
-            onChange: (event: Event) => { kind.value = (event.target as HTMLSelectElement).value as BaftChartType; }},
+            onChange: (event: Event) => { kind.value = (event.target as HTMLSelectElement).value as BaftChartType; lastPoint.value = undefined; }},
           chartTypes.map(([value, label]) => h('option', {value}, label)))]),
+          h('fieldset', {class: 'ref-docs-chart-controls'}, [h('legend', 'رفتار نمودار'),
+            ...controls.map(([flag, label]) => h('label', [h('input', {type: 'checkbox', checked: flag.value,
+              onChange: (event: Event) => { flag.value = (event.target as HTMLInputElement).checked; if (flag === interactive) lastPoint.value = undefined; }}), label])),
+          ]),
           h(BaftChart, {label: ['pie', 'donut'].includes(kind.value) ? 'سهم هر ماه از سفارش‌های ثبت‌شده' : 'سفارش‌های نیمهٔ اول سال',
-            description: 'دادهٔ آزمایشی · تعداد سفارش', categories: chartMonths, series: chartSeries, type: kind.value}),
+            description: 'دادهٔ آزمایشی · تعداد سفارش', categories: chartMonths, series: chartSeries, type: kind.value,
+            showTooltip: showTooltip.value, interactive: interactive.value, animated: animated.value,
+            onPointClick: (point: BaftChartPoint) => { lastPoint.value = point; }}),
+          h('p', {class: 'ref-docs-chart-status', role: 'status'}, lastPoint.value
+            ? ['آخرین نقطهٔ فعال‌شده: ', h('bdi', `${lastPoint.value.category} · ${lastPoint.value.series}: ${lastPoint.value.formattedValue}`)]
+            : interactive.value ? 'برای انتخاب لمس یا کلیک کنید، یا با Tab به نقطه بروید و Enter بزنید.' : 'انتخاب نقطه خاموش است.'),
         ])]);
       },
     }),
-    code: sfc('BaftChart, type BaftChartType', `<label>
+    code: sfc('BaftChart, type BaftChartPoint, type BaftChartType', `<label>
       نوع نمودار
-      <select v-model="kind" class="bf-input">
+      <select v-model="kind" class="bf-input" @change="lastPoint = undefined">
         <option v-for="[value, label] in types" :key="value" :value="value">{{ label }}</option>
       </select>
     </label>
+    <fieldset>
+      <legend>رفتار نمودار</legend>
+      <label><input v-model="showTooltip" type="checkbox" /> نمایش جزئیات با نشانگر</label>
+      <label><input v-model="interactive" type="checkbox" @change="lastPoint = undefined" /> انتخاب نقطه</label>
+      <label><input v-model="animated" type="checkbox" /> انیمیشن</label>
+    </fieldset>
     <BaftChart :label="kind === 'pie' || kind === 'donut' ? 'سهم هر ماه از سفارش‌های ثبت‌شده' : 'سفارش‌های نیمهٔ اول سال'"
-      description="دادهٔ آزمایشی · تعداد سفارش" :categories="categories" :series="series" :type="kind" />`,
+      description="دادهٔ آزمایشی · تعداد سفارش" :categories="categories" :series="series" :type="kind"
+      :show-tooltip="showTooltip" :interactive="interactive" :animated="animated" @point-click="lastPoint = $event" />
+    <p role="status">
+      <template v-if="lastPoint">آخرین نقطهٔ فعال‌شده: <bdi>{{ lastPoint.category }} · {{ lastPoint.series }}: {{ lastPoint.formattedValue }}</bdi></template>
+      <template v-else-if="interactive">برای انتخاب لمس یا کلیک کنید، یا با Tab به نقطه بروید و Enter بزنید.</template>
+      <template v-else>انتخاب نقطه خاموش است.</template>
+    </p>`,
       `const kind = ref<BaftChartType>('column');
+const showTooltip = ref(true), interactive = ref(true), animated = ref(true);
+const lastPoint = ref<BaftChartPoint>();
 const types = ${JSON.stringify(chartTypes)};
 const categories = ${JSON.stringify(chartMonths)};
 const series = ${JSON.stringify(chartSeries, null, 2)};`, true),

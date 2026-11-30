@@ -39,11 +39,29 @@ const series = [
   :categories="categories" :series="series" locale="en" dir="ltr" />
 ```
 
+## Point details, selection, and motion
+
+All three settings are off by default and work independently:
+
+- **`showTooltip`** displays the category, series, and formatted value on hover. Pie and donut points also show their share. With selection enabled, focus and touch selection can display these details too.
+- **`interactive`** turns data marks into focusable point buttons. Click, tap, or use Tab and Enter/Space to select. Activating the same point again clears its selection; Escape while focused on a point clears the tooltip and selection. After the pointer leaves, a selected point stays highlighted. Hovering another point temporarily shows its details instead.
+- **`animated`** fades in the plot on mount or a change of chart type and animates mark emphasis. It does not animate data updates or when the system requests reduced motion.
+
+Bind the point handler alongside the settings on the chart from the preceding examples:
+
+| Framework | Settings and handler |
+| --- | --- |
+| React | `showTooltip interactive animated onPointClick={handlePoint}` |
+| Angular | `[showTooltip]="true" [interactive]="true" [animated]="true" (pointClick)="handlePoint($event)"` |
+| Vue | `show-tooltip interactive animated @point-click="handlePoint"` |
+
+`handlePoint` receives a `BaftChartPoint` containing `categoryIndex`, `seriesIndex` (both zero-based), `category`, `series`, `value`, `formattedValue` and, for slices, the formatted `share`. It fires on activation, including a second activation that deselects a point, but not on hover or Escape. Keep the category and series arrays stable between renders; replacing the data resets the chart's current interaction.
+
 ## Data, reading order and theming
 
 - Supply categories in display order. Each value is matched by index; extra values after the last category are ignored. `null`, `undefined`, `NaN`, and infinities are treated as missing. Zero and negative values are valid in Cartesian charts. Non-positive values in pie and donut charts remain in the data table but do not contribute to the shares.
 - `locale` defaults to `fa`; use `en` (or a BCP 47 locale) for different number formatting. The supplied `label`, `description`, series names, and categories are not translated. `emptyMessage` overrides the built-in Persian or English message. Direction follows its container unless `dir` is set; RTL places the category or value origin on the right for Cartesian charts.
-- Give a meaningful label, unit, and, when important, a short summary of the trend in `description`. The native **View data** disclosure is keyboard-operable and provides a table with exact values and headers; SVG marks do not create duplicate screen-reader stops.
+- Give a meaningful label, unit, and, when important, a short summary of the trend in `description`. The native **View data** disclosure is keyboard-operable and provides a table with exact values and headers; SVG marks do not create duplicate screen-reader stops unless point selection is enabled.
 - The chart inherits Baft's theme and palette. Set `--bf-chart-height` for the plot height and `--bf-chart-series-1` through `--bf-chart-series-6` for colors on a containing element if needed. Colors cycle after six entries. Use a manageable number of categories and series; long axis labels may be shortened visually but remain available in the table. Aggregate high-volume data before rendering.
 
 **فارسی:** برای مقایسه از ستونی یا میله‌ای، برای روند از خطی یا مساحتی، و برای سهم از کل از دایره‌ای یا دونات استفاده کنید. همهٔ حالت‌ها بدون Chart.js اجرا می‌شوند. «مشاهدهٔ داده‌ها» جدول دقیق را بدون نیاز به تشخیص رنگ یا حرکت نشانگر باز می‌کند.

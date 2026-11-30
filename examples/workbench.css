@@ -264,6 +264,11 @@ body { margin: 0; font-size: 1rem; line-height: 1.65; }
 .ref-docs-chart-example { display: grid; gap: var(--ui-space-4); max-inline-size: 52rem; }
 .ref-docs-chart-example :is(.bf-field, label) { max-inline-size: 15rem; }
 .ref-docs-chart-example select { display: block; inline-size: 100%; }
+.ref-docs-chart-controls { display: flex; flex-wrap: wrap; min-inline-size: 0; gap: var(--ui-space-2) var(--ui-space-4); margin: 0; padding: 0; border: 0; }
+.ref-docs-chart-controls legend { padding: 0; margin-block-end: var(--ui-space-1); color: var(--ui-text-muted); font-size: var(--ui-font-sm); }
+.ref-docs-chart-controls label { display: inline-flex; align-items: center; gap: var(--ui-space-2); min-block-size: 2rem; cursor: pointer; }
+.ref-docs-chart-controls input { margin: 0; accent-color: var(--ui-primary); }
+.ref-docs-chart-status { margin: 0; min-block-size: 1.5em; color: var(--ui-text-muted); font-size: var(--ui-font-sm); }
 .ref-docs-chart-example .bf-chart { padding-block-start: var(--ui-space-4); border-block-start: 1px solid var(--ui-border); }
 .ref-docs-display-example section { margin-block-start: 0; }
 .ref-docs-display-example [role='status'] { color: var(--ui-text-muted); }

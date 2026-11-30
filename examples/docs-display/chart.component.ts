@@ -1,5 +1,5 @@
 import {Component, computed, signal} from '@angular/core';
-import {BaftChartComponent, UiSelectDirective, type BaftChartType} from '../../angular';
+import {BaftChartComponent, UiSelectDirective, type BaftChartPoint, type BaftChartType} from '../../angular';
 
 // Load styles/tokens.css, styles/angular-controls.css and styles/chart.css globally.
 @Component({
@@ -19,8 +19,22 @@ import {BaftChartComponent, UiSelectDirective, type BaftChartType} from '../../a
           <option value="donut">دونات</option>
         </select>
       </label>
+      <fieldset>
+        <legend>رفتار نمودار</legend>
+        <label><input #tooltip type="checkbox" [checked]="showTooltip()" (change)="showTooltip.set(tooltip.checked)" /> نمایش جزئیات با نشانگر</label>
+        <label><input #points type="checkbox" [checked]="interactive()" (change)="interactive.set(points.checked); lastPoint.set(undefined)" /> انتخاب نقطه</label>
+        <label><input #motion type="checkbox" [checked]="animated()" (change)="animated.set(motion.checked)" /> انیمیشن</label>
+      </fieldset>
       <baft-chart [label]="label()" description="دادهٔ آزمایشی · تعداد سفارش"
-        [categories]="categories" [series]="series" [type]="type()" />
+        [categories]="categories" [series]="series" [type]="type()" [showTooltip]="showTooltip()"
+        [interactive]="interactive()" [animated]="animated()" (pointClick)="lastPoint.set($event)" />
+      <p role="status">
+        @if (lastPoint(); as point) {
+          آخرین نقطهٔ فعال‌شده: <bdi>{{point.category}} · {{point.series}}: {{point.formattedValue}}</bdi>
+        } @else if (interactive()) {
+          برای انتخاب لمس یا کلیک کنید، یا با Tab به نقطه بروید و Enter بزنید.
+        } @else { انتخاب نقطه خاموش است. }
+      </p>
     </div>
   `,
 })
@@ -31,9 +45,14 @@ export class ChartDemoComponent {
     {label: 'ارسال‌شده', values: [18, 23, 25, 31, 29, 42]},
   ];
   readonly type = signal<BaftChartType>('column');
+  readonly showTooltip = signal(true);
+  readonly interactive = signal(true);
+  readonly animated = signal(true);
+  readonly lastPoint = signal<BaftChartPoint | undefined>(undefined);
   readonly label = computed(() => ['pie', 'donut'].includes(this.type()) ? 'سهم هر ماه از سفارش‌های ثبت‌شده' : 'سفارش‌های نیمهٔ اول سال');
 
   setType(event: Event) {
+    this.lastPoint.set(undefined);
     this.type.set((event.target as HTMLSelectElement).value as BaftChartType);
   }
 }
