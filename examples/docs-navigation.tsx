@@ -112,14 +112,14 @@ const guides = {
     accessibility: <>با <Key>Tab</Key> بین پیوندها جابه‌جا شوید و با <Key>Enter</Key> یکی را باز کنید. جداکننده‌ها به فناوری کمکی اعلام نمی‌شوند. بخش جاری به‌طور پیش‌فرض پیوند نیست و <code dir="ltr">aria-current="page"</code> دارد.</>,
   },
   menu: {
-    usage: 'پیوندهای اصلی را افقی بچینید یا آن‌ها را در گروه‌های ناوبری کناری قرار دهید. از فهرست «نمایش منو» می‌توانید هر سه حالت را امتحان کنید.',
+    usage: 'پیوندهای اصلی را افقی بچینید یا در منوی کناری از گروه‌ها و زیرگروه‌های بازشونده استفاده کنید. از فهرست «نمایش منو» می‌توانید هر سه حالت را امتحان کنید.',
     example: example(MenuDemo, MenuReact, MenuAngular),
     api: [
       {name: 'label / orientation', values: 'string / vertical | horizontal', description: 'نام ناحیهٔ ناوبری و چیدمان پیوندهای اصلی را مشخص کنید؛ گروه‌ها همیشه عمودی‌اند.'},
-      {name: 'links / groups', values: 'BaftMenuLink[] / BaftMenuGroup[]', description: 'پیوندهای مستقیم و گروه‌بندی‌شده را بدهید. badge متن تکمیلی، مانند تعداد، و defaultOpen وضعیت اولیهٔ گروه است.'},
+      {name: 'links / groups', values: 'BaftMenuLink[] / BaftMenuGroup[]', description: 'هر گروه می‌تواند پیوند و زیرگروه (groups) داشته باشد. badge شمارنده یا متن تکمیلی پیوند یا گروه و defaultOpen وضعیت اولیهٔ گروه است.'},
       {name: 'mode', values: 'open | icons | closed', description: 'باز: آیکن و متن؛ فقط آیکن: نمایش فشرده؛ بسته: پنهان از صفحه و ترتیب Tab. کنترل تغییر حالت را بیرون منو بگذارید.'},
       {name: 'icon / baftMenuIcons', values: 'SVG path / collection', description: 'برای هر پیوند یا گروه یکی از آیکن‌های آماده یا مسیر SVG سفارشی در شبکهٔ ۲۴×۲۴ را بدهید. حالت فقط آیکن برای موارد بدون آیکن، نشانهٔ پیش‌فرض دارد.'},
-      {name: 'currentHref / sectionHref', values: 'string', description: 'نشانی دقیق صفحهٔ جاری و نشانی بخش آن را بدهید. فقط خود صفحهٔ جاری با aria-current مشخص می‌شود.'},
+      {name: 'currentHref / sectionHref', values: 'string', description: 'با تغییر صفحهٔ جاری، گروه‌های مسیر آن باز می‌شوند. فقط خود پیوند با aria-current مشخص می‌شود و وضعیت بقیهٔ شاخه‌ها تغییری نمی‌کند.'},
       {name: 'onLinkClick / linkClick', values: 'React callback / Angular output', description: 'در صورت نیاز به مسیریاب برنامه، پیوند و رویداد کلیک اصلی آن را دریافت کنید.'},
     ],
     accessibility: <>{disclosureKeys} پیوندها با <Key>Enter</Key> باز می‌شوند. در حالت فقط آیکن، نام پیوند و گروه هنگام فوکوس دیده می‌شود و برای صفحه‌خوان هم باقی می‌ماند.</>,

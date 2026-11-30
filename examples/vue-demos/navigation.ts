@@ -3,7 +3,7 @@ import type {CatalogComponent} from '../component-catalog';
 import {
   BaftAppShell, BaftBreadcrumb, BaftMenu, BaftStepbar, BaftTabs, CartMenu, GlobalSearch,
   NotificationMenu, PlatformAdminPageShell, QuickAccessMenu, SmartGuideAssistant, WorkspaceMenu, baftMenuIcons,
-  type BaftMenuMode, type GuideStep,
+  type BaftMenuGroup, type BaftMenuMode, type GuideStep,
 } from '../../vue/navigation';
 
 const preview = (children: VNodeChild[]) => h('div', {lang: 'fa', dir: 'rtl'}, children);
@@ -89,18 +89,25 @@ function follow(item: BaftBreadcrumbItem, event: MouseEvent) {
 
   menu: demo('VueMenuDemo', () => {
     const mode = ref<BaftMenuMode>('open'), current = ref(pages[0].href);
+    const nested: readonly BaftMenuGroup[] = [{...groups[0], links: [pages[0]], groups: [
+      {label: 'پیگیری', icon: baftMenuIcons.list, defaultOpen: false, links: [pages[1]]},
+    ]}];
     return () => preview([
       h('label', ['نمایش منو: ', h('select', {value: mode.value, onChange: (event: Event) => {
         mode.value = (event.target as HTMLSelectElement).value as BaftMenuMode;
       }}, [h('option', {value: 'open'}, 'متن و آیکن'), h('option', {value: 'icons'}, 'فقط آیکن'), h('option', {value: 'closed'}, 'بسته')])]),
-      h(BaftMenu, {label: 'ناوبری انبار', groups, mode: mode.value, currentHref: current.value,
+      h(BaftMenu, {label: 'ناوبری انبار', groups: nested, mode: mode.value, currentHref: current.value,
         onLinkClick: (link, event) => { event.preventDefault(); current.value = link.href; }}),
     ]);
   }, `<script setup lang="ts">
 import { ref } from 'vue'
-import { BaftMenu, baftMenuIcons, type BaftMenuLink, type BaftMenuMode } from '../baft-ui/vue'
+import { BaftMenu, baftMenuIcons, type BaftMenuGroup, type BaftMenuLink, type BaftMenuMode } from '../baft-ui/vue'
 const mode = ref<BaftMenuMode>('open'), current = ref('#home')
-const links = [{ label: 'نمای کلی', href: '#home', icon: baftMenuIcons.home }, { label: 'سفارش‌ها', href: '#orders', badge: '۳' }]
+const groups: BaftMenuGroup[] = [{ label: 'عملیات انبار', icon: baftMenuIcons.folder,
+  links: [{ label: 'نمای کلی', href: '#home', icon: baftMenuIcons.home }],
+  groups: [{ label: 'پیگیری', icon: baftMenuIcons.list, defaultOpen: false,
+    links: [{ label: 'سفارش‌ها', href: '#orders', badge: '۳' }] }],
+}]
 function follow(link: BaftMenuLink, event: MouseEvent) {
   event.preventDefault()
   current.value = link.href
@@ -110,7 +117,7 @@ function follow(link: BaftMenuLink, event: MouseEvent) {
   <label>نمایش منو
     <select v-model="mode"><option value="open">متن و آیکن</option><option value="icons">فقط آیکن</option><option value="closed">بسته</option></select>
   </label>
-  <BaftMenu label="ناوبری انبار" :links="links" :mode="mode" :current-href="current" @link-click="follow" />
+  <BaftMenu label="ناوبری انبار" :groups="groups" :mode="mode" :current-href="current" @link-click="follow" />
 </template>`),
 
   'cart-menu': demo('VueCartMenuDemo', () => {

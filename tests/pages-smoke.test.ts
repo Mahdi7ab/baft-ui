@@ -132,7 +132,9 @@ test('GitHub Pages build supports direct entry under /baft-ui/', {timeout: 60_00
               assert.equal(await evaluate(`document.querySelector('${disclosure}').open`), true);
             }
             if (suffix === '#/docs/components/menu') {
-              const group = 'main .bf-menu-group:last-child';
+              const menu = 'main .ref-docs-navigation-example .bf-menu';
+              const group = `${menu} > .bf-menu-group:last-child`;
+              assert.equal(await evaluate(`document.querySelector('${menu} .bf-menu-subgroups .bf-menu-group').open`), true);
               const isOpen = () => evaluate(`document.querySelector('${group}').open`);
               assert.equal(await isOpen(), false);
               await evaluate(`document.querySelector('${group} > summary').focus()`);

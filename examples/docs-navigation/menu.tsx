@@ -5,10 +5,15 @@ import '../../styles/react.css';
 import '../../styles/menu.css';
 
 const groups: readonly BaftMenuGroup[] = [
-  {label: 'راهنماها', icon: icons.book, links: [
-    {label: 'منوی ناوبری', href: '#/docs/components/menu', icon: icons.menu},
-    {label: 'پوستهٔ برنامه', href: '#/docs/components/app-shell', icon: icons.panel},
-  ]},
+  {
+    label: 'راهنماها', icon: icons.book, links: [],
+    groups: [
+      {label: 'ناوبری و پوسته', icon: icons.panel, defaultOpen: false, links: [
+        {label: 'منوی ناوبری', href: '#/docs/components/menu', icon: icons.menu},
+        {label: 'پوستهٔ برنامه', href: '#/docs/components/app-shell', icon: icons.panel},
+      ]},
+    ],
+  },
   {label: 'منابع', icon: icons.folder, defaultOpen: false, links: [
     {label: 'آیکن‌ها', href: '#/docs/icons', icon: icons.shapes},
     {label: 'گالری', href: '#/gallery', icon: icons.grid},
