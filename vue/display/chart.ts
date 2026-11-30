@@ -25,7 +25,7 @@ export const BaftChart = defineComponent({
     const state = shallowRef<ChartInteraction>();
     watch(() => props.interactive, () => { state.value = undefined; }, {flush: 'sync'});
     const handle = (input: ChartInput) => (event: Event) => {
-      const next = handleChartInput(model.value, state.value, props.interactive, props.showTooltip, input, event);
+      const next = handleChartInput(model.value, state.value, !!props.interactive, !!props.showTooltip, input, event);
       if (!next) return;
       state.value = next.state;
       if (next.point) emit('pointClick', next.point);
@@ -35,7 +35,7 @@ export const BaftChart = defineComponent({
       const {radial, horizontal, ticks, categoryTicks, zero, marks, legend, columns, rows, text, empty, type, viewBox} = model.value;
       const {interactive, showTooltip} = props;
       const enabled = showTooltip || interactive;
-      const {active, selected, tooltip} = chartInteraction(model.value, state.value, interactive, showTooltip);
+      const {active, selected, tooltip} = chartInteraction(model.value, state.value, !!interactive, !!showTooltip);
       const lineStyle = (p: number) => horizontal ? {insetInlineStart: chartPosition(p)} : {insetBlockEnd: chartPosition(p)};
       return h('figure', {class: 'bf-chart', 'data-type': type, 'data-animated': props.animated || undefined, dir: props.dir}, [
         h('figcaption', {class: 'bf-chart-caption'}, [h('strong', props.label), props.description ? h('span', props.description) : null]),
