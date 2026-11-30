@@ -48,7 +48,9 @@ for (const framework of ['angular','react']) test(`${framework} shell: slots, re
       const q=s=>document.querySelector(s), check=(v,s)=>{if(!v)throw Error(s)};
       (async()=>{let changed; const props={groups:[
         {label:'Pages',links:[{href:'#home',label:'Home',badge:'۴',icon:'M2 2h20v20H2z'},{href:'#next',label:'Next'}]},
-        {label:'More',defaultOpen:false,links:[{href:'#more',label:'Archive'}]},
+        {label:'More',badge:'۱',defaultOpen:false,links:[],groups:[
+          {label:'History',defaultOpen:false,links:[{href:'#more',label:'Archive'}]},
+        ]},
       ],currentRoute:'#home',loading:true,collapsibleNavigation:true,navigationModeLabels:{open:'Open navigation',icons:'Show icons only',closed:'Close navigation'}};
       ${setup}
       render();
@@ -91,6 +93,15 @@ for (const framework of ['angular','react']) test(`${framework} shell: slots, re
           control.getAttribute('aria-expanded')==='false' && control.getAttribute('aria-label')==='Open navigation','closed removes navigation and offers a reopen action');
         click(control);
         check(visible(nav) && nav.dataset.mode==='open' && width()===openWidth,'desktop reopens to the original width');
+        const other=nav.querySelector('details:nth-of-type(2)'), topic=other.querySelector('details');
+        check(!other.open && !topic.open && !topic.querySelector('a').checkVisibility(),'inactive descendants are hidden');
+        click(other.firstElementChild); click(topic.firstElementChild);
+        check(other.open && topic.open && visible(topic.querySelector('a')),'nested summaries reveal the link');
+        click(topic.firstElementChild); click(other.firstElementChild);
+        props.currentRoute='#more'; render(); await new Promise(resolve=>requestAnimationFrame(resolve));
+        check(other.open && topic.open && topic.querySelector('[aria-current="page"]').hash==='#more','new route reveals all ancestors');
+        click(other.firstElementChild); props.loading=false; render();
+        check(!other.open && topic.open,'manual collapse survives unrelated render');
         if ('${framework}' === 'angular') { ref.destroy(); check(change === undefined,'removes the media listener on destruction'); }
         q('#result').textContent='passed'; return;
       }

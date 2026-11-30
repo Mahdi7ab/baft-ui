@@ -1,6 +1,7 @@
-import React, {useEffect, useRef, type ComponentPropsWithoutRef, type MouseEvent} from 'react';
+import React, {useEffect, useRef, useState, type ReactNode, type ComponentPropsWithoutRef, type MouseEvent} from 'react';
 import {baftMenuIcons} from '../../shared/menu/icons';
 import type {BaftMenuGroup, BaftMenuIcon, BaftMenuLink, BaftMenuMode, BaftMenuOrientation} from '../../shared/menu/types';
+import {menuGroupContainsHref} from '../../shared/menu/groups';
 export {baftMenuIcons};
 export type {BaftMenuGroup, BaftMenuIcon, BaftMenuLink, BaftMenuMode, BaftMenuOrientation} from '../../shared/menu/types';
 
@@ -24,13 +25,6 @@ function MenuIcon({icon, fallback}: {icon?: BaftMenuIcon; fallback: BaftMenuIcon
 
 export function BaftMenu({label, links = [], groups = [], orientation = 'vertical', mode = 'open', currentHref,
   sectionHref, onLinkClick, className, hidden, ...nav}: BaftMenuProps) {
-  const activeGroup = groups.find(group => group.links.some(link => link.href === currentHref))?.label;
-  const activeDetails = useRef<HTMLDetailsElement>(null);
-  useEffect(() => {
-    // Keep native toggling on rerender; reveal the destination when navigation changes.
-    if (activeDetails.current) activeDetails.current.open = true;
-  }, [activeGroup, currentHref]);
-
   const list = (items: readonly BaftMenuLink[]) => <ul className="bf-menu-list">
     {items.map(link => <li key={link.href}>
       <a href={link.href} aria-current={link.href === currentHref ? 'page' : undefined}
@@ -42,11 +36,29 @@ export function BaftMenu({label, links = [], groups = [], orientation = 'vertica
   </ul>;
   return <nav {...nav} aria-label={label} className={className ? 'bf-menu ' + className : 'bf-menu'} data-orientation={orientation} data-mode={mode} hidden={hidden || mode === 'closed'}>
     {links.length > 0 && list(links)}
-    {groups.map(group => <details key={group.label} className="bf-menu-group"
-      ref={group.label === activeGroup ? activeDetails : undefined}
-      open={group.defaultOpen !== false || group.label === activeGroup}>
-      <summary className="bf-menu-summary" title={mode === 'icons' ? group.label : undefined}><span className="bf-menu-label">{group.label}</span><MenuIcon icon={group.icon} fallback={baftMenuIcons.folder} /></summary>
-      {list(group.links)}
-    </details>)}
+    {groups.map(group => <MenuGroup key={group.label} group={group} currentHref={currentHref} mode={mode} list={list} />)}
   </nav>;
+}
+
+function MenuGroup({group, currentHref, mode, list}: {
+  group: BaftMenuGroup; currentHref?: string; mode: BaftMenuMode;
+  list: (links: readonly BaftMenuLink[]) => ReactNode;
+}) {
+  const activeHref = menuGroupContainsHref(group, currentHref) ? currentHref : undefined;
+  const details = useRef<HTMLDetailsElement>(null);
+  const [initiallyOpen] = useState(() => group.defaultOpen !== false || activeHref !== undefined);
+  useEffect(() => {
+    // Let the browser own manual toggles. A new destination only opens its ancestors.
+    if (activeHref !== undefined && details.current) details.current.open = true;
+  }, [activeHref]);
+  return <details className="bf-menu-group" ref={details} open={initiallyOpen}>
+    <summary className="bf-menu-summary" title={mode === 'icons' ? group.label : undefined}>
+      <span className="bf-menu-label">{group.label}</span><MenuIcon icon={group.icon} fallback={baftMenuIcons.folder} />
+      {group.badge && <span className="bf-menu-badge">{group.badge}</span>}
+    </summary>
+    {group.links.length > 0 && list(group.links)}
+    {!!group.groups?.length && <div className="bf-menu-subgroups">
+      {group.groups.map(child => <MenuGroup key={child.label} group={child} currentHref={currentHref} mode={mode} list={list} />)}
+    </div>}
+  </details>;
 }

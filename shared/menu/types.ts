@@ -13,8 +13,11 @@ export interface BaftMenuLink {
 export interface BaftMenuGroup {
   label: string;
   links: readonly BaftMenuLink[];
+  /** Nested disclosures, in display order after this group's links. */
+  groups?: readonly BaftMenuGroup[];
+  badge?: string;
   icon?: BaftMenuIcon;
-  /** Groups are initially open unless set to false. A current page also opens its group. */
+  /** Groups are initially open unless set to false. A current page also opens its ancestors. */
   defaultOpen?: boolean;
 }
 export type BaftMenuOrientation = 'horizontal' | 'vertical';

@@ -2,6 +2,7 @@ import {defineComponent, h, ref, watch, type PropType} from 'vue';
 import {baftMenuIcons} from '../../shared/menu/icons';
 import type {BaftMenuGroup, BaftMenuIcon, BaftMenuLink, BaftMenuMode, BaftMenuOrientation} from '../../shared/menu/types';
 
+import {menuGroupContainsHref} from '../../shared/menu/groups';
 export {baftMenuIcons};
 export type {BaftMenuGroup, BaftMenuIcon, BaftMenuLink, BaftMenuMode, BaftMenuOrientation};
 
@@ -29,6 +30,7 @@ const MenuGroup = defineComponent({
     return () => h('details', {ref: details, class: 'bf-menu-group', open: initiallyOpen}, [
       h('summary', {class: 'bf-menu-summary', title: props.icons ? props.group.label : undefined}, [
         h('span', {class: 'bf-menu-label'}, props.group.label), menuIcon(props.group.icon || baftMenuIcons.folder, !props.group.icon),
+        props.group.badge ? h('span', {class: 'bf-menu-badge'}, props.group.badge) : null,
       ]),
       slots.default?.(),
     ]);
@@ -60,15 +62,20 @@ export const BaftMenu = defineComponent({
         link.badge ? h('span', {class: 'bf-menu-badge'}, link.badge) : null])]);
     }));
 
+    const branches = (groups: readonly BaftMenuGroup[]) => groups.map(group => h(MenuGroup, {
+      key: group.label, group, icons: props.mode === 'icons',
+      activeHref: menuGroupContainsHref(group, props.currentHref) ? props.currentHref : undefined,
+    }, {default: () => [
+      group.links.length ? list(group.links) : null,
+      group.groups?.length ? h('div', {class: 'bf-menu-subgroups'}, branches(group.groups)) : null,
+    ]}));
+
     return () => h('nav', {
       class: 'bf-menu', 'aria-label': props.label, 'data-orientation': props.orientation,
       'data-mode': props.mode, hidden: props.hidden || props.mode === 'closed',
     }, [
       props.links.length ? list(props.links) : null,
-      ...props.groups.map(group => h(MenuGroup, {
-        key: group.label, group, icons: props.mode === 'icons',
-        activeHref: group.links.some(link => link.href === props.currentHref) ? props.currentHref : undefined,
-      }, {default: () => list(group.links)})),
+      ...branches(props.groups),
     ]);
   },
 });

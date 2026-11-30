@@ -2,6 +2,8 @@ import {NgTemplateOutlet} from '@angular/common';
 import {afterRenderEffect, ChangeDetectionStrategy, Component, ElementRef, inject, input, output} from '@angular/core';
 import {baftMenuIcons} from '../../shared/menu/icons';
 import type {BaftMenuGroup, BaftMenuLink, BaftMenuMode, BaftMenuOrientation} from '../../shared/menu/types';
+import {menuGroupContainsHref} from '../../shared/menu/groups';
+import {MenuInitialOpenDirective} from './menu-initial-open.directive';
 export {baftMenuIcons};
 export type {BaftMenuGroup, BaftMenuIcon, BaftMenuLink, BaftMenuMode, BaftMenuOrientation} from '../../shared/menu/types';
 
@@ -29,14 +31,23 @@ export type {BaftMenuGroup, BaftMenuIcon, BaftMenuLink, BaftMenuMode, BaftMenuOr
       </ul>
     </ng-template>
     @if (links().length) { <ng-container *ngTemplateOutlet="list; context: {$implicit: links()}" /> }
-    @for (group of groups(); track group.label) {
-      <details class="bf-menu-group" [open]="isOpen(group)">
-        <summary class="bf-menu-summary" [attr.title]="mode() === 'icons' ? group.label : null"><span class="bf-menu-label">{{ group.label }}</span><ng-container *ngTemplateOutlet="icon; context: {$implicit: group.icon, fallback: icons.folder}" /></summary>
-        <ng-container *ngTemplateOutlet="list; context: {$implicit: group.links}" />
-      </details>
-    }
+    <ng-template #branches let-items>
+      @for (group of items; track group.label) {
+        <details class="bf-menu-group" [baftMenuInitialOpen]="isOpen(group)">
+          <summary class="bf-menu-summary" [attr.title]="mode() === 'icons' ? group.label : null">
+            <span class="bf-menu-label">{{ group.label }}</span><ng-container *ngTemplateOutlet="icon; context: {$implicit: group.icon, fallback: icons.folder}" />
+            @if (group.badge) { <span class="bf-menu-badge">{{ group.badge }}</span> }
+          </summary>
+          @if (group.links.length) { <ng-container *ngTemplateOutlet="list; context: {$implicit: group.links}" /> }
+          @if (group.groups?.length) {
+            <div class="bf-menu-subgroups"><ng-container *ngTemplateOutlet="branches; context: {$implicit: group.groups}" /></div>
+          }
+        </details>
+      }
+    </ng-template>
+    <ng-container *ngTemplateOutlet="branches; context: {$implicit: groups()}" />
   `,
-  imports: [NgTemplateOutlet],
+  imports: [NgTemplateOutlet, MenuInitialOpenDirective],
 })
 export class BaftMenuComponent {
   readonly label = input.required<string>();
@@ -54,13 +65,15 @@ export class BaftMenuComponent {
     afterRenderEffect({write: () => {
       const href = this.currentHref();
       if (href === undefined) return;
-      // The open binding can stay true even if the user has since closed the group.
-      const details = host.querySelector('.bf-menu-group [aria-current="page"]')?.closest<HTMLDetailsElement>('.bf-menu-group');
-      if (details) details.open = true;
+      // Only reopen the destination path; keep all other disclosures untouched.
+      for (const current of host.querySelectorAll('.bf-menu-group [aria-current="page"]')) {
+        for (let group = current.closest<HTMLDetailsElement>('.bf-menu-group'); group && host.contains(group);
+          group = group.parentElement?.closest<HTMLDetailsElement>('.bf-menu-group') ?? null) group.open = true;
+      }
     }});
   }
 
   protected isOpen(group: BaftMenuGroup) {
-    return group.defaultOpen !== false || group.links.some(link => link.href === this.currentHref());
+    return group.defaultOpen !== false || menuGroupContainsHref(group, this.currentHref());
   }
 }

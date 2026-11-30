@@ -202,6 +202,18 @@ test('Vue navigation: native disclosures, events, RTL tabs, and responsive shell
           demo.host.dataset.demo = id;
           mounted.set(id,demo);
         }
+        const nested = mount(nav.BaftMenu,{label:'Nested',currentHref:'#first',groups:[
+          {label:'Category', badge:'۲', defaultOpen:false, links:[], groups:[
+            {label:'Topic', defaultOpen:false, links:[{label:'First',href:'#first'},{label:'Second',href:'#second'}]},
+          ]},
+        ]});
+        const branch = nested.q('details'), topic = branch.querySelector('details');
+        check(branch.open && topic.open && branch.querySelector('.bf-menu-badge').textContent==='۲','Vue initially opens current ancestors');
+        await click(topic.firstElementChild); await click(branch.firstElementChild);
+        nested.props.mode='icons'; await nextTick();
+        check(!branch.open && !topic.open,'Vue preserves nested manual toggles in compact mode');
+        nested.props.currentHref='#second'; await nextTick();
+        check(branch.open && topic.open && topic.querySelector('[aria-current="page"]').hash==='#second','Vue reopens nested destination');
         const menu = mounted.get('menu');
         const mode = menu.q('select'); mode.value='icons'; mode.dispatchEvent(new Event('change',{bubbles:true})); await nextTick();
         check(menu.q('nav').dataset.mode==='icons','live menu mode selector');
