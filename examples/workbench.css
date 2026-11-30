@@ -1,6 +1,37 @@
 * { box-sizing: border-box; }
 body { margin: 0; font-size: 1rem; line-height: 1.65; }
 .ref-app > .bf-shell > .bf-shell-layout { grid-template-rows: auto 1fr; }
+/* Keep nested shell examples and the full-height gallery export in normal document flow. */
+.ref-app:not([data-poster]) > .bf-shell > .bf-shell-layout {
+  block-size: 100vh;
+  block-size: 100dvh;
+  grid-template-rows: auto minmax(0, 1fr);
+  overflow: clip;
+}
+.ref-app:not([data-poster]) > .bf-shell > .bf-shell-layout > .bf-shell-main {
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-color: var(--ui-border-strong) var(--ui-page);
+}
+/* Long docs menus can scroll on their own without moving the header or content. */
+.ref-app:not([data-poster]) > .bf-shell > .bf-shell-layout > .bf-shell-side {
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-color: var(--ui-border-strong) var(--ui-surface);
+}
+@media (width > 48rem) {
+  /* Let keyboard labels escape the compact rail's scrollport. */
+  .ref-app > .bf-shell > .bf-shell-layout > .bf-shell-side[data-mode='icons'] {
+    scrollbar-width: thin;
+    inline-size: calc(var(--ui-control-touch) + 2 * var(--ui-space-2) + 1px + 8px);
+  }
+  .ref-app > .bf-shell > .bf-shell-layout > .bf-shell-side .bf-menu[data-mode='icons'] :focus-visible > .bf-menu-label {
+    position: fixed;
+    inset-inline-start: calc(var(--ui-control-touch) + 3 * var(--ui-space-2) + 1px + 8px);
+    inset-block-start: auto;
+    translate: none;
+  }
+}
 .ref-content[data-page="gallery"] { max-inline-size: 64rem; margin-inline: auto; }
 .ref-content h1 { font-size: var(--ui-font-2xl); margin: 0 0 var(--ui-space-4); }
 .ref-lead { color: var(--ui-text-muted); }
@@ -375,7 +406,25 @@ body { margin: 0; font-size: 1rem; line-height: 1.65; }
 .settings { align-items: end; }
 .settings label { display: grid; gap: var(--ui-space-1); }
 @media (max-width: 48rem) {
-  .ref-app > .bf-shell > .bf-shell-layout:has(> .bf-shell-side:not([hidden])) { grid-template-rows: auto auto 1fr; }
+  .ref-app:not([data-poster]) > .bf-shell > .bf-shell-layout:has(> .bf-shell-side:not([hidden])) {
+    grid-template-rows: auto auto minmax(0, 1fr);
+  }
+  .ref-app > .bf-shell > .bf-shell-layout > .bf-shell-side:not([hidden]) {
+    display: flex;
+    flex-direction: column;
+    max-block-size: 45vh;
+    max-block-size: 45dvh;
+    overflow: clip;
+  }
+  .ref-app > .bf-shell > .bf-shell-layout > .bf-shell-side > .bf-shell-mobile-controls { flex: none; }
+  .ref-app > .bf-shell > .bf-shell-layout > .bf-shell-side > .bf-menu {
+    overflow: auto;
+    overscroll-behavior: contain;
+  }
+  .ref-app > .bf-shell > .bf-shell-layout > .bf-shell-side > .bf-menu[data-mode='icons']:focus-within {
+    padding-block-end: 2rem;
+    scroll-padding-block-end: 2rem;
+  }
 }
 .order-grid { margin-block-start: var(--ui-space-8); }
 .order-grid h2 { margin: 0 0 var(--ui-space-3); font-size: var(--ui-font-xl); }

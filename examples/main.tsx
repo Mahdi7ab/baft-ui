@@ -85,7 +85,13 @@ function ReferenceApp() {
   const previous = useRef(hash);
   useEffect(() => {
     document.title = `${title} | برنامهٔ مرجع بافت`;
-    if (previous.current !== hash) { heading.current?.focus(); previous.current = hash; }
+    if (previous.current !== hash) {
+      const target = heading.current;
+      const main = target?.closest('main');
+      if (main) main.scrollTop = 0;
+      target?.focus({preventScroll: true});
+      previous.current = hash;
+    }
   }, [hash, title]);
   const [appearance, setAppearance] = useState(readAppearance);
   const {palette, theme, font, direction} = appearance;
@@ -129,7 +135,8 @@ function ReferenceApp() {
     saveAppearancePreference(key, value);
   }
   return (
-    <div className="ref-app" data-page={page} lang="fa" dir={direction} style={font === 'system' ? {"--ui-font-fa": "system-ui, sans-serif"} as React.CSSProperties : undefined}>
+    <div className="ref-app" data-page={page} data-poster={page === 'gallery' && new URLSearchParams(location.search).has('poster') || undefined}
+      lang="fa" dir={direction} style={font === 'system' ? {"--ui-font-fa": "system-ui, sans-serif"} as React.CSSProperties : undefined}>
       <BaftAppShell collapsibleNavigation groups={sidebar?.groups} currentRoute={currentHref} navigationLabel={sidebar?.label} palette={palette}
         theme={theme} onThemeChange={value => updateAppearance('theme', value)}
         brand={<strong className="ref-brand">

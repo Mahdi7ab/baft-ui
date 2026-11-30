@@ -44,7 +44,8 @@ const readLayout = `(() => {
         left = Math.max(left, rect.left + parent.clientLeft);
         right = Math.min(right, rect.left + parent.clientLeft + parent.clientWidth);
       }
-      if (/^(hidden|clip)$/.test(overflowY)) {
+      // The outer shell clips the viewport, not the contents of its intentional scrollports.
+      if (/^(hidden|clip)$/.test(overflowY) && !parent.matches('.ref-app > .bf-shell > .bf-shell-layout, .bf-shell-side')) {
         top = Math.max(top, rect.top + parent.clientTop);
         bottom = Math.min(bottom, rect.top + parent.clientTop + parent.clientHeight);
       }
@@ -188,8 +189,8 @@ test('reference content and its examples fill the padded main area as navigation
         const {contentWidth, edges, scroll, client} = await evaluate(`(() => {
           const main = document.querySelector('.ref-app > .bf-shell > .bf-shell-layout > main');
           const {paddingLeft, paddingRight} = getComputedStyle(main);
-          const {left, right} = main.getBoundingClientRect();
-          const innerLeft = left + parseFloat(paddingLeft), innerRight = right - parseFloat(paddingRight);
+          const left = main.getBoundingClientRect().left + main.clientLeft;
+          const innerLeft = left + parseFloat(paddingLeft), innerRight = left + main.clientWidth - parseFloat(paddingRight);
           const edges = ['.ref-content', ${JSON.stringify(content)}].map(selector => {
             const box = main.querySelector(selector).getBoundingClientRect();
             return [Math.abs(box.left - innerLeft), Math.abs(box.right - innerRight)];
@@ -347,4 +348,66 @@ test('demo keeps the desktop mode control at the sidebar edge and inline compact
       await click('.bf-shell-mode-mobile');
       await expectMode('icons');
       await checkCompactDisclosure();
+    }));
+
+test('reference app scrolls the content without moving the header or navigation',
+  {skip: !browser && 'Set CHROME_BIN to run', timeout: 60_000}, () =>
+    withReferenceBrowser(async ({base, send, evaluate}) => {
+      const frame = '.ref-app > .bf-shell > .bf-shell-layout';
+      const read = () => evaluate(`(() => {
+        const frame = document.querySelector('${frame}');
+        const [header, side, main] = ['header', 'aside', 'main'].map(tag => frame.querySelector(':scope > ' + tag));
+        const box = main.getBoundingClientRect();
+        return {headerTop: header.getBoundingClientRect().top, sideTop: side.getBoundingClientRect().top,
+          menuTop: side.querySelector('nav').getBoundingClientRect().top,
+          x: (box.left + box.right) / 2, y: Math.min((box.top + box.bottom) / 2, innerHeight - 20),
+          mainScroll: main.scrollTop, documentScroll: scrollY, documentOverflow: document.documentElement.scrollHeight - innerHeight};
+      })()`);
+      const open = async (hash: string, ready: string) => {
+        const result = await send('Page.navigate', {url: base + hash});
+        assert.ok(!result.errorText, result.errorText);
+        await waitFor(hash, async () => await evaluate(`location.hash === '${hash}' && !!document.querySelector('${ready}')`) || undefined);
+      };
+      for (const [width, height] of [[1280, 620], [390, 600]]) {
+        const mobile = width < 768;
+        await send('Emulation.setDeviceMetricsOverride', {width, height, deviceScaleFactor: 1, mobile});
+        await open('#/demo', '.ref-order-dashboard');
+        if (mobile) {
+          await evaluate(`document.querySelector('.bf-shell-toggle').click()`);
+          await waitFor('expanded mobile menu', async () => await evaluate(
+            `document.querySelector('.bf-shell-side').dataset.mode === 'open'`) || undefined);
+        }
+        const before = await read();
+        assert.equal(before.mainScroll, 0);
+        assert.equal(before.documentOverflow, 0, `${width}px: the document must fit its viewport`);
+        await send('Input.dispatchMouseEvent', {type: 'mouseWheel', x: before.x, y: before.y, deltaX: 0, deltaY: 540});
+        const after = await waitFor('content scroll', async () => {
+          const sample = await read();
+          return sample.mainScroll > 0 ? sample : undefined;
+        });
+        for (const key of ['headerTop', 'sideTop', 'menuTop', 'documentScroll']) {
+          assert.equal(after[key], before[key], `${width}px: ${key} stays fixed while the content scrolls`);
+        }
+        await evaluate(`document.querySelector('.ref-site-nav a[href="#/docs"]').click()`);
+        await waitFor('new page heading at the top of the content', async () => await evaluate(`
+          document.activeElement.matches('main h1') && location.hash === '#/docs' &&
+          document.querySelector('${frame} > main').scrollTop === 0`) || undefined);
+      }
+
+      // On short screens, a long docs menu still lets users reach the last link.
+      await open('#/docs/components/dialog', '.ref-docs-example');
+      await evaluate(`document.querySelector('.bf-shell-toggle').click()`);
+      await waitFor('expanded docs menu', async () => await evaluate(`
+        document.querySelector('.bf-shell-toggle').getAttribute('aria-expanded') === 'true'`) || undefined);
+      const dimensions = await evaluate(`(() => {
+        const frame = document.querySelector('${frame}');
+        const menu = frame.querySelector('aside nav');
+        const main = frame.querySelector('main');
+        menu.scrollTop = menu.scrollHeight;
+        return {menuScroll: menu.scrollTop, menuHeight: menu.clientHeight, menuContent: menu.scrollHeight,
+          mainHeight: main.clientHeight, mainScroll: main.scrollTop, windowScroll: scrollY};
+      })()`);
+      assert.ok(dimensions.menuScroll > 0 && dimensions.mainHeight > 0, JSON.stringify(dimensions));
+      assert.equal(dimensions.mainScroll, 0);
+      assert.equal(dimensions.windowScroll, 0);
     }));
