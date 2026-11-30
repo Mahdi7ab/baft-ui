@@ -96,6 +96,36 @@ test('React and Vue output the same SVG geometry and native data table on the se
   }
 });
 
+test('data points retain original indexes, include zero, and omit gaps', () => {
+  for (const type of ['column', 'bar', 'line', 'area'] as const) {
+    const model = buildChart({...sample, type});
+    assert.deepEqual(model.points.get('1:1')?.point, {categoryIndex: 1, seriesIndex: 1, category: 'Feb',
+      series: 'Warehouse B', value: 0, formattedValue: '0'});
+    assert.equal(Boolean(model.points.get('1:1')?.hitPath), type === 'bar' || type === 'column');
+    assert.equal(model.points.size, 5);
+    assert.equal(model.points.has('0:2'), false);
+    assert.ok([...model.points.values()].every(({x, y}) => x >= 0 && x <= 100 && y >= 0 && y <= 100));
+  }
+  const {points} = buildChart({...sample, type: 'donut'});
+  assert.deepEqual([...points.keys()], ['0:1', '0:3']);
+  assert.equal(points.get('0:3')?.point.share, '71.4%');
+});
+
+test('interactive marks are opt-in, and static charts retain native point titles', async () => {
+  for (const options of [{}, {showTooltip: true}, {interactive: true, animated: true, showTooltip: true}] as BaftChartOptions[]) {
+    const props = {...sample, type: 'line' as const, ...options};
+    const react = renderToStaticMarkup(<BaftChart {...props} />);
+    const vue = await renderToString(createSSRApp({render: () => h(VueChart, props)}));
+    for (const html of [react, vue]) {
+      assert.equal((html.match(/role="button"/g) ?? []).length, props.interactive ? 5 : 0);
+      assert.equal((html.match(/aria-pressed="false"/g) ?? []).length, props.interactive ? 5 : 0);
+      assert.equal(html.includes('data-animated="true"'), !!props.animated);
+      assert.equal(html.includes('<title>Jan · Warehouse A: -4</title>'), !props.showTooltip);
+      assert.equal(html.includes('class="bf-chart-hit"'), !!props.showTooltip);
+    }
+  }
+});
+
 test('chart bundles use only Baft source and their own framework adapter', async () => {
   for (const [entry, host] of [['shared/chart/index.ts', null], ['react/chart/index.tsx', 'react'],
     ['angular/chart/index.ts', '@angular/core'], ['vue/display/chart.ts', 'vue']] as const) {

@@ -83,3 +83,64 @@
 .bf-chart-data caption { padding-block-end: var(--ui-space-2); text-align: start; }
 .bf-chart-data :is(th, td) { text-align: start; padding: var(--ui-space-2); border-block-end: 1px solid var(--ui-border); }
 .bf-chart-data thead { background: var(--ui-surface-muted); }
+
+/* Keep the pointer target stationary while the mark responds. */
+.bf-chart [data-chart-point] { outline: none; }
+.bf-chart [data-chart-point][role='button'] { cursor: pointer; }
+.bf-chart-hit {
+  fill: none;
+  stroke: transparent;
+  stroke-width: 20px;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+  pointer-events: stroke;
+}
+.bf-chart :is([data-mark='line'], [data-mark='area'], [data-has-hit]) { pointer-events: none; }
+.bf-chart [data-mark]:is([data-active], [data-selected]):not([data-mark='dot']) {
+  fill: color-mix(in srgb, var(--bf-chart-ink) 82%, var(--ui-surface));
+  stroke: var(--ui-text);
+  stroke-width: 1.5px;
+}
+.bf-chart [data-mark='dot']:is([data-active], [data-selected]) { stroke-width: 9px; }
+.bf-chart [data-chart-point]:focus-visible { outline: 2px solid var(--ui-text); outline-offset: 3px; }
+.bf-chart-hit:focus-visible { stroke: var(--ui-text); stroke-opacity: .5; stroke-width: 12px; }
+.bf-chart-tooltip {
+  --bf-chart-tooltip-half: min(5.75rem, 50%);
+  --bf-chart-tooltip-anchor: var(--bf-chart-tooltip-x);
+  position: absolute;
+  z-index: 2;
+  left: clamp(var(--bf-chart-tooltip-half), var(--bf-chart-tooltip-anchor), calc(100% - var(--bf-chart-tooltip-half)));
+  inset-block-start: var(--bf-chart-tooltip-y);
+  translate: -50% calc(-100% - .625rem);
+  box-sizing: border-box;
+  inline-size: min(11.5rem, 100%);
+  display: grid;
+  gap: var(--ui-space-1);
+  padding: var(--ui-space-2) var(--ui-space-3);
+  border-radius: var(--ui-radius-sm);
+  background: var(--ui-surface);
+  color: var(--ui-text);
+  box-shadow: var(--ui-shadow-md);
+  outline: 1px solid var(--ui-border-strong);
+  font-size: var(--ui-font-xs);
+  line-height: var(--ui-line-normal);
+  overflow-wrap: anywhere;
+  pointer-events: none;
+}
+.bf-chart:not([data-type='pie'], [data-type='donut']):dir(rtl) .bf-chart-tooltip {
+  --bf-chart-tooltip-anchor: calc(100% - var(--bf-chart-tooltip-x));
+}
+.bf-chart:is([data-type='pie'], [data-type='donut']) .bf-chart-plot {
+  justify-self: center;
+  inline-size: min(100%, max(7rem, var(--bf-chart-height, 12rem)));
+  aspect-ratio: 1;
+  align-self: center;
+}
+.bf-chart-tooltip[data-below] { translate: -50% .625rem; }
+.bf-chart-tooltip > span { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .25em .75em; color: var(--ui-text-muted); }
+.bf-chart-tooltip > span > :last-child { font-weight: 650; color: var(--ui-text); }
+@media (prefers-reduced-motion: no-preference) {
+  .bf-chart[data-animated] .bf-chart-plot svg { animation: bf-chart-reveal 360ms cubic-bezier(.16, 1, .3, 1); }
+  .bf-chart[data-animated] [data-mark] { transition: fill 140ms, stroke 140ms, stroke-width 140ms; }
+  @keyframes bf-chart-reveal { from { opacity: .3; } to { opacity: 1; } }
+}

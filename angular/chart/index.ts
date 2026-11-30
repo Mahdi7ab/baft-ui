@@ -1,7 +1,9 @@
-import {ChangeDetectionStrategy, Component, computed, input, type Signal} from '@angular/core';
-import {buildChart, chartBarMin, chartPosition, defaultChartLocale, defaultChartType, type BaftChartSeries, type BaftChartType} from '../../shared/chart';
+import {ChangeDetectionStrategy, Component, computed, input, linkedSignal, output, type Signal} from '@angular/core';
+import {buildChart, chartBarMin, chartPosition, chartPointLabel, defaultChartLocale, defaultChartType, type BaftChartPoint, type BaftChartSeries, type BaftChartType} from '../../shared/chart';
 
-export type {BaftChartOptions, BaftChartSeries, BaftChartType} from '../../shared/chart';
+import {chartInteraction, handleChartInput, type ChartInteraction, type ChartInput} from '../../shared/chart/interaction';
+
+export type {BaftChartOptions, BaftChartPoint, BaftChartSeries, BaftChartType} from '../../shared/chart';
 
 @Component({
   selector: 'baft-chart',
@@ -9,7 +11,9 @@ export type {BaftChartOptions, BaftChartSeries, BaftChartType} from '../../share
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @let data = chart();
-    <figure class="bf-chart" [attr.data-type]="data.type" [attr.dir]="dir()">
+    @let view = interaction();
+    @let tooltip = view.tooltip;
+    <figure class="bf-chart" [attr.data-type]="data.type" [attr.data-animated]="animated() || null" [attr.dir]="dir()">
       <figcaption class="bf-chart-caption">
         <strong>{{label()}}</strong>
         @if (description()) { <span>{{description()}}</span> }
@@ -17,10 +21,10 @@ export type {BaftChartOptions, BaftChartSeries, BaftChartType} from '../../share
       @if (data.empty !== null) {
         <p class="bf-chart-empty">{{data.empty}}</p>
       } @else {
-        <div class="bf-chart-layout" aria-hidden="true"
+        <div class="bf-chart-layout" [attr.aria-hidden]="interactive() ? null : true"
           [style.--bf-chart-min-height]="data.horizontal ? barMin(data.categoryTicks.length) : null">
           @if (!data.radial) {
-            <div class="bf-chart-axis-y">
+            <div class="bf-chart-axis-y" aria-hidden="true">
               @for (tick of data.horizontal ? data.categoryTicks : data.ticks; track $index) {
                 <span [title]="tick.text" [style.inset-block-start]="position(data.horizontal ? tick.position : 100 - tick.position)">{{tick.text}}</span>
               }
@@ -35,16 +39,46 @@ export type {BaftChartOptions, BaftChartSeries, BaftChartType} from '../../share
               <i class="bf-chart-baseline" [style.inset-inline-start]="data.horizontal ? position(data.zero) : null"
                 [style.inset-block-end]="data.horizontal ? null : position(data.zero)"></i>
             }
-            <svg [attr.viewBox]="data.viewBox" [attr.preserveAspectRatio]="data.radial ? 'xMidYMid meet' : 'none'" focusable="false">
-              @for (mark of data.marks; track $index) {
-                <path [attr.data-mark]="mark.kind" [attr.data-color]="mark.color" [attr.d]="mark.path">
-                  @if (mark.title) { <title>{{mark.title}}</title> }
-                </path>
-              }
-            </svg>
+            @for (kind of [data.type]; track kind) {
+              <svg [attr.viewBox]="data.viewBox" [attr.preserveAspectRatio]="data.radial ? 'xMidYMid meet' : 'none'"
+                [attr.focusable]="interactive() ? null : 'false'" [attr.role]="interactive() ? 'group' : null"
+                [attr.aria-hidden]="interactive() ? null : true" [attr.aria-label]="interactive() ? label() : null"
+                (pointerover)="handle('over', $event)" (pointerout)="handle('out', $event)" (focusin)="handle('focus', $event)"
+                (focusout)="handle('blur', $event)" (click)="handle('click', $event)" (keydown)="handle('key', $event)">
+                @for (mark of data.marks; track mark.datum?.key ?? $index) {
+                  @let datum = interactive() || showTooltip() ? mark.datum : undefined;
+                  @let hit = datum && (datum.hitPath ?? (mark.kind === 'dot' ? mark.path : undefined));
+                  @let direct = hit ? undefined : datum;
+                  <path [attr.data-mark]="mark.kind" [attr.data-color]="mark.color" [attr.d]="mark.path"
+                    [attr.data-active]="datum && view.active === datum.key ? true : null"
+                    [attr.data-selected]="datum && view.selected === datum.key ? true : null"
+                    [attr.data-chart-point]="direct?.key" [attr.role]="direct && interactive() ? 'button' : null"
+                    [attr.tabindex]="direct && interactive() ? 0 : null" [attr.aria-hidden]="direct && interactive() ? null : true"
+                    [attr.aria-label]="direct && interactive() ? pointLabel(direct.point) : null"
+                    [attr.aria-pressed]="direct && interactive() ? view.selected === direct.key : null" [attr.data-has-hit]="hit ? true : null">
+                    @if (!hit && !showTooltip() && mark.datum; as nativeDatum) { <title>{{pointLabel(nativeDatum.point)}}</title> }
+                  </path>
+                  @if (hit && datum) {
+                    <path class="bf-chart-hit" [attr.d]="hit" [attr.data-chart-point]="datum.key"
+                      [attr.role]="interactive() ? 'button' : null" [attr.tabindex]="interactive() ? 0 : null"
+                      [attr.aria-hidden]="interactive() ? null : true" [attr.aria-label]="interactive() ? pointLabel(datum.point) : null"
+                      [attr.aria-pressed]="interactive() ? view.selected === datum.key : null">
+                      @if (!showTooltip()) { <title>{{pointLabel(datum.point)}}</title> }
+                    </path>
+                  }
+                }
+              </svg>
+            }
+            @if (tooltip) {
+              <div class="bf-chart-tooltip" aria-hidden="true" [attr.data-below]="tooltip.y < 30 || null"
+                [style.--bf-chart-tooltip-x]="position(tooltip.x)" [style.--bf-chart-tooltip-y]="position(tooltip.y)">
+                <strong><bdi>{{tooltip.point.category}}</bdi></strong>
+                <span><bdi>{{tooltip.point.series}}</bdi><bdi>{{tooltip.point.formattedValue}}{{tooltip.point.share ? ' · ' + tooltip.point.share : ''}}</bdi></span>
+              </div>
+            }
           </div>
           @if (!data.radial) {
-            <div class="bf-chart-axis-x">
+            <div class="bf-chart-axis-x" aria-hidden="true">
               @for (tick of data.horizontal ? data.ticks : data.categoryTicks; track $index) {
                 <span [title]="tick.text" [style.inset-inline-start]="position(tick.position)"
                   [style.max-inline-size]="data.horizontal ? null : position(100 / data.categoryTicks.length)">{{tick.text}}</span>
@@ -93,6 +127,22 @@ export class BaftChartComponent {
   readonly locale = input(defaultChartLocale);
   readonly dir = input<'rtl' | 'ltr'>();
   readonly emptyMessage = input<string>();
+  readonly showTooltip = input(false);
+  readonly interactive = input(false);
+  readonly animated = input(false);
+  readonly pointClick = output<BaftChartPoint>();
+  private readonly state = linkedSignal({
+    source: this.interactive,
+    computation: (): ChartInteraction | undefined => undefined,
+  });
+  protected readonly pointLabel = chartPointLabel;
+  protected readonly interaction = computed(() => chartInteraction(this.chart(), this.state(), this.interactive(), this.showTooltip()));
+  protected handle(input: ChartInput, event: Event) {
+    const next = handleChartInput(this.chart(), this.state(), this.interactive(), this.showTooltip(), input, event);
+    if (!next) return;
+    this.state.set(next.state);
+    if (next.point) this.pointClick.emit(next.point);
+  }
   protected readonly barMin = chartBarMin;
   protected readonly position = chartPosition;
   protected readonly chart: Signal<ReturnType<typeof buildChart>> = computed(() => buildChart({label: this.label(), categories: this.categories(), series: this.series(),

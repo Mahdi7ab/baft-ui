@@ -15,10 +15,33 @@ export interface BaftChartOptions {
   locale?: string;
   dir?: 'rtl' | 'ltr';
   emptyMessage?: string;
+  showTooltip?: boolean;
+  interactive?: boolean;
+  animated?: boolean;
 }
 
 interface Tick { text: string; position: number }
-interface Mark { kind: 'shape' | 'line' | 'area' | 'dot' | 'slice'; color: number; path: string; title?: string }
+export interface BaftChartPoint {
+  readonly categoryIndex: number;
+  readonly seriesIndex: number;
+  readonly category: string;
+  readonly series: string;
+  readonly value: number;
+  readonly formattedValue: string;
+  /** Formatted share of positive values, for pie and donut only. */
+  readonly share?: string;
+}
+
+interface PointMark {
+  key: string;
+  point: BaftChartPoint;
+  x: number;
+  y: number;
+  hitPath?: string;
+}
+interface Mark { kind: 'shape' | 'line' | 'area' | 'dot' | 'slice'; color: number; path: string; datum?: PointMark }
+export const chartPointLabel = ({category, series, formattedValue, share}: BaftChartPoint) =>
+  `${category} · ${series}: ${formattedValue}${share ? ` (${share})` : ''}`;
 
 export const defaultChartType: BaftChartType = 'column';
 export const defaultChartLocale = 'fa';
@@ -94,6 +117,15 @@ export function buildChart(options: BaftChartOptions) {
   })}));
   const categoryTicks = rows.map(({label}, index): Tick => ({text: label, position: (index + .5) / rows.length * 100}));
   const marks: Mark[] = [];
+  const points = new Map<string, PointMark>();
+  function datum(categoryIndex: number, seriesIndex: number, x: number, y: number, hitPath?: string, share?: string) {
+    const row = rows[categoryIndex], cell = row.cells[seriesIndex];
+    const key = `${seriesIndex}:${categoryIndex}`;
+    const mark: PointMark = {key, x, y, hitPath, point: {categoryIndex, seriesIndex, category: row.label,
+      series: series[seriesIndex].label, value: cell.value!, formattedValue: cell.text, ...(share === undefined ? {} : {share})}};
+    points.set(key, mark);
+    return mark;
+  }
   const ticks: Tick[] = [];
   let zero = 0;
   let legend = series.map(({label}, index) => ({label, color: index % paletteSize, detail: '', dashed: (type === 'line' || type === 'area') && index % 2 === 1}));
@@ -102,19 +134,25 @@ export function buildChart(options: BaftChartOptions) {
   if (radial) {
     const positive = rows.flatMap(({label, cells}, index) => {
       const cell = cells[0];
-      return cell?.value != null && cell.value > 0 ? [{label, value: cell.value, display: cell.text, color: index % paletteSize}] : [];
+      return cell?.value != null && cell.value > 0 ? [{label, value: cell.value, categoryIndex: index, color: index % paletteSize}] : [];
     });
     if (!positive.length) empty = options.emptyMessage ?? text.radialEmpty;
     else {
       const max = positive.reduce((value, item) => Math.max(value, item.value), 0);
       const total = positive.reduce((sum, item) => sum + item.value / max, 0);
       let start = 0;
-      legend = positive.map(({label, value, display, color}, index) => {
+      legend = positive.map(({label, value, categoryIndex, color}, index) => {
         const fraction = value / max / total;
         const end = index === positive.length - 1 ? 1 : Math.min(1, start + fraction);
-        if (end > start) marks.push({kind: 'slice', color, path: arcPath(start, end, type === 'donut'), title: `${label}: ${display}`});
+        const share = fraction < .001 ? `< ${fmt.percent.format(.001)}` : fmt.percent.format(fraction);
+        if (end > start) {
+          const angle = Math.PI * (start + end) - Math.PI / 2;
+          const radius = type === 'donut' ? 90 : 74;
+          marks.push({kind: 'slice', color, path: arcPath(start, end, type === 'donut'),
+            datum: datum(categoryIndex, 0, 50 + Math.cos(angle) * radius / 2.4, 50 + Math.sin(angle) * radius / 2.4, undefined, share)});
+        }
         start = end;
-        return {label, color, detail: fraction < .001 ? `< ${fmt.percent.format(.001)}` : fmt.percent.format(fraction), dashed: false};
+        return {label, color, detail: share, dashed: false};
       });
     }
   } else {
@@ -132,7 +170,7 @@ export function buildChart(options: BaftChartOptions) {
       const group = Math.min(band * .8, extent * .24);
       const slot = group / series.length;
       const baseline = height * (1 - zero / 100);
-      series.forEach(({label}, seriesIndex) => {
+      series.forEach((_, seriesIndex) => {
         const color = seriesIndex % paletteSize;
         let segment: {x: number; y: number}[] = [];
         const flush = () => {
@@ -147,19 +185,24 @@ export function buildChart(options: BaftChartOptions) {
           const cell = row.cells[seriesIndex];
           if (cell.value === null) { flush(); return; }
           const position = scale.position(cell.value);
-          const title = `${row.label} · ${label}: ${cell.text}`;
           const middle = (index + .5) * band;
           const y = height * (1 - position);
           if (!hasBars) {
             segment.push({x: middle, y});
-            marks.push({kind: 'dot', color, path: `M${xy(middle, y)} h.001`, title});
+            marks.push({kind: 'dot', color, path: `M${xy(middle, y)} h.001`,
+              datum: datum(index, seriesIndex, middle / width * 100, (1 - position) * 100)});
           } else {
             const a = middle - group / 2 + (seriesIndex + .09) * slot;
             const b = a + slot * .82;
             const x0 = width * zero / 100, x1 = width * position;
             const corners = horizontal ? [xy(x0, a), xy(x1, a), xy(x1, b), xy(x0, b)]
               : [xy(a, baseline), xy(a, y), xy(b, y), xy(b, baseline)];
-            marks.push({kind: 'shape', color, path: `M${corners.join(' L')}Z`, title});
+            const center = (a + b) / 2;
+            const hit = cell.value === 0 ? `M${corners[0]} L${corners[2]}` : undefined;
+            const path = `M${corners.join(' L')}Z`;
+            marks.push({kind: 'shape', color, path, datum: horizontal
+              ? datum(index, seriesIndex, position * 100, center / height * 100, hit)
+              : datum(index, seriesIndex, center / width * 100, (1 - position) * 100, hit)});
           }
         });
         flush();
@@ -169,7 +212,7 @@ export function buildChart(options: BaftChartOptions) {
     }
   }
 
-  return {radial, horizontal, type, marks, categoryTicks, ticks, zero, legend, rows, columns: series.map(item => item.label),
+  return {radial, horizontal, type, marks, points, categoryTicks, ticks, zero, legend, rows, columns: series.map(item => item.label),
     text, empty, viewBox: radial ? '0 0 240 240' : `0 0 ${width} ${height}`};
 }
 

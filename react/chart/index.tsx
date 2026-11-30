@@ -1,21 +1,37 @@
-import React, {useMemo, type CSSProperties} from 'react';
-import {buildChart, chartBarMin, chartPosition, type BaftChartOptions} from '../../shared/chart';
+import React, {useEffect, useMemo, useState, type CSSProperties} from 'react';
+import {buildChart, chartBarMin, chartPosition, chartPointLabel, type BaftChartOptions, type BaftChartPoint} from '../../shared/chart';
 
-export type {BaftChartOptions, BaftChartSeries, BaftChartType} from '../../shared/chart';
+import {chartInteraction, handleChartInput, type ChartInteraction, type ChartInput} from '../../shared/chart/interaction';
 
-export function BaftChart({dir, ...options}: BaftChartOptions) {
+export type {BaftChartOptions, BaftChartPoint, BaftChartSeries, BaftChartType} from '../../shared/chart';
+
+export interface BaftChartProps extends BaftChartOptions {
+  onPointClick?: (point: BaftChartPoint) => void;
+}
+
+export function BaftChart({dir, showTooltip = false, interactive = false, animated = false, onPointClick, ...options}: BaftChartProps) {
   const {label, description, categories, series, type, locale, emptyMessage} = options;
   const chart = useMemo(() => buildChart({label, categories, series, type, locale, emptyMessage}),
     [label, categories, series, type, locale, emptyMessage]);
-  return <figure className="bf-chart" data-type={chart.type} dir={dir}>
+  const [state, setState] = useState<ChartInteraction>();
+  useEffect(() => setState(undefined), [interactive]);
+  const {active, selected, tooltip} = chartInteraction(chart, state, interactive, showTooltip);
+  const enabled = interactive || showTooltip;
+  function handle(input: ChartInput, event: Event) {
+    const next = handleChartInput(chart, state, interactive, showTooltip, input, event);
+    if (!next) return;
+    setState(next.state);
+    if (next.point) onPointClick?.(next.point);
+  }
+  return <figure className="bf-chart" data-type={chart.type} data-animated={animated || undefined} dir={dir}>
     <figcaption className="bf-chart-caption">
       <strong>{label}</strong>
       {description && <span>{description}</span>}
     </figcaption>
     {chart.empty !== null ? <p className="bf-chart-empty">{chart.empty}</p> : <>
-      <div className="bf-chart-layout" aria-hidden="true"
+      <div className="bf-chart-layout" aria-hidden={interactive ? undefined : true}
         style={chart.horizontal ? {'--bf-chart-min-height': chartBarMin(chart.categoryTicks.length)} as CSSProperties : undefined}>
-        {!chart.radial && <div className="bf-chart-axis-y">
+        {!chart.radial && <div className="bf-chart-axis-y" aria-hidden="true">
           {(chart.horizontal ? chart.categoryTicks : chart.ticks).map(({text, position}, i) =>
             <span key={i} title={text} style={{insetBlockStart: chartPosition(chart.horizontal ? position : 100 - position)}}>{text}</span>)}
         </div>}
@@ -24,13 +40,41 @@ export function BaftChart({dir, ...options}: BaftChartOptions) {
             ? {insetInlineStart: chartPosition(position)} : {insetBlockEnd: chartPosition(position)}} />)}
           {!chart.radial && <i className="bf-chart-baseline" style={chart.horizontal
             ? {insetInlineStart: chartPosition(chart.zero)} : {insetBlockEnd: chartPosition(chart.zero)}} />}
-          <svg viewBox={chart.viewBox} preserveAspectRatio={chart.radial ? 'xMidYMid meet' : 'none'} focusable="false">
-            {chart.marks.map(({kind, color, path, title}, i) => <path key={i} data-mark={kind} data-color={color} d={path}>
-              {title && <title>{title}</title>}
-            </path>)}
+          <svg key={chart.type} viewBox={chart.viewBox} preserveAspectRatio={chart.radial ? 'xMidYMid meet' : 'none'}
+            focusable={interactive ? undefined : 'false'} role={interactive ? 'group' : undefined} aria-hidden={interactive ? undefined : true} aria-label={interactive ? label : undefined}
+            onPointerOver={enabled ? event => handle('over', event.nativeEvent) : undefined}
+            onPointerOut={enabled ? event => handle('out', event.nativeEvent) : undefined}
+            onFocus={interactive ? event => handle('focus', event.nativeEvent) : undefined}
+            onBlur={interactive ? event => handle('blur', event.nativeEvent) : undefined}
+            onClick={interactive ? event => handle('click', event.nativeEvent) : undefined}
+            onKeyDown={interactive ? event => handle('key', event.nativeEvent) : undefined}>
+            {chart.marks.map(({kind, color, path, datum}, i) => {
+              const hit = enabled && datum && (datum.hitPath ?? (kind === 'dot' ? path : undefined));
+              const target = enabled && datum ? {
+                'data-chart-point': datum.key, role: interactive ? 'button' : undefined,
+                tabIndex: interactive ? 0 : undefined, 'aria-hidden': interactive ? undefined : true,
+                'aria-label': interactive ? chartPointLabel(datum.point) : undefined,
+                'aria-pressed': interactive ? selected === datum.key : undefined,
+              } : {'aria-hidden': true as const};
+              return <React.Fragment key={datum?.key ?? `decor-${i}`}>
+                <path data-mark={kind} data-color={color} data-active={datum && active === datum.key || undefined}
+                  data-selected={datum && selected === datum.key || undefined} d={path}
+                  {...(hit ? {'aria-hidden': true as const, 'data-has-hit': true} : target)}>
+                  {!hit && !showTooltip && datum && <title>{chartPointLabel(datum.point)}</title>}
+                </path>
+                {hit && <path className="bf-chart-hit" d={hit} {...target}>
+                  {!showTooltip && <title>{chartPointLabel(datum.point)}</title>}
+                </path>}
+              </React.Fragment>;
+            })}
           </svg>
+          {tooltip && <div className="bf-chart-tooltip" aria-hidden="true" data-below={tooltip.y < 30 || undefined}
+            style={{'--bf-chart-tooltip-x': chartPosition(tooltip.x), '--bf-chart-tooltip-y': chartPosition(tooltip.y)} as CSSProperties}>
+            <strong><bdi>{tooltip.point.category}</bdi></strong>
+            <span><bdi>{tooltip.point.series}</bdi><bdi>{tooltip.point.formattedValue}{tooltip.point.share ? ` · ${tooltip.point.share}` : ''}</bdi></span>
+          </div>}
         </div>
-        {!chart.radial && <div className="bf-chart-axis-x">
+        {!chart.radial && <div className="bf-chart-axis-x" aria-hidden="true">
           {(chart.horizontal ? chart.ticks : chart.categoryTicks).map(({text, position}, i) =>
             <span key={i} title={text} style={{insetInlineStart: chartPosition(position),
               maxInlineSize: chart.horizontal ? undefined : chartPosition(100 / chart.categoryTicks.length)}}>{text}</span>)}

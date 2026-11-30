@@ -1,7 +1,9 @@
-import {computed, defineComponent, h, type PropType} from 'vue';
-import {buildChart, chartBarMin, chartPosition, defaultChartLocale, defaultChartType, type BaftChartSeries, type BaftChartType} from '../../shared/chart';
+import {computed, defineComponent, h, shallowRef, watch, type PropType} from 'vue';
+import {buildChart, chartBarMin, chartPosition, chartPointLabel, defaultChartLocale, defaultChartType, type BaftChartPoint, type BaftChartSeries, type BaftChartType} from '../../shared/chart';
 
-export type {BaftChartOptions, BaftChartSeries, BaftChartType} from '../../shared/chart';
+import {chartInteraction, handleChartInput, type ChartInteraction, type ChartInput} from '../../shared/chart/interaction';
+
+export type {BaftChartOptions, BaftChartPoint, BaftChartSeries, BaftChartType} from '../../shared/chart';
 
 export const BaftChart = defineComponent({
   name: 'BaftChart',
@@ -14,25 +16,62 @@ export const BaftChart = defineComponent({
     locale: {type: String, default: defaultChartLocale},
     dir: String as PropType<'rtl' | 'ltr'>,
     emptyMessage: String,
+    showTooltip: Boolean,
+    interactive: Boolean,
+    animated: Boolean,
   },
-  setup(props) {
+  emits: {pointClick: (_point: BaftChartPoint) => true},
+  setup(props, {emit}) {
+    const state = shallowRef<ChartInteraction>();
+    watch(() => props.interactive, () => { state.value = undefined; }, {flush: 'sync'});
+    const handle = (input: ChartInput) => (event: Event) => {
+      const next = handleChartInput(model.value, state.value, props.interactive, props.showTooltip, input, event);
+      if (!next) return;
+      state.value = next.state;
+      if (next.point) emit('pointClick', next.point);
+    };
     const model = computed(() => buildChart(props));
     return () => {
       const {radial, horizontal, ticks, categoryTicks, zero, marks, legend, columns, rows, text, empty, type, viewBox} = model.value;
+      const {interactive, showTooltip} = props;
+      const enabled = showTooltip || interactive;
+      const {active, selected, tooltip} = chartInteraction(model.value, state.value, interactive, showTooltip);
       const lineStyle = (p: number) => horizontal ? {insetInlineStart: chartPosition(p)} : {insetBlockEnd: chartPosition(p)};
-      return h('figure', {class: 'bf-chart', 'data-type': type, dir: props.dir}, [
+      return h('figure', {class: 'bf-chart', 'data-type': type, 'data-animated': props.animated || undefined, dir: props.dir}, [
         h('figcaption', {class: 'bf-chart-caption'}, [h('strong', props.label), props.description ? h('span', props.description) : null]),
-        empty !== null ? h('p', {class: 'bf-chart-empty'}, empty) : h('div', {class: 'bf-chart-layout', 'aria-hidden': 'true',
+        empty !== null ? h('p', {class: 'bf-chart-empty'}, empty) : h('div', {class: 'bf-chart-layout', 'aria-hidden': interactive ? undefined : 'true',
           style: horizontal ? {'--bf-chart-min-height': chartBarMin(categoryTicks.length)} : undefined}, [
-          !radial ? h('div', {class: 'bf-chart-axis-y'}, (horizontal ? categoryTicks : ticks).map(({text, position}) =>
+          !radial ? h('div', {class: 'bf-chart-axis-y', 'aria-hidden': 'true'}, (horizontal ? categoryTicks : ticks).map(({text, position}) =>
             h('span', {title: text, style: {insetBlockStart: chartPosition(horizontal ? position : 100 - position)}}, text))) : null,
           h('div', {class: 'bf-chart-plot'}, [
             ...ticks.map(({position}) => h('i', {class: 'bf-chart-gridline', style: lineStyle(position)})),
             !radial ? h('i', {class: 'bf-chart-baseline', style: lineStyle(zero)}) : null,
-            h('svg', {viewBox, preserveAspectRatio: radial ? 'xMidYMid meet' : 'none', focusable: 'false'}, marks.map(({kind, color, path, title}) =>
-              h('path', {d: path, 'data-mark': kind, 'data-color': color}, title ? [h('title', title)] : []))),
+            h('svg', {key: type, viewBox, preserveAspectRatio: radial ? 'xMidYMid meet' : 'none', focusable: interactive ? undefined : 'false', role: interactive ? 'group' : undefined,
+              'aria-hidden': interactive ? undefined : 'true', 'aria-label': interactive ? props.label : undefined,
+              onPointerover: enabled ? handle('over') : undefined, onPointerout: enabled ? handle('out') : undefined,
+              onFocusin: interactive ? handle('focus') : undefined, onFocusout: interactive ? handle('blur') : undefined,
+              onClick: interactive ? handle('click') : undefined, onKeydown: interactive ? handle('key') : undefined,
+            }, marks.flatMap(({kind, color, path, datum}, i) => {
+              const hit = enabled && datum && (datum.hitPath ?? (kind === 'dot' ? path : undefined));
+              const target = enabled && datum ? {
+                'data-chart-point': datum.key, role: interactive ? 'button' : undefined,
+                tabindex: interactive ? 0 : undefined, 'aria-hidden': interactive ? undefined : 'true',
+                'aria-label': interactive ? chartPointLabel(datum.point) : undefined,
+                'aria-pressed': interactive ? selected === datum.key : undefined,
+              } : {'aria-hidden': 'true'};
+              const title = !showTooltip && datum ? [h('title', chartPointLabel(datum.point))] : undefined;
+              return [h('path', {key: datum?.key ?? i, d: path, 'data-mark': kind, 'data-color': color,
+                'data-active': datum && active === datum.key || undefined, 'data-selected': datum && selected === datum.key || undefined,
+                ...(hit ? {'aria-hidden': 'true', 'data-has-hit': true} : target)}, hit ? undefined : title),
+                ...(hit ? [h('path', {key: `hit-${datum!.key}`, class: 'bf-chart-hit', d: hit, ...target}, title)] : [])];
+            })),
+            tooltip ? h('div', {class: 'bf-chart-tooltip', 'aria-hidden': 'true', 'data-below': tooltip.y < 30 || undefined,
+              style: {'--bf-chart-tooltip-x': chartPosition(tooltip.x), '--bf-chart-tooltip-y': chartPosition(tooltip.y)}}, [
+              h('strong', [h('bdi', tooltip.point.category)]),
+              h('span', [h('bdi', tooltip.point.series), h('bdi', tooltip.point.formattedValue + (tooltip.point.share ? ` · ${tooltip.point.share}` : ''))]),
+            ]) : null,
           ]),
-          !radial ? h('div', {class: 'bf-chart-axis-x'}, (horizontal ? ticks : categoryTicks).map(({text, position}) => h('span', {
+          !radial ? h('div', {class: 'bf-chart-axis-x', 'aria-hidden': 'true'}, (horizontal ? ticks : categoryTicks).map(({text, position}) => h('span', {
             title: text, style: {insetInlineStart: chartPosition(position), maxInlineSize: horizontal ? undefined : chartPosition(100 / categoryTicks.length)},
           }, text))) : null,
         ]),

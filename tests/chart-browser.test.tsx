@@ -1,0 +1,174 @@
+import assert from 'node:assert/strict';
+import {copyFile, mkdtemp, rm, writeFile} from 'node:fs/promises';
+import {tmpdir} from 'node:os';
+import {join, resolve} from 'node:path';
+import test from 'node:test';
+import {pathToFileURL} from 'node:url';
+import {formatDiagnostics, performCompilation, readConfiguration} from '@angular/compiler-cli';
+import {build} from 'esbuild';
+import {browser, pressReferenceKey, waitFor, withChromiumBrowser} from './helpers/reference-browser';
+
+const types = ['column', 'bar', 'line', 'area', 'pie', 'donut'];
+
+test('all chart adapters support pointer, touch, keyboard and reduced-motion interactions',
+  {skip: !browser && 'Set CHROME_BIN to run', timeout: 45_000}, async () => {
+    const dir = await mkdtemp(join(tmpdir(), 'baft-angular-chart-'));
+    try {
+      const {options} = readConfiguration(resolve('angular/tsconfig.json'));
+      const {diagnostics} = performCompilation({rootNames: [resolve('angular/chart/index.ts')],
+        options: {...options, compilationMode: 'full', rootDir: resolve('.'), outDir: dir}});
+      assert.equal(formatDiagnostics(diagnostics), '');
+      const reactSymbols = JSON.stringify(resolve('react/chart/index.tsx'));
+      const vueSymbols = JSON.stringify(resolve('vue/display/chart.ts'));
+      const symbols = JSON.stringify(join(dir, 'angular/chart/index.js'));
+      await build({stdin: {resolveDir: process.cwd(), loader: 'ts', contents: `
+        import '@angular/compiler';
+        import {createElement} from 'react';
+        import {flushSync} from 'react-dom';
+        import {createRoot} from 'react-dom/client';
+        import {createApp, h, reactive} from 'vue';
+        import {BaftChart as ReactChart} from ${reactSymbols};
+        import {BaftChart as VueChart} from ${vueSymbols};
+        import {createComponent} from '@angular/core';
+        import {createApplication} from '@angular/platform-browser';
+        import {BaftChartComponent} from ${symbols};
+        (async () => {
+          const app = await createApplication();
+          const host = document.querySelector('#angular')!;
+          const data = {label: 'Order totals', locale: 'en', categories: ['January', 'February', 'March'],
+            series: [{label: 'Orders', values: [24, 32, -3]}, {label: 'Returns', values: [6, 3, 0]}]};
+          const pointLog = {angular: [], react: [], vue: []};
+          const reactRoot = createRoot(document.querySelector('#react')!);
+          const chartOptions = {type: 'column', interactive: false, showTooltip: false, animated: false};
+          const vueOptions = reactive({...chartOptions});
+          createApp({render: () => h(VueChart, {...data, ...vueOptions, onPointClick: point => pointLog.vue.push(point)})})
+            .mount('#vue');
+          const chart = createComponent(BaftChartComponent, {environmentInjector: app.injector, hostElement: host});
+          for (const [name, value] of Object.entries(data)) chart.setInput(name, value);
+          chart.instance.pointClick.subscribe(point => pointLog.angular.push(point));
+          app.attachView(chart.hostView);
+          Object.assign(window, {pointLog,
+            updateChart(type: string, options = {}) {
+              Object.assign(chartOptions, {type}, options);
+              chart.setInput('type', type);
+              for (const [name, value] of Object.entries(options)) chart.setInput(name, value);
+              app.tick();
+              flushSync(() => reactRoot.render(createElement(ReactChart, {...data, ...chartOptions,
+                onPointClick: point => pointLog.react.push(point)})));
+              Object.assign(vueOptions, {type}, options);
+            }});
+          app.tick();
+        })().catch(error => { document.querySelector('output')!.textContent = String(error.stack ?? error); });
+      `}, bundle: true, jsx: 'automatic', nodePaths: [resolve('node_modules')], outfile: join(dir, 'chart.js')});
+      for (const name of ['chart', 'tokens']) await copyFile(resolve(`styles/${name}.css`), join(dir, `${name}.css`));
+      const html = join(dir, 'index.html');
+      await writeFile(html, `<!doctype html><html lang="en"><meta charset="utf-8"><link rel="stylesheet" href="tokens.css">
+        <link rel="stylesheet" href="chart.css"><style>main { inline-size: 280px }</style>
+        <main data-theme="dark" dir="rtl"><div id="angular"></div><div id="react" hidden></div><div id="vue" hidden></div></main><output></output><script src="chart.js"></script>`);
+      await withChromiumBrowser(async ({send, evaluate}) => {
+        await send('Page.navigate', {url: pathToFileURL(html).href});
+        await waitFor('compiled Angular chart', async () => await evaluate("document.querySelector('output').textContent || Boolean(window.updateChart)") || undefined)
+          .then(result => assert.equal(result, true, String(result)));
+        for (const direction of ['rtl', 'ltr']) {
+          await evaluate(`document.querySelector('main').dir = '${direction}'`);
+          for (const type of types) {
+            const radial = type === 'pie' || type === 'donut';
+            const state = await evaluate(`(() => {
+              window.updateChart('${type}');
+              const figure = document.querySelector('figure');
+              const svg = figure.querySelector('svg');
+              const mark = svg.querySelector('path');
+              return {type: figure.dataset.type, namespace: mark.namespaceURI, path: mark.getAttribute('d'),
+                viewBox: svg.getAttribute('viewBox'), mirrored: getComputedStyle(svg).transform !== 'none',
+                fits: figure.scrollWidth === figure.clientWidth, columnCount: figure.querySelectorAll('thead th').length};
+            })()`);
+            assert.equal(state.type, type);
+            assert.equal(state.namespace, 'http://www.w3.org/2000/svg');
+            assert.match(state.path, /^M/);
+            assert.equal(state.viewBox, radial ? '0 0 240 240' : '0 0 640 240');
+            assert.equal(state.mirrored, !radial && direction === 'rtl');
+            assert.equal(state.fits, true, `${direction}: ${type} overflows its container`);
+            assert.equal(state.columnCount, radial ? 2 : 3);
+          }
+        }
+        await evaluate("document.querySelector('summary').focus()");
+        await pressReferenceKey(send, 'Enter');
+        assert.equal(await evaluate("document.querySelector('details').open"), true);
+        assert.deepEqual(await evaluate("Array.from(document.querySelectorAll('#angular tbody td'), cell => cell.textContent)"), ['24', '32', '-3']);
+        await send('Emulation.setEmulatedMedia', {features: [{name: 'prefers-reduced-motion', value: 'no-preference'}]});
+        for (const adapter of ['angular', 'react', 'vue']) {
+          const host = `#${adapter}`;
+          const point = `${host} [data-chart-point="0:0"]`;
+          const other = `${host} [data-chart-point="0:1"]`;
+          const tip = `${host} .bf-chart-tooltip`;
+          const pressed = () => evaluate(`document.querySelector('${point}').getAttribute('aria-pressed')`);
+          const expectPressed = (value: string) => waitFor(`${adapter} aria-pressed=${value}`,
+            async () => await pressed() === value || undefined);
+          const tipText = () => evaluate(`document.querySelector('${tip}')?.textContent`);
+          const move = async (x: number, y: number) => { await send('Input.dispatchMouseEvent', {type: 'mouseMoved', x, y}); };
+          const position = (selector: string) => evaluate(`(() => {
+            const {x, y, width, height} = document.querySelector('${selector}').getBoundingClientRect();
+            return {x: x + width / 2, y: y + height / 2};
+          })()`);
+          const mouseClick = async (x: number, y: number) => {
+            await send('Input.dispatchMouseEvent', {type: 'mousePressed', button: 'left', clickCount: 1, x, y});
+            await send('Input.dispatchMouseEvent', {type: 'mouseReleased', button: 'left', clickCount: 1, x, y});
+          };
+          await evaluate(`document.querySelector('main').dir = 'rtl';
+            for (const el of document.querySelector('main').children) el.hidden = el.id !== '${adapter}';
+            window.updateChart('column', {interactive: true, showTooltip: true, animated: true});`);
+          await waitFor(`${adapter} point`, async () => await evaluate(`document.querySelector('${point}')?.getAttribute('role')`) || undefined);
+          assert.equal(await evaluate(`getComputedStyle(document.querySelector('${host} svg')).animationName`), 'bf-chart-reveal');
+          const a = await position(point), b = await position(other);
+          await move(a.x, a.y);
+          assert.match(await tipText(), /January.*Orders.*24/);
+          assert.equal(await evaluate(`(() => {
+            const plot = document.querySelector('${host} .bf-chart-plot').getBoundingClientRect();
+            const tip = document.querySelector('${tip}').getBoundingClientRect();
+            return tip.left >= plot.left - 1 && tip.right <= plot.right + 1;
+          })()`), true, `${adapter} RTL tooltip stays in the narrow plot`);
+          await move(350, 1);
+          assert.equal(await tipText(), undefined);
+          await move(a.x, a.y);
+          await mouseClick(a.x, a.y);
+          await expectPressed('true');
+          assert.deepEqual(await evaluate(`window.pointLog.${adapter}.at(-1)`),
+            {categoryIndex: 0, seriesIndex: 0, category: 'January', series: 'Orders', value: 24, formattedValue: '24'});
+          await move(b.x, b.y);
+          assert.match(await tipText(), /February/);
+          await move(350, 1);
+          await evaluate(`document.activeElement.blur()`);
+          assert.match(await tipText(), /January/);
+          await evaluate(`document.querySelector('${point}').focus()`);
+          await pressReferenceKey(send, 'Escape');
+          await expectPressed('false');
+          assert.equal(await tipText(), undefined);
+          await pressReferenceKey(send, ' ');
+          await expectPressed('true');
+          await pressReferenceKey(send, 'Enter');
+          await expectPressed('false');
+          await send('Input.dispatchTouchEvent', {type: 'touchStart', touchPoints: [a]});
+          await send('Input.dispatchTouchEvent', {type: 'touchEnd', touchPoints: []});
+          await waitFor(`${adapter} touch selection`, async () => await pressed() === 'true' || undefined);
+          await evaluate("window.updateChart('donut')");
+          await expectPressed('false');
+          await evaluate(`document.querySelector('${point}').focus()`);
+          assert.match(await tipText(), /January.*Orders.*24.*42\.9%/);
+          await send('Emulation.setEmulatedMedia', {features: [{name: 'prefers-reduced-motion', value: 'reduce'}]});
+          assert.equal(await evaluate(`getComputedStyle(document.querySelector('${host} svg')).animationName`), 'none');
+          await send('Emulation.setEmulatedMedia', {features: [{name: 'prefers-reduced-motion', value: 'no-preference'}]});
+          await evaluate("window.updateChart('line', {interactive: false, showTooltip: true, animated: false})");
+          assert.equal(await pressed(), null);
+          const dot = await position(point);
+          await move(dot.x, dot.y);
+          assert.match(await tipText(), /January/);
+          await mouseClick(dot.x, dot.y);
+          assert.equal(await pressed(), null);
+          assert.equal(await evaluate(`window.pointLog.${adapter}.length`), 4);
+          await evaluate("window.updateChart('line', {showTooltip: false})");
+          assert.equal(await tipText(), undefined);
+          assert.equal(await evaluate(`document.querySelector('${host} [data-chart-point]')`), null);
+        }
+      });
+    } finally { await rm(dir, {recursive: true, force: true, maxRetries: 8, retryDelay: 100}); }
+  });
