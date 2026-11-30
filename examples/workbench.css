@@ -309,9 +309,6 @@ body { margin: 0; font-size: 1rem; line-height: 1.65; }
 .ref-app .ref-icon { order: 0; }
 .ref-app .ref-icon[data-directional]:dir(rtl) { scale: -1 1; }
 .ref-icon-label { display: inline-flex; align-items: center; gap: var(--ui-space-2); }
-.ref-appearance-link { display: inline-flex; align-items: center; gap: var(--ui-space-2); min-block-size: var(--ui-control-touch); padding-inline: var(--ui-space-2); border-radius: var(--ui-radius-sm); color: var(--ui-text); text-decoration: none; }
-.ref-appearance-link:hover { text-decoration: underline; text-underline-offset: .2em; }
-.ref-appearance-link[aria-current='page'] { background: var(--ui-surface-muted); color: var(--ui-primary); text-decoration: underline; text-underline-offset: .2em; }
 .bf-shell-header > .ref-header-search {
   display: flex;
   align-items: center;
@@ -337,7 +334,7 @@ body { margin: 0; font-size: 1rem; line-height: 1.65; }
 @media (max-width: 48rem) {
   .bf-shell-header > .ref-header-search { flex-basis: 100%; max-inline-size: none; }
 }
-.ref-shortcuts, .settings { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: var(--ui-space-4); margin-block: var(--ui-space-4); }
+.ref-shortcuts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: var(--ui-space-4); margin-block: var(--ui-space-4); }
 .ref-content[data-page="demo"] > h1 { font-size: max(1.375rem, var(--ui-font-2xl)); }
 .ref-demo-intro { margin-block: 0 var(--ui-space-4); text-wrap: pretty; }
 .ref-demo-scenario {
@@ -402,9 +399,83 @@ body { margin: 0; font-size: 1rem; line-height: 1.65; }
   .ref-demo-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .ref-demo-priority { grid-column: 1 / -1; }
 }
-.ref-settings { display: grid; gap: var(--ui-space-4); }
-.settings { align-items: end; }
-.settings label { display: grid; gap: var(--ui-space-1); }
+.bf-shell-header > .bf-shell-actions > .ref-appearance-trigger { border-color: transparent; }
+.bf-shell-header > .bf-shell-actions > .ref-appearance-trigger:hover { background: var(--ui-surface-muted); }
+.ref-appearance-panel { max-inline-size: 42rem; }
+.baft-pattern-dialog:has(> .ref-appearance-panel) {
+  inline-size: min(40rem, calc(100% - 2rem));
+  max-block-size: min(85vh, calc(100dvh - 2rem));
+}
+.baft-pattern-dialog[open]:has(> .ref-appearance-panel) { display: flex; flex-direction: column; }
+.bf-shell[data-theme='dark'] .baft-pattern-dialog:has(> .ref-appearance-panel) { color-scheme: dark; }
+.baft-pattern-dialog:has(> .ref-appearance-panel) > h2 { margin-block-end: var(--ui-space-1); }
+.ref-appearance-note { margin: 0; color: var(--ui-text-muted); }
+.ref-appearance-panel .settings { display: grid; gap: var(--ui-space-4); margin-block: var(--ui-space-4); }
+.baft-pattern-dialog .ref-appearance-panel { display: flex; flex-direction: column; min-block-size: 0; }
+.baft-pattern-dialog .ref-appearance-panel .settings {
+  padding: .25rem;
+  margin-inline: -.25rem;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-color: var(--ui-border-strong) var(--ui-surface);
+}
+.baft-pattern-dialog .ref-appearance-actions { flex: none; }
+.ref-appearance-panel fieldset {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  gap: var(--ui-space-3) var(--ui-space-4);
+  min-inline-size: 0;
+  margin: 0;
+  padding: var(--ui-space-3) var(--ui-space-4) var(--ui-space-4);
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius-md);
+}
+.ref-appearance-panel legend { padding-inline: var(--ui-space-2); font-weight: 600; }
+.ref-appearance-panel label { display: grid; gap: var(--ui-space-1); min-inline-size: 0; font-size: var(--ui-font-sm); }
+.ref-appearance-panel select { inline-size: 100%; min-block-size: var(--ui-control-touch); }
+.ref-appearance-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--ui-space-2);
+}
+.ref-appearance-actions .bf-button { min-block-size: var(--ui-control-touch); }
+.baft-pattern-dialog .ref-appearance-actions .ref-appearance-reset { background: transparent; }
+.baft-pattern-dialog .ref-appearance-actions .ref-appearance-reset:hover { background: var(--ui-surface-muted); }
+.baft-pattern-dialog .ref-appearance-actions .ref-appearance-close { background: var(--ui-primary); color: var(--ui-on-primary); }
+.baft-pattern-dialog .ref-appearance-actions .ref-appearance-close:hover { background: var(--ui-primary-hover); }
+
+/* Capture the library's default scale before overriding it inside the reference shell. */
+.ref-app[data-text-size]:not([data-text-size='standard']) {
+  --ref-base-xs: var(--ui-font-xs);
+  --ref-base-sm: var(--ui-font-sm);
+  --ref-base-md: var(--ui-font-md);
+  --ref-base-lg: var(--ui-font-lg);
+  --ref-base-xl: var(--ui-font-xl);
+  --ref-base-2xl: var(--ui-font-2xl);
+  --ref-text-scale: 1.125;
+}
+.ref-app[data-text-size='extra-large'] { --ref-text-scale: 1.25; }
+.ref-app[data-text-size]:not([data-text-size='standard']) > .bf-shell {
+  font-size: calc(1rem * var(--ref-text-scale));
+  --ui-font-xs: calc(var(--ref-base-xs) * var(--ref-text-scale));
+  --ui-font-sm: calc(var(--ref-base-sm) * var(--ref-text-scale));
+  --ui-font-md: calc(var(--ref-base-md) * var(--ref-text-scale));
+  --ui-font-lg: calc(var(--ref-base-lg) * var(--ref-text-scale));
+  --ui-font-xl: calc(var(--ref-base-xl) * var(--ref-text-scale));
+  --ui-font-2xl: calc(var(--ref-base-2xl) * var(--ref-text-scale));
+}
+/* Compress content spacing without reducing header and sidebar touch targets. */
+.ref-app[data-density='compact'] > .bf-shell > .bf-shell-layout > .bf-shell-main { padding: var(--ui-space-3); }
+.ref-app[data-density='compact'] .ref-content {
+  --ui-space-3: .5rem;
+  --ui-space-4: .625rem;
+  --ui-space-6: .875rem;
+  --ui-space-8: 1rem;
+  --ui-table-row: 2.25rem;
+  --ui-table-header: 2.5rem;
+}
 @media (max-width: 48rem) {
   .ref-app:not([data-poster]) > .bf-shell > .bf-shell-layout:has(> .bf-shell-side:not([hidden])) {
     grid-template-rows: auto auto minmax(0, 1fr);

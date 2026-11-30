@@ -276,7 +276,8 @@ test('home and demo share the selected appearance across navigation',
         await open('#/', homePanel);
         assert.deepEqual(await colors(homePanel), home, `${theme} · ${palette} · return home`);
         appearances.add(home.page);
-        await open('#/settings', 'select[name="palette"]');
+        await evaluate(`location.hash = '#/settings'`);
+        await waitFor('legacy appearance route', async () => await evaluate(`!!document.querySelector('main select[name="palette"]')`) || undefined);
       }
       assert.equal(appearances.size, modes.length * Object.keys(palettes).length);
     }));
@@ -317,14 +318,14 @@ test('demo keeps the desktop mode control at the sidebar edge and inline compact
       }
 
       for (const direction of directions) {
-        await click('.ref-appearance-link');
+        await click('.ref-appearance-trigger');
         await waitFor('direction settings', async () => await evaluate(`!!document.querySelector('select[name="direction"]')`) || undefined);
         await evaluate(`(() => {
           const select = document.querySelector('select[name="direction"]');
           select.value = '${direction}';
           select.dispatchEvent(new Event('change', {bubbles: true}));
         })()`);
-        await click('.ref-site-nav a[href="#/demo"]');
+        await click('dialog[open] .ref-appearance-close');
         for (const mode of ['open', 'icons', 'closed']) {
           await expectMode(mode);
           assert.equal(await evaluate(`(() => {

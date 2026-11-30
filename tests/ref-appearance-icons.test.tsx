@@ -26,16 +26,17 @@ test('appearance uses decorative icons and keeps the header toggle in sync with 
     assert.deepEqual(await evaluate(`(${names.toString()})()`), [
       {label: 'پالت رنگی', glyph: icons.palette}, {label: 'حالت نمایش', glyph: icons.moon},
       {label: 'جهت چیدمان', glyph: icons.textRtl}, {label: 'فونت فارسی', glyph: icons.font},
+      {label: 'اندازهٔ متن', glyph: icons.font}, {label: 'تراکم محتوا', glyph: icons.list},
     ]);
     const link = await evaluate(`(() => {
-      const link = document.querySelector('.ref-appearance-link');
+      const link = document.querySelector('.ref-appearance-trigger');
       const glyph = link.querySelector('svg');
-      return [link.getAttribute('aria-current'), glyph.getAttribute('aria-hidden'), glyph.getAttribute('focusable'), glyph.getBoundingClientRect().width];
+      return [link.getAttribute('aria-haspopup'), glyph.getAttribute('aria-hidden'), glyph.getAttribute('focusable'), glyph.getBoundingClientRect().width];
     })()`);
-    assert.deepEqual(link.slice(0, 3), ['page', 'true', 'false']);
+    assert.deepEqual(link.slice(0, 3), ['dialog', 'true', 'false']);
     assert.ok(link[3] >= 16);
     const {nodes} = await tree();
-    for (const [role, name] of [['link', 'تنظیمات ظاهر'], ['button', 'حالت تیره'],
+    for (const [role, name] of [['button', 'تنظیمات ظاهر'], ['button', 'حالت تیره'],
       ['combobox', 'پالت رنگی'], ['combobox', 'حالت نمایش'], ['combobox', 'جهت چیدمان'], ['combobox', 'فونت فارسی']]) {
       assert.ok(nodes.some((node: {role?: {value: string}; name?: {value: string}}) => node.role?.value === role && node.name?.value === name), name);
     }

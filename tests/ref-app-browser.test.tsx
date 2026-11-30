@@ -21,7 +21,7 @@ test('reference app restores deep links and history and displays consistent demo
             return state?.[0] === url && state[1] === heading && state[2] === `${heading} | برنامهٔ مرجع بافت` && (!focused || state[3])
               ? true : undefined;
           });
-          assert.equal(await evaluate(`document.querySelector('.bf-shell-header .ref-appearance-link').getAttribute('href')`), '#/settings');
+          assert.equal(await evaluate(`document.querySelector('.bf-shell-header .ref-appearance-trigger').getAttribute('aria-haspopup')`), 'dialog');
         }
         const keyCodes = {Tab: 9, Enter: 13, Escape: 27, ' ': 32, End: 35, Home: 36, ArrowLeft: 37, ArrowRight: 39};
         async function press(key: keyof typeof keyCodes) {
@@ -37,6 +37,14 @@ test('reference app restores deep links and history and displays consistent demo
 
         async function clickHeader(href: string) {
           await evaluate(`document.querySelector('header a[href="${href}"]').click()`);
+        }
+        async function openAppearance() {
+          await evaluate(`document.querySelector('.ref-appearance-trigger').click()`);
+          await waitFor('open appearance dialog', async () => await evaluate(`!!document.querySelector('dialog[open] .settings')`) || undefined);
+        }
+        async function closeAppearance() {
+          await evaluate(`document.querySelector('dialog[open] .ref-appearance-close').click()`);
+          await waitFor('dismissed appearance dialog', async () => await evaluate(`!document.querySelector('dialog[open] .settings')`) || undefined);
         }
         async function expectAppearance(theme: string, palette: string, direction: string, fontStack: string) {
           assert.deepEqual(await evaluate(`(() => {
@@ -519,9 +527,9 @@ test('reference app restores deep links and history and displays consistent demo
         await evaluate(`location.hash = '#/orders'`);
         await expectPage('#/orders', 'پیگیری سفارش‌ها', true);
         await filterOrdersBy(numberInput, '9999');
-        await clickHeader('#/settings');
-        await expectPage('#/settings', 'تنظیمات', true);
+        await openAppearance();
         await selectSetting('palette', 'plum');
+        await closeAppearance();
         await clickHeader('#/demo');
         await expectPage('#/demo', 'میز عملیات سفارش', true);
         await selectSetting('demo-scenario', 'error');
@@ -648,14 +656,13 @@ test('reference app restores deep links and history and displays consistent demo
           ['#/', '#/demo', '#/docs']);
         await evaluate(`window.demoHeader = document.querySelector('.bf-shell-header');
           window.demoHeader.querySelector('button[aria-pressed]').click()`);
-        await clickHeader('#/settings');
-        await expectPage('#/settings', 'تنظیمات', true);
-        assert.equal(await evaluate(`document.querySelector('header [aria-current="page"]').getAttribute('href')`), '#/settings');
+        await openAppearance();
         assert.equal(await evaluate(`document.querySelector('select[name="theme"]').value`), 'light');
         await selectSetting('theme', 'dark');
         await selectSetting('palette', 'jade');
         await selectSetting('font', 'system');
         await selectSetting('direction', 'ltr');
+        await closeAppearance();
         await clickHeader('#/docs');
         await expectPage('#/docs', 'مستندات', true);
         await expectSidebar('منوی مستندات', [...docsLinks, '#/docs/icons']);
@@ -800,13 +807,14 @@ test('reference app restores deep links and history and displays consistent demo
           `document.readyState === 'complete' && !window.demoHeader`) || undefined);
         await expectPage('#/docs/categories/data', 'داده و گردش‌کار');
         await expectAppearance('dark', 'jade', 'ltr', 'system-ui, sans-serif');
-        await clickHeader('#/settings');
-        await expectPage('#/settings', 'تنظیمات', true);
+        await openAppearance();
         assert.deepEqual(await evaluate(`Array.from(document.querySelectorAll('.settings select[name]'), select => select.value)`),
-          ['jade', 'dark', 'ltr', 'system']);
+          ['jade', 'dark', 'ltr', 'system', 'standard', 'standard']);
         await selectSetting('theme', 'light');
         await expectAppearance('light', 'jade', 'ltr', 'system-ui, sans-serif');
         await selectSetting('theme', 'dark');
+
+        await closeAppearance();
 
         // Distinct queries force full document loads rather than only a hash change.
         for (const [hash, heading] of Object.entries({overview: 'میز عملیات سفارش', orders: 'پیگیری سفارش‌ها',
@@ -1038,9 +1046,9 @@ test('reference app restores deep links and history and displays consistent demo
         await expectPage('?direct=docs/components/data-grid#/', 'از کد تا رابط فارسی', true);
 
         // Open the documented component directly in narrow RTL, with code kept in LTR.
-        await clickHeader('#/settings');
-        await expectPage('?direct=docs/components/data-grid#/settings', 'تنظیمات', true);
+        await openAppearance();
         await selectSetting('direction', 'rtl');
+        await closeAppearance();
         await send('Emulation.setDeviceMetricsOverride', {width: 320, height: 720, deviceScaleFactor: 1, mobile: false});
         await open(`?direct=button-mobile${buttonDoc}`, 'دکمه');
         await waitForButtonGuide();

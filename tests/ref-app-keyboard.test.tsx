@@ -104,7 +104,7 @@ test('keyboard journey: Home → Demo → Docs → copy the Button example', bro
     const demoSide = 'nav[aria-label="منوی دمو"]';
     await reverseTab(`${demoSide} a[href="#/editor"]`, `${demoSide} a[href="#/dispatch"]`,
       `${demoSide} a[href="#/orders"]`, `${demoSide} a[href="#/demo"]`, `${demoSide} summary`,
-      '.bf-shell-header button[aria-pressed]', '.ref-appearance-link', siteLink('#/docs'));
+      '.bf-shell-header button[aria-pressed]', '.ref-appearance-trigger', siteLink('#/docs'));
     await press('Enter');
     await expectPage('#/docs', 'مستندات');
     await tab(mainLink(forms));
@@ -200,7 +200,7 @@ test('keyboard journey: open, compact and closed sidebar modes keep navigation u
     await send('Page.navigate', {url: base + '#/docs/components/button'});
     await waitFor('the documentation sidebar', async () => await evaluate("document.querySelector('.bf-shell-side')?.dataset.mode === 'open'") || undefined);
     const header = [siteLink('#/'), siteLink('#/demo'), siteLink('#/docs'), search,
-      '.ref-appearance-link', '.bf-shell-header button[aria-pressed]'];
+      '.ref-appearance-trigger', '.bf-shell-header button[aria-pressed]'];
     await tab('.bf-shell-skip', control);
     const mode = () => evaluate("document.querySelector('.bf-shell-side').dataset.mode");
     assert.equal(await mode(), 'open');

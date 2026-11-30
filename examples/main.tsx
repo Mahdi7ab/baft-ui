@@ -29,8 +29,8 @@ import '../styles/chart.css';
 import { OrderGrid } from "./order-grid";
 import {defaultQuery, type BaftGridQuery} from "../grid";
 import "../styles/colony.css";
-import {palettes, normalizePalette} from './palettes';
-import {normalizeDirection, normalizeFont, normalizeTheme, readAppearance, saveAppearancePreference, type AppearancePreferences} from './appearance';
+import {readAppearance, resetAppearance, saveAppearancePreference, type AppearancePreferences} from './appearance';
+import {appearanceTitle, AppearanceDialog, AppearancePanel} from './appearance-panel';
 
 import {RefIcon} from './ref-icon';
 import {GetStarted} from './get-started';
@@ -65,6 +65,14 @@ function subscribeToHash(changed: () => void) {
 }
 const readHash = () => window.location.hash;
 
+const systemThemeQuery = '(prefers-color-scheme: dark)';
+function subscribeToSystemTheme(changed: () => void) {
+  const media = window.matchMedia(systemThemeQuery);
+  media.addEventListener('change', changed);
+  return () => media.removeEventListener('change', changed);
+}
+const readSystemTheme = () => window.matchMedia(systemThemeQuery).matches ? 'dark' : 'light';
+
 type OrderView = {query: BaftGridQuery; marked: boolean};
 const initialOrderView: OrderView = {query: defaultQuery(2), marked: false};
 const initialOperations: OrderOperations = {orders: sampleOrders, shipments: sampleShipments};
@@ -83,9 +91,12 @@ function ReferenceApp() {
   const heading = useRef<HTMLHeadingElement>(null);
   const orderSearch = useRef<HTMLInputElement>(null);
   const previous = useRef(hash);
+  const [appearanceDialogRoute, setAppearanceDialogRoute] = useState<string | null>(null);
+  const appearanceOpen = appearanceDialogRoute === hash;
   useEffect(() => {
     document.title = `${title} | برنامهٔ مرجع بافت`;
     if (previous.current !== hash) {
+      setAppearanceDialogRoute(null);
       const target = heading.current;
       const main = target?.closest('main');
       if (main) main.scrollTop = 0;
@@ -94,7 +105,9 @@ function ReferenceApp() {
     }
   }, [hash, title]);
   const [appearance, setAppearance] = useState(readAppearance);
-  const {palette, theme, font, direction} = appearance;
+  const {palette, theme, font, direction, textSize, density} = appearance;
+  const systemTheme = useSyncExternalStore(subscribeToSystemTheme, readSystemTheme);
+  const effectiveTheme = theme === 'system' ? systemTheme : theme;
   const scenario = useDemoScenario();
   const {state} = scenario;
   const isOrderDemo = page === 'demo' || page === 'orders' || page === 'dispatch';
@@ -134,11 +147,12 @@ function ReferenceApp() {
     setAppearance(previous => ({...previous, [key]: value}));
     saveAppearancePreference(key, value);
   }
+  const appearancePanel = {preferences: appearance, onChange: updateAppearance, onReset: () => setAppearance(resetAppearance())};
   return (
-    <div className="ref-app" data-page={page} data-poster={page === 'gallery' && new URLSearchParams(location.search).has('poster') || undefined}
+    <div className="ref-app" data-text-size={textSize} data-density={density} data-page={page} data-poster={page === 'gallery' && new URLSearchParams(location.search).has('poster') || undefined}
       lang="fa" dir={direction} style={font === 'system' ? {"--ui-font-fa": "system-ui, sans-serif"} as React.CSSProperties : undefined}>
       <BaftAppShell collapsibleNavigation groups={sidebar?.groups} currentRoute={currentHref} navigationLabel={sidebar?.label} palette={palette}
-        theme={theme} onThemeChange={value => updateAppearance('theme', value)}
+        theme={effectiveTheme} onThemeChange={value => updateAppearance('theme', value)}
         brand={<strong className="ref-brand">
           <img className="ref-brand-mark" src={baftMark} alt="" width={32} height={32} />
           <span dir="rtl">بافت <bdi lang="en">UI</bdi></span>
@@ -148,9 +162,14 @@ function ReferenceApp() {
             currentHref={currentHref} sectionHref={sectionHref(route)} />
           {hasDocsSearch && docsSearch.field}
         </>}
-        accountActions={<a className="ref-appearance-link" href={pageHref('settings')} aria-current={page === 'settings' ? 'page' : undefined}>
-          <RefIcon name="settings" />تنظیمات ظاهر
-        </a>}>
+        accountActions={<Button variant="ghost" className="ref-appearance-trigger" aria-haspopup="dialog"
+          onClick={event => {
+            // Native dialogs restore to the focused element, even on platforms that don't focus clicked buttons.
+            event.currentTarget.focus({preventScroll: true});
+            setAppearanceDialogRoute(hash);
+          }}>
+          <RefIcon name="settings" />{appearanceTitle}
+        </Button>}>
         <article className="ref-content" data-page={page}>
           {page === 'home' ? <StudioLanding headingRef={heading} orders={operations.orders} /> : <h1 ref={heading} tabIndex={-1}>{title}</h1>}
           {page === 'get-started' && <GetStarted />}
@@ -179,35 +198,7 @@ function ReferenceApp() {
           </>}
           {isOrderDemo && state !== 'ready' && <DemoDataState state={state} onRecover={recoverDemo} />}
           {page === 'settings' && <div className="ref-settings">
-            <WidgetShell title="ظاهر سایت"><div className="settings">
-              <label>
-                <span className="ref-icon-label"><RefIcon name="palette" />پالت رنگی</span>
-                <Select name="palette" value={palette} onChange={event => updateAppearance('palette', normalizePalette(event.target.value))}>
-                  {Object.entries(palettes).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
-                </Select>
-              </label>
-              <label>
-                <span className="ref-icon-label"><RefIcon name={theme === 'dark' ? 'moon' : 'sun'} />حالت نمایش</span>
-                <Select name="theme" value={theme} onChange={event => updateAppearance('theme', normalizeTheme(event.target.value))}>
-                  <option value="light">روشن</option>
-                  <option value="dark">تیره</option>
-                </Select>
-              </label>
-              <label>
-                <span className="ref-icon-label"><RefIcon name={direction === 'rtl' ? 'textRtl' : 'textLtr'} />جهت چیدمان</span>
-                <Select name="direction" value={direction} onChange={event => updateAppearance('direction', normalizeDirection(event.target.value))}>
-                  <option value="rtl">راست‌به‌چپ</option>
-                  <option value="ltr">چپ‌به‌راست</option>
-                </Select>
-              </label>
-              <label>
-                <span className="ref-icon-label"><RefIcon name="font" />فونت فارسی</span>
-                <Select name="font" value={font} onChange={event => updateAppearance('font', normalizeFont(event.target.value))}>
-                  <option value="vazir">وزیر</option>
-                  <option value="system">فونت سیستم</option>
-                </Select>
-              </label>
-            </div></WidgetShell>
+            <WidgetShell title="ظاهر سایت"><AppearancePanel {...appearancePanel} /></WidgetShell>
           </div>}
           {page === 'orders' && state === 'ready' && <>
             <WidgetShell title="فیلتر سفارش‌ها">
@@ -241,6 +232,7 @@ function ReferenceApp() {
           {route.page === 'dispatch' && state === 'ready' && <DispatchControls key={hash} orderId={route.orderId}
             data={operations} onSchedule={submitShipment} />}
         </article>
+        {appearanceOpen && <AppearanceDialog {...appearancePanel} onClose={() => setAppearanceDialogRoute(null)} />}
       </BaftAppShell>
     </div>
   );
