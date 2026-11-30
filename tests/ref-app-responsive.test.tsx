@@ -279,3 +279,72 @@ test('home and demo share the selected appearance across navigation',
       }
       assert.equal(appearances.size, modes.length * Object.keys(palettes).length);
     }));
+
+test('demo keeps the desktop mode control at the sidebar edge and inline compact group arrows',
+  {skip: !browser && 'Set CHROME_BIN to run', timeout: 60_000}, () =>
+    withReferenceBrowser(async ({base, send, evaluate}) => {
+      const desktop = '.bf-shell-mode-desktop';
+      const detail = '.bf-shell-side .bf-menu-group';
+      const viewport = (width: number, mobile: boolean) => send('Emulation.setDeviceMetricsOverride',
+        {width, height: 900, deviceScaleFactor: 1, mobile});
+      const click = (selector: string) => evaluate(`document.querySelector(${JSON.stringify(selector)}).click()`);
+      const expectMode = (mode: string) => waitFor(mode, async () => await evaluate(
+        `document.querySelector('.bf-shell-side')?.dataset.mode === '${mode}'`) || undefined);
+      await viewport(1280, false);
+      const result = await send('Page.navigate', {url: base + '#/demo'});
+      assert.ok(!result.errorText, result.errorText);
+      await expectMode('open');
+
+      async function checkCompactDisclosure() {
+        const read = () => evaluate(`(() => {
+          const group = document.querySelector('${detail}');
+          const summary = group.querySelector('summary');
+          const arrow = getComputedStyle(summary, '::after');
+          return {open: group.open, arrowPosition: arrow.position, transform: arrow.transform,
+            linksVisible: !!group.querySelector('a').getClientRects().length && group.open};
+        })()`);
+        const open = await read();
+        assert.equal(open.arrowPosition, 'static', 'the chevron should sit beside the group icon');
+        assert.equal(open.linksVisible, true);
+        await click(`${detail} summary`);
+        const closed = await read();
+        assert.equal(closed.open, false);
+        assert.equal(closed.linksVisible, false);
+        assert.notEqual(closed.transform, open.transform, 'the chevron flips when the group closes');
+        await click(`${detail} summary`);
+        assert.deepEqual(await read(), open);
+      }
+
+      for (const direction of directions) {
+        await click('.ref-appearance-link');
+        await waitFor('direction settings', async () => await evaluate(`!!document.querySelector('select[name="direction"]')`) || undefined);
+        await evaluate(`(() => {
+          const select = document.querySelector('select[name="direction"]');
+          select.value = '${direction}';
+          select.dispatchEvent(new Event('change', {bubbles: true}));
+        })()`);
+        await click('.ref-site-nav a[href="#/demo"]');
+        for (const mode of ['open', 'icons', 'closed']) {
+          await expectMode(mode);
+          assert.equal(await evaluate(`(() => {
+            const button = document.querySelector('${desktop}');
+            const header = button.closest('header').getBoundingClientRect();
+            const control = button.getBoundingClientRect();
+            return control.width >= 44 && getComputedStyle(button).direction === '${direction}' &&
+              (${direction === 'rtl'} ? header.right - control.right : control.left - header.left) < 24;
+          })()`), true, `${direction} · ${mode}: keep the control on the sidebar side`);
+          if (mode === 'icons') await checkCompactDisclosure();
+          await click(desktop);
+        }
+        await expectMode('open');
+      }
+
+      await viewport(390, true);
+      await expectMode('closed');
+      assert.equal(await evaluate(`document.querySelector('${desktop}').getClientRects().length`), 0);
+      await click('.bf-shell-toggle');
+      await expectMode('open');
+      await click('.bf-shell-mode-mobile');
+      await expectMode('icons');
+      await checkCompactDisclosure();
+    }));

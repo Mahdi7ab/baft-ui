@@ -61,16 +61,18 @@ export function BaftAppShell({groups = [], currentRoute, brand, toolbar, account
     {showSplash && <BaftSplash>{splash ?? loadingLabel}</BaftSplash>}
     <div className="bf-shell-layout" hidden={showSplash}>
       <a className="bf-shell-skip" href={'#'+id+'-main'} onClick={e => { e.preventDefault(); main.current?.focus(); }}>{skipLabel}</a>
-      <header className="bf-shell-header">{brand}{toolbar}<div className="bf-shell-actions">{notifications}{accountActions}
-        <button type="button" className="bf-shell-theme" aria-pressed={dark} onClick={() => {
-          const next = dark ? 'light' : 'dark'; if (theme === undefined) setLocalTheme(next); onThemeChange?.(next);
-        }}><ShellNavigationIcon path={themeIcons[dark ? 'dark' : 'light']} />{themeLabel}</button>
+      <header className="bf-shell-header">
         {collapsibleNavigation && groups.length > 0 && <button type="button" className="bf-shell-mode bf-shell-mode-desktop"
           aria-controls={id+'-nav'} aria-expanded={desktopMode !== 'closed'} aria-label={navigationModeLabels[nextMode]}
           title={navigationModeLabels[nextMode]} onClick={() => setDesktopMode(nextMode)}>
           <ShellNavigationIcon path={menuModeIcons[nextMode]} />
         </button>}
-      </div></header>
+        {brand}{toolbar}<div className="bf-shell-actions">{notifications}{accountActions}
+          <button type="button" className="bf-shell-theme" aria-pressed={dark} onClick={() => {
+            const next = dark ? 'light' : 'dark'; if (theme === undefined) setLocalTheme(next); onThemeChange?.(next);
+          }}><ShellNavigationIcon path={themeIcons[dark ? 'dark' : 'light']} />{themeLabel}</button>
+        </div>
+      </header>
       {loading && <BaftLoadingBar label={loadingLabel}/>}
       {groups.length > 0 && <aside className="bf-shell-side" data-mode={sideMode} hidden={!narrow && sideMode === 'closed'} onKeyDown={event => {
         if (event.key === 'Escape' && !event.defaultPrevented) close(trigger.current);

@@ -33,7 +33,7 @@
 .bf-shell .bf-shell-mode:is(:hover, [aria-pressed='true']) { background: var(--ui-surface-muted); }
 .bf-shell .bf-shell-mode[aria-pressed='true'] { color: var(--ui-primary); }
 .bf-shell:dir(rtl) .bf-shell-mode svg { scale: -1 1; }
-@media (width > 48rem) { .bf-shell-actions > .bf-shell-mode-desktop { display: inline-grid; } }
+@media (width > 48rem) { .bf-shell-header > .bf-shell-mode-desktop { display: inline-grid; } }
 .bf-shell-toggle:hover { background: var(--ui-surface-muted); }
 .bf-shell-toggle::after {
   content: '';

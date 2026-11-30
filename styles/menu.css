@@ -73,12 +73,11 @@
   min-inline-size: var(--ui-control-touch);
 }
 .bf-menu[data-mode='icons'] .bf-menu-group > .bf-menu-list { padding-inline-start: 0; }
+.bf-menu[data-mode='icons'] .bf-menu-summary { gap: .3rem; }
 .bf-menu[data-mode='icons'] .bf-menu-summary::after {
-  position: absolute;
-  inset-inline-end: .35rem;
-  inset-block-end: .45rem;
-  inline-size: .3rem;
-  block-size: .3rem;
+  margin-inline-start: 0;
+  inline-size: .4rem;
+  block-size: .4rem;
 }
 .bf-menu[data-mode='icons'] :is(.bf-menu-label, .bf-menu-badge) {
   position: absolute;

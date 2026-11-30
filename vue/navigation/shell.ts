@@ -86,17 +86,19 @@ export const BaftAppShell = withBaftSlots<ShellSlots>()(defineComponent({
             event.preventDefault();
             main.value?.focus();
           }}, props.skipLabel),
-          h('header', {class: 'bf-shell-header'}, [slots.brand?.(), slots.toolbar?.(), h('div', {class: 'bf-shell-actions'}, [
-            slots.notifications?.(), slots.accountActions?.(),
-            h('button', {type: 'button', class: 'bf-shell-theme', 'aria-pressed': dark.value, onClick: toggleTheme}, [
-              menuIcon(themeIcons[dark.value ? 'dark' : 'light']), props.themeLabel,
-            ]),
+          h('header', {class: 'bf-shell-header'}, [
             props.collapsibleNavigation && props.groups.length ? h('button', {
               type: 'button', class: 'bf-shell-mode bf-shell-mode-desktop', 'aria-controls': navId,
               'aria-expanded': desktopMode.value !== 'closed', 'aria-label': desktopLabel, title: desktopLabel,
               onClick: () => { desktopMode.value = next; },
             }, [menuIcon(menuModeIcons[next])]) : null,
-          ])]),
+            slots.brand?.(), slots.toolbar?.(), h('div', {class: 'bf-shell-actions'}, [
+              slots.notifications?.(), slots.accountActions?.(),
+              h('button', {type: 'button', class: 'bf-shell-theme', 'aria-pressed': dark.value, onClick: toggleTheme}, [
+                menuIcon(themeIcons[dark.value ? 'dark' : 'light']), props.themeLabel,
+              ]),
+            ]),
+          ]),
           props.loading ? h('progress', {class: 'bf-shell-progress', 'aria-label': props.loadingLabel}) : null,
           props.groups.length ? h('aside', {
             ref: side, class: 'bf-shell-side', 'data-mode': sideMode.value, hidden: !narrow.value && sideMode.value === 'closed',

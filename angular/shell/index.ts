@@ -22,18 +22,19 @@ export class BaftSplash {}
       @if (showSplash()) { <baft-splash><ng-content select="[baftShellSplash]">{{ loadingLabel() }}</ng-content></baft-splash> }
       <div class="bf-shell-layout" [hidden]="showSplash()">
         <a class="bf-shell-skip" [href]="'#'+id+'-main'">{{ skipLabel() }}</a>
-        <header class="bf-shell-header"><ng-content select="[baftShellBrand]"/><ng-content select="[baftShellToolbar]"/>
+        <header class="bf-shell-header">
+          @if (collapsibleNavigation() && groups().length) {
+            <button type="button" class="bf-shell-mode bf-shell-mode-desktop" [attr.aria-controls]="id+'-nav'"
+              [attr.aria-expanded]="desktopMode() !== 'closed'" [attr.aria-label]="navigationModeLabels()[nextMode()]"
+              [title]="navigationModeLabels()[nextMode()]" (click)="desktopMode.set(nextMode())">
+              <svg class="bf-menu-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path [attr.d]="modeIcons[nextMode()]" /></svg>
+            </button>
+          }
+          <ng-content select="[baftShellBrand]"/><ng-content select="[baftShellToolbar]"/>
           <div class="bf-shell-actions"><ng-content select="[baftShellNotifications]"/><ng-content select="[baftShellAccountActions]"/>
             <button type="button" class="bf-shell-theme" [attr.aria-pressed]="theme() === 'dark'" (click)="theme.set(theme() === 'dark' ? 'light' : 'dark')">
               <svg class="bf-menu-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path [attr.d]="themeIcons[theme()]" /></svg>{{ themeLabel() }}
             </button>
-            @if (collapsibleNavigation() && groups().length) {
-              <button type="button" class="bf-shell-mode bf-shell-mode-desktop" [attr.aria-controls]="id+'-nav'"
-                [attr.aria-expanded]="desktopMode() !== 'closed'" [attr.aria-label]="navigationModeLabels()[nextMode()]"
-                [title]="navigationModeLabels()[nextMode()]" (click)="desktopMode.set(nextMode())">
-                <svg class="bf-menu-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path [attr.d]="modeIcons[nextMode()]" /></svg>
-              </button>
-            }
           </div>
         </header>
         @if (loading()) { <baft-loading-bar [label]="loadingLabel()"/> }
