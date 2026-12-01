@@ -2,7 +2,7 @@
 
 An RTL-first design system extracted from Colony’s dashboard UI. **Baft** means *weave* in Persian: three framework implementations share one set of design tokens.
 
-[برنامهٔ مرجع بافت](https://mahdi7ab.github.io/baft-ui/) · [نقشهٔ سایت](docs/site-map.fa.md)
+[برنامهٔ مرجع بافت](https://mahdi7ab.github.io/baft-ui/) · [راهنمای سیستم طراحی](docs/design-system.fa.md) · [نقشهٔ سایت](docs/site-map.fa.md)
 
 نشانی بدون هش صفحهٔ خانه را باز می‌کند. از آنجا می‌توانید به دمو (`#/demo`)، «شروع کار» (`#/get-started`) یا مستندات (`#/docs`) بروید. «شروع کار» اجرای دمو از روی سورس و انتخاب ورودی React، Angular یا Vue را توضیح می‌دهد. در مستندات می‌توانید دسته‌ها را مرور کنید، کامپوننت‌ها را به فارسی یا انگلیسی جست‌وجو کنید و پیش‌نمایش زنده و کد قابل‌کپی آن‌ها را ببینید. شش پیوند قبلی (`#/overview`، `#/orders`، `#/dispatch`، `#/settings`، `#/editor` و `#/gallery`) همچنان کار می‌کنند؛ `#/overview` همان نمای کلی دمو را باز می‌کند. پوسته و منوی برنامه از `BaftAppShell` استفاده می‌کنند. روی موبایل، منوی دمو یا مستندات با دکمهٔ همان بخش باز می‌شود؛ Escape آن را می‌بندد. اولین پیوند صفحه‌کلید اجازه می‌دهد مستقیم به محتوای صفحه بروید.
 
