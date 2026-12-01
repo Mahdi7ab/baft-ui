@@ -12,6 +12,7 @@ import {
 } from "../react/primitives";
 import "../styles/tokens.css";
 import "../styles/react.css";
+import "../styles/layout.css";
 import "./workbench.css";
 import baftMark from "./assets/baft-mark.svg?no-inline";
 import { DispatchControls } from './dispatch-controls';

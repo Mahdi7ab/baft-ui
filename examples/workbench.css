@@ -77,9 +77,8 @@ body { margin: 0; font-size: 1rem; line-height: 1.65; }
 .ref-guide-preview [role="status"] { min-block-size: 1lh; overflow-wrap: anywhere; }
 .ref-guide .ref-guide-back { margin-block-start: var(--ui-space-6); }
 .ref-guide-frameworks {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
-  gap: var(--ui-space-6);
+  --bf-grid-min: 18rem;
+  --bf-layout-gap: var(--ui-space-6);
   margin-block-start: var(--ui-space-4);
   padding-block-start: var(--ui-space-4);
   border-block-start: 1px solid var(--ui-border);
@@ -94,9 +93,9 @@ body { margin: 0; font-size: 1rem; line-height: 1.65; }
 .ref-docs .bf-breadcrumb a { display: inline-flex; align-items: center; min-block-size: var(--ui-control-touch); }
 .ref-docs .bf-breadcrumb li { align-items: center; }
 .ref-docs-search { margin-block: var(--ui-space-4) var(--ui-space-6); }
-.ref-docs-search-controls { display: flex; flex-wrap: wrap; gap: var(--ui-space-2); }
+.ref-docs-search-controls { align-items: stretch; }
 .ref-docs-search-controls .bf-input { flex: 1 1 15rem; inline-size: auto; font-size: 1rem; }
-.ref-docs-search-results > h2 { margin-block-start: var(--ui-space-5); }
+.ref-docs-search-results > h2 { margin-block-start: var(--ui-space-4); }
 .ref-docs-search-results > p { margin-block: 0 var(--ui-space-3); }
 .ref-docs-search-results > [role='status']:empty { margin: 0; }
 .ref-docs-directory { margin: 0; padding: 0; list-style: none; border-block-start: 1px solid var(--ui-border); }
@@ -339,7 +338,7 @@ body { margin: 0; font-size: 1rem; line-height: 1.65; }
 @media (max-width: 48rem) {
   .bf-shell-header > .ref-header-search { flex-basis: 100%; max-inline-size: none; }
 }
-.ref-shortcuts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: var(--ui-space-4); margin-block: var(--ui-space-4); }
+.ref-shortcuts { --bf-grid-min: 14rem; margin-block: var(--ui-space-4); }
 .ref-content[data-page="demo"] > h1 { font-size: max(1.375rem, var(--ui-font-2xl)); }
 .ref-demo-intro { margin-block: 0 var(--ui-space-4); text-wrap: pretty; }
 .ref-demo-scenario {
@@ -519,13 +518,13 @@ body { margin: 0; font-size: 1rem; line-height: 1.65; }
   block-size: var(--ui-control-touch);
   font-size: var(--ui-font-lg);
 }
-.ref-order-detail { display: grid; gap: var(--ui-space-3); }
+.ref-order-detail { --bf-layout-gap: var(--ui-space-3); }
 /* The table can scroll horizontally; keep its detail and feedback content in view. */
 .order-grid .ui-grid-span > :is(.ref-order-detail, [role="alert"], [role="status"]) {
   inline-size: min(100%, calc(100cqi - 2 * var(--ui-space-4)));
 }
 .ref-order-detail h3 { margin: 0; font-size: var(--ui-font-lg); }
-.ref-order-detail-actions, .dispatch-actions { display: flex; flex-wrap: wrap; gap: var(--ui-space-2); }
+.ref-order-detail-actions, .dispatch-actions { align-items: stretch; }
 .dispatch-controls { display: grid; gap: var(--ui-space-6); align-items: start; }
 .ref-content[data-page="dispatch"] > h1 { font-size: max(1.375rem, var(--ui-font-2xl)); }
 .dispatch-controls h2 { margin: 0; font-size: var(--ui-font-lg); }

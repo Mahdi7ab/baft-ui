@@ -29,7 +29,7 @@ function OrderDetail({order, shipment, onBack}: {order: SampleOrder; shipment?: 
     heading.current?.focus({preventScroll: true});
     heading.current?.scrollIntoView({block: 'nearest', inline: 'start'});
   }, []);
-  return <div className="ref-order-detail">
+  return <div className="ref-order-detail bf-stack">
     <h3 ref={heading} tabIndex={-1}>جزئیات سفارش <bdi>{order.id}</bdi></h3>
     <BaftRecordDetails label={`جزئیات سفارش ${order.id}`} fields={[
       {label: 'شماره سفارش', value: order.id}, {label: 'گیرنده', value: order.recipient},
@@ -37,7 +37,7 @@ function OrderDetail({order, shipment, onBack}: {order: SampleOrder; shipment?: 
       ...(shipment ? shipmentFields(shipment) : [{label: 'ارسال', value: 'هنوز هماهنگ نشده است'}]),
     ]}/>
     <BaftAccordion label="اطلاعات تحویل" items={[{id: 'note', label: 'یادداشت تحویل', content: order.note}]} />
-    <div className="ref-order-detail-actions">
+    <div className="ref-order-detail-actions bf-cluster">
       <Button variant="secondary" onClick={onBack}><RefIcon name="previous" directional />بازگشت به نتایج</Button>
       {!shipment && order.status === actionRequiredStatus &&
         <a className="bf-button" data-variant="primary" href={dispatchHref(order.id)}><RefIcon name="delivery" />هماهنگی ارسال</a>}

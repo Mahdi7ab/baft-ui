@@ -76,7 +76,7 @@ export default function DocsMaterialIcons() {
       <h2 id="material-icon-library">مرور آیکن‌ها</h2>
       <div className="ref-docs-search" role="search" aria-label="آیکن‌های متریال">
         <FormField label="جست‌وجو با نام انگلیسی">
-          {attrs => <div className="ref-docs-search-controls">
+          {attrs => <div className="ref-docs-search-controls bf-cluster">
             <Input {...attrs} ref={search} name="material-icon-search" type="search" controlSize="lg"
               autoComplete="off" spellCheck={false} dir="ltr" value={query} placeholder="e.g. arrow_back"
               onChange={event => filter(event.currentTarget.value)} />

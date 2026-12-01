@@ -45,7 +45,7 @@ export function OrderDashboard({data}: {data: OrderOperations}) {
       <BaftChart type="bar" label="سفارش‌ها به تفکیک وضعیت" description="تعداد سفارش در همین جلسهٔ دمو" categories={categories}
         series={[{label: 'تعداد سفارش', values: statuses.map(status => counts.get(status) ?? 0)}]} />
     </section>
-    <nav className="ref-shortcuts" aria-label="مسیرهای عملیات سفارش">
+    <nav className="ref-shortcuts bf-auto-grid" aria-label="مسیرهای عملیات سفارش">
       <ActionCard href={ordersHref()} title="همهٔ سفارش‌ها" description="جست‌وجو، مشاهدهٔ جزئیات و دریافت خروجی" />
       <ActionCard href={pageHref('dispatch')} title="هماهنگی ارسال" description="ثبت زمان تحویل و انبار مقصد برای یک سفارش" />
     </nav>

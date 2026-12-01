@@ -97,7 +97,7 @@ export function DispatchControls({data, orderId, onSchedule}: {data: OrderOperat
           </p>
           {shipment && <BaftRecordDetails label={`ارسال سفارش ${order.id}`} fields={shipmentFields(shipment)} />}
         </> : <p className="ref-lead">{orderId === undefined ? 'برای پیگیری سفارش‌ها به میز عملیات برگردید.' : 'این پیوند به یک سفارش معتبر در دمو اشاره نمی‌کند.'}</p>}
-        <div className="dispatch-actions">
+        <div className="dispatch-actions bf-cluster">
           <a className="bf-button" data-variant={submittedId ? 'primary' : 'secondary'} href={submittedId || orderId === undefined ? pageHref('demo') : ordersHref()}>
             <RefIcon name={submittedId || orderId === undefined ? 'dashboard' : 'list'} />
             {submittedId || orderId === undefined ? 'بازگشت به داشبورد' : 'مشاهدهٔ سفارش‌ها'}
