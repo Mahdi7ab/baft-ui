@@ -1,4 +1,5 @@
 import React from 'react';
+import {SemanticColors} from './semantic-colors';
 import {RefIcon} from './ref-icon';
 import {pageHref} from './routes';
 
@@ -39,5 +40,6 @@ export function GetStarted() {
         </div>
       </div>
     </section>
+    <SemanticColors />
   </div>;
 }
