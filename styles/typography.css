@@ -1,0 +1,33 @@
+:where(.bf-type-title) {
+  font-size: var(--ui-font-2xl);
+  font-weight: 700;
+  line-height: var(--ui-line-tight);
+}
+
+:where(.bf-type-heading) {
+  font-size: var(--ui-font-xl);
+  font-weight: 700;
+  line-height: var(--ui-line-normal);
+}
+
+:where(.bf-type-body) {
+  font-size: var(--ui-font-md);
+  font-weight: 400;
+  line-height: var(--ui-line-normal);
+}
+
+:where(.bf-type-caption) {
+  font-size: var(--ui-font-sm);
+  font-weight: 400;
+  line-height: var(--ui-line-normal);
+  color: var(--ui-text-muted);
+}
+
+:where(.bf-type-numeric) {
+  font-variant-numeric: tabular-nums;
+}
+
+:where(.bf-reading-measure) {
+  max-inline-size: min(100%, 68ch);
+  overflow-wrap: anywhere;
+}
