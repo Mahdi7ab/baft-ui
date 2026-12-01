@@ -1,9 +1,11 @@
-import { createVNode, defineComponent, h, onMounted, shallowRef, watch, type PropType } from 'vue';
+import { bindToastInteractions } from '../../shared/feedback/toast-interactions';
+import { createVNode, defineComponent, h, onMounted, shallowRef, watch, watchEffect, type PropType } from 'vue';
 import type { ToastMessage, ToastQueue } from '../../shared/feedback/toast';
 
 export const BaftNotification = defineComponent({
   name: 'BaftNotification',
   props: {
+    queue: Object as PropType<ToastQueue>,
     item: { type: Object as PropType<ToastMessage>, required: true },
     dismissLabel: { type: String, default: 'بستن' },
     /** Outlet-owned actions remove the toast before running the stored action. */
@@ -11,9 +13,13 @@ export const BaftNotification = defineComponent({
   },
   emits: { dismiss: () => true },
   setup(props, { emit }) {
+    const element = shallowRef<HTMLElement | null>(null);
+    watchEffect(onCleanup => {
+      if (element.value && props.queue) onCleanup(bindToastInteractions(element.value, props.queue, props.item.id));
+    }, { flush: 'post' });
     return () => {
       const { title, message, variant, action } = props.item;
-      return h('div', { class: 'bf-notice', 'data-variant': variant }, [
+      return h('div', { ref: element, class: 'bf-notice', 'data-variant': variant }, [
         h('div', [title ? h('strong', title) : null, h('span', message)]),
         action ? h('button', { type: 'button', onClick: () => props.onAction ? props.onAction() : action.run() }, action.label) : null,
         h('button', { type: 'button', 'aria-label': props.dismissLabel, onClick: () => emit('dismiss') }, '×'),
@@ -40,7 +46,7 @@ export const BaftNotificationOutlet = defineComponent({
     });
     return () => h('div', { class: 'bf-notice-outlet', 'aria-live': 'polite', 'aria-relevant': 'additions text' },
       items.value.map(item => createVNode(BaftNotification, {
-        key: item.id, item, dismissLabel: props.dismissLabel,
+        key: item.id, queue: props.queue, item, dismissLabel: props.dismissLabel,
         onAction: () => props.queue.activate(item.id), onDismiss: () => props.queue.dismiss(item.id),
       })));
   },

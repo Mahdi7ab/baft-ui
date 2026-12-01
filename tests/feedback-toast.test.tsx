@@ -23,3 +23,49 @@ test('outlet renders escaped content, variant and named actions', () => {
   const html=renderToStaticMarkup(<NotificationOutlet queue={q} dismissLabel="Dismiss"/>);
   for(const text of ['aria-live="polite"','data-variant="error"','&lt;oops&gt;','Failed','Retry','aria-label="Dismiss"']) assert.ok(html.includes(text));
 });
+
+test('only the final resume restarts the remaining time, independently for each toast', t => {
+  t.mock.timers.enable({ apis: ['Date', 'setTimeout'] });
+  const q = new ToastQueue();
+  const id = q.notify('Reading', { duration: 100 });
+  q.notify('Other', { duration: 30 });
+  t.mock.timers.tick(20);
+  q.pause(id, 'hover');
+  t.mock.timers.tick(500);
+  assert.deepEqual(q.snapshot().map(item => item.id), [id]);
+  const snapshot = q.snapshot();
+  let changes = 0;
+  q.subscribe(() => changes++);
+  q.pause(id, 'focus'); q.pause(id, 'focus');
+  q.resume(id, 'hover'); q.resume(id, 'hover');
+  t.mock.timers.tick(500);
+  q.resume(id, 'focus');
+  t.mock.timers.tick(50);
+  q.pause(id, 'focus');
+  t.mock.timers.tick(500);
+  q.resume(id, 'focus');
+  t.mock.timers.tick(29);
+  assert.equal(q.snapshot(), snapshot);
+  assert.equal(changes, 0);
+  t.mock.timers.tick(1);
+  assert.deepEqual(q.snapshot(), []);
+  assert.equal(changes, 1);
+});
+
+test('persistent and removed toasts never acquire a new timer on resume', t => {
+  t.mock.timers.enable({ apis: ['Date', 'setTimeout'] });
+  const q = new ToastQueue();
+  for (const remove of ['activate', 'dismiss', 'clear'] as const) {
+    const id = q.notify('Timed action', { duration: 10, action: { label: 'Undo', run() {} } });
+    q.pause(id, 'focus');
+    if (remove === 'clear') q.clear(); else q[remove](id);
+    q.resume(id, 'focus');
+    assert.deepEqual(q.snapshot(), []);
+  }
+  q.notify('Action', { action: { label: 'Retry', run() {} } });
+  q.notify('Persistent', { duration: 0 });
+  const snapshot = q.snapshot();
+  for (const { id } of snapshot) { q.pause(id, 'hover'); q.resume(id, 'hover'); }
+  t.mock.timers.tick(10000);
+  assert.equal(q.snapshot(), snapshot);
+});
