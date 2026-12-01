@@ -1,0 +1,29 @@
+/* Keep text available to assistive technology without reserving layout space. */
+.bf-visually-hidden,
+.bf-skip-link:not(:focus) {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  margin: -1px;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.bf-skip-link:focus {
+  position: fixed;
+  inset-block-start: var(--ui-space-3);
+  inset-inline-start: var(--ui-space-3);
+  z-index: 1001;
+  box-sizing: border-box;
+  max-inline-size: calc(100% - 2 * var(--ui-space-3));
+  overflow-wrap: anywhere;
+  padding: var(--ui-space-2) var(--ui-space-4);
+  border-radius: var(--ui-radius-sm);
+  background: var(--ui-surface);
+  color: var(--ui-text);
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
