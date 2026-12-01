@@ -1,5 +1,5 @@
 /* Defaults belong to each layout instance, not to its descendants. */
-:where(.bf-stack, .bf-auto-grid) {
+:where(.bf-stack, .bf-auto-grid, .bf-sidebar-layout) {
   --bf-layout-gap: var(--ui-space-4);
 }
 
@@ -7,12 +7,12 @@
   --bf-layout-gap: var(--ui-space-2);
 }
 
-:where(.bf-stack, .bf-cluster, .bf-auto-grid) {
+:where(.bf-stack, .bf-cluster, .bf-auto-grid, .bf-sidebar-layout) {
   min-inline-size: 0;
   gap: var(--bf-layout-gap);
 }
 
-:where(.bf-stack, .bf-cluster, .bf-auto-grid) > :where(*) {
+:where(.bf-stack, .bf-cluster, .bf-auto-grid, .bf-sidebar-layout) > :where(*) {
   box-sizing: border-box;
   min-inline-size: 0;
   max-inline-size: 100%;
@@ -34,4 +34,19 @@
   --bf-grid-min: 16rem;
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--bf-grid-min)), 1fr));
+}
+
+:where(.bf-sidebar-layout:not([hidden])) {
+  --bf-sidebar-size: 14rem;
+  display: flex;
+  flex-wrap: wrap;
+}
+
+:where(.bf-sidebar-layout) > :where(:first-child) {
+  flex: 1 1 var(--bf-sidebar-size);
+}
+
+/* Reserve at least half the container for main. On separate lines both grow to fill it. */
+:where(.bf-sidebar-layout) > :where(:nth-child(2)) {
+  flex: 1 1 max(50%, calc(100% - var(--bf-sidebar-size) - var(--bf-layout-gap)));
 }
