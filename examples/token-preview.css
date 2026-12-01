@@ -1,0 +1,46 @@
+.ref-token-preview {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--ui-space-2) var(--ui-space-4);
+  margin: 0 0 var(--ui-space-3);
+  color: var(--ui-text);
+}
+.ref-token-preview figcaption { font-size: var(--ui-font-sm); overflow-wrap: anywhere; }
+.ref-token-preview-stage {
+  display: inline-grid;
+  place-items: center;
+  inline-size: min(7rem, 100%);
+  min-inline-size: 0;
+  block-size: 4rem;
+  overflow: hidden;
+  background: var(--ui-surface-muted);
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius-sm);
+  box-sizing: border-box;
+}
+.ref-token-preview-sample { display: block; max-inline-size: 100%; max-block-size: 100%; }
+.ref-token-preview[data-kind='color'] .ref-token-preview-sample {
+  inline-size: 3rem; block-size: 1.75rem; background: var(--sample); outline: 1px solid var(--ui-control-border);
+}
+.ref-token-preview[data-kind='space'] .ref-token-preview-sample {
+  box-sizing: content-box; inline-size: min(5rem, var(--sample)); block-size: 1rem;
+  border-inline: 2px solid var(--ui-primary); background: var(--ui-info-surface);
+}
+.ref-token-preview[data-kind='radius'] .ref-token-preview-sample {
+  inline-size: 3rem; block-size: 2.25rem; border-radius: var(--sample); background: var(--ui-primary);
+}
+.ref-token-preview[data-kind='font'] .ref-token-preview-sample { font-family: var(--sample); }
+.ref-token-preview[data-kind='text'] .ref-token-preview-sample { font-size: min(2rem, var(--sample)); }
+.ref-token-preview[data-kind='line'] .ref-token-preview-sample { font-size: var(--ui-font-sm); line-height: var(--sample); }
+.ref-token-preview[data-kind='size'] .ref-token-preview-sample {
+  inline-size: 1.25rem; block-size: min(3.5rem, var(--sample)); background: var(--ui-primary);
+}
+/* A static duration ruler: one second occupies five rem. */
+.ref-token-preview[data-kind='motion'] .ref-token-preview-sample {
+  inline-size: clamp(1px, calc(var(--sample) / 1s * 5rem), 6rem); block-size: .375rem; background: var(--ui-primary);
+}
+.ref-token-preview[data-kind='shadow'] .ref-token-preview-sample {
+  inline-size: 2.75rem; block-size: 1.5rem; border-radius: var(--ui-radius-sm);
+  background: var(--ui-surface); box-shadow: var(--sample);
+}
