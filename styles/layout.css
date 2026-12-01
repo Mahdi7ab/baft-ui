@@ -1,0 +1,37 @@
+/* Defaults belong to each layout instance, not to its descendants. */
+:where(.bf-stack, .bf-auto-grid) {
+  --bf-layout-gap: var(--ui-space-4);
+}
+
+:where(.bf-cluster) {
+  --bf-layout-gap: var(--ui-space-2);
+}
+
+:where(.bf-stack, .bf-cluster, .bf-auto-grid) {
+  min-inline-size: 0;
+  gap: var(--bf-layout-gap);
+}
+
+:where(.bf-stack, .bf-cluster, .bf-auto-grid) > :where(*) {
+  box-sizing: border-box;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  overflow-wrap: anywhere;
+}
+
+:where(.bf-stack) {
+  display: flex;
+  flex-direction: column;
+}
+
+:where(.bf-cluster) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+:where(.bf-auto-grid) {
+  --bf-grid-min: 16rem;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--bf-grid-min)), 1fr));
+}
