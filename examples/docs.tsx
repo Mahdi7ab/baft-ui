@@ -103,6 +103,7 @@ export function DocsIndex({search}: {search: DocsSearchView}) {
       </section>
       <div className="ref-docs-footer ref-docs-resources">
         <a className="ref-icon-label" href={pageHref('gallery')}><RefIcon name="grid" />دیدن نمونه‌های زنده در گالری</a>
+        <a className="ref-icon-label" href={pageHref('docs/tokens')}><RefIcon name="list" />مرجع توکن‌های طراحی</a>
         <a className="ref-icon-label" href={pageHref('docs/icons')}><RefIcon name="shapes" />مرور و جست‌وجوی آیکن‌ها</a>
       </div>
     </DocsSearchContent>

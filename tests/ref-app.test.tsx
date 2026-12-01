@@ -11,7 +11,7 @@ test('the site header links to the three main destinations', () => {
 });
 
 test('only nested routes highlight a header section in addition to the exact sidebar page', () => {
-  for (const href of ['#/docs/categories/forms', '#/docs/components/button', '#/docs/icons', '#/gallery']) {
+  for (const href of ['#/docs/categories/forms', '#/docs/components/button', '#/docs/icons', '#/docs/tokens', '#/gallery']) {
     assert.equal(sectionHref(routeFromHash(href)), '#/docs');
   }
   for (const href of ['#/orders?status=shipped', '#/dispatch', '#/editor']) {
@@ -46,7 +46,8 @@ test('docs menu nests each category and its topics without duplicate or missing 
   const [directory, resources] = docs.groups;
   const icons = routeFromHash('#/docs/icons');
   assert.equal(sidebarForRoute(icons), docs);
-  assert.deepEqual(resources.links, [{href: '#/docs/icons', label: routeTitle(icons), icon: baftMenuIcons.shapes}]);
+  assert.deepEqual(resources.links, [{href: '#/docs/icons', label: routeTitle(icons), icon: baftMenuIcons.shapes},
+    {href: '#/docs/tokens', label: routeTitle(routeFromHash('#/docs/tokens')), icon: baftMenuIcons.list}]);
   assert.deepEqual(directory.links, []);
   assert.deepEqual(directory.groups?.map(group => group.label), Object.values(componentCategories));
   for (const [category, label] of Object.entries(componentCategories)) {
