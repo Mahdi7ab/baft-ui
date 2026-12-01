@@ -28,6 +28,7 @@ import '../styles/skeleton.css';
 import '../styles/indicators.css';
 import '../styles/chart.css';
 import { OrderGrid } from "./order-grid";
+import {OrderPrintAction, OrderPrintReport} from './order-print';
 import {defaultQuery, type BaftGridQuery} from "../grid";
 import "../styles/colony.css";
 import {readAppearance, resetAppearance, saveAppearancePreference, type AppearancePreferences} from './appearance';
@@ -219,14 +220,17 @@ function ReferenceApp() {
                 <Button variant="secondary" disabled={!hasFilters && !marked && !status} onClick={clearOrderFilters}><RefIcon name="reset" />پاک کردن فیلترها</Button>
               </div>
             </WidgetShell>
+            <OrderPrintAction />
             <OrderGrid key={orderView} data={operations} query={query} onQueryChange={next => updateOrderView({query: next})}
               marked={marked} status={status} />
           </>}
+          {page === 'orders' && state === 'empty' && <OrderPrintAction />}
           {route.page === 'dispatch' && state === 'ready' && <DispatchControls key={hash} orderId={route.orderId}
             data={operations} onSchedule={submitShipment} />}
         </article>
         {appearanceOpen && <AppearanceDialog {...appearancePanel} onClose={() => setAppearanceDialogRoute(null)} />}
       </BaftAppShell>
+      {page === 'orders' && <OrderPrintReport orders={operations.orders} query={query} marked={marked} status={status} state={state} />}
     </div>
   );
 }

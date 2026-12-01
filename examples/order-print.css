@@ -1,0 +1,12 @@
+@import '../styles/print.css';
+
+@media print {
+  /* The report sits outside the scrollable shell so it can span printed pages. */
+  .ref-app[data-page='orders'] > .bf-shell { display: none !important; }
+  .ref-order-print { font-size: 11pt; line-height: 1.6; overflow-wrap: anywhere; }
+  .ref-order-print h1 { margin: 0 0 .4em; font-size: 18pt; }
+  .ref-order-print p { margin: .25em 0; }
+  .ref-order-print table { width: 100%; margin-block-start: 1em; border-collapse: collapse; }
+  .ref-order-print :is(th, td) { padding: .35em .6em; border: 1px solid var(--ui-border-strong); text-align: start; }
+  .ref-order-print tr { break-inside: avoid; }
+}

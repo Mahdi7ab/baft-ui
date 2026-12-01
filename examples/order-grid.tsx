@@ -16,7 +16,7 @@ export const orderStatusColumn: DataGridColumn<SampleOrder> = {
   value: order => orderStatuses[order.status].label,
   render: order => <StatusBadge {...orderStatuses[order.status]} />,
 };
-const columns: DataGridColumn<SampleOrder>[] = [
+export const orderColumns: DataGridColumn<SampleOrder>[] = [
   { field: 'id', header: 'شماره سفارش', filterable: false, render: order => <bdi>{order.id}</bdi> },
   { field: 'recipient', header: 'گیرنده', footer: 'جمع همین صفحه' },
   { field: 'quantity', header: 'تعداد', footer: page => digits.format(page.reduce((sum, row) => sum + row.quantity, 0)), render: row => digits.format(row.quantity) },
@@ -45,10 +45,14 @@ function OrderDetail({order, shipment, onBack}: {order: SampleOrder; shipment?: 
   </div>;
 }
 
+export function ordersInView(orders: readonly SampleOrder[], marked: boolean, status?: OrderStatus) {
+  return orders.filter(order => (!status || order.status === status) && (!marked || order.marked));
+}
+
 export function OrderGrid({data, query, onQueryChange, marked, status}: {
   data: OrderOperations; query: BaftGridQuery; onQueryChange: (next: BaftGridQuery) => void; marked: boolean; status?: OrderStatus;
 }) {
-  const rows = data.orders.filter(order => (!status || order.status === status) && (!marked || order.marked));
+  const rows = ordersInView(data.orders, marked, status);
   const hasFilters = status || marked || Object.values(query.filters).some(value => value.trim());
   const emptyText = hasFilters
     ? 'سفارشی با این فیلترها پیدا نشد. شمارهٔ سفارش را بررسی کنید یا فیلترها را پاک کنید.' : 'سفارشی پیدا نشد.';
@@ -56,12 +60,12 @@ export function OrderGrid({data, query, onQueryChange, marked, status}: {
     <p className="ref-lead">برای دیدن جزئیات، دکمهٔ کنار شمارهٔ سفارش را بزنید.</p>
     <BaftDataGrid sortable filterable selectable configurable paginated query={query} onQueryChange={onQueryChange}
       exportFormats={['csv']} onExport={request => {
-      const visible = request.fields.flatMap(field => columns.filter(column => column.field === field));
+      const visible = request.fields.flatMap(field => orderColumns.filter(column => column.field === field));
       const file = new Blob([toCsv(request.rows, visible)], {type: 'text/csv;charset=utf-8'});
       const url = URL.createObjectURL(file);
       const link = document.createElement('a'); link.href = url; link.download = 'baft-orders.csv';
       link.click(); setTimeout(() => URL.revokeObjectURL(url), 1000);
-    }} label="سفارش‌ها" rows={rows} columns={columns} rowKey={row => row.id}
+    }} label="سفارش‌ها" rows={rows} columns={orderColumns} rowKey={row => row.id}
       emptyText={emptyText} detailRowLabel={row => `سفارش ${row.id}`}
       renderDetail={(row, {close}) => <OrderDetail order={row} onBack={close}
         shipment={data.shipments.find(shipment => shipment.orderId === row.id)} />} />
