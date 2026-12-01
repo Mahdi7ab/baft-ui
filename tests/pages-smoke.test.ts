@@ -57,6 +57,7 @@ const entries = [
     selector: '.ref-docs-navigation-example .bf-menu', text: 'راهنماها'},
   {name: 'Docs / Theme Toggle', suffix: '#/docs/components/theme-toggle', heading: 'تغییر حالت نمایش',
     selector: '.ref-theme-sample', text: 'مطابق سیستم'},
+  {name: 'Docs / Layout', suffix: '#/docs/layout', heading: 'راهنمای چیدمان', selector: 'select[name="layout-pattern"]', text: 'پشتهٔ عمودی'},
   {name: 'Docs / Tokens', suffix: '#/docs/tokens', heading: 'مرجع توکن‌های طراحی', selector: '.ref-token-index', text: '--ui-primary'},
   {name: 'Docs / Material Icons', suffix: '#/docs/icons', heading: 'آیکن‌ها', selector: '.ref-icon-grid', text: 'search'},
 ] as const;

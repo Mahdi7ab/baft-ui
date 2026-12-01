@@ -107,7 +107,7 @@ test('reference app restores deep links and history and displays consistent demo
         const docsCategories = Object.entries(componentCategories);
         const docsLinks = docsCategories.map(([category]) => `#/docs/categories/${category}`);
         const members = (category: ComponentCategory) => componentCatalog.filter(item => item.category === category);
-        const docsSidebarLinks = [...docsLinks, ...componentCatalog.map(({id}) => `#/docs/components/${id}`), '#/docs/icons', '#/docs/tokens'];
+        const docsSidebarLinks = [...docsLinks, ...componentCatalog.map(({id}) => `#/docs/components/${id}`), '#/docs/icons', '#/docs/tokens', '#/docs/layout'];
         const docsCount = (category: ComponentCategory) => members(category).length.toLocaleString('fa');
         const dataCategoryHref = '#/docs/categories/data';
         const dataGridHref = '#/docs/components/data-grid';

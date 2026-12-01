@@ -47,6 +47,7 @@ import {DemoDataState, DemoScenarioControls} from './demo-scenario-controls';
 import {scheduleShipment, type OrderOperations, type ShipmentDraft} from './shipment-scheduling';
 import {activePageHref, ordersHref, pageHref, routeFromHash, sectionHref, routeTitle, sidebarForRoute, siteLinks} from './routes';
 
+const DocsLayout = lazy(() => import('./docs-layout'));
 const DocsTokens = lazy(() => import('./docs-tokens'));
 const DocsMaterialIcons = lazy(() => import('./docs-material-icons'));
 const Gallery = lazy(async () => {
@@ -180,6 +181,7 @@ function ReferenceApp() {
             {page === 'get-started/vue' && <VueQuickStart />}
             {page === 'docs/icons' && <DocsMaterialIcons />}
             {page === 'docs/tokens' && <DocsTokens />}
+            {page === 'docs/layout' && <DocsLayout />}
             {page === 'gallery' && <Gallery />}
             {page === 'editor' && <TextEditor label="یادداشت سفارش" value={note} onChange={setNote} showCharacterCount />}
           </Suspense>

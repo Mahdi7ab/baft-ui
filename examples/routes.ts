@@ -20,6 +20,7 @@ export const pages = {
   docs: 'مستندات',
   'docs/icons': 'آیکن‌ها',
   'docs/tokens': 'مرجع توکن‌های طراحی',
+  'docs/layout': 'راهنمای چیدمان',
 } as const;
 
 type Page = keyof typeof pages;
@@ -138,7 +139,7 @@ const docsCategoryGroup: BaftShellGroup = {
 };
 
 const demoSidebar = {label: 'منوی دمو', groups: demoGroups};
-const docsResources: BaftShellGroup = {label: 'منابع', icon: icons.book, links: [link('docs/icons', icons.shapes), link('docs/tokens', icons.list)]};
+const docsResources: BaftShellGroup = {label: 'منابع', icon: icons.book, links: [link('docs/icons', icons.shapes), link('docs/tokens', icons.list), link('docs/layout', icons.panel)]};
 const docsSidebar = {label: 'منوی مستندات', groups: [docsCategoryGroup, docsResources]};
 
 export function sidebarForRoute(route: Route) {
@@ -152,6 +153,7 @@ export function sidebarForRoute(route: Route) {
     case 'docs':
     case 'docs/icons':
     case 'docs/tokens':
+    case 'docs/layout':
     case 'gallery': return docsSidebar;
     default: return undefined;
   }
@@ -160,7 +162,7 @@ export function sidebarForRoute(route: Route) {
 export function sectionHref(route: Route): string | undefined {
   switch (route.page) {
     case 'orders': case 'dispatch': case 'editor': return pageHref('demo');
-    case 'doc-category': case 'doc-component': case 'docs/icons': case 'docs/tokens': case 'gallery': return pageHref('docs');
+    case 'doc-category': case 'doc-component': case 'docs/icons': case 'docs/tokens': case 'docs/layout': case 'gallery': return pageHref('docs');
     default: return undefined;
   }
 }
