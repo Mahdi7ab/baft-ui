@@ -20,8 +20,7 @@
 :host([data-size='lg']) { min-height: var(--ui-control-touch); padding-block: var(--ui-space-3); }
 :host(:disabled), :host([readonly]) { background: var(--ui-surface-muted); color: var(--ui-text-muted); }
 :host(:disabled) { cursor: not-allowed; }
-:host([aria-invalid='true']) { border-color: var(--ui-control-danger, #b91c1c); border-width: 2px; }
-:host-context(.dark) { --ui-control-danger: #fca5a5; }
+:host([aria-invalid='true']) { border-color: var(--ui-control-danger, var(--ui-danger)); border-width: 2px; }
 :host(textarea) { min-height: 7rem; resize: vertical; }
 @media (prefers-contrast: more) { :host { border-width: 2px; } }
 @media (forced-colors: active) {

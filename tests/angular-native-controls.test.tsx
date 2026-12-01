@@ -7,12 +7,13 @@ import test from 'node:test';
 import {build} from 'esbuild';
 import {formatDiagnostics, performCompilation, readConfiguration} from '@angular/compiler-cli';
 import {browser, waitFor, withChromiumBrowser} from './helpers/reference-browser';
+import {assertFormDangerScopes} from './helpers/form-danger';
 
 const fixture = `
 import {Component, Directive, signal} from '@angular/core';
 import {createApplication} from '@angular/platform-browser';
 import {FormControl, ReactiveFormsModule} from '@angular/forms';
-import {UiInputComponent, UiSelectDirective} from '../../../angular';
+import {UiButtonComponent, UiFormFieldComponent, UiInputComponent, UiSelectDirective} from '../../../angular';
 import {DateTimePickerExampleComponent} from '../../../examples/docs-editing/date-time-picker.component';
 
 // Stand-in for a host field library that also binds aria-invalid; no third-party library in the fixture.
@@ -20,14 +21,19 @@ import {DateTimePickerExampleComponent} from '../../../examples/docs-editing/dat
 class HostField {}
 
 @Component({
-  selector: 'app-test', imports: [UiInputComponent, UiSelectDirective, DateTimePickerExampleComponent, ReactiveFormsModule, HostField],
+  selector: 'app-test', imports: [UiButtonComponent, UiFormFieldComponent, UiInputComponent, UiSelectDirective, DateTimePickerExampleComponent, ReactiveFormsModule, HostField],
   template: \`
-    <input id="quantity" type="number" app-input controlSize="sm" [invalid]="invalid()" [formControl]="quantity" />
-    <input id="text" app-input />
-    <textarea id="notes" app-input aria-invalid="true"></textarea>
-    <select id="choice" app-select controlSize="lg" [invalid]="invalid()" [formControl]="choice">
-      <option [ngValue]="option">One</option>
-    </select>
+    <section id="danger-scope">
+      <app-form-field label="Quantity" controlId="quantity" error="Required">
+        <input id="quantity" type="number" app-input controlSize="sm" [invalid]="invalid()" [formControl]="quantity" />
+      </app-form-field>
+      <input id="text" app-input />
+      <textarea id="notes" app-input aria-invalid="true"></textarea>
+      <select id="choice" app-select controlSize="lg" [invalid]="invalid()" [formControl]="choice">
+        <option [ngValue]="option">One</option>
+      </select>
+      <button app-button variant="danger">Delete</button>
+    </section>
     <input id="projected-input" app-input matInput [invalid]="invalid()" />
     <select id="projected-select" app-select matNativeControl [invalid]="invalid()"></select>
     <app-date-time-picker-example />
@@ -71,7 +77,7 @@ class Fixture {
   for (const id of ['#quantity', '#notes', '#choice']) {
     q(id).focus();
     const style = getComputedStyle(q(id));
-    expect(style.borderInlineStartColor, 'rgb(185, 28, 28)', id + ' error');
+    expect(style.borderInlineStartColor, 'rgb(153, 27, 27)', id + ' error');
     expect(style.outlineColor, 'rgb(37, 99, 235)', id + ' focus');
     expect(style.outlineStyle, 'solid', id + ' visible focus ring');
   }
@@ -109,10 +115,12 @@ test('Angular native controls preserve forms, validation ownership and the date-
       const styles = ['tokens', 'angular-controls'].map(name => `<link rel=stylesheet href="${pathToFileURL(resolve('styles', name + '.css')).href}">`).join('');
       await writeFile(html, `<!doctype html><meta charset=utf-8>${styles}<app-test></app-test><output></output><script src=test.js></script>`);
       await withChromiumBrowser(async ({send, evaluate}) => {
+        await send('Emulation.setEmulatedMedia', {features: [{name: 'prefers-reduced-motion', value: 'reduce'}]});
         await send('Emulation.setFocusEmulationEnabled', {enabled: true});
         await send('Page.navigate', {url: pathToFileURL(html).href});
         const result = await waitFor('native controls test result', async () => await evaluate("document.querySelector('output')?.textContent") || undefined);
         assert.equal(result, 'passed');
+        await assertFormDangerScopes(evaluate);
       });
     } finally {
       for (const path of [scratch, dir]) await rm(path, {recursive: true, force: true, maxRetries: 5, retryDelay: 100});

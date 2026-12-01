@@ -40,11 +40,8 @@
 }
 .bf-button[data-variant="danger"] {
   background: var(--ui-surface);
-  color: var(--ui-control-danger, #b91c1c);
+  color: var(--ui-control-danger, var(--ui-danger));
   border-color: currentColor;
-}
-.dark .bf-button {
-  --ui-control-danger: #fca5a5;
 }
 .bf-button[data-variant="danger"]:hover:not(:disabled) {
   background: var(--ui-surface-muted);
@@ -177,11 +174,8 @@
   cursor: not-allowed;
 }
 .bf-input[aria-invalid="true"] {
-  border-color: var(--ui-control-danger, #b91c1c);
+  border-color: var(--ui-control-danger, var(--ui-danger));
   border-width: 2px;
-}
-.dark .bf-input {
-  --ui-control-danger: #fca5a5;
 }
 textarea.bf-input {
   min-height: 7rem;
@@ -226,7 +220,7 @@ textarea.bf-input {
   font-size: 0.875rem;
 }
 .bf-field [role="alert"] {
-  color: var(--ui-danger);
+  color: var(--ui-control-danger, var(--ui-danger));
 }
 .bf-input {
   box-sizing: border-box;

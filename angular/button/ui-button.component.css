@@ -28,8 +28,7 @@
 :host([data-variant='ghost']) { background: transparent; box-shadow: none; }
 :host([data-variant='secondary']:hover:not(:disabled)),
 :host([data-variant='ghost']:hover:not(:disabled)) { background: var(--ui-surface-muted); }
-:host([data-variant='danger']) { background: var(--ui-surface); color: var(--ui-control-danger, #b91c1c); border-color: currentColor; }
-:host-context(.dark) { --ui-control-danger: #fca5a5; }
+:host([data-variant='danger']) { background: var(--ui-surface); color: var(--ui-control-danger, var(--ui-danger)); border-color: currentColor; }
 :host([data-variant='danger']:hover:not(:disabled)) { background: var(--ui-surface-muted); }
 :host([data-size='sm']) { min-height: var(--ui-control-compact); padding: var(--ui-space-1) var(--ui-space-3); }
 :host([data-size='lg']) { min-height: var(--ui-control-touch); padding: var(--ui-space-3) var(--ui-space-6); }

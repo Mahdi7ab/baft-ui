@@ -16,8 +16,7 @@ import { booleanAttribute, ChangeDetectionStrategy, Component, input } from '@an
     .heading { display:flex; flex-wrap:wrap; align-items:baseline; gap:var(--ui-space-2); }
     label { color: var(--ui-text); font-size: max(12px, var(--ui-font-sm)); font-weight: 600; }
     p { margin: 0; color: var(--ui-text-muted); font-size: max(12px, var(--ui-font-xs)); line-height: var(--ui-line-normal); }
-    .error { color: var(--ui-control-danger, #b91c1c); font-weight: 600; }
-    :host-context(.dark) { --ui-control-danger: #fca5a5; }
+    .error { color: var(--ui-control-danger, var(--ui-danger)); font-weight: 600; }
     @media (forced-colors: active) { label, p, .error { color: CanvasText; } }
   `,
 })
