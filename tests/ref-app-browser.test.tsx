@@ -1968,6 +1968,14 @@ test('reference app restores deep links and history and displays consistent demo
                 'در حال تازه‌سازی فهرست مرسوله‌ها');
               await press('Enter');
               assert.equal(await feedbackText('progress'), undefined);
+              await focusFeedback('[data-action="advance"]');
+              for (const completed of [0, 1, 2, 3, 0]) {
+                await press('Enter');
+                assert.deepEqual(await evaluate(`(() => {
+                  const bar = document.querySelector(${feedbackSelector('progress[value]')});
+                  return [bar.value, bar.max];
+                })()`), [completed, 3]);
+              }
               break;
             case 'skeleton':
               assert.equal(await evaluate(`document.querySelector(${feedbackSelector('.bf-skeleton')})?.getAttribute('aria-hidden')`), 'true');

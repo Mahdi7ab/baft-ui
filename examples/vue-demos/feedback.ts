@@ -78,16 +78,38 @@ export const demos = {
   'loading-bar': {
     component: demo('LoadingBarDemo', () => {
       const loading = ref(true);
+      const completed = ref<number | null>(null);
+      const total = 3;
+      const advance = () => { completed.value = completed.value === null || completed.value === total ? 0 : completed.value + 1; };
       return () => [
         action(loading.value ? 'توقف بارگذاری' : 'شروع بارگذاری', () => { loading.value = !loading.value; }),
         loading.value ? h(BaftLoadingBar, { label: 'در حال دریافت سفارش‌ها' }) : status('بارگذاری متوقف شد.'),
+        h('fieldset', { class: 'bf-widget bf-body bf-stack', style: { margin: 'var(--ui-space-3) 0', alignItems: 'start' } }, [
+          h('legend', { style: { paddingInline: 'var(--ui-space-2)' } }, 'ثبت سه مرسوله با تعداد مشخص'),
+          action(completed.value === null ? 'شروع ثبت مرسوله‌ها' : completed.value === total ? 'شروع دوبارهٔ ثبت' : 'ثبت یک مرسوله', advance),
+          completed.value !== null ? h(BaftLoadingBar, { label: 'پیشرفت ثبت مرسوله‌ها', value: completed.value, max: total }) : null,
+          h('p', { class: 'bf-support', role: 'status' }, completed.value === null ? 'ثبت هنوز شروع نشده است.' : `${completed.value.toLocaleString('fa')} از ${total.toLocaleString('fa')} مرسوله ثبت شد.`),
+        ]),
       ];
     }),
     code: snippet('BaftLoadingBar', `<button type="button" class="bf-button" @click="loading = !loading">
       {{ loading ? 'توقف بارگذاری' : 'شروع بارگذاری' }}
     </button>
     <BaftLoadingBar v-if="loading" label="در حال دریافت سفارش‌ها" />
-    <p v-else role="status">بارگذاری متوقف شد.</p>`, 'const loading = ref(true);', 'ref'),
+    <p v-else role="status">بارگذاری متوقف شد.</p>
+    <fieldset class="bf-widget bf-body bf-stack" style="margin: var(--ui-space-3) 0; align-items: start">
+      <legend style="padding-inline: var(--ui-space-2)">ثبت سه مرسوله با تعداد مشخص</legend>
+      <button type="button" class="bf-button" @click="advance">
+        {{ completed === null ? 'شروع ثبت مرسوله‌ها' : completed === total ? 'شروع دوبارهٔ ثبت' : 'ثبت یک مرسوله' }}
+      </button>
+      <BaftLoadingBar v-if="completed !== null" label="پیشرفت ثبت مرسوله‌ها" :value="completed" :max="total" />
+      <p class="bf-support" role="status">{{ completed === null ? 'ثبت هنوز شروع نشده است.' : completed.toLocaleString('fa') + ' از ' + total.toLocaleString('fa') + ' مرسوله ثبت شد.' }}</p>
+    </fieldset>`, `const loading = ref(true);
+const completed = ref<number | null>(null);
+const total = 3;
+function advance() {
+  completed.value = completed.value === null || completed.value === total ? 0 : completed.value + 1;
+}`, 'ref'),
   },
   'skeleton': {
     component: demo('SkeletonDemo', () => () => h('section', { 'aria-busy': true }, [
