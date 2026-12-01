@@ -1,3 +1,4 @@
+import {normalizeProgress} from '../../shared/feedback/progress';
 import { defineComponent, Fragment, h, mergeProps, onMounted, shallowRef, watch, type PropType } from 'vue';
 import {
   defaultErrorSummaryHeading, errorSummaryAnnouncement, focusErrorField, type BaftErrorSummaryItem,
@@ -13,9 +14,18 @@ export const BaftSplash = defineComponent({
 
 export const BaftLoadingBar = defineComponent({
   name: 'BaftLoadingBar',
-  props: { label: { type: String, default: 'در حال بارگذاری' } },
+  props: {
+    label: { type: String, default: 'در حال بارگذاری' },
+    value: Number as PropType<number | null>,
+    max: { type: Number, default: 1 },
+  },
   setup(props) {
-    return () => h('progress', { class: 'bf-shell-progress', 'aria-label': props.label });
+    return () => {
+      const progress = normalizeProgress(props.value, props.max);
+      // Vue 3.0 can clear the DOM value property to zero instead of removing the attribute.
+      // Replace the native element only when crossing the determinate/indeterminate boundary.
+      return h('progress', { key: progress ? 'known' : 'unknown', class: 'bf-shell-progress', 'aria-label': props.label, ...progress });
+    };
   },
 });
 

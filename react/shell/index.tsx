@@ -1,3 +1,4 @@
+import {normalizeProgress} from '../../shared/feedback/progress';
 import React, {useId, useRef, useState, useSyncExternalStore} from 'react';
 import type {ReactNode} from 'react';
 import {BaftMenu, baftMenuIcons, type BaftMenuIcon, type BaftMenuMode} from '../navigation/menu';
@@ -24,8 +25,8 @@ function ShellNavigationIcon({path}: {path: BaftMenuIcon}) {
   return <svg className="bf-menu-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d={path}/></svg>;
 }
 
-export function BaftLoadingBar({label = 'در حال بارگذاری'}: {label?: string}) {
-  return <progress className="bf-shell-progress" aria-label={label}/>;
+export function BaftLoadingBar({label = 'در حال بارگذاری', value, max}: {label?: string; value?: number | null; max?: number}) {
+  return <progress className="bf-shell-progress" aria-label={label} {...normalizeProgress(value, max)}/>;
 }
 export function BaftSplash({children = 'در حال بارگذاری…'}: {children?: ReactNode}) {
   return <div className="bf-shell-splash" role="status">{children}</div>;

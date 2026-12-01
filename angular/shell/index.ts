@@ -1,3 +1,4 @@
+import {normalizeProgress} from '../../shared/feedback/progress';
 import {ChangeDetectionStrategy, Component, computed, input, linkedSignal, model, signal} from '@angular/core';
 import {injectBaftId} from '../utilities/id';
 import {injectMediaQuery} from '../utilities/media-query';
@@ -10,9 +11,13 @@ export * from './theme-toggle.component';
 export type * from './types';
 
 @Component({selector: 'baft-loading-bar', standalone: true, changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `<progress class="bf-shell-progress" [attr.aria-label]="label()"></progress>`})
+  template: `<progress class="bf-shell-progress" [attr.aria-label]="label()"
+    [attr.value]="progress()?.value" [attr.max]="progress()?.max"></progress>`})
 export class BaftLoadingBar {
   readonly label = input('در حال بارگذاری');
+  readonly value = input<number | null>();
+  readonly max = input<number | undefined>(1);
+  protected readonly progress = computed(() => normalizeProgress(this.value(), this.max()));
 }
 @Component({selector: 'baft-splash', standalone: true, changeDetection: ChangeDetectionStrategy.OnPush,
   template: `<div class="bf-shell-splash" role="status"><ng-content>در حال بارگذاری…</ng-content></div>`})
