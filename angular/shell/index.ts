@@ -1,7 +1,7 @@
 import {ChangeDetectionStrategy, Component, computed, input, linkedSignal, model, signal} from '@angular/core';
 import {injectBaftId} from '../utilities/id';
 import {injectMediaQuery} from '../utilities/media-query';
-import {defaultNavigationModeLabels, menuModeIcons, narrowShellQuery, nextMenuMode} from '../../shared/menu/shell';
+import {defaultNavigationModeLabels, focusShellContent, menuModeIcons, narrowShellQuery, nextMenuMode} from '../../shared/menu/shell';
 import {BaftMenuComponent, baftMenuIcons, type BaftMenuMode} from '../navigation/menu.component';
 import type {BaftShellGroup} from './types';
 import {defaultThemeModeLabels, resolveTheme, systemDarkQuery, type BaftThemeMode, type BaftThemeModeLabels} from '../../shared/menu/theme';
@@ -24,7 +24,7 @@ export class BaftSplash {}
     <div class="bf-shell" [attr.data-theme]="resolvedTheme()">
       @if (showSplash()) { <baft-splash><ng-content select="[baftShellSplash]">{{ loadingLabel() }}</ng-content></baft-splash> }
       <div class="bf-shell-layout" [hidden]="showSplash()">
-        <a class="bf-shell-skip" [href]="'#'+id+'-main'">{{ skipLabel() }}</a>
+        <a class="bf-shell-skip bf-skip-link" [href]="'#'+id+'-main'" (click)="skipToContent($event, main)">{{ skipLabel() }}</a>
         <header class="bf-shell-header">
           @if (collapsibleNavigation() && groups().length) {
             <button type="button" class="bf-shell-mode bf-shell-mode-desktop" [attr.aria-controls]="id+'-nav'"
@@ -94,6 +94,7 @@ export class BaftAppShell {
   readonly themeModeLabels = input<BaftThemeModeLabels>(defaultThemeModeLabels);
   readonly loadingLabel = input('در حال بارگذاری');
   readonly skipLabel = input('رفتن به محتوا');
+  protected readonly skipToContent = focusShellContent;
   protected follow(event: MouseEvent, trigger: HTMLElement, main: HTMLElement) {
     if (event.button === 0 && !event.defaultPrevented && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) {
       this.close(trigger, main);

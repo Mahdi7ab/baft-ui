@@ -16,7 +16,7 @@ export function useDocsCopyAnnouncement() {
     // Replace the content even when consecutive copy attempts have the same result.
     setAnnouncement(previous => ({attempt: previous.attempt + 1, text: `${framework}: ${message}`}));
   }, []);
-  const liveRegion = <p className="ref-docs-copy-announcement" role="status" aria-atomic="true">
+  const liveRegion = <p className="ref-docs-copy-announcement bf-visually-hidden" role="status" aria-atomic="true">
     <span key={announcement.attempt}>{announcement.text}</span>
   </p>;
   return {announce, liveRegion};

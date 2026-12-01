@@ -58,11 +58,9 @@ for (const framework of ['angular','react']) test(`${framework} shell: slots, re
       await new Promise(resolve=>requestAnimationFrame(resolve));
       render();
       const trigger=q('.bf-shell-toggle'), nav=q('nav'), visible=el=>!!el.getClientRects().length;
-      if ('${framework}' === 'react') {
-        const url = location.href;
-        q('.bf-shell-skip').click();
-        check(location.href === url && document.activeElement === q('main'),'skip without losing hash route');
-      }
+      const url = location.href;
+      q('.bf-shell-skip').click();
+      check(location.href === url && document.activeElement === q('main'),'skip without losing hash route');
       check(q('header').textContent.includes('ToolsInboxAccount') && q('main').textContent==='Body','slots');
       check(q('progress') && q('main').getAttribute('aria-busy')==='true','loading');
       const theme=q('.bf-shell-theme'), icon=theme.querySelector('svg');
@@ -138,10 +136,10 @@ for (const framework of ['angular','react']) test(`${framework} shell: slots, re
         check(change === undefined,'removes the media listener on destruction');
       }
       q('#result').textContent='passed';})().catch(e=>q('#result').textContent=e.message);`},nodePaths:[resolve('node_modules')],bundle:true,outfile:join(dir,'test.js')});
-    for (const css of ['shell.css','tokens.css','menu.css']) await copyFile(resolve('styles',css),join(dir,css));
+    for (const css of ['shell.css','tokens.css','menu.css','accessibility.css','theme-toggle.css']) await copyFile(resolve('styles',css),join(dir,css));
     const html=join(dir,'test.html');await writeFile(html,'<!doctype html><meta charset=utf-8><link rel=stylesheet href=shell.css><div id=app dir=rtl></div><output id=result></output><script src=test.js></script>');
     for (const width of [520, 1200]) {
-      const {stdout}=await promisify(execFile)(chrome!,['--headless','--disable-gpu',`--window-size=${width},800`,...(process.getuid?.()===0?['--no-sandbox']:[]),`--user-data-dir=${join(dir,'profile')}`,'--virtual-time-budget=5000','--dump-dom',pathToFileURL(html).href],{timeout:45000});
+      const {stdout}=await promisify(execFile)(chrome!,['--headless','--disable-gpu',`--window-size=${width},800`,...(process.getuid?.()===0?['--no-sandbox']:[]),`--user-data-dir=${join(dir,'profile')}`,'--virtual-time-budget=5000','--dump-dom',pathToFileURL(html).href+'#/orders'],{timeout:45000});
       assert.equal(stdout.match(/<output id="result">(.*?)<\/output>/)?.[1],'passed',`${framework} shell at width ${width}`);
     }
   } finally {await rm(dir,{recursive:true,force:true,maxRetries:5,retryDelay:100});}

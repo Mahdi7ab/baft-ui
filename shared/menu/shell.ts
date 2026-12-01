@@ -10,3 +10,12 @@ export const menuModeIcons = {
   closed: 'M4 4v16 M19 12H8m4-4-4 4 4 4',
 } as const;
 export const defaultNavigationModeLabels = {open: 'باز کردن منو', icons: 'نمایش فقط آیکن‌های منو', closed: 'بستن منو'};
+
+type ShellLinkActivation = Pick<MouseEvent, 'button' | 'defaultPrevented' | 'ctrlKey' | 'metaKey' | 'altKey' | 'shiftKey' | 'preventDefault'>;
+
+/** Move within this shell without replacing the application's route fragment. */
+export function focusShellContent(event: ShellLinkActivation, main: Pick<HTMLElement, 'focus'> | null | undefined) {
+  if (!main || event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
+  event.preventDefault();
+  main.focus();
+}

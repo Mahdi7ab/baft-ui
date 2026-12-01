@@ -1,7 +1,7 @@
 import React, {useId, useRef, useState, useSyncExternalStore} from 'react';
 import type {ReactNode} from 'react';
 import {BaftMenu, baftMenuIcons, type BaftMenuIcon, type BaftMenuMode} from '../navigation/menu';
-import {defaultNavigationModeLabels, menuModeIcons, narrowShellQuery, nextMenuMode} from '../../shared/menu/shell';
+import {defaultNavigationModeLabels, focusShellContent, menuModeIcons, narrowShellQuery, nextMenuMode} from '../../shared/menu/shell';
 import type {BaftShellGroup} from './types';
 import {listenForColorScheme, resolveTheme, systemDarkQuery, type BaftThemeMode, type BaftThemeModeLabels} from '../../shared/menu/theme';
 import {BaftThemeToggle} from './theme-toggle';
@@ -70,7 +70,7 @@ export function BaftAppShell({groups = [], currentRoute, brand, toolbar, account
   return <div className="bf-shell" data-palette={palette} data-theme={resolvedTheme}>
     {showSplash && <BaftSplash>{splash ?? loadingLabel}</BaftSplash>}
     <div className="bf-shell-layout" hidden={showSplash}>
-      <a className="bf-shell-skip" href={'#'+id+'-main'} onClick={e => { e.preventDefault(); main.current?.focus(); }}>{skipLabel}</a>
+      <a className="bf-shell-skip bf-skip-link" href={'#'+id+'-main'} onClick={e => focusShellContent(e, main.current)}>{skipLabel}</a>
       <header className="bf-shell-header">
         {collapsibleNavigation && groups.length > 0 && <button type="button" className="bf-shell-mode bf-shell-mode-desktop"
           aria-controls={id+'-nav'} aria-expanded={desktopMode !== 'closed'} aria-label={navigationModeLabels[nextMode]}

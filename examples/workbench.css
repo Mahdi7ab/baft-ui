@@ -360,7 +360,6 @@ body { margin: 0; font-size: 1rem; line-height: 1.65; }
 .ref-demo-data-state .bf-skeleton { inline-size: min(100%, 20rem); }
 .ref-demo-data-state[data-state="error"] { border-color: var(--ui-danger-border); }
 .ref-demo-data-state[data-state="error"] h2 { color: var(--ui-danger); }
-.ref-demo-announcement, .ref-docs-copy-announcement { position: absolute; inline-size: 1px; block-size: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 @media (max-width: 32rem) {
   .ref-demo-scenario-actions .bf-field { flex-basis: 100%; }
 }

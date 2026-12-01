@@ -2,7 +2,7 @@ import {computed, defineComponent, h, onMounted, onUnmounted, ref, watch, type P
 import {withBaftSlots} from '../typed-slots';
 import {useBaftId} from '../ids';
 import {baftMenuIcons} from '../../shared/menu/icons';
-import {defaultNavigationModeLabels, menuModeIcons, narrowShellQuery, nextMenuMode} from '../../shared/menu/shell';
+import {defaultNavigationModeLabels, focusShellContent, menuModeIcons, narrowShellQuery, nextMenuMode} from '../../shared/menu/shell';
 import type {BaftMenuGroup, BaftMenuLink, BaftMenuMode} from '../../shared/menu/types';
 import {BaftMenu, menuIcon} from './menu';
 
@@ -92,11 +92,7 @@ export const BaftAppShell = withBaftSlots<ShellSlots>()(defineComponent({
       return h('div', {...anchor, class: 'bf-shell', 'data-palette': props.palette, 'data-theme': resolvedTheme.value}, [
         props.showSplash ? h('div', {class: 'bf-shell-splash', role: 'status'}, slots.splash ? slots.splash() : props.loadingLabel) : null,
         h('div', {class: 'bf-shell-layout', hidden: props.showSplash}, [
-          h('a', {class: 'bf-shell-skip', href: `#${mainId}`, onClick: (event: MouseEvent) => {
-            if (event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
-            event.preventDefault();
-            main.value?.focus();
-          }}, props.skipLabel),
+          h('a', {class: 'bf-shell-skip bf-skip-link', href: `#${mainId}`, onClick: (event: MouseEvent) => focusShellContent(event, main.value)}, props.skipLabel),
           h('header', {class: 'bf-shell-header'}, [
             props.collapsibleNavigation && props.groups.length ? h('button', {
               type: 'button', class: 'bf-shell-mode bf-shell-mode-desktop', 'aria-controls': navId,

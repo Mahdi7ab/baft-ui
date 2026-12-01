@@ -182,7 +182,7 @@ function ReferenceApp() {
             {page === 'gallery' && <Gallery />}
             {page === 'editor' && <TextEditor label="یادداشت سفارش" value={note} onChange={setNote} showCharacterCount />}
           </Suspense>
-          {isOrderDemo && <p className="ref-demo-announcement" role="status" aria-atomic="true">{scenario.announcement}</p>}
+          {isOrderDemo && <p className="ref-demo-announcement bf-visually-hidden" role="status" aria-atomic="true">{scenario.announcement}</p>}
           {page === 'demo' && <>
             <p className="ref-lead ref-demo-intro">سفارش‌های نیازمند هماهنگی را پیدا کنید و ارسال‌ها را پیگیری کنید. همهٔ داده‌ها آزمایشی‌اند.</p>
             <DemoScenarioControls outcome={scenario.outcome} wasReset={scenario.wasReset} onOutcomeChange={scenario.setOutcome}

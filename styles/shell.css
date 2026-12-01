@@ -1,4 +1,5 @@
 @import './tokens.css';
+@import './accessibility.css';
 @import './menu.css';
 @import './theme-toggle.css';
 
@@ -48,8 +49,6 @@
 .bf-shell-progress, .bf-shell-layout > baft-loading-bar { grid-column: 1 / -1; display: block; inline-size: 100%; }
 .bf-shell-progress { block-size: .25rem; border: none; accent-color: var(--ui-primary); }
 .bf-shell-splash { min-block-size: 100vh; min-block-size: 100dvh; display: grid; place-content: center; padding-inline: var(--ui-space-4); background: var(--ui-surface); color: var(--ui-text); }
-.bf-shell-skip { position: absolute; inset-inline-start: var(--ui-space-3); inset-block-start: var(--ui-space-3); z-index: 1; background: var(--ui-surface); color: var(--ui-text); padding: var(--ui-space-2); }
-.bf-shell-skip:not(:focus) { clip-path: inset(50%); inline-size: 1px; block-size: 1px; overflow: hidden; }
 .bf-shell :focus-visible { outline: 2px solid var(--ui-primary); outline-offset: 2px; }
 @media (max-width: 48rem) {
   .bf-shell-layout { grid-template-columns: minmax(0, 1fr); }

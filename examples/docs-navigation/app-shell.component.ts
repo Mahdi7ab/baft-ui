@@ -62,12 +62,6 @@ export class AppShellDemo {
   selectView(event: MouseEvent) {
     const link = (event.target as Element).closest('a');
     const content = (event.currentTarget as HTMLElement).querySelector<HTMLElement>('.bf-shell-main');
-    if (link?.matches('.bf-shell-skip')) {
-      // The library normally uses a fragment URL; keep the host router's fragment intact here.
-      event.preventDefault();
-      content?.focus();
-      return;
-    }
     const next = views.find(item => item.href === link?.getAttribute('href'));
     if (!next) return;
     event.preventDefault();
