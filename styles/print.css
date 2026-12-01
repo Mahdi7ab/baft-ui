@@ -1,0 +1,47 @@
+/* Hide only on screen; in print the element keeps its own display type. */
+@media screen {
+  .bf-print-only { display: none !important; }
+}
+
+@media print {
+  .bf-no-print,
+  .bf-print-only[hidden] { display: none !important; }
+
+  .bf-print-keep { break-inside: avoid; }
+
+  /* Nested theme/palette scopes redeclare tokens instead of inheriting them. */
+  :is(.bf-print-document, .bf-print-document :is(.dark, [data-theme], [data-palette])) {
+    color-scheme: light;
+    --ui-page: #fff;
+    --ui-surface: #fff;
+    --ui-surface-muted: #f1f5f9;
+    --ui-text: #172033;
+    --ui-text-muted: #526176;
+    --ui-text-subtle: #5e6b7e;
+    --ui-border: #dbe3ee;
+    --ui-border-strong: #c4d0df;
+    --ui-control-border: #738295;
+    --ui-primary: #2563eb;
+    --ui-primary-hover: #1d4ed8;
+    --ui-on-primary: #fff;
+    --ui-info: #1e40af;
+    --ui-info-surface: #eff6ff;
+    --ui-info-border: #93c5fd;
+    --ui-success: #166534;
+    --ui-success-surface: #f0fdf4;
+    --ui-success-border: #86b99b;
+    --ui-warning: #92400e;
+    --ui-warning-surface: #fffbeb;
+    --ui-warning-border: #d6a855;
+    --ui-danger: #991b1b;
+    --ui-danger-surface: #fef2f2;
+    --ui-danger-border: #e6a3a3;
+    --ui-shadow-sm: none;
+    --ui-shadow-md: none;
+  }
+
+  .bf-print-document {
+    background: var(--ui-page);
+    color: var(--ui-text);
+  }
+}
