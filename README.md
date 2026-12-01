@@ -172,7 +172,9 @@ Menus and dialogs report intents through Angular outputs, React callbacks, or Vu
 
 ## Persian typography
 
-Persian surfaces (`lang="fa"`) use the bundled Vazir variable font. Override `--ui-font-fa` to change it for Angular and React, or try the font selector in the workbench. [راهنمای تغییر فونت فارسی](docs/persian-font.fa.md)
+Persian surfaces (`lang="fa"`) use the bundled Vazir variable font. Override `--ui-font-fa` to change it for Angular, React and Vue, or try the font selector in the workbench. [راهنمای تغییر فونت فارسی](docs/persian-font.fa.md)
+
+For reusable text roles, load [typography.css](styles/typography.css) after the tokens, or use the shared `styles/components.css` entry. Apply `.bf-type-title`, `.bf-type-heading`, `.bf-type-body` and `.bf-type-caption` to semantic HTML; the classes do not choose heading levels. Use `.bf-reading-measure` for long prose and `.bf-type-numeric` for comparable figures. See the [Persian examples](docs/design-system.fa.md#جهت-و-تایپوگرافی).
 
 ## Design decisions
 

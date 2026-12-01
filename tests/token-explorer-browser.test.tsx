@@ -36,6 +36,14 @@ test('token explorer combines family and search, previews scoped values and rese
     for (const value of ['', 'color', 'motion']) assert.ok(options.includes(value));
     assert.equal(await evaluate(`getComputedStyle(${root}).direction`), 'rtl');
     await expectMatches(allNames);
+    assert.deepEqual(await evaluate(`(() => {
+      const sample = ${root}.querySelector('.ref-type-specimen');
+      sample.style.setProperty('--ui-font-2xl', '31px');
+      const title = sample.querySelector('h2.bf-type-title');
+      const id = sample.querySelector('bdi[dir="ltr"].bf-type-numeric');
+      return [getComputedStyle(title).fontSize, getComputedStyle(id).direction,
+        getComputedStyle(id).fontVariantNumeric, sample.scrollWidth <= sample.clientWidth + 1];
+    })()`), ['31px', 'ltr', 'tabular-nums', true], 'the live specimen uses scoped roles and fits a narrow RTL page');
     await choose('motion');
     await expectMatches(motion);
     await choose('color');

@@ -3,7 +3,7 @@
 .ref-token-filters label { display: grid; min-inline-size: 0; gap: var(--ui-space-1); }
 .ref-token-filters .bf-input { inline-size: 100%; min-inline-size: 0; }
 .ref-token-usage { margin-block: var(--ui-space-2); }
-.ref-token-index > [role='status'] { margin-block: var(--ui-space-3); color: var(--ui-text-muted); }
+.ref-token-list > [role='status'] { margin-block: var(--ui-space-3); color: var(--ui-text-muted); }
 .ref-token-index details { border-block-start: 1px solid var(--ui-border); }
 .ref-token-index summary { padding-block: var(--ui-space-3); cursor: pointer; color: var(--ui-text); }
 .ref-token-index summary:focus-visible { outline: 2px solid var(--ui-primary); outline-offset: -2px; }
@@ -14,3 +14,24 @@
 .ref-token-swatch { flex: 0 0 1em; block-size: 1em; align-self: center; border: 1px solid var(--ui-control-border); border-radius: .2em; }
 .ref-token-index dt { color: var(--ui-text-muted); }
 .ref-token-index code { unicode-bidi: isolate; overflow-wrap: anywhere; }
+
+.ref-type-specimen {
+  display: grid;
+  gap: var(--ui-space-2);
+  margin-block-end: var(--ui-space-6);
+  padding: var(--ui-space-4);
+  background: var(--ui-surface-muted);
+  color: var(--ui-text);
+  border-radius: var(--ui-radius-md);
+}
+.ref-type-specimen > :where(h2, h3, p) { margin: 0; }
+.ref-type-classes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--ui-space-1) var(--ui-space-3);
+  padding-block-start: var(--ui-space-2);
+  border-block-start: 1px solid var(--ui-border);
+  color: var(--ui-text-muted);
+  font-size: var(--ui-font-sm);
+}
