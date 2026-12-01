@@ -46,6 +46,8 @@
   --ui-text-subtle: #5e6b7e;
   --ui-border: #dbe3ee;
   --ui-border-strong: #c4d0df;
+  /* Interactive edges stay distinct from quieter grouping borders. */
+  --ui-control-border: #738295;
   --ui-primary: #2563eb;
   --ui-primary-hover: #1d4ed8;
   --ui-on-primary: #ffffff;
@@ -73,6 +75,7 @@
   --ui-text-subtle: #8ba0bb;
   --ui-border: #293a52;
   --ui-border-strong: #3b506e;
+  --ui-control-border: #8094af;
   --ui-primary: #60a5fa;
   --ui-primary-hover: #93c5fd;
   --ui-on-primary: #111c2e;

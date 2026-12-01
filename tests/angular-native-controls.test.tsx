@@ -23,6 +23,7 @@ class HostField {}
   selector: 'app-test', imports: [UiInputComponent, UiSelectDirective, DateTimePickerExampleComponent, ReactiveFormsModule, HostField],
   template: \`
     <input id="quantity" type="number" app-input controlSize="sm" [invalid]="invalid()" [formControl]="quantity" />
+    <input id="text" app-input />
     <textarea id="notes" app-input aria-invalid="true"></textarea>
     <select id="choice" app-select controlSize="lg" [invalid]="invalid()" [formControl]="choice">
       <option [ngValue]="option">One</option>
@@ -55,7 +56,25 @@ class Fixture {
   expect(q('#quantity').dataset['size'], 'sm', 'input size');
   expect(q('#choice').dataset['size'], 'lg', 'select size');
   instance.invalid.set(false); app.tick(); checkInvalid(null);
+  const edge = (id: string) => getComputedStyle(q(id)).borderInlineStartColor;
+  const scope = document.documentElement;
+  scope.style.setProperty('--ui-control-border', 'teal');
+  scope.style.setProperty('--ui-border-strong', 'purple');
+  for (const id of ['#text', '#quantity', '#choice']) expect(edge(id), 'rgb(0, 128, 128)', id + ' control edge');
+  q('#notes').removeAttribute('aria-invalid');
+  expect(edge('#notes'), 'rgb(0, 128, 128)', 'textarea control edge');
+  q('#notes').setAttribute('aria-invalid', 'true');
+  scope.style.setProperty('--ui-control-border', 'initial');
+  for (const id of ['#text', '#choice']) expect(edge(id), 'rgb(128, 0, 128)', id + ' legacy fallback');
+  for (const id of ['#projected-input', '#projected-select']) expect(getComputedStyle(q(id)).borderTopWidth, '0px', id + ' no double border');
   instance.invalid.set(true); app.tick(); checkInvalid('true');
+  for (const id of ['#quantity', '#notes', '#choice']) {
+    q(id).focus();
+    const style = getComputedStyle(q(id));
+    expect(style.borderInlineStartColor, 'rgb(185, 28, 28)', id + ' error');
+    expect(style.outlineColor, 'rgb(37, 99, 235)', id + ' focus');
+    expect(style.outlineStyle, 'solid', id + ' visible focus ring');
+  }
   const input = q<HTMLInputElement>('#quantity');
   input.value = '24'; input.dispatchEvent(new Event('input'));
   expect(instance.quantity.value, 24, 'number value accessor');
@@ -87,8 +106,10 @@ test('Angular native controls preserve forms, validation ownership and the date-
       await build({entryPoints: [join(dir, 'tests', 'fixtures', basename(scratch), 'fixture.js')],
         bundle: true, nodePaths: [resolve('node_modules')], outfile: join(dir, 'test.js')});
       const html = join(dir, 'test.html');
-      await writeFile(html, '<!doctype html><meta charset=utf-8><app-test></app-test><output></output><script src=test.js></script>');
+      const styles = ['tokens', 'angular-controls'].map(name => `<link rel=stylesheet href="${pathToFileURL(resolve('styles', name + '.css')).href}">`).join('');
+      await writeFile(html, `<!doctype html><meta charset=utf-8>${styles}<app-test></app-test><output></output><script src=test.js></script>`);
       await withChromiumBrowser(async ({send, evaluate}) => {
+        await send('Emulation.setFocusEmulationEnabled', {enabled: true});
         await send('Page.navigate', {url: pathToFileURL(html).href});
         const result = await waitFor('native controls test result', async () => await evaluate("document.querySelector('output')?.textContent") || undefined);
         assert.equal(result, 'passed');

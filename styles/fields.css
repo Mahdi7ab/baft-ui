@@ -21,7 +21,7 @@
 .bf-file-list li { display: flex; align-items: center; gap: var(--ui-space-2); }
 .bf-file-list img { object-fit: contain; }
 .bf-option-field :is(input:not([type=checkbox]):not([type=file]),select,button) {
-  border: 1px solid var(--ui-border-strong); border-radius: var(--ui-radius-sm);
+  border: 1px solid var(--ui-control-border, var(--ui-border-strong)); border-radius: var(--ui-radius-sm);
   color: var(--ui-text); background: var(--ui-surface); min-block-size: var(--ui-control-compact);
   padding-inline: var(--ui-space-2);
 }
