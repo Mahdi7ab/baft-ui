@@ -13,7 +13,7 @@ const fixture = `
 import {Component, Directive, signal} from '@angular/core';
 import {createApplication} from '@angular/platform-browser';
 import {FormControl, ReactiveFormsModule} from '@angular/forms';
-import {UiButtonComponent, UiFormFieldComponent, UiInputComponent, UiSelectDirective} from '../../../angular';
+import {UiButtonComponent, UiDataStateComponent, UiFormFieldComponent, UiInputComponent, UiSelectDirective} from '../../../angular';
 import {DateTimePickerExampleComponent} from '../../../examples/docs-editing/date-time-picker.component';
 
 // Stand-in for a host field library that also binds aria-invalid; no third-party library in the fixture.
@@ -21,7 +21,7 @@ import {DateTimePickerExampleComponent} from '../../../examples/docs-editing/dat
 class HostField {}
 
 @Component({
-  selector: 'app-test', imports: [UiButtonComponent, UiFormFieldComponent, UiInputComponent, UiSelectDirective, DateTimePickerExampleComponent, ReactiveFormsModule, HostField],
+  selector: 'app-test', imports: [UiButtonComponent, UiDataStateComponent, UiFormFieldComponent, UiInputComponent, UiSelectDirective, DateTimePickerExampleComponent, ReactiveFormsModule, HostField],
   template: \`
     <section id="danger-scope">
       <app-form-field label="Quantity" controlId="quantity" error="Required">
@@ -36,6 +36,7 @@ class HostField {}
     </section>
     <input id="projected-input" app-input matInput [invalid]="invalid()" />
     <select id="projected-select" app-select matNativeControl [invalid]="invalid()"></select>
+    <section id="loading"><button app-button loading>Save</button><app-data-state state="loading" /></section>
     <app-date-time-picker-example />
   \`,
 })
@@ -121,6 +122,15 @@ test('Angular native controls preserve forms, validation ownership and the date-
         const result = await waitFor('native controls test result', async () => await evaluate("document.querySelector('output')?.textContent") || undefined);
         assert.equal(result, 'passed');
         await assertFormDangerScopes(evaluate);
+        const durations = () => evaluate(`['button', '.spinner', '.spin'].map((selector, index) => {
+          const style = getComputedStyle(document.querySelector('#loading ' + selector));
+          return index ? style.animationDuration : style.transitionDuration;
+        })`);
+        assert.deepEqual(await durations(), ['0s', '0s', '0s']);
+        await send('Emulation.setEmulatedMedia', {features: [{name: 'prefers-reduced-motion', value: 'no-preference'}]});
+        assert.deepEqual(await durations(), ['0.15s, 0.15s', '0.75s', '1s']);
+        await evaluate("document.querySelector('#loading').style.cssText = '--ui-motion-duration-control: 2s; --ui-motion-duration-spinner: 3s; --ui-motion-duration-busy: 4s'");
+        assert.deepEqual(await durations(), ['2s, 2s', '3s', '4s']);
       });
     } finally {
       for (const path of [scratch, dir]) await rm(path, {recursive: true, force: true, maxRetries: 5, retryDelay: 100});

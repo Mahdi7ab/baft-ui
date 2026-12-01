@@ -17,7 +17,7 @@
   text-decoration: none;
   box-sizing: border-box;
   box-shadow: var(--ui-shadow-sm);
-  transition: background-color 150ms, border-color 150ms;
+  transition: background-color var(--ui-motion-duration-control, 150ms), border-color var(--ui-motion-duration-control, 150ms);
 }
 :host(:hover:not(:disabled)) { background: var(--ui-primary-hover); }
 :host([data-variant='secondary']), :host([data-variant='ghost']) {
@@ -35,7 +35,7 @@
 :host(.full-width) { width: 100%; }
 :host(:focus-visible) { outline: 2px solid var(--ui-primary); outline-offset: 3px; }
 :host(:disabled) { cursor: not-allowed; background: var(--ui-surface-muted); color: var(--ui-text-muted); border-color: var(--ui-border-strong); box-shadow: none; }
-.spinner { width: 1em; height: 1em; flex-shrink: 0; border: 2px solid currentColor; border-inline-end-color: transparent; border-radius: 50%; animation: spin 750ms linear infinite; }
+.spinner { width: 1em; height: 1em; flex-shrink: 0; border: 2px solid currentColor; border-inline-end-color: transparent; border-radius: 50%; animation: spin var(--ui-motion-duration-spinner, 750ms) linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { :host { transition: none; } .spinner { animation: none; } }
 @media (prefers-contrast: more) { :host { border-width: 2px; } }

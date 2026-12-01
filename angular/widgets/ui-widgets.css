@@ -28,7 +28,7 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--ui-primary); ou
 .badge[data-tone='danger'] { border-inline-start: 4px solid var(--ui-status-danger, #dc2626); }
 .badge[data-tone='info'] { border-inline-start: 4px solid var(--ui-primary); }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-.spin { animation: spin 1s linear infinite; }
+.spin { animation: spin var(--ui-motion-duration-busy, 1s) linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .spin { animation: none; } }
 @media (prefers-contrast: more) { .widget, .action-card, .state, .badge { border-width: 2px; } }

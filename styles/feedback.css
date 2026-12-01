@@ -30,6 +30,6 @@
   border-block-start-color: var(--ui-primary); border-radius: 50%;
 }
 @media (prefers-reduced-motion: no-preference) {
-  .bf-busy-status span::before { animation: bf-feedback-turn 1s linear infinite; }
+  .bf-busy-status span::before { animation: bf-feedback-turn var(--ui-motion-duration-busy, 1s) linear infinite; }
   @keyframes bf-feedback-turn { to { transform: rotate(1turn); } }
 }

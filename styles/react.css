@@ -18,8 +18,8 @@
   box-sizing: border-box;
   box-shadow: var(--ui-shadow-sm);
   transition:
-    background-color 150ms,
-    border-color 150ms;
+    background-color var(--ui-motion-duration-control, 150ms),
+    border-color var(--ui-motion-duration-control, 150ms);
 }
 .bf-button:hover:not(:disabled) {
   background: var(--ui-primary-hover);
@@ -75,7 +75,7 @@
   border: 2px solid currentColor;
   border-inline-end-color: transparent;
   border-radius: 50%;
-  animation: bf-spin 750ms linear infinite;
+  animation: bf-spin var(--ui-motion-duration-spinner, 750ms) linear infinite;
 }
 @keyframes bf-spin {
   to {
