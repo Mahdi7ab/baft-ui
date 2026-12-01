@@ -34,6 +34,7 @@ export const BaftTabs = defineComponent({
     }
 
     function navigate(event: KeyboardEvent, i: number) {
+      if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
       const indices = enabled.value;
       if (props.disabled || !indices.includes(i)) return;
       let next: number;

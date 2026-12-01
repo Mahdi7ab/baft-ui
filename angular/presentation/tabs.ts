@@ -29,6 +29,7 @@ export class BaftTabsComponent {
     if (!this.disabled() && this.enabled().includes(i) && this.active() !== i) this.selectedIndex.set(i);
   }
   protected navigate(event: KeyboardEvent, i: number) {
+    if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
     const indices = this.enabled(), pos = indices.indexOf(i);
     if (this.disabled() || pos < 0) return;
     let next: number;

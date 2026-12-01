@@ -23,6 +23,7 @@ export function BaftTabs({idPrefix, tabs, label = 'زبانه‌ها', disabled,
     onSelectedIndexChange?.(i);
   }
   function navigate(event: React.KeyboardEvent<HTMLButtonElement>, i: number) {
+    if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
     const pos = enabled.indexOf(i), rtl = getComputedStyle(event.currentTarget).direction === 'rtl';
     let next: number;
     switch (event.key) {
