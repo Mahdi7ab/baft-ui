@@ -15,3 +15,22 @@ button.bf-avatar { cursor: pointer; }
 .bf-count-value { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .bf-presentation-card { padding: var(--ui-space-4); color: var(--ui-text); background: var(--ui-surface); border: 1px solid var(--ui-border); border-radius: var(--ui-radius-md); }
 .bf-presentation-card > h2 { margin: 0 0 var(--ui-space-3); padding-inline-start: var(--ui-space-2); border-inline-start: .2rem solid var(--ui-primary); font-size: var(--ui-font-lg); }
+
+@media (forced-colors: active) {
+  .bf-tabs button[aria-selected="true"],
+  .bf-stepbar button[aria-current="step"] {
+    text-decoration: underline 2px;
+    text-underline-offset: .2em;
+  }
+
+  .bf-tabs button:focus-visible,
+  .bf-stepbar button:focus-visible {
+    outline-color: Highlight;
+  }
+
+  .bf-tabs button:disabled,
+  .bf-stepbar button:disabled {
+    color: GrayText;
+    opacity: 1;
+  }
+}
