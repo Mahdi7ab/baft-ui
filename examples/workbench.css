@@ -580,3 +580,4 @@ body { margin: 0; font-size: 1rem; line-height: 1.65; }
 }
 .ref-token-pairs dd { min-inline-size: 0; margin: 0; }
 .ref-token-pairs small { display: block; inline-size: fit-content; max-inline-size: 100%; color: var(--ui-text-muted); overflow-wrap: anywhere; }
+.ref-token-pairs code { display: inline-block; max-inline-size: 100%; }
