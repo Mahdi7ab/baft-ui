@@ -19,7 +19,14 @@ test('the getting-started color recipes resolve to the documented token pairs in
             probe.style.color = ink; probe.style.backgroundColor = surface;
             const resolved = getComputedStyle(probe);
             const ok = ink && surface && chip.color === resolved.color && chip.backgroundColor === resolved.backgroundColor;
-            probe.remove(); return Boolean(ok) && row.scrollWidth <= row.clientWidth + 1;
+            const luminance = rgb => {
+              const [r, g, b] = rgb.match(/[0-9.]+/g).map(Number).map(n => n / 255)
+                .map(v => v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
+              return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+            };
+            const [low, high] = [chip.color, chip.backgroundColor].map(luminance).sort((a, b) => a - b);
+            probe.remove();
+            return Boolean(ok) && (high + 0.05) / (low + 0.05) >= 4.5 && row.scrollWidth <= row.clientWidth + 1;
           });
         })()`);
         assert.deepEqual(checks, Array(5).fill(true), `${width}px ${direction} ${palette} ${theme}`);
