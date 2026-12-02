@@ -34,6 +34,23 @@ test('GitHub Pages build supports direct entry under /baft-ui/', {timeout: 60_00
   await withPagesServer(async base => {
     assert.equal((await fetch(`${base}assets/missing.js`)).status, 404, 'Missing chunks must not fall back to HTML');
 
+    if (process.env.BAFT_REQUIRE_PAGES_REVISION === '1') {
+      await t.test('the release manifest identifies the exact revision in the built page', async () => {
+        const response = await fetch(`${base}revision.json`);
+        assert.equal(response.status, 200);
+        assert.match(response.headers.get('content-type') ?? '', /^application\/json/);
+        const {schemaVersion, sourceSha, workflowRun} = await response.json();
+        assert.equal(schemaVersion, 1);
+        assert.match(sourceSha, /^[0-9a-f]{40}$/);
+        const html = await (await fetch(base)).text();
+        assert.ok(html.includes(`<meta name="baft-source-sha" content="${sourceSha}"`));
+        if (process.env.GITHUB_ACTIONS === 'true') {
+          assert.equal(sourceSha, process.env.GITHUB_SHA);
+          assert.equal(workflowRun, `${process.env.GITHUB_SERVER_URL}/${process.env.GITHUB_REPOSITORY}/actions/runs/${process.env.GITHUB_RUN_ID}/attempts/${process.env.GITHUB_RUN_ATTEMPT}`);
+        }
+      });
+    }
+
     await withChromiumBrowser(async ({send, evaluate}) => {
       await t.test('woven mark and favicon share a real asset under the mount', async () => {
         await send('Page.navigate', {url: base});

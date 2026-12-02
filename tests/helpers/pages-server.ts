@@ -7,6 +7,7 @@ import {extname} from 'node:path';
 const dist = new URL('../../dist/demo/', import.meta.url);
 const mount = '/baft-ui/';
 const types = new Map([
+  ['.json', 'application/json; charset=utf-8'],
   ['.html', 'text/html; charset=utf-8'], ['.js', 'text/javascript; charset=utf-8'],
   ['.css', 'text/css; charset=utf-8'], ['.woff2', 'font/woff2'], ['.svg', 'image/svg+xml'], ['.txt', 'text/plain; charset=utf-8'],
 ]);
@@ -18,7 +19,7 @@ export async function startPagesServer() {
   const server = createServer(async (request, response) => {
     const path = new URL(request.url ?? '/', 'http://localhost').pathname;
     const file = path === mount ? 'index.html' : path.slice(mount.length);
-    if (!path.startsWith(mount) || (file !== 'index.html' && !/^assets\/(?:[\w-]+\/)*[\w.-]+$/.test(file))) {
+    if (!path.startsWith(mount) || (file !== 'index.html' && file !== 'revision.json' && !/^assets\/(?:[\w-]+\/)*[\w.-]+$/.test(file))) {
       response.writeHead(404).end();
       return;
     }
