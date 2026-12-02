@@ -50,6 +50,10 @@ Open the local URL printed by Vite. Switch between light/dark, change text direc
 
 در مستندات، زبانهٔ «کد» هر کامپوننت را باز کنید و از «فریم‌ورک کد» یکی از React، Angular یا Vue را انتخاب کنید. فقط کد همان فریم‌ورک نمایش داده می‌شود. انتخاب بین صفحهٔ خانه، صفحات کامپوننت و آیکن‌ها مشترک است و در همان مرورگر ذخیره می‌شود.
 
+### نسخه‌بندی و مهاجرت سورس
+
+بافت را با SHA کامل پین کنید، نه با شاخهٔ متحرک یا نسخهٔ دموی Pages. [سیاست نسخه و چک‌لیست انتشار](docs/source-release-policy.fa.md) و [یادداشت نامزد آزمایشی، مهاجرت و بازگشت](docs/source-release-candidate.fa.md) قرارداد سورس را توضیح می‌دهند.
+
 ### سازگاری آداپتورها و نسخهٔ دموی مرجع
 
 | آداپتور سورس | نسخه‌های آزموده‌شده در این مخزن |
@@ -102,7 +106,7 @@ npm run build
 npm run smoke:pages
 ```
 
-Each build replaces the generated `dist/demo` output. The smoke test serves only `dist/demo` on loopback under `/baft-ui/`. It opens the landing page, `#/demo` and `#/docs/components/data-grid` as separate document loads, including the lazy Docs example. It requires Chrome or Chromium; set `CHROME_BIN` if it is not detected. The test is separate from `npm test`, which does not require a prior build. Nothing is pushed or published.
+Each build replaces the generated `dist/demo` output. The smoke test serves only `dist/demo` on loopback under `/baft-ui/`. It opens the landing page, `#/demo` and `#/docs/components/data-grid` as separate document loads, including the lazy Docs example. It requires Chrome or Chromium; set `CHROME_BIN` if it is not detected. The test is separate from `npm test`, which does not require a prior build. Nothing is pushed or published. See [the Pages release and rollback runbook](docs/pages-release.fa.md) for the `main` publishing gate and the deployed `revision.json`.
 
 ## Components
 
