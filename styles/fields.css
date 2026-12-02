@@ -29,3 +29,14 @@
 .bf-option-field button:enabled { cursor: pointer; }
 .bf-option-field button:enabled:hover { background: var(--ui-surface-muted); }
 .bf-option-field :is(input,button,select):disabled { opacity: .65; }
+
+@media screen and (forced-colors: active) {
+  .bf-chip, .bf-chip[data-appearance="outlined"] { color: CanvasText; border-color: CanvasText; }
+  .bf-chip button:focus-visible, .bf-option-field :focus-visible { outline-style: dashed; outline-color: Highlight; }
+  .bf-option-field :is(input, button, select):disabled { color: GrayText; opacity: 1; }
+  .bf-option-field :is(input:not([type=checkbox]):not([type=file]), select, button):disabled {
+    color: GrayText;
+    border-color: GrayText;
+  }
+  .bf-option-field input[type=file]:disabled::file-selector-button { color: GrayText; }
+}
