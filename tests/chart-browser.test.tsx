@@ -10,7 +10,7 @@ import {browser, pressReferenceKey, waitFor, withChromiumBrowser} from './helper
 
 const types = ['column', 'bar', 'line', 'area', 'pie', 'donut'];
 
-test('all chart adapters support pointer, touch, keyboard and reduced-motion interactions',
+test('all chart adapters support pointer, touch, keyboard, reduced motion and forced colors',
   {skip: !browser && 'Set CHROME_BIN to run', timeout: 45_000}, async () => {
     const dir = await mkdtemp(join(tmpdir(), 'baft-angular-chart-'));
     try {
@@ -168,6 +168,49 @@ test('all chart adapters support pointer, touch, keyboard and reduced-motion int
           await evaluate("window.updateChart('line', {showTooltip: false})");
           assert.equal(await tipText(), undefined);
           assert.equal(await evaluate(`document.querySelector('${host} [data-chart-point]')`), null);
+
+          await move(350, 1);
+          await send('Emulation.setEmulatedMedia', {features: [{name: 'forced-colors', value: 'active'}]});
+          assert.equal(await evaluate("matchMedia('(forced-colors: active)').matches"), true);
+          await evaluate("document.body.style.backgroundColor = 'Canvas'");
+          const paint = (selector: string) => evaluate(`(() => {
+            const style = getComputedStyle(document.querySelector('${selector}'));
+            const canvas = getComputedStyle(document.body).backgroundColor;
+            const painted = color => !['none', 'transparent', 'rgba(0, 0, 0, 0)'].includes(color);
+            return {
+              canvas,
+              fill: painted(style.fill) && Number(style.fillOpacity) > 0 ? style.fill : null,
+              stroke: painted(style.stroke) && Number(style.strokeOpacity) > 0 && parseFloat(style.strokeWidth) > 0
+                ? [style.stroke, style.strokeWidth, style.strokeDasharray] : null,
+              outline: style.outlineStyle !== 'none' && parseFloat(style.outlineWidth) > 0 && painted(style.outlineColor)
+                ? style.outlineColor : null,
+            };
+          })()`);
+          for (const [type, kind] of [['column', 'shape'], ['donut', 'slice'], ['line', 'line']]) {
+            await evaluate(`window.updateChart('${type}', {interactive: true})`);
+            const mark = await paint(`${host} [data-mark="${kind}"]`);
+            assert.ok([mark.fill, mark.stroke?.[0]].some(color => color && color !== mark.canvas),
+              `${adapter} ${kind} has visible paint against Canvas`);
+          }
+          const dotMark = `${host} [data-mark="dot"][data-has-hit]`;
+          const restingDot = await paint(dotMark);
+          assert.ok(restingDot.stroke && restingDot.stroke[0] !== restingDot.canvas, `${adapter} dot is visible`);
+          const restingHit = await paint(point);
+          assert.deepEqual([restingHit.fill, restingHit.stroke, restingHit.outline], [null, null, null],
+            `${adapter} resting hit target is invisible`);
+          await pressReferenceKey(send, 'Tab');
+          await evaluate(`document.querySelector('${point}').focus()`);
+          assert.equal(await evaluate(`document.querySelector('${point}').matches(':focus-visible')`), true);
+          const focusedHit = await paint(point);
+          assert.ok([focusedHit.outline, focusedHit.stroke?.[0]].some(color => color && color !== focusedHit.canvas),
+            `${adapter} keyboard focus paints a visible cue`);
+          await pressReferenceKey(send, 'Enter');
+          await expectPressed('true');
+          await evaluate('document.activeElement.blur()');
+          const selectedDot = await paint(`${dotMark}[data-selected]`);
+          assert.ok(selectedDot.stroke && selectedDot.stroke[0] !== selectedDot.canvas, `${adapter} selected dot is visible`);
+          assert.notDeepEqual(selectedDot.stroke, restingDot.stroke, `${adapter} selection remains visible after blur`);
+          await send('Emulation.setEmulatedMedia', {features: [{name: 'prefers-reduced-motion', value: 'no-preference'}]});
         }
       });
     } finally { await rm(dir, {recursive: true, force: true, maxRetries: 8, retryDelay: 100}); }

@@ -144,3 +144,34 @@
   .bf-chart[data-animated] [data-mark] { transition: fill var(--ui-motion-duration-mark, 140ms), stroke var(--ui-motion-duration-mark, 140ms), stroke-width var(--ui-motion-duration-mark, 140ms); }
   @keyframes bf-chart-reveal { from { opacity: .3; } to { opacity: 1; } }
 }
+
+@media screen and (forced-colors: active) {
+  .bf-chart [data-color] { --bf-chart-ink: CanvasText; }
+  .bf-chart :is([data-color='1'], [data-color='3'], [data-color='5']) { --bf-chart-ink: LinkText; }
+
+  /* Keep the swatch border mapped to the same system paint as its SVG mark. */
+  .bf-chart-legend i[data-color] { forced-color-adjust: none; }
+  .bf-chart [data-mark] { fill: var(--bf-chart-ink); }
+  .bf-chart :is([data-mark='shape'], [data-mark='slice']) { stroke: Canvas; stroke-width: 1.5px; }
+  .bf-chart [data-mark='area'] { stroke: var(--bf-chart-ink); stroke-dasharray: 2 3; }
+  .bf-chart :is([data-mark='line'], [data-mark='dot']) { fill: none; stroke: var(--bf-chart-ink); }
+
+  .bf-chart [data-mark][data-active]:not([data-mark='dot']) {
+    fill: var(--bf-chart-ink);
+    stroke: Highlight;
+    stroke-width: 3px;
+  }
+  .bf-chart [data-mark][data-selected]:not([data-mark='dot']) {
+    fill: Highlight;
+    stroke: CanvasText;
+    stroke-width: 3px;
+  }
+  .bf-chart [data-mark='dot'][data-active] { stroke: Highlight; }
+  .bf-chart [data-mark='dot'][data-selected] { stroke: Highlight; stroke-width: 12px; }
+
+  /* Hide paint, not the stroke geometry used for pointer hit testing. */
+  .bf-chart .bf-chart-hit:not(:focus-visible) { stroke-opacity: 0; }
+  .bf-chart .bf-chart-hit:focus-visible { stroke: Highlight; }
+  .bf-chart [data-chart-point]:focus-visible,
+  .bf-chart-data summary:focus-visible { outline-color: CanvasText; outline-style: dashed; }
+}

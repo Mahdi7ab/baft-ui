@@ -64,4 +64,6 @@ Bind the point handler alongside the settings on the chart from the preceding ex
 - Give a meaningful label, unit, and, when important, a short summary of the trend in `description`. The native **View data** disclosure is keyboard-operable and provides a table with exact values and headers; SVG marks do not create duplicate screen-reader stops unless point selection is enabled.
 - The chart inherits Baft's theme and palette. Set `--bf-chart-height` for the plot height and `--bf-chart-series-1` through `--bf-chart-series-6` for colors on a containing element if needed. Colors cycle after six entries. Use a manageable number of categories and series; long axis labels may be shortened visually but remain available in the table. Aggregate high-volume data before rendering.
 
+- In forced-colors mode the chart uses the system palette instead of custom series colors. Use **View data** to identify series and read exact values even when marks share a color.
+
 **فارسی:** برای مقایسه از ستونی یا میله‌ای، برای روند از خطی یا مساحتی، و برای سهم از کل از دایره‌ای یا دونات استفاده کنید. همهٔ حالت‌ها بدون Chart.js اجرا می‌شوند. «مشاهدهٔ داده‌ها» جدول دقیق را بدون نیاز به تشخیص رنگ یا حرکت نشانگر باز می‌کند.
