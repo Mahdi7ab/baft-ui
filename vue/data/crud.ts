@@ -1,9 +1,9 @@
 import {
-  computed, defineComponent, h, nextTick, ref, shallowRef, vModelText, withDirectives,
+  computed, defineComponent, h, nextTick, ref, shallowRef, vModelText, watch, withDirectives,
   type AllowedComponentProps, type PropType, type Slots, type VNodeProps,
 } from 'vue';
 import {useBaftId} from '../ids';
-import {advanceForm, fieldIssue, formPages, formValues, type CrudField, type CrudValue, type CrudValues} from '../../angular/crud/form-model';
+import {advanceForm, fieldIssue, formPageIndex, formPages, formValues, reconcileFormPosition, type FormPosition, type CrudField, type CrudValue, type CrudValues} from '../../angular/crud/form-model';
 import {cellText, cycleSort, tableRows, type CrudAction, type CrudColumn, type CrudSort} from '../../angular/crud/table-model';
 import {formatGroupedNumber, normalizeNumericInput, restoreNumericCaret} from '../../angular/crud/numeric-format';
 
@@ -53,11 +53,13 @@ function formComponent(name: string, wizard: boolean) {
     },
     emits: {'update:values': (_values: CrudValues) => true, save: (_values: CrudValues) => true},
     setup(props, {emit}) {
-      const local = shallowRef<CrudValues>({}), step = ref(0), errors = ref(false);
+      const local = shallowRef<CrudValues>({});
       const {id, anchor} = useBaftId();
       const draft = computed(() => formValues(props.fields, props.values ?? local.value));
       const pages = computed(() => formPages(props.fields, draft.value, wizard));
-      const index = computed(() => Math.min(step.value, pages.value.length - 1));
+      const position = shallowRef<FormPosition>(reconcileFormPosition(pages.value, {step: null, errors: false}));
+      watch(pages, next => { position.value = reconcileFormPosition(next, position.value); });
+      const index = computed(() => formPageIndex(pages.value, position.value.step));
       function change(key: string, value: CrudValue) {
         const next = {...draft.value, [key]: value};
         if (props.values === undefined) local.value = next;
@@ -65,7 +67,7 @@ function formComponent(name: string, wizard: boolean) {
         props.onValuesChange?.(next);
       }
       function renderField(field: CrudField) {
-        const value = draft.value[field.key], issue = errors.value ? fieldIssue(field, value) : '';
+        const value = draft.value[field.key], issue = position.value.errors ? fieldIssue(field, value) : '';
         const fid = `${id}-${encodeURIComponent(field.key)}`;
         const attrs = {id: fid, disabled: field.readonly, required: field.required,
           'aria-invalid': issue ? true : undefined, 'aria-describedby': issue || field.hint ? `${fid}-help` : undefined};
@@ -103,21 +105,20 @@ function formComponent(name: string, wizard: boolean) {
         ]);
       }
       return () => {
-        const page = pages.value[index.value];
+        const page = pages.value[index.value].fields;
         const title = page.find(f => f.stepTitle)?.stepTitle;
         return h('form', {...anchor, class: 'baft-crud', novalidate: true, onSubmit: (e: SubmitEvent) => {
           e.preventDefault();
           if (props.busy) return;
           const next = advanceForm(pages.value, index.value, draft.value);
-          step.value = next.index;
-          errors.value = next.errors;
+          position.value = {step: pages.value[next.index].step, errors: next.errors};
           if (next.save) emit('save', {...draft.value});
         }}, [
           wizard ? h('p', {'aria-live': 'polite'}, `Step ${index.value + 1} of ${pages.value.length}${title ? `: ${title}` : ''}`) : null,
           h('fieldset', {class: 'baft-crud-fields', disabled: props.busy}, page.map(renderField)),
           h('footer', [
             props.onCancel ? h('button', {type: 'button', disabled: props.busy, onClick: () => props.onCancel?.()}, 'Cancel') : null,
-            index.value > 0 ? h('button', {type: 'button', disabled: props.busy, onClick: () => { step.value = index.value - 1; errors.value = false; }}, 'Back') : null,
+            index.value > 0 ? h('button', {type: 'button', disabled: props.busy, onClick: () => { position.value = {step: pages.value[index.value - 1].step, errors: false}; }}, 'Back') : null,
             h('button', {type: 'submit', disabled: props.busy}, index.value + 1 === pages.value.length ? 'Save' : 'Next'),
           ]),
         ]);

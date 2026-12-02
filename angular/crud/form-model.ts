@@ -36,15 +36,48 @@ export function fieldIssue(f: CrudField, value: CrudValue) {
   }
   return '';
 }
-export function formPages(fields: readonly CrudField[], values: CrudValues, wizard: boolean) {
+export interface FormPage {
+  step: number | null;
+  fields: CrudField[];
+}
+
+export function formPages(fields: readonly CrudField[], values: CrudValues, wizard: boolean): FormPage[] {
   const visible = visibleFields(fields, values);
-  if (!wizard) return [visible];
-  const steps = [...new Set(visible.map(f => f.step ?? 1))].sort((a,b) => a-b);
-  return steps.length ? steps.map(step => visible.filter(f => (f.step ?? 1) === step)) : [[]];
+  if (!wizard) return [{step: null, fields: visible}];
+  const byStep = new Map<number, CrudField[]>();
+  for (const field of visible) {
+    const step = field.step ?? 1;
+    const group = byStep.get(step);
+    if (group) group.push(field);
+    else byStep.set(step, [field]);
+  }
+  return byStep.size
+    ? [...byStep].sort(([a], [b]) => a-b).map(([step, fields]) => ({step, fields}))
+    : [{step: null, fields: []}];
+}
+
+export interface FormPosition {
+  step: number | null;
+  errors: boolean;
+}
+
+export function formPageIndex(pages: FormPage[], step: FormPosition['step']) {
+  const current = pages.findIndex(page => Object.is(page.step, step));
+  if (current >= 0) return current;
+  if (step === null) return 0;
+  // Prefer the next visible step in configured order, otherwise the last earlier step.
+  const successor = pages.findIndex(page => page.step !== null && page.step > step);
+  return successor >= 0 ? successor : pages.length - 1;
+}
+
+export function reconcileFormPosition(pages: FormPage[], position: FormPosition): FormPosition {
+  const step = pages[formPageIndex(pages, position.step)].step;
+  // Commit the fallback as the new active step, without carrying over the old page's errors.
+  return Object.is(step, position.step) ? position : {step, errors: false};
 }
 /** Validate the current page on Next, all pages on Save (including earlier invalidated fields). */
-export function advanceForm(pages: CrudField[][], index: number, values: CrudValues) {
+export function advanceForm(pages: FormPage[], index: number, values: CrudValues) {
   const last = index === pages.length - 1;
-  const invalid = pages.findIndex((page,i) => (last || i === index) && page.some(f => fieldIssue(f, values[f.key])));
+  const invalid = pages.findIndex((page,i) => (last || i === index) && page.fields.some(f => fieldIssue(f, values[f.key])));
   return invalid >= 0 ? {index: invalid, errors: true, save: false} : {index: last ? index : index+1, errors: false, save: last};
 }
