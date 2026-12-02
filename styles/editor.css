@@ -26,3 +26,17 @@
 .bf-editor-content table { border-collapse: collapse; inline-size: 100%; table-layout: fixed; }
 .bf-editor-content :is(th,td) { border: 1px solid var(--ui-border-strong, #c4d0df); padding: .5rem; vertical-align: top; }
 .bf-editor-content th { background: var(--ui-surface-muted, #f1f5f9); }
+
+@media screen and (forced-colors: active) {
+  .bf-editor button[aria-pressed=true] { position: relative; }
+  .bf-editor button[aria-pressed=true]::after {
+    content: "";
+    position: absolute;
+    inset-inline: .25rem;
+    inset-block-end: 2px;
+    border-block-end: 2px solid currentColor;
+    pointer-events: none;
+  }
+  .bf-editor button:focus-visible { outline: var(--ui-focus-width, 2px) dashed Highlight; outline-offset: var(--ui-focus-offset, 2px); }
+  .bf-editor button:disabled { color: GrayText; opacity: 1; }
+}
