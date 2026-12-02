@@ -36,6 +36,10 @@
 .ref-token-preview[data-kind='size'] .ref-token-preview-sample {
   inline-size: 1.25rem; block-size: min(3.5rem, var(--sample)); background: var(--ui-primary);
 }
+.ref-token-preview:is([data-kind='focus-width'], [data-kind='focus-offset']) .ref-token-preview-sample {
+  inline-size: 1.5rem; block-size: 1.5rem; border-radius: 50%; background: var(--ui-text);
+  outline: var(--ui-focus-width) solid var(--ui-primary); outline-offset: var(--ui-focus-offset);
+}
 /* A static duration ruler: one second occupies five rem. */
 .ref-token-preview[data-kind='motion'] .ref-token-preview-sample {
   inline-size: clamp(1px, calc(var(--sample) / 1s * 5rem), 6rem); block-size: .375rem; background: var(--ui-primary);

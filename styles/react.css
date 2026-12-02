@@ -58,7 +58,7 @@
   width: 100%;
 }
 .bf-button:focus-visible {
-  outline: 2px solid var(--ui-primary);
+  outline: var(--ui-focus-width, 2px) solid var(--ui-primary);
   outline-offset: 3px;
 }
 .bf-button:disabled {
@@ -153,8 +153,8 @@
   border-color: var(--ui-text-muted);
 }
 .bf-input:focus-visible {
-  outline: 2px solid var(--ui-primary);
-  outline-offset: 2px;
+  outline: var(--ui-focus-width, 2px) solid var(--ui-primary);
+  outline-offset: var(--ui-focus-offset, 2px);
   border-color: var(--ui-primary);
 }
 .bf-input[data-size="sm"] {
@@ -310,7 +310,7 @@ input[app-choice] {
 }
 .bf-action:focus-visible,
 .bf-choice:focus-visible {
-  outline: 2px solid var(--ui-primary);
+  outline: var(--ui-focus-width, 2px) solid var(--ui-primary);
   outline-offset: 3px;
 }
 .bf-action:disabled {

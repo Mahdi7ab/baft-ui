@@ -54,7 +54,7 @@
   border-color: var(--ui-info-border);
   font-weight: 650;
 }
-.bf-theme-option > input:focus-visible + .bf-theme-segment { outline: 2px solid var(--ui-primary); outline-offset: -2px; }
+.bf-theme-option > input:focus-visible + .bf-theme-segment { outline: var(--ui-focus-width, 2px) solid var(--ui-primary); outline-offset: calc(-1 * var(--ui-focus-offset, 2px)); }
 .bf-theme-option > input:disabled + .bf-theme-segment { cursor: default; opacity: .55; }
 @media (forced-colors: active) {
   .bf-theme-toggle .bf-theme-option > input:checked + .bf-theme-segment { border-color: Highlight; }

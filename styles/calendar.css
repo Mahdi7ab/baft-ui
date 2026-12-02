@@ -19,7 +19,7 @@
   border: 1px solid var(--ui-border-strong, #c4d0df);
   border-radius: var(--ui-radius-sm, .5rem);
 }
-.bf-calendar select:focus-visible { outline: 2px solid var(--ui-primary, #2563eb); outline-offset: 2px; }
+.bf-calendar select:focus-visible { outline: var(--ui-focus-width, 2px) solid var(--ui-primary, #2563eb); outline-offset: var(--ui-focus-offset, 2px); }
 .bf-calendar select:disabled { opacity: .6; }
 .bf-calendar select[aria-invalid="true"] { border-color: var(--ui-danger); }
 .bf-calendar-error {

@@ -36,7 +36,7 @@ input[app-choice] {
   cursor: pointer;
 }
 input[app-choice]:disabled { cursor: not-allowed; }
-select[app-select]:not([matNativeControl]):focus-visible, input[app-choice]:focus-visible { outline: 2px solid var(--ui-primary); outline-offset: 3px; }
+select[app-select]:not([matNativeControl]):focus-visible, input[app-choice]:focus-visible { outline: var(--ui-focus-width, 2px) solid var(--ui-primary); outline-offset: 3px; }
 @media (prefers-contrast: more) {
   select[app-select]:not([matNativeControl]) { border-width: 2px; }
   input[app-choice]:focus-visible { outline-width: 3px; }

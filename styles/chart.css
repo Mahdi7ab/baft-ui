@@ -77,7 +77,7 @@
 .bf-chart-share { color: var(--ui-text-muted); }
 .bf-chart-data { border-block-start: 1px solid var(--ui-border); font-size: var(--ui-font-sm); }
 .bf-chart-data summary { cursor: pointer; color: var(--ui-primary); padding-block: var(--ui-space-2); }
-.bf-chart-data summary:focus-visible { outline: 2px solid var(--ui-primary); outline-offset: 2px; }
+.bf-chart-data summary:focus-visible { outline: var(--ui-focus-width, 2px) solid var(--ui-primary); outline-offset: var(--ui-focus-offset, 2px); }
 .bf-chart-table-wrap { overflow: auto; }
 .bf-chart-data table { inline-size: 100%; border-collapse: collapse; }
 .bf-chart-data caption { padding-block-end: var(--ui-space-2); text-align: start; }
@@ -102,7 +102,7 @@
   stroke-width: 1.5px;
 }
 .bf-chart [data-mark='dot']:is([data-active], [data-selected]) { stroke-width: 9px; }
-.bf-chart [data-chart-point]:focus-visible { outline: 2px solid var(--ui-text); outline-offset: 3px; }
+.bf-chart [data-chart-point]:focus-visible { outline: var(--ui-focus-width, 2px) solid var(--ui-text); outline-offset: 3px; }
 .bf-chart-hit:focus-visible { stroke: var(--ui-text); stroke-opacity: .5; stroke-width: 12px; }
 .bf-chart-tooltip {
   --bf-chart-tooltip-half: min(5.75rem, 50%);

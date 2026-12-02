@@ -24,6 +24,15 @@
   border-radius: var(--ui-radius-sm);
   background: var(--ui-surface);
   color: var(--ui-text);
-  outline: 2px solid currentColor;
-  outline-offset: 2px;
+  outline: var(--ui-focus-width, 2px) solid currentColor;
+  outline-offset: var(--ui-focus-offset, 2px);
+}
+
+.bf-focus-ring:focus-visible {
+  outline: var(--ui-focus-width, 2px) solid var(--ui-primary, #2563eb);
+  outline-offset: var(--ui-focus-offset, 2px);
+}
+
+@media (forced-colors: active) {
+  .bf-focus-ring:focus-visible { outline-color: Highlight; }
 }

@@ -26,6 +26,8 @@
         "--ui-radius-sm": "0.5rem",
         "--ui-radius-md": "0.75rem",
         "--ui-radius-lg": "1rem",
+        "--ui-focus-width": "2px",
+        "--ui-focus-offset": "2px",
         "--ui-motion-duration-control": "150ms",
         "--ui-motion-duration-spinner": "750ms",
         "--ui-motion-duration-busy": "1s",

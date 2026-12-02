@@ -2,7 +2,7 @@
 .bf-tabs button, .bf-stepbar button { font: inherit; color: var(--ui-text); background: transparent; border: 0; border-radius: var(--ui-radius-sm); min-block-size: var(--ui-control-main); padding-inline: var(--ui-space-3); cursor: pointer; }
 .bf-tabs button[aria-selected="true"], .bf-stepbar button[aria-current="step"] { background: var(--ui-primary); color: var(--ui-on-primary); }
 .bf-tabs button:disabled, .bf-stepbar button:disabled { cursor: default; opacity: .65; }
-.bf-tabs button:focus-visible, .bf-stepbar button:focus-visible, .bf-avatar:focus-visible, .bf-breadcrumb a:focus-visible { outline: 2px solid var(--ui-primary); outline-offset: 2px; }
+.bf-tabs button:focus-visible, .bf-stepbar button:focus-visible, .bf-avatar:focus-visible, .bf-breadcrumb a:focus-visible { outline: var(--ui-focus-width, 2px) solid var(--ui-primary); outline-offset: var(--ui-focus-offset, 2px); }
 .bf-stepbar, .bf-breadcrumb { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ui-space-2); list-style: none; margin: 0; padding: 0; }
 .bf-breadcrumb li { display: inline-flex; gap: var(--ui-space-2); color: var(--ui-text-muted); }
 .bf-breadcrumb a { color: var(--ui-primary-hover); }

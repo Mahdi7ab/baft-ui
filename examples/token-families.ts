@@ -6,6 +6,7 @@ export const tokenFamilies = [
   {id: 'radius', label: 'گردی گوشه‌ها'},
   {id: 'shadow', label: 'سایه'},
   {id: 'motion', label: 'حرکت'},
+  {id: 'focus', label: 'فوکوس'},
   {id: 'other', label: 'سایر'},
 ] as const;
 
@@ -21,6 +22,7 @@ export function tokenFamily(name: string): TokenFamilyId {
   if (/^(control-(compact|main|touch)|table-(row|header))$/.test(key)) return 'size';
   if (key.startsWith('radius-')) return 'radius';
   if (key.startsWith('shadow-')) return 'shadow';
+  if (key === 'focus-width' || key === 'focus-offset') return 'focus';
   if (key.startsWith('motion-')) return 'motion';
   return 'other';
 }
