@@ -14,7 +14,13 @@ test('loads the built grid docs under the Pages prefix', async ({page}) => {
       assetFailures.push(`${response.status()} ${response.url()}`);
     }
   });
+  await page.addInitScript(() => {
+    localStorage.setItem('baft.workbench.theme', 'light');
+    localStorage.setItem('baft.workbench.direction', 'ltr');
+  });
   await page.goto(docs('data-grid'));
+  await expect(page.locator('.ref-app')).toHaveAttribute('dir', 'ltr');
+  await expect(page.locator('.ref-app > .bf-shell')).toHaveAttribute('data-theme', 'light');
   await expect(page.getByRole('heading', {name: 'گرید داده', level: 1})).toBeVisible();
   const example = page.locator('.ref-docs-example');
   const table = example.getByRole('table', {name: 'مرسوله‌های نمونه'});
@@ -44,6 +50,7 @@ test.describe('narrow RTL', () => {
   test('moves focus and selection through the docs tabs by keyboard', async ({page}) => {
     await page.goto(docs('crud-form'));
     await expect(page.locator('html')).toHaveAttribute('lang', 'fa');
+    await expect(page.locator('.ref-app > .bf-shell')).toHaveAttribute('data-theme', 'dark');
     const example = page.locator('.ref-docs-example');
     const preview = example.getByRole('tab', {name: 'پیش‌نمایش'});
     const code = example.getByRole('tab', {name: 'کد', exact: true});
