@@ -1980,10 +1980,14 @@ test('reference app restores deep links and history and displays consistent demo
               }
               break;
             case 'skeleton':
-              assert.equal(await evaluate(`document.querySelector(${feedbackSelector('.bf-skeleton')})?.getAttribute('aria-hidden')`), 'true');
+              assert.deepEqual(await evaluate(`Array.from(document.querySelectorAll(${feedbackSelector('[aria-busy="true"] .bf-skeleton[aria-hidden="true"]')}), el => el.getAttribute('data-variant') || 'text').sort()`), ['avatar', 'media', 'text']);
+              assert.equal(await evaluate(`document.querySelectorAll(${feedbackSelector('[role="status"]')}).length`), 1);
+              assert.equal(await evaluate(`document.querySelector(${feedbackSelector('[data-demo="skeleton"] [aria-busy] [role="status"]')}) === null`), true);
               await focusFeedback('[data-action="toggle"]');
               await press('Enter');
-              assert.match(await feedbackText('dl'), /انبار تهران/);
+              assert.match(await feedbackText('[aria-busy="false"] dl'), /انبار تهران/);
+              assert.equal(await evaluate(`document.querySelectorAll(${feedbackSelector('.bf-skeleton')}).length`), 0);
+              assert.equal(await feedbackFocused('[data-action="toggle"]'), true);
               break;
             case 'busy-indicator':
               await focusFeedback('[data-action="toggle"]');

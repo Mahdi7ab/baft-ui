@@ -112,13 +112,44 @@ function advance() {
 }`, 'ref'),
   },
   'skeleton': {
-    component: demo('SkeletonDemo', () => () => h('section', { 'aria-busy': true }, [
-      h('p', 'در حال دریافت جزئیات سفارش…'), h(BaftSkeleton, { lines: 4 }),
-    ])),
-    code: snippet('BaftSkeleton', `<section aria-busy="true">
-      <p>در حال دریافت جزئیات سفارش…</p>
-      <BaftSkeleton :lines="4" />
-    </section>`),
+    component: demo('SkeletonDemo', () => {
+      const loading = ref(true);
+      return () => [
+        action(loading.value ? 'نمایش اطلاعات دریافت‌شده' : 'بارگیری دوبارهٔ نمونه', () => { loading.value = !loading.value; }),
+        h('section', { 'aria-busy': loading.value, style: 'display: grid; gap: var(--ui-space-3); margin-block: var(--ui-space-3); overflow-wrap: anywhere;' }, [
+          h('strong', 'اطلاعات ارسال سفارش ۱۰۴۲'),
+          h('div', { style: 'display: grid; grid-template-columns: min(100%, var(--ui-control-main, 2.5rem)) minmax(0, 1fr); align-items: center; gap: var(--ui-space-2);' }, loading.value ? [
+            h(BaftSkeleton, { variant: 'avatar' }), h(BaftSkeleton, { variant: 'text', lines: 2 }),
+          ] : [
+            h('span', { 'aria-hidden': 'true', style: 'display: grid; place-items: center; inline-size: min(100%, var(--ui-control-main, 2.5rem)); aspect-ratio: 1; border-radius: 50%; background: var(--ui-surface-muted);' }, 'ت'),
+            h('div', [h('strong', 'گروه ارسال تهران'), h('div', '۳ بسته کاغذ')]),
+          ]),
+          h('div', { style: 'inline-size: min(100%, 16rem);' }, [loading.value ? h(BaftSkeleton, { variant: 'media' }) :
+            h('div', { style: 'display: grid; place-content: center; text-align: center; aspect-ratio: 16 / 9; background: var(--ui-surface-muted); border-radius: var(--ui-radius-md);' }, [h('span', 'برچسب مقصد'), h('strong', 'تهران، ونک')])]),
+        ]),
+        status(loading.value ? 'در حال دریافت اطلاعات ارسال…' : 'اطلاعات ارسال آماده است.'),
+      ];
+    }),
+    code: snippet('BaftSkeleton', `<button type="button" class="bf-button" @click="loading = !loading">
+      {{ loading ? 'نمایش اطلاعات دریافت‌شده' : 'بارگیری دوبارهٔ نمونه' }}
+    </button>
+    <section :aria-busy="loading" style="display: grid; gap: var(--ui-space-3); margin-block: var(--ui-space-3); overflow-wrap: anywhere;">
+      <strong>اطلاعات ارسال سفارش ۱۰۴۲</strong>
+      <div style="display: grid; grid-template-columns: min(100%, var(--ui-control-main, 2.5rem)) minmax(0, 1fr); align-items: center; gap: var(--ui-space-2);">
+        <template v-if="loading">
+          <BaftSkeleton variant="avatar" /><BaftSkeleton variant="text" :lines="2" />
+        </template>
+        <template v-else>
+          <span aria-hidden="true" style="display: grid; place-items: center; inline-size: min(100%, var(--ui-control-main, 2.5rem)); aspect-ratio: 1; border-radius: 50%; background: var(--ui-surface-muted);">ت</span>
+          <div><strong>گروه ارسال تهران</strong><div>۳ بسته کاغذ</div></div>
+        </template>
+      </div>
+      <div style="inline-size: min(100%, 16rem);">
+        <BaftSkeleton v-if="loading" variant="media" />
+        <div v-else style="display: grid; place-content: center; text-align: center; aspect-ratio: 16 / 9; background: var(--ui-surface-muted); border-radius: var(--ui-radius-md);"><span>برچسب مقصد</span><strong>تهران، ونک</strong></div>
+      </div>
+    </section>
+    <p role="status">{{ loading ? 'در حال دریافت اطلاعات ارسال…' : 'اطلاعات ارسال آماده است.' }}</p>`, 'const loading = ref(true);', 'ref'),
   },
   'busy-indicator': {
     component: demo('BusyIndicatorDemo', () => {
