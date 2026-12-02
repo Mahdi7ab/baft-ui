@@ -28,5 +28,7 @@
   font-size: var(--ui-font-sm);
 }
 @media (forced-colors: active) {
+  .bf-calendar select:focus-visible { outline-color: Highlight; }
+  .bf-calendar select:disabled { color: GrayText; opacity: 1; }
   .bf-calendar select[aria-invalid="true"] { border-style: dashed; }
 }
