@@ -1,0 +1,5 @@
+{
+  "extends": "../../react/tsconfig.json",
+  "compilerOptions": {"noEmit": true},
+  "files": ["react/main.tsx", "vue/main.ts"]
+}

@@ -1,0 +1,28 @@
+.order-workflow {
+  display: grid;
+  gap: var(--ui-space-4);
+  max-inline-size: 34rem;
+  margin-inline: auto;
+  padding: var(--ui-space-8) var(--ui-space-4);
+  color: var(--ui-text);
+  line-height: var(--ui-line-normal);
+  overflow-wrap: anywhere;
+}
+.order-workflow :is(h1, h2, h3, p, dl, dd) { margin: 0; }
+.order-workflow h1 { font-size: var(--ui-font-2xl); }
+.order-workflow h2 { font-size: var(--ui-font-xl); }
+.order-workflow h3 { font-size: var(--ui-font-lg); }
+.order-workflow p { color: var(--ui-text-muted); }
+.order-workflow :is(form, section:not(.bf-error-summary), dl) {
+  display: grid;
+  gap: var(--ui-space-4);
+  justify-items: start;
+}
+.order-workflow form > :is(.bf-field, app-form-field, baft-error-summary) { justify-self: stretch; }
+.order-workflow input { box-sizing: border-box; }
+.order-workflow .bf-error-summary { margin: 0; }
+.order-workflow .bf-error-summary__action { min-block-size: var(--ui-control-touch); }
+.order-workflow dl > div { display: flex; flex-wrap: wrap; gap: var(--ui-space-1) var(--ui-space-3); }
+.order-workflow dt { font-weight: 600; }
+.order-workflow [data-order-focus]:not(input):focus-visible { outline: var(--ui-focus-width) solid var(--ui-primary); outline-offset: var(--ui-focus-offset); }
+.order-workflow-standalone { margin: 0; background: var(--ui-surface); }
