@@ -10,7 +10,8 @@
     "tokens:check": "node scripts/export-design-tokens.mjs --check",
     "test:vue-compat": "node scripts/test-vue-compat.mjs",
     "smoke:pages": "tsx --test tests/pages-smoke.test.ts",
-    "smoke:browsers": "playwright test"
+    "smoke:browsers": "playwright test",
+    "test:hosts": "node scripts/test-hosts.mjs"
   },
   "dependencies": {
     "@angular/common": "21.2.13",

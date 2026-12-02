@@ -60,6 +60,8 @@ Open the local URL printed by Vite. Switch between light/dark, change text direc
 
 این جدول مربوط به مصرف **سورس آداپتورها** است؛ برای اجرا و ساخت **خود دموی مرجع** از Node 24 و `npm ci` استفاده کنید تا نسخه‌های lockfile نصب شوند. نسخه‌های قدیمیِ آزموده‌شده لزوماً به‌روزرسانی امنیتی دریافت نمی‌کنند؛ برای پروژهٔ جدید یک نسخهٔ پایدار و نگه‌داری‌شده انتخاب کنید. Vue 2 و `@vue/compat` پشتیبانی نمی‌شوند.
 
+برای بررسی مصرف مستقل روی Node 24، پس از `npm ci` دستور `npm run test:hosts` را اجرا کنید. این دستور دو پروژهٔ موقت، بدون سورس `examples/`، می‌سازد و فرم CRUD را از ورودی عمومی هر آداپتور با استایل‌های سراسری بسته‌بندی می‌کند: React و React DOM `19.3.1` با `tsc`، و Angular `21.2.13` با `ngc` و بررسی سخت‌گیرانهٔ قالب‌ها (TypeScript `5.9.3`، Vite `7.3.8`). اگر Chrome در دسترس باشد، فرم هر دو خروجی production از ثبت نامعتبر تا ثبت معتبر آزموده می‌شود. برای اجباری‌کردن این مرحله، `BAFT_REQUIRE_BROWSER=1` و `CHROME_BIN` را روی مسیر مطلق Chrome تنظیم کنید. پوشش Vue همان ماتریس موجود `npm run test:vue-compat` است؛ این بررسی نسخه‌های دیگری از React یا Angular را پوشش نمی‌دهد.
+
 کامپوننت‌های بافت به کتابخانهٔ رابط کاربری دیگری نیاز ندارند. آداپتور Angular بدون `@angular/material` و `@angular/cdk` ساخته می‌شود؛ React، Angular و Vue فریم‌ورک میزبان‌اند. انتخابگرهای تاریخ و ساعت هم از کنترل‌های بومی و منطق مشترک بافت استفاده می‌کنند. [سازگاری اختیاری با Angular Material](docs/material-components.md#optional-angular-material-integration).
 
 ### Charts · نمودارها
