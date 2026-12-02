@@ -1,14 +1,19 @@
+import {crudFieldIssueMessage, resolveCrudFormMessages, type CrudFormMessages} from '../../shared/crud-form-messages';
 import { Component, computed, Directive, input, linkedSignal, output } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import {injectBaftId} from '../utilities/id';
 import { GroupedNumberInputDirective, PriceInputDirective } from './numeric-input.directive';
 import { advanceForm, fieldIssue, formPageIndex, formPages, formValues, reconcileFormPosition, type FormPosition, type CrudField, type CrudValue, type CrudValues } from './form-model';
 
 @Directive()
 abstract class CrudEditor {
   abstract readonly wizard: boolean;
+  private readonly id = injectBaftId('bf-crud-');
   readonly fields = input.required<readonly CrudField[]>();
   readonly values = input.required<CrudValues>();
   readonly busy = input(false);
+  readonly messages = input<Partial<CrudFormMessages>>();
+  readonly copy = computed(() => resolveCrudFormMessages(this.messages()));
   readonly showCancel = input(false);
   readonly valuesChange = output<CrudValues>();
   readonly saved = output<CrudValues>();
@@ -22,7 +27,9 @@ abstract class CrudEditor {
   readonly index = computed(() => formPageIndex(this.pages(), this.position().step));
   readonly page = computed(() => this.pages()[this.index()].fields);
   readonly title = computed(() => this.page().find(f => f.stepTitle)?.stepTitle);
-  issue(f: CrudField) { return this.position().errors ? fieldIssue(f, this.draft()[f.key]) : ''; }
+  helpId(f: CrudField) { return `${this.id}-${encodeURIComponent(f.key)}-help`; }
+  fieldIssue(f: CrudField) { return this.position().errors ? fieldIssue(f, this.draft()[f.key]) : undefined; }
+  issueText(issue: ReturnType<typeof fieldIssue>) { return crudFieldIssueMessage(issue, this.copy()); }
   change(f: CrudField, value: CrudValue) { this.valuesChange.emit({...this.draft(), [f.key]: value}); }
   back() {
     const index = this.index();

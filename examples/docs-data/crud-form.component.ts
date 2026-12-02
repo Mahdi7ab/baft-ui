@@ -1,6 +1,6 @@
 import {JsonPipe} from '@angular/common';
 import {afterNextRender, Component, ElementRef, inject, Injector, signal, viewChild} from '@angular/core';
-import {CrudSimpleFormComponent, UiButtonComponent, type CrudField, type CrudValues} from '../../angular';
+import {CrudSimpleFormComponent, UiButtonComponent, crudFormMessagesFa, type CrudField, type CrudValues} from '../../angular';
 
 // Load styles/tokens.css and styles/crud.css globally in the host application.
 @Component({
@@ -16,13 +16,14 @@ import {CrudSimpleFormComponent, UiButtonComponent, type CrudField, type CrudVal
         <pre dir="ltr" style="white-space: pre-wrap; overflow-wrap: anywhere; text-align: start"><code>{{ record | json }}</code></pre>
         <button app-button variant="secondary" (click)="retry()">ثبت کالای دیگر</button>
       } @else {
-        <baft-crud-simple-form [fields]="fields" [values]="values()" (valuesChange)="values.set($event)"
+        <baft-crud-simple-form [messages]="messages" [fields]="fields" [values]="values()" (valuesChange)="values.set($event)"
           (saved)="save($event)" />
       }
     </div>
   `,
 })
 export class CrudFormExampleComponent {
+  readonly messages = crudFormMessagesFa;
   readonly fields: readonly CrudField[] = [
     {key: 'productName', header: 'نام کالا', required: true},
     {key: 'unitPrice', header: 'قیمت واحد (تومان)', type: 'price', required: true, min: 1,

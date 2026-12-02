@@ -1,3 +1,4 @@
+import {crudFieldIssueMessage, resolveCrudFormMessages, type CrudFormMessages} from '../../shared/crud-form-messages';
 import {
   computed, defineComponent, h, nextTick, ref, shallowRef, vModelText, watch, withDirectives,
   type AllowedComponentProps, type PropType, type Slots, type VNodeProps,
@@ -13,6 +14,7 @@ export interface CrudFormProps {
   /** Omit for a local draft, or bind using v-model:values. */
   values?: CrudValues;
   busy?: boolean;
+  messages?: Partial<CrudFormMessages>;
   onValuesChange?: (values: CrudValues) => void;
   onSave?: (values: CrudValues) => void;
   onCancel?: () => void;
@@ -48,11 +50,13 @@ function formComponent(name: string, wizard: boolean) {
     props: {
       fields: {type: Array as PropType<readonly CrudField[]>, required: true},
       values: Object as PropType<CrudValues>, busy: Boolean,
+      messages: Object as PropType<Partial<CrudFormMessages>>,
       onValuesChange: Function as PropType<NonNullable<CrudFormProps['onValuesChange']>>,
       onCancel: Function as PropType<NonNullable<CrudFormProps['onCancel']>>,
     },
     emits: {'update:values': (_values: CrudValues) => true, save: (_values: CrudValues) => true},
     setup(props, {emit}) {
+      const copy = computed(() => resolveCrudFormMessages(props.messages));
       const local = shallowRef<CrudValues>({});
       const {id, anchor} = useBaftId();
       const draft = computed(() => formValues(props.fields, props.values ?? local.value));
@@ -67,7 +71,7 @@ function formComponent(name: string, wizard: boolean) {
         props.onValuesChange?.(next);
       }
       function renderField(field: CrudField) {
-        const value = draft.value[field.key], issue = position.value.errors ? fieldIssue(field, value) : '';
+        const value = draft.value[field.key], issue = position.value.errors ? fieldIssue(field, value) : undefined;
         const fid = `${id}-${encodeURIComponent(field.key)}`;
         const attrs = {id: fid, disabled: field.readonly, required: field.required,
           'aria-invalid': issue ? true : undefined, 'aria-describedby': issue || field.hint ? `${fid}-help` : undefined};
@@ -79,7 +83,7 @@ function formComponent(name: string, wizard: boolean) {
             const input = e.currentTarget as HTMLSelectElement;
             update(field.options?.[Number(input.value)]?.value ?? null);
             void nextTick(() => { input.value = String(currentIndex()); });
-          }}, [h('option', {value: '-1'}, 'Choose…'), ...(field.options ?? []).map((o, i) => h('option', {key: i, value: String(i)}, o.label))]);
+          }}, [h('option', {value: '-1'}, copy.value.choose), ...(field.options ?? []).map((o, i) => h('option', {key: i, value: String(i)}, o.label))]);
         } else if (field.type === 'toggle') {
           control = h('input', {...attrs, type: 'checkbox', checked: value === true, onChange: (e: Event) => {
             const input = e.currentTarget as HTMLInputElement;
@@ -101,7 +105,7 @@ function formComponent(name: string, wizard: boolean) {
         }
         return h('div', {key: field.key}, [
           h('label', {for: fid}, `${field.header ?? field.key}${field.required ? ' *' : ''}`), control,
-          issue || field.hint ? h('small', {id: `${fid}-help`, role: issue ? 'alert' : undefined}, issue || field.hint) : null,
+          issue || field.hint ? h('small', {id: `${fid}-help`, role: issue ? 'alert' : undefined}, issue ? crudFieldIssueMessage(issue, copy.value) : field.hint) : null,
         ]);
       }
       return () => {
@@ -114,12 +118,12 @@ function formComponent(name: string, wizard: boolean) {
           position.value = {step: pages.value[next.index].step, errors: next.errors};
           if (next.save) emit('save', {...draft.value});
         }}, [
-          wizard ? h('p', {'aria-live': 'polite'}, `Step ${index.value + 1} of ${pages.value.length}${title ? `: ${title}` : ''}`) : null,
+          wizard ? h('p', {'aria-live': 'polite'}, copy.value.stepProgress(index.value + 1, pages.value.length, title)) : null,
           h('fieldset', {class: 'baft-crud-fields', disabled: props.busy}, page.map(renderField)),
           h('footer', [
-            props.onCancel ? h('button', {type: 'button', disabled: props.busy, onClick: () => props.onCancel?.()}, 'Cancel') : null,
-            index.value > 0 ? h('button', {type: 'button', disabled: props.busy, onClick: () => { position.value = {step: pages.value[index.value - 1].step, errors: false}; }}, 'Back') : null,
-            h('button', {type: 'submit', disabled: props.busy}, index.value + 1 === pages.value.length ? 'Save' : 'Next'),
+            props.onCancel ? h('button', {type: 'button', disabled: props.busy, onClick: () => props.onCancel?.()}, copy.value.cancel) : null,
+            index.value > 0 ? h('button', {type: 'button', disabled: props.busy, onClick: () => { position.value = {step: pages.value[index.value - 1].step, errors: false}; }}, copy.value.back) : null,
+            h('button', {type: 'submit', disabled: props.busy}, index.value + 1 === pages.value.length ? copy.value.save : copy.value.next),
           ]),
         ]);
       };

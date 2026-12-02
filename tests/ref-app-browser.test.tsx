@@ -1348,11 +1348,11 @@ test('reference app restores deep links and history and displays consistent demo
               assert.match(await dataText('p[role="status"]'), /مریم کیانی؛ مقصد ارسال: کرج/);
               break;
             case 'crud-form': {
-              await triggerDataButton('Save');
+              await triggerDataButton('ذخیره');
               assert.equal(await dataCount('form [role="alert"]'), 2);
               await typeData('form input:not([inputmode])', 'دفتر بافت');
               await typeData('form input[inputmode="decimal"]', '۱۲۰۰۰۰');
-              await triggerDataButton('Save');
+              await triggerDataButton('ذخیره');
               assert.deepEqual(JSON.parse(await dataText('pre code')), {productName: 'دفتر بافت', unitPrice: 120000, note: null});
               await triggerDataButton('ثبت کالای دیگر');
               assert.equal(await dataCount('form'), 1);
@@ -1360,24 +1360,24 @@ test('reference app restores deep links and history and displays consistent demo
               break;
             }
             case 'crud-wizard': {
-              assert.match(await dataText('form [aria-live]'), /Step 1 of 2: مشخصات سفارش/);
-              await triggerDataButton('Next');
+              assert.match(await dataText('form [aria-live]'), /مرحلهٔ ۱ از ۲: مشخصات سفارش/);
+              await triggerDataButton('بعدی');
               assert.equal(await dataCount('form [role="alert"]'), 2);
               await typeData('form input:first-of-type', '۱۰۴۲');
               await typeData('form .baft-crud-fields > div:nth-child(2) input', 'نرگس احمدی');
-              await triggerDataButton('Next');
-              assert.match(await dataText('form [aria-live]'), /Step 2 of 2: جزئیات ارسال/);
+              await triggerDataButton('بعدی');
+              assert.match(await dataText('form [aria-live]'), /مرحلهٔ ۲ از ۲: جزئیات ارسال/);
               await evaluate(`document.querySelector(${dataSelector('form select')}).focus()`);
               await press('End');
               await typeData('form textarea', 'رشت، خیابان معلم');
-              await triggerDataButton('Back');
+              await triggerDataButton('قبلی');
               assert.equal(await evaluate(`document.querySelector(${dataSelector('form input')}).value`), '۱۰۴۲');
-              await triggerDataButton('Next');
-              await triggerDataButton('Save');
+              await triggerDataButton('بعدی');
+              await triggerDataButton('ذخیره');
               assert.deepEqual(JSON.parse(await dataText('pre code')), {orderNumber: '۱۰۴۲', recipient: 'نرگس احمدی',
                 shippingMethod: 'post', deliveryAddress: 'رشت، خیابان معلم'});
               await triggerDataButton('ثبت ارسال دیگر');
-              assert.match(await dataText('form [aria-live]'), /Step 1 of 2/);
+              assert.match(await dataText('form [aria-live]'), /مرحلهٔ ۱ از ۲/);
               break;
             }
             case 'audit-log-table': {

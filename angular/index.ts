@@ -18,6 +18,7 @@ export * from './navigation';
 export * from './patterns';
 export { GroupedNumberInputDirective, PriceInputDirective } from './crud/numeric-input.directive';
 export { CrudSimpleFormComponent, CrudWizardComponent } from './crud/form.component';
+export {crudFormMessagesFa, type CrudFormMessages} from '../shared/crud-form-messages';
 export { GenericCrudTableComponent } from './crud/table.component';
 export type { CrudField, CrudValue, CrudValues } from './crud/form-model';
 export type { CrudColumn, CrudAction, CrudSort } from './crud/table-model';

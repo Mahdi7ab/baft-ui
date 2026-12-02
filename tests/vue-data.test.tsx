@@ -18,7 +18,7 @@ const ssr = (node: ReturnType<typeof h>) => renderToString(createSSRApp({render:
 test('all six Vue DATA demos render standalone with the shared style hooks', async () => {
   const hooks = {
     'data-grid': 'ui-data-grid', 'crud-table': 'baft-crud-scroll', 'crud-form': 'baft-crud-fields',
-    'crud-wizard': 'Step 1 of 2', 'price-tier-display': 'baft-pattern-tiers', 'audit-log-table': 'baft-pattern-audit',
+    'crud-wizard': 'مرحلهٔ ۱ از ۲', 'price-tier-display': 'baft-pattern-tiers', 'audit-log-table': 'baft-pattern-audit',
   };
   assert.deepEqual(Object.keys(demos), Object.keys(hooks));
   for (const [id, demo] of Object.entries(demos)) {

@@ -1,5 +1,5 @@
 import {defineComponent, h, ref} from 'vue';
-import {AuditLogTable, BaftDataGrid, CrudSimpleForm, CrudWizard, GenericCrudTable, PriceTierDisplay,
+import {AuditLogTable, BaftDataGrid, CrudSimpleForm, CrudWizard, GenericCrudTable, PriceTierDisplay, crudFormMessagesFa,
   type AuditLogEntry, type CrudAction, type CrudColumn, type CrudField, type CrudValues, type DataGridColumn} from '../../vue/data';
 
 type RecordRow = {id: number; city: string};
@@ -57,30 +57,30 @@ const status = ref('')
   'crud-form': {
     component: defineComponent({setup() {
       const saved = ref<CrudValues>();
-      return () => [h(CrudSimpleForm, {fields, onSave: draft => { saved.value = draft; }}),
+      return () => [h(CrudSimpleForm, {fields, lang: 'fa', dir: 'rtl', messages: crudFormMessagesFa, onSave: draft => { saved.value = draft; }}),
         h('p', {role: 'status'}, saved.value ? `ثبت شد: ${saved.value.city}` : '')];
     }}),
     code: `<script setup lang="ts">
 import { ref } from 'vue'
-import { CrudSimpleForm, type CrudValues } from '../baft-ui/vue'
+import { CrudSimpleForm, crudFormMessagesFa, type CrudValues } from '../baft-ui/vue'
 import '../baft-ui/styles/vue.css'
 const fields = [{ key: 'city', header: 'شهر مقصد', required: true }]
 const saved = ref<CrudValues>()
 </script>
 <template>
-  <CrudSimpleForm :fields="fields" @save="saved = $event" />
+  <CrudSimpleForm lang="fa" dir="rtl" :messages="crudFormMessagesFa" :fields="fields" @save="saved = $event" />
   <p role="status">{{ saved ? 'ثبت شد: ' + saved.city : '' }}</p>
 </template>`,
   },
   'crud-wizard': {
     component: defineComponent({setup() {
       const saved = ref<CrudValues>();
-      return () => [h(CrudWizard, {fields: steps, onSave: draft => { saved.value = draft; }}),
+      return () => [h(CrudWizard, {fields: steps, lang: 'fa', dir: 'rtl', messages: crudFormMessagesFa, onSave: draft => { saved.value = draft; }}),
         h('p', {role: 'status'}, saved.value ? `ثبت شد: ${saved.value.city}، ${saved.value.quantity} بسته` : '')];
     }}),
     code: `<script setup lang="ts">
 import { ref } from 'vue'
-import { CrudWizard, type CrudField, type CrudValues } from '../baft-ui/vue'
+import { CrudWizard, crudFormMessagesFa, type CrudField, type CrudValues } from '../baft-ui/vue'
 import '../baft-ui/styles/vue.css'
 const fields: CrudField[] = [
   { key: 'city', header: 'شهر مقصد', required: true, step: 1, stepTitle: 'مقصد' },
@@ -89,7 +89,7 @@ const fields: CrudField[] = [
 const saved = ref<CrudValues>()
 </script>
 <template>
-  <CrudWizard :fields="fields" @save="saved = $event" />
+  <CrudWizard lang="fa" dir="rtl" :messages="crudFormMessagesFa" :fields="fields" @save="saved = $event" />
   <p role="status">{{ saved ? 'ثبت شد: ' + saved.city + '، ' + saved.quantity + ' بسته' : '' }}</p>
 </template>`,
   },

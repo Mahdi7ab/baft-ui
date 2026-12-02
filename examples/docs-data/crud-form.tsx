@@ -1,5 +1,5 @@
 import {useEffect, useRef, useState} from 'react';
-import {Button, CrudSimpleForm, type CrudField, type CrudValues} from '../../react';
+import {Button, CrudSimpleForm, crudFormMessagesFa, type CrudField, type CrudValues} from '../../react';
 import '../../styles/tokens.css';
 import '../../styles/react.css';
 import '../../styles/crud.css';
@@ -42,7 +42,7 @@ export default function CrudFormExample() {
         </pre>
         <Button variant="secondary" onClick={retry}>ثبت کالای دیگر</Button>
       </> : (
-        <CrudSimpleForm fields={fields} values={values} onValuesChange={setValues} onSave={save} />
+        <CrudSimpleForm messages={crudFormMessagesFa} fields={fields} values={values} onValuesChange={setValues} onSave={save} />
       )}
     </div>
   );

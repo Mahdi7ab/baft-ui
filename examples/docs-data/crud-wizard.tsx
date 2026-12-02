@@ -1,5 +1,5 @@
 import {useEffect, useRef, useState} from 'react';
-import {Button, CrudWizard, type CrudField, type CrudValues} from '../../react';
+import {Button, CrudWizard, crudFormMessagesFa, type CrudField, type CrudValues} from '../../react';
 import '../../styles/tokens.css';
 import '../../styles/react.css';
 import '../../styles/crud.css';
@@ -45,7 +45,7 @@ export default function CrudWizardExample() {
         </pre>
         <Button variant="secondary" onClick={retry}>ثبت ارسال دیگر</Button>
       </> : (
-        <CrudWizard fields={fields} values={values} onValuesChange={setValues} onSave={save} />
+        <CrudWizard messages={crudFormMessagesFa} fields={fields} values={values} onValuesChange={setValues} onSave={save} />
       )}
     </div>
   );

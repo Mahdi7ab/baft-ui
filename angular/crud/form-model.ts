@@ -1,3 +1,5 @@
+import type {CrudFieldIssue} from '../../shared/crud-form-messages';
+
 export type CrudValue = string | number | boolean | null;
 export type CrudValues = Record<string, CrudValue>;
 export interface CrudField {
@@ -24,17 +26,16 @@ export function formValues(fields: readonly CrudField[], values: CrudValues): Cr
 export function visibleFields(fields: readonly CrudField[], values: CrudValues) {
   return fields.filter(f => f.type !== 'hidden' && f.showOnForm !== false && (!f.dependsOn || values[f.dependsOn] === f.dependsValue));
 }
-export function fieldIssue(f: CrudField, value: CrudValue) {
-  if (f.readonly) return '';
-  if (value == null || (typeof value === 'string' && !value.trim())) return f.required ? 'Required' : '';
-  if (f.type === 'select' && !f.options?.some(o => o.value === value)) return 'Choose an available option';
+export function fieldIssue(f: CrudField, value: CrudValue): CrudFieldIssue | undefined {
+  if (f.readonly) return;
+  if (value == null || (typeof value === 'string' && !value.trim())) return f.required ? {kind: 'required'} : undefined;
+  if (f.type === 'select' && !f.options?.some(o => o.value === value)) return {kind: 'invalidOption'};
   if (f.type === 'number' || f.type === 'price') {
-    if (typeof value !== 'number' || !Number.isFinite(value)) return 'Enter a number';
+    if (typeof value !== 'number' || !Number.isFinite(value)) return {kind: 'invalidNumber'};
     const min = f.type === 'price' ? Math.max(0, f.min ?? 0) : f.min;
-    if (min != null && value < min) return `Minimum: ${min}`;
-    if (f.max != null && value > f.max) return `Maximum: ${f.max}`;
+    if (min != null && value < min) return {kind: 'minimum', limit: min};
+    if (f.max != null && value > f.max) return {kind: 'maximum', limit: f.max};
   }
-  return '';
 }
 export interface FormPage {
   step: number | null;
