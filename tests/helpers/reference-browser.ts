@@ -1,15 +1,32 @@
 import assert from 'node:assert/strict';
 import {spawn} from 'node:child_process';
 import {once} from 'node:events';
-import {existsSync} from 'node:fs';
+import {accessSync, constants, existsSync, statSync} from 'node:fs';
 import {mkdtemp, readFile, rm} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
-import {join} from 'node:path';
+import {isAbsolute, join} from 'node:path';
 import {setTimeout as delay} from 'node:timers/promises';
 
-export const browser = [process.env.CHROME_BIN, 'C:/Program Files/Google/Chrome/Application/chrome.exe',
-  '/usr/bin/chromium', '/usr/bin/google-chrome', '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome']
-  .find(path => path && existsSync(path));
+function resolveBrowser(): string | undefined {
+  const configured = process.env.CHROME_BIN;
+  if (process.env.BAFT_REQUIRE_BROWSER === '1') {
+    assert.ok(configured && isAbsolute(configured),
+      'BAFT_REQUIRE_BROWSER=1 requires CHROME_BIN to be an absolute path to Chrome or Chromium');
+    try {
+      accessSync(configured, constants.X_OK);
+      if (!statSync(configured).isFile()) throw Error('Not a file');
+    } catch (cause) {
+      throw Error(`BAFT_REQUIRE_BROWSER=1 requires an executable CHROME_BIN; cannot use ${configured}`, {cause});
+    }
+    return configured;
+  }
+  return [configured, 'C:/Program Files/Google/Chrome/Application/chrome.exe',
+    '/usr/bin/chromium', '/usr/bin/google-chrome', '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome']
+    .find(path => path && existsSync(path));
+}
+
+// Resolve on import so a missing required browser fails before tests can register a skip.
+export const browser = resolveBrowser();
 
 export async function waitFor<T>(description: string, read: () => Promise<T | undefined>): Promise<T> {
   for (let i = 0; i < 160; ++i) {
