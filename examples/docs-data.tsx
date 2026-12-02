@@ -1,6 +1,7 @@
 import type {ComponentType} from 'react';
 import type {CatalogComponent} from './component-catalog';
 import {DocsComponentGuide, type ComponentGuide} from './docs-component-guide';
+import {crudFormApi} from './docs-workflow-api';
 import AuditLog from './docs-data/audit-log-table';
 import AuditLogReact from './docs-data/audit-log-table.tsx?raw';
 import AuditLogAngular from './docs-data/audit-log-table.component.ts?raw';
@@ -52,22 +53,16 @@ const guides = {
   },
   'crud-form': {
     usage: <>برای ساخت یا ویرایش رکوردی که فیلدهایش در یک صفحه جا می‌گیرند، فرم را از تعریف فیلدها بسازید.
-      در نمونه، <bdi lang="en">Save</bdi> را بزنید تا خطاهای فرم یا مدل ثبت‌شده را ببینید؛ داده‌ای به سرور فرستاده نمی‌شود.</>,
+      در نمونه، «ذخیره» را بزنید تا خطاهای فرم یا مدل ثبت‌شده را ببینید؛ داده‌ای به سرور فرستاده نمی‌شود.</>,
     example: example(CrudForm, CrudFormReact, CrudFormAngular),
-    api: [
-      {name: 'fields', values: 'CrudField[]', description: 'نوع، عنوان و قواعد هر فیلد را مشخص می‌کند؛ مثلاً فیلد اجباری یا حد پایین مقدار.'},
-      {name: 'values / onValuesChange / onSave', values: 'CrudValues / callbacks', description: 'پیش‌نویس با هر تغییر به‌روز می‌شود. فقط ثبت معتبر، مدل نهایی را در اختیار onSave می‌گذارد.'},
-    ],
+    frameworkApi: crudFormApi(false),
     accessibility: 'عنوان هر فیلد و واحد داده را روشن بنویسید. متن خطا را کنار همان فیلد نگه دارید تا هم علت خطا و هم فیلد مربوط به آن مشخص باشند.',
   },
   'crud-wizard': {
-    usage: <>وقتی رکورد چند بخش دارد، فیلدهای مرتبط را در یک مرحله قرار دهید. با <bdi lang="en">Next</bdi> به مرحلهٔ بعد بروید،
-      با <bdi lang="en">Back</bdi> به مرحلهٔ قبل برگردید و با <bdi lang="en">Save</bdi> مدل نهایی را ببینید.</>,
+    usage: <>وقتی رکورد چند بخش دارد، فیلدهای مرتبط را در یک مرحله قرار دهید. «بعدی» مرحلهٔ جاری را اعتبارسنجی می‌کند و «قبلی» به مرحلهٔ پیش برمی‌گردد.
+      «ذخیره» همهٔ مرحله‌های قابل‌نمایش را بررسی می‌کند و اگر خطایی باشد به نخستین مرحلهٔ نامعتبر برمی‌گردد.</>,
     example: example(CrudWizard, CrudWizardReact, CrudWizardAngular),
-    api: [
-      {name: 'fields[].step / fields[].stepTitle', values: 'number / string', description: 'شمارهٔ مرحله ترتیب نمایش را تعیین می‌کند. برای هر مرحله نامی بنویسید که موضوع آن را مشخص کند.'},
-      {name: 'values / onValuesChange / onSave', values: 'CrudValues / callbacks', description: 'یک پیش‌نویس مشترک بین مرحله‌ها نگه دارید. گذر به مرحلهٔ بعد پس از اعتبارسنجی مرحلهٔ جاری و ثبت نهایی پس از بررسی همهٔ مرحله‌ها انجام می‌شود.'},
-    ],
+    frameworkApi: crudFormApi(true),
     accessibility: 'عنوان مرحله را از روی فیلدهای همان مرحله انتخاب کنید. کاربر باید بتواند با صفحه‌کلید جلو و عقب برود و خطاهای متنی را در مرحلهٔ مربوط ببیند.',
   },
   'price-tier-display': {

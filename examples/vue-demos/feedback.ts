@@ -280,9 +280,11 @@ function notify() {
     component: modalDemo('SelectPublicProductDialogDemo', 'انتخاب محصول عمومی', finish => h(SelectPublicProductDialog, {
       products, onDismiss: () => finish('محصولی انتخاب نشد.'), onSelect: (product: PublicProduct) => finish(`محصول انتخاب‌شده: ${product.name}`),
     })),
-    code: modalSnippet('SelectPublicProductDialog', 'انتخاب محصول عمومی', `<SelectPublicProductDialog
-      v-if="open" :products="products" @dismiss="finish('محصولی انتخاب نشد.')"
-      @select="product => finish('محصول انتخاب‌شده: ' + product.name)"
-    />`, `const products = ${JSON.stringify(products, null, 2)};`),
+    code: modalSnippet('SelectPublicProductDialog, type PublicProduct', 'انتخاب محصول عمومی', `<SelectPublicProductDialog
+      v-if="open" :products="products" @dismiss="finish('محصولی انتخاب نشد.')" @select="selectProduct"
+    />`, `const products: readonly PublicProduct[] = ${JSON.stringify(products, null, 2)};
+function selectProduct(product: PublicProduct) {
+  finish('محصول انتخاب‌شده: ' + product.name);
+}`),
   },
 };

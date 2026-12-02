@@ -22,22 +22,28 @@ export function useDocsCopyAnnouncement() {
   return {announce, liveRegion};
 }
 
-export function DocsExampleCode({snippets, onCopyResult, vueSource}: {
+export function DocsExampleCode({snippets, onCopyResult, vueSource, showFrameworkSelect = true}: {
   snippets: readonly DocsSnippet[];
   onCopyResult: AnnounceCopyResult;
   vueSource?: ReactNode;
+  showFrameworkSelect?: boolean;
 }) {
   const {framework} = useDocsFramework();
   const snippet = snippets.find(item => item.framework === framework);
   return <>
-    <div className="ref-docs-code-toolbar">
-      <DocsFrameworkSelect />
-      <p>انتخاب شما برای بقیهٔ نمونه‌کدها هم ذخیره می‌شود.</p>
-    </div>
+    {showFrameworkSelect && <DocsCodeFrameworkToolbar />}
     {snippet ? <DocsCodeSnippet key={snippet.framework} {...snippet} onCopyResult={onCopyResult} /> :
       framework === 'Vue' && vueSource ? vueSource :
         <p className="ref-docs-code-message" role="status">برای این فریم‌ورک نمونه‌کدی وجود ندارد.</p>}
   </>;
+}
+
+export function DocsCodeFrameworkToolbar({includesApi = false}: {includesApi?: boolean} = {}) {
+  return <div className="ref-docs-code-toolbar">
+    <DocsFrameworkSelect label={includesApi ? 'فریم‌ورک کد و API' : undefined} />
+    <p>{includesApi ? 'کد و API با این انتخاب تغییر می‌کنند. انتخاب شما برای صفحات دیگر هم ذخیره می‌شود.' :
+      'انتخاب شما برای بقیهٔ نمونه‌کدها هم ذخیره می‌شود.'}</p>
+  </div>;
 }
 
 const messages = {

@@ -41,10 +41,10 @@ export function useDocsFramework() {
   return preference;
 }
 
-export function DocsFrameworkSelect() {
+export function DocsFrameworkSelect({label = 'فریم‌ورک کد'}: {label?: string} = {}) {
   const {framework, selectFramework} = useDocsFramework();
   return <label className="ref-docs-framework-select">
-    <span>فریم‌ورک کد</span>
+    <span>{label}</span>
     <Select name="docs-framework" controlSize="lg" dir="ltr" value={framework} onChange={event => {
       const next = frameworks.find(value => value === event.currentTarget.value);
       if (next) selectFramework(next);

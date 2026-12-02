@@ -1,6 +1,7 @@
 import type {ComponentType} from 'react';
 import type {CatalogComponent} from './component-catalog';
 import {DocsComponentGuide, type ComponentGuide} from './docs-component-guide';
+import {publicProductPickerApi} from './docs-workflow-api';
 import {SplashDemo} from './docs-feedback/splash';
 import SplashReact from './docs-feedback/splash.tsx?raw';
 import SplashAngular from './docs-feedback/splash.component.ts?raw';
@@ -179,10 +180,7 @@ const guides = {
   'select-public-product-dialog': {
     usage: 'در یک کاتالوگ گروه‌بندی‌شده، ابتدا تأمین‌کننده و بعد محصول را انتخاب کنید. این نمونه فقط از دادهٔ محلی استفاده می‌کند.',
     example: example(SelectPublicProductDialogDemo, SelectPublicProductDialogReact, SelectPublicProductDialogAngular),
-    api: [
-      {name: 'products / title / isLoading / hasMore', values: 'readonly PublicProduct[] / string / boolean / boolean', description: 'فهرست و وضعیت دریافت را جداگانه بدهید. وقتی دریافت کامل نیست، نتیجهٔ جست‌وجو هم ممکن است کامل نباشد.'},
-      {name: 'onSelect / onDismiss / onLoadMore / onRetry', values: 'callbacks', description: 'محصول انتخاب‌شده، بستن، درخواست صفحهٔ بعد و تلاش دوباره را در برنامه مدیریت کنید.'},
-    ],
+    frameworkApi: publicProductPickerApi,
     accessibility: <>{dialogKeyboard} فیلدهای جست‌وجو برچسب دارند و گزینه‌ها با صفحه‌کلید قابل انتخاب‌اند؛ نتیجهٔ خالی یا خطا هم با متن توضیح داده می‌شود.</>,
   },
 } satisfies Record<FeedbackGuideId, ComponentGuide>;
