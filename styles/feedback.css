@@ -33,3 +33,10 @@
   .bf-busy-status span::before { animation: bf-feedback-turn var(--ui-motion-duration-busy, 1s) linear infinite; }
   @keyframes bf-feedback-turn { to { transform: rotate(1turn); } }
 }
+
+@media screen and (forced-colors: active) {
+  .bf-busy-status span::before {
+    border-color: CanvasText;
+    border-top: 2px dotted Highlight;
+  }
+}

@@ -11,3 +11,7 @@
 .bf-skeleton[data-variant="media"] > span {
   inline-size: 100%; block-size: auto; aspect-ratio: 16 / 9; align-self: start; border-radius: var(--ui-radius-md);
 }
+
+@media screen and (forced-colors: active) {
+  .bf-skeleton > span { box-sizing: border-box; border: 1px solid CanvasText; }
+}
