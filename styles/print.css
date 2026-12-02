@@ -44,4 +44,35 @@
     background: var(--ui-page);
     color: var(--ui-text);
   }
+
+  .bf-print-table {
+    inline-size: 100%;
+    border-collapse: collapse;
+  }
+
+  .bf-print-table > caption {
+    caption-side: top;
+    text-align: start;
+    break-after: avoid;
+  }
+
+  .bf-print-table > thead { display: table-header-group; }
+  .bf-print-table > tfoot { display: table-footer-group; }
+
+  .bf-print-table > tr,
+  .bf-print-table > :is(thead, tbody, tfoot) > tr { break-inside: avoid; }
+
+  .bf-print-table > tr > :is(th, td),
+  .bf-print-table > :is(thead, tbody, tfoot) > tr > :is(th, td) {
+    padding-block: var(--ui-space-1);
+    padding-inline: var(--ui-space-2);
+    border: 1px solid var(--ui-border);
+    text-align: start;
+  }
+
+  /* Wrapping inherits; leave cells hosting a nested table to the host's text policy. */
+  .bf-print-table > tr > :is(th, td):not(:has(table)),
+  .bf-print-table > :is(thead, tbody, tfoot) > tr > :is(th, td):not(:has(table)) {
+    overflow-wrap: anywhere;
+  }
 }
