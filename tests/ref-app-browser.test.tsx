@@ -583,12 +583,14 @@ test('reference app restores deep links and history and displays consistent demo
           const frameworks = [...guide.querySelector('.ref-guide-frameworks').children];
           return {
             direction: getComputedStyle(terminal).direction,
+            frameworkRows: new Set(frameworks.map(card => card.getBoundingClientRect().top)).size,
             commands: terminal.textContent.split('\\n'),
             frameworks: frameworks.map(framework => [framework.querySelector('h3').textContent,
               ...Array.from(framework.querySelectorAll('code'), code => code.textContent)]),
           };
         })()`), {
           direction: 'ltr',
+          frameworkRows: 1,
           commands: ['git clone https://github.com/Mahdi7ab/baft-ui.git', 'cd baft-ui', 'npm ci', 'npm run dev'],
           frameworks: [
             ['React', 'react/index.tsx', 'styles/tokens.css', 'styles/react.css'],
@@ -600,8 +602,8 @@ test('reference app restores deep links and history and displays consistent demo
         assert.deepEqual(await evaluate(`(() => {
           const code = document.querySelector('.ref-guide pre');
           return [innerWidth, document.documentElement.scrollWidth === document.documentElement.clientWidth,
-            code.scrollWidth === code.clientWidth];
-        })()`), [320, true, true]);
+            code.scrollWidth === code.clientWidth, new Set([...document.querySelectorAll('.ref-guide-frameworks > *')].map(card => card.getBoundingClientRect().top)).size];
+        })()`), [320, true, true, 3]);
         await send('Emulation.setDeviceMetricsOverride', {width: 1280, height: 800, deviceScaleFactor: 1, mobile: false});
         await evaluate('document.querySelector(\'.ref-content a[href="#/demo"]\').click()');
         await expectPage('#/demo', 'میز عملیات سفارش', true);

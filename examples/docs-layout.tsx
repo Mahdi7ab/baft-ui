@@ -3,7 +3,7 @@ import {Select} from '../react/primitives';
 import '../styles/layout.css';
 import './docs-layout.css';
 
-type Pattern = 'stack' | 'cluster' | 'auto-grid' | 'sidebar-layout';
+type Pattern = 'stack' | 'cluster' | 'switcher' | 'auto-grid' | 'sidebar-layout';
 type Item = {tag: 'p' | 'span' | 'article' | 'aside' | 'section'; text: string};
 const patterns: Record<Pattern, {label: string; hint: string; items: Item[]}> = {
   stack: {label: 'پشتهٔ عمودی', hint: 'مراحل سفارش زیر هم قرار می‌گیرند و فاصلهٔ بین آن‌ها یکسان می‌ماند.', items: [
@@ -11,6 +11,9 @@ const patterns: Record<Pattern, {label: string; hint: string; items: Item[]}> = 
   ]},
   cluster: {label: 'گروه سطری', hint: 'برچسب‌ها به اندازهٔ متن خود جا می‌گیرند و اگر عرض کافی نباشد، به سطر بعد می‌روند.', items: [
     {tag: 'span', text: 'ارسال فوری'}, {tag: 'span', text: 'پرداخت در محل'}, {tag: 'span', text: 'بسته‌بندی هدیه'},
+  ]},
+  switcher: {label: 'ردیف یا ستون', hint: 'اگر عرض ظرف از آستانه کمتر شود، هر سه بخش سفارش با هم از یک ردیف به یک ستون می‌روند. اگر می‌خواهید در عرض میانی دو بخش کنار هم بمانند، شبکهٔ خودکار را انتخاب کنید.', items: [
+    {tag: 'span', text: 'روش ارسال: پیک'}, {tag: 'span', text: 'زمان تحویل: فردا'}, {tag: 'span', text: 'هزینهٔ ارسال: رایگان'},
   ]},
   'auto-grid': {label: 'شبکهٔ خودکار', hint: 'با تغییر عرض ظرف، تعداد ستون‌های شعبه‌ها تغییر می‌کند؛ ترتیب شعبه‌ها ثابت می‌ماند.', items: [
     {tag: 'article', text: 'شعبهٔ ولیعصر'}, {tag: 'article', text: 'شعبهٔ تجریش'}, {tag: 'article', text: 'شعبهٔ انقلاب'},
@@ -27,6 +30,7 @@ export default function DocsLayout() {
   const {hint, items} = patterns[pattern];
   const layoutClass = `bf-${pattern}`;
   const properties: Record<string, string> = {'max-inline-size': width === 'compact' ? '16rem' : '48rem'};
+  if (pattern === 'switcher') properties['--bf-switch-at'] = '28rem';
   if (pattern === 'auto-grid') properties['--bf-grid-min'] = '12rem';
   if (pattern === 'sidebar-layout') properties['--bf-sidebar-size'] = '12rem';
   const {['max-inline-size']: maxInlineSize, ...customProperties} = properties;

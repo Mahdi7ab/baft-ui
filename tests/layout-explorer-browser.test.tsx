@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {browser, waitFor, withReferenceBrowser} from './helpers/reference-browser';
 
-const patterns = ['stack', 'cluster', 'auto-grid', 'sidebar-layout'] as const;
+const patterns = ['stack', 'cluster', 'switcher', 'auto-grid', 'sidebar-layout'] as const;
 const directions = ['ltr', 'rtl'] as const;
 
 test('layout explorer updates the live pattern and reusable HTML without changing page direction',
@@ -13,7 +13,7 @@ test('layout explorer updates the live pattern and reusable HTML without changin
     await waitFor('layout explorer controls', async () =>
       await evaluate(`!!${select('pattern')} && !!${select('direction')}`) || undefined);
 
-    async function choose(name: 'pattern' | 'direction', value: string) {
+    async function choose(name: 'pattern' | 'direction' | 'width', value: string) {
       await evaluate(`(() => { const el = ${select(name)};
         el.value = ${JSON.stringify(value)}; el.dispatchEvent(new Event('change', {bubbles: true})); })()`);
     }
@@ -51,5 +51,28 @@ test('layout explorer updates the live pattern and reusable HTML without changin
         assert.deepEqual(result, {display: pattern === 'auto-grid' ? 'grid' : 'flex', snippetMatches: true, sampleDirection: direction,
           pageDirection: 'rtl', sampleFits: true, pageFits: true}, `${pattern} / ${direction} at 320px`);
       }
+    }
+
+    // Keep the viewport fixed: only the width control should trigger the switch.
+    await send('Emulation.setDeviceMetricsOverride', {width: 1440, height: 900, deviceScaleFactor: 1, mobile: false});
+    await choose('pattern', 'switcher');
+    for (const width of ['wide', 'compact', 'wide'] as const) {
+      await choose('width', width);
+      const geometry = await evaluate(`(() => {
+        const sample = document.querySelector('main figure .bf-switcher');
+        const template = document.createElement('template');
+        template.innerHTML = document.querySelector('main textarea[readonly]').value;
+        const snippet = template.content.querySelector('.bf-switcher');
+        const items = [...sample.children].map(el => el.getBoundingClientRect());
+        return {
+          threshold: sample.style.getPropertyValue('--bf-switch-at').trim(),
+          snippetThreshold: snippet.style.getPropertyValue('--bf-switch-at').trim(),
+          items: items.length,
+          rows: new Set(items.map(item => item.top)).size,
+          columns: new Set(items.map(item => item.left)).size
+        };
+      })()`);
+      assert.deepEqual(geometry, {threshold: '28rem', snippetThreshold: '28rem', items: 3,
+        rows: width === 'wide' ? 1 : 3, columns: width === 'wide' ? 3 : 1}, `switcher at ${width} container width`);
     }
   }));

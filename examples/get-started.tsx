@@ -22,7 +22,7 @@ export function GetStarted() {
     <section aria-labelledby="quickstart-framework">
       <h2 id="quickstart-framework">استفاده در پروژهٔ خودتان</h2>
       <p>سورس بافت را به پروژه اضافه کنید و ورودی فریم‌ورک خود را انتخاب کنید. بافت به‌صورت بستهٔ <bdi lang="en">npm</bdi> منتشر نشده است.</p>
-      <div className="ref-guide-frameworks bf-auto-grid">
+      <div className="ref-guide-frameworks bf-switcher">
         <div>
           <h3><bdi lang="en">React</bdi></h3>
           <p>دموی این مخزن با React ساخته شده است. در پروژهٔ React، کامپوننت‌ها را از <code dir="ltr">react/index.tsx</code> وارد کنید و استایل‌های <code dir="ltr">styles/tokens.css</code> و <code dir="ltr">styles/react.css</code> را بارگذاری کنید.</p>
