@@ -72,3 +72,22 @@
   line-height: var(--ui-line-normal);
   overflow-wrap: anywhere;
 }
+
+@media screen and (forced-colors: active) {
+  .bf-accordion-item[open] > .bf-accordion-summary {
+    position: relative;
+  }
+
+  .bf-accordion-item[open] > .bf-accordion-summary::before {
+    content: "";
+    position: absolute;
+    inset-block: 6px;
+    inset-inline-start: 6px;
+    border-inline-start: 2px solid CanvasText;
+    pointer-events: none;
+  }
+
+  .bf-accordion-summary:focus-visible {
+    outline-color: Highlight;
+  }
+}

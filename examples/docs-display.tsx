@@ -165,7 +165,7 @@ const guides = {
       {name: 'items / label', values: 'readonly BaftAccordionItem[] / string', description: 'برای هر بخش شناسهٔ پایدار، عنوانی روشن و محتوا بدهید. label در صورت نیاز نام گروه را مشخص می‌کند.'},
       {name: 'multiple / defaultOpenIds / onOpenChange', values: 'boolean / readonly string[] / callback', description: 'تعداد بخش‌های هم‌زمان و شناسه‌های باز در شروع را مشخص کنید. رویداد تغییر، شناسه‌های باز کنونی را به ترتیب نمایش می‌دهد.'},
     ],
-    accessibility: <>با <kbd dir="ltr" lang="en">Tab</kbd> به عنوان بروید و با <kbd dir="ltr" lang="en">Enter</kbd> یا <kbd dir="ltr" lang="en">Space</kbd> بخش را باز یا بسته کنید. بازبودن پنل به‌صورت بومی اعلام می‌شود و آیکون پیکان تزئینی است.</>,
+    accessibility: <>با <kbd dir="ltr" lang="en">Tab</kbd> به عنوان بروید و با <kbd dir="ltr" lang="en">Enter</kbd> یا <kbd dir="ltr" lang="en">Space</kbd> بخش را باز یا بسته کنید. بازبودن پنل به‌صورت بومی اعلام می‌شود و آیکون پیکان تزئینی است. در حالت کنتراست بالای سیستم، عنوان بخش باز علاوه بر چرخش پیکان، نشانه‌ای مستقل از رنگ پس‌زمینه دارد.</>,
   },
   'record-details': {
     usage: 'وقتی جزئیات یک رکورد خواندنی است و نیاز به ویرایش ندارد، آن را به شکل جفتِ برچسب و مقدار نشان دهید، نه به شکل فرم غیرفعال.',
