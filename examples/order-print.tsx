@@ -28,7 +28,8 @@ export function OrderPrintReport({orders, query, marked, status, state}: {
     <p className="ref-order-print-filters">فیلترها: {filters.length ? filters.join('، ') : 'بدون فیلتر'}</p>
     {state === 'loading' || state === 'error' ? <p>{demoStateTitles[state]}</p> : <>
       <p>تعداد سفارش‌ها: {digits.format(matches.length)}</p>
-      {matches.length ? <table aria-labelledby="order-print-title">
+      {matches.length ? <table className="bf-print-table">
+        <caption>جزئیات سفارش‌های این گزارش</caption>
         <thead><tr>{orderColumns.map(({field, header}) => <th key={field} scope="col">{header}</th>)}</tr></thead>
         <tbody>{matches.map(order => <tr key={order.id}>
           <th scope="row"><bdi>{order.id}</bdi></th><td>{order.recipient}</td><td>{digits.format(order.quantity)}</td>

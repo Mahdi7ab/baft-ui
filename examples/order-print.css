@@ -6,7 +6,5 @@
   .ref-order-print { font-size: 11pt; line-height: 1.6; overflow-wrap: anywhere; }
   .ref-order-print h1 { margin: 0 0 .4em; font-size: 18pt; }
   .ref-order-print p { margin: .25em 0; }
-  .ref-order-print table { width: 100%; margin-block-start: 1em; border-collapse: collapse; }
-  .ref-order-print :is(th, td) { padding: .35em .6em; border: 1px solid var(--ui-border-strong); text-align: start; }
-  .ref-order-print tr { break-inside: avoid; }
+  .ref-order-print .bf-print-table { margin-block-start: 1em; }
 }

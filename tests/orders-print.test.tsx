@@ -50,6 +50,16 @@ test('orders print the filtered result, not the paginated screen, and restore th
       const reportHeadings: string[] = await evaluate('headings()');
       assert.ok(reportHeadings.some(h => /سفارش/.test(h) && !screenHeadings.includes(h)),
         'the printed orders report has a heading not displayed on screen');
+      const caption = 'جزئیات سفارش‌های این گزارش';
+      assert.deepEqual(await evaluate(`visible('table.bf-print-table > caption').map(c => c.innerText.trim())`),
+        [caption], 'the shared print table has a visible native caption');
+      assert.equal(await evaluate(`getComputedStyle(visible('table')[0].caption).breakAfter`), 'avoid',
+        'the shared print stylesheet keeps the caption with its table');
+      assert.ok(!reportHeadings.includes(caption), 'the caption does not repeat the report heading');
+      const {nodes} = await send('Accessibility.getFullAXTree');
+      type AXNode = {role?: {value: string}; name?: {value: string}};
+      assert.deepEqual((nodes as AXNode[]).filter(n => n.role?.value === 'table').map(n => n.name?.value),
+        [caption], 'the caption names the printed table');
       await noPrintChrome();
       await printRows(sampleOrders); // Includes records beyond the initial two-row screen page.
 

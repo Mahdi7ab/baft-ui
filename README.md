@@ -170,6 +170,10 @@ Menus and dialogs report intents through Angular outputs, React callbacks, or Vu
 <main lang="fa" dir="rtl" data-palette="jade" data-theme="dark">…</main>
 ```
 
+## Printable reports
+
+Add `bf-print-table` to a native report table to apply print-only cell borders, wrapping and pagination rules without restyling the screen view. Keep column headers in `<thead>` and give the table a visible `<caption>`. The shared `styles/components.css` entry includes these rules; you can also load `styles/print.css` after the tokens. See the [Persian print guide](docs/design-system.fa.md#چاپ-گزارش-نه-تصویر-صفحه) and the [orders report](examples/order-print.tsx).
+
 ## Persian typography
 
 Persian surfaces (`lang="fa"`) use the bundled Vazir variable font. Override `--ui-font-fa` to change it for Angular, React and Vue, or try the font selector in the workbench. [راهنمای تغییر فونت فارسی](docs/persian-font.fa.md)
