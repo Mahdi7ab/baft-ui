@@ -35,6 +35,12 @@
 }
 
 @media screen and (forced-colors: active) {
+  .bf-notice,
+  .bf-notice[data-variant] { border-color: CanvasText; }
+  .bf-notice > button[aria-label]:focus-visible {
+    outline: var(--ui-focus-width, 2px) solid Highlight;
+    outline-offset: var(--ui-focus-offset, 2px);
+  }
   .bf-busy-status span::before {
     border-color: CanvasText;
     border-top: 2px dotted Highlight;
