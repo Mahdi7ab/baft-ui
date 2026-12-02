@@ -51,6 +51,10 @@ Set `tree.parentKey` to read parent identity from flat rows. Null/undefined mean
 
 For long, uniformly sized rows set `virtual={{ rowHeight: 48, viewportHeight: 360, overscan: 3 }}` (Angular: `[virtual]="viewport"`; Vue: `:virtual="viewport"`). The grid renders a window plus spacers. Use dimensions that fit the actual cell content. An open variable-height detail panel falls back to full-page rendering rather than guessing scroll offsets. The Vue adapter also disables windowing with a lazy tree loader because its loading and retry rows can change height.
 
+## Keyboard use in forced colors
+
+In forced-colors mode, sortable headers are underlined and row expand/collapse buttons have a visible border. A dashed system-color outline marks keyboard focus. Plain headers stay unadorned. These cues do not change column or row sizes.
+
 ## Export without confusing one page with the dataset
 
 Connect `onExport` in React, `@export` in Vue, or `[exportable]="true"` and `(exportRequest)` in Angular. Scopes are `page`, `selected`, and `all`. A server page is not a complete export: use the supplied query and a separate paged source for `all` or `selected`. The source returns `{rows, hasMore}` and receives an `AbortSignal`. Pass only permitted, visible columns in display order, never the raw record schema.

@@ -90,3 +90,19 @@
 .bf-grid-settings label { display: inline-flex; align-items: center; gap: var(--ui-space-1); }
 .ui-data-grid > table > tfoot { background: var(--ui-surface-muted); font-weight: 600; }
 .ui-data-grid .bf-grid-spacer, .ui-data-grid .bf-grid-spacer > td { min-block-size: 0; padding: 0; border: 0; }
+
+
+@media screen and (forced-colors: active) {
+  .ui-data-grid .bf-grid-sort:enabled {
+    text-decoration: underline;
+  }
+  .ui-data-grid .ui-grid-toggle-cell > button:enabled {
+    box-sizing: border-box;
+    border: 1px solid ButtonText;
+  }
+  .ui-grid-toggle-cell > button:focus-visible,
+  :is(.bf-grid-toolbar, .bf-grid-pager, .bf-grid-settings, .ui-data-grid) :focus-visible {
+    outline-color: Highlight;
+    outline-style: dashed;
+  }
+}
