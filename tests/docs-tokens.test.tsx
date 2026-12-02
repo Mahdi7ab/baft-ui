@@ -19,6 +19,14 @@ test('token reference supports search, keyboard disclosure and empty-state recov
     await pressReferenceKey(send, 'Tab');
     await pressReferenceKey(send, 'Enter');
     assert.equal(await evaluate(`document.querySelector('details[open] > summary:focus')?.textContent`), '--ui-primary');
+    assert.deepEqual(await evaluate(`(() => {
+      const summary = document.activeElement;
+      const scope = summary.closest('.ref-token-index');
+      scope.style.setProperty('--ui-focus-width', '3px');
+      scope.style.setProperty('--ui-focus-offset', '4px');
+      const ring = getComputedStyle(summary);
+      return [summary.matches(':focus-visible'), ring.outlineWidth, ring.outlineOffset];
+    })()`), [true, '3px', '-4px'], 'the focused disclosure keeps its ring inside the mobile container');
     const values: string[] = await evaluate(`[...document.querySelectorAll('.ref-token-index details[open] dt')].map(el => el.textContent)`);
     assert.ok(values.includes('[data-palette="jade"]:is(.dark, [data-theme="dark"])'));
     assert.equal(await evaluate(`document.querySelector('.ref-token-index').scrollWidth <= document.querySelector('.ref-token-index').clientWidth`), true);
