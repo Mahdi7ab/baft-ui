@@ -7,6 +7,7 @@ export type { CodeChange, ConfirmDialogData, NotificationDetailsItem, PriceWarni
 export { SelectPublicProductDialog } from './feedback/product-picker';
 export type { SelectPublicProductDialogProps } from './feedback/product-picker';
 export type { PublicProduct } from './feedback/catalog';
+export type { BaftSkeletonVariant } from '../shared/skeleton';
 export type { BaftErrorSummaryItem } from '../shared/error-summary';
 export { ToastQueue, ToastQueue as BaftToastQueue } from '../shared/feedback/toast';
 export type { ToastMessage, ToastOptions, ToastVariant } from '../shared/feedback/toast';

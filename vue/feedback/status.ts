@@ -3,7 +3,7 @@ import { defineComponent, Fragment, h, mergeProps, onMounted, shallowRef, watch,
 import {
   defaultErrorSummaryHeading, errorSummaryAnnouncement, focusErrorField, type BaftErrorSummaryItem,
 } from '../../shared/error-summary';
-import { skeletonLines } from '../../shared/skeleton';
+import { skeletonPlaceholder, type BaftSkeletonVariant } from '../../shared/skeleton';
 
 export const BaftSplash = defineComponent({
   name: 'BaftSplash',
@@ -31,9 +31,15 @@ export const BaftLoadingBar = defineComponent({
 
 export const BaftSkeleton = defineComponent({
   name: 'BaftSkeleton',
-  props: { lines: { type: Number, default: 3 } },
+  props: {
+    lines: { type: Number, default: 3 },
+    variant: { type: String as PropType<BaftSkeletonVariant>, default: 'text' },
+  },
   setup(props) {
-    return () => h('div', { class: 'bf-skeleton', 'aria-hidden': 'true' }, skeletonLines(props.lines).map(key => h('span', { key })));
+    return () => {
+      const { shape, rows } = skeletonPlaceholder(props.variant, props.lines);
+      return h('div', { class: 'bf-skeleton', 'aria-hidden': 'true', 'data-variant': shape }, rows.map(key => h('span', { key })));
+    };
   },
 });
 

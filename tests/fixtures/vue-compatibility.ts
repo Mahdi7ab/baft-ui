@@ -1,5 +1,5 @@
 import {createApp, createSSRApp, createVNode, defineComponent, h, nextTick, ref} from 'vue';
-import {BaftAccordion, BaftDataGrid, BaftLoadingBar, BaftTabs, BaftThemeToggle, Button, FormField, Input, baftIdPrefix} from '../../vue';
+import {BaftAccordion, BaftDataGrid, BaftLoadingBar, BaftSkeleton, BaftTabs, BaftThemeToggle, Button, FormField, Input, baftIdPrefix} from '../../vue';
 
 const tabs = [{label: 'First', content: 'First panel'}, {label: 'Second', content: 'Second panel'}];
 const rows = [{id: 2}, {id: 1}];
@@ -13,6 +13,7 @@ const View = defineComponent({
     return () => h('main', [
       field('First input'), field('Second input'), append.value ? field('Extra input') : null,
       h('output', value.value), h(Button, {onClick: () => {append.value = true;}}, () => 'Add'),
+      h(BaftSkeleton, {variant: append.value ? 'text' : 'avatar', lines: 4}),
       h(BaftLoadingBar, {value: append.value ? undefined : 2, max: 5}),
       h(BaftThemeToggle, {defaultValue: 'light'}),
       h(BaftTabs, {tabs}), h(BaftAccordion, {items: [{id: 'one', label: 'Details'}]}),
@@ -43,6 +44,7 @@ export async function verifyBrowser() {
   assert(JSON.stringify([...read(left), ...read(right)]) === JSON.stringify(original), 'preserve each SSR id');
   assert(warnings.length === 0, warnings.join('\n'));
 
+  assert(right.querySelectorAll('.bf-skeleton[data-variant=avatar] > span').length === 1, 'hydrate the decorative avatar');
   assert(right.querySelector('progress')?.position === 0.4, 'hydrate known progress');
   const system = right.querySelector<HTMLInputElement>('.bf-theme-toggle input[value=system]')!;
   system.click();
@@ -62,6 +64,7 @@ export async function verifyBrowser() {
   await nextTick();
   assert(right.querySelector('output')?.textContent === 'شماره', 'update v-model after hydration');
   assert(right.querySelector('progress')?.position === -1, 'return to indeterminate progress after hydration');
+  assert(right.querySelectorAll('.bf-skeleton > span').length === 4, 'switch the hydrated avatar to text lines');
   assert(tab.getAttribute('aria-selected') === 'true', 'select tab after hydration');
   assert(right.querySelector('tbody td:last-child')?.textContent === '1', 'sort grid after hydration');
   const details = right.querySelector('.ui-grid-detail');

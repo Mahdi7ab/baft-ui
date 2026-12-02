@@ -1,3 +1,13 @@
 .bf-skeleton { display: grid; gap: var(--ui-space-3); min-inline-size: 0; padding-block: var(--ui-space-2); }
 .bf-skeleton > span { display: block; block-size: 0.8em; background: var(--ui-border); border-radius: var(--ui-radius-sm); }
 .bf-skeleton > span:last-child { inline-size: 64%; }
+
+.bf-skeleton[data-variant="avatar"],
+.bf-skeleton[data-variant="media"] { grid-template-columns: minmax(0, 1fr); padding-block: 0; }
+.bf-skeleton[data-variant="avatar"] { inline-size: var(--ui-control-main, 2.5rem); max-inline-size: 100%; }
+.bf-skeleton[data-variant="avatar"] > span {
+  inline-size: 100%; block-size: auto; aspect-ratio: 1; align-self: start; border-radius: 50%;
+}
+.bf-skeleton[data-variant="media"] > span {
+  inline-size: 100%; block-size: auto; aspect-ratio: 16 / 9; align-self: start; border-radius: var(--ui-radius-md);
+}
