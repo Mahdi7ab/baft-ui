@@ -140,7 +140,7 @@
 .bf-chart-tooltip > span { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .25em .75em; color: var(--ui-text-muted); }
 .bf-chart-tooltip > span > :last-child { font-weight: 650; color: var(--ui-text); }
 @media (prefers-reduced-motion: no-preference) {
-  .bf-chart[data-animated] .bf-chart-plot svg { animation: bf-chart-reveal 360ms cubic-bezier(.16, 1, .3, 1); }
+  .bf-chart[data-animated] .bf-chart-plot svg { animation: bf-chart-reveal var(--ui-motion-duration-chart-reveal, 360ms) cubic-bezier(.16, 1, .3, 1); }
   .bf-chart[data-animated] [data-mark] { transition: fill var(--ui-motion-duration-mark, 140ms), stroke var(--ui-motion-duration-mark, 140ms), stroke-width var(--ui-motion-duration-mark, 140ms); }
   @keyframes bf-chart-reveal { from { opacity: .3; } to { opacity: 1; } }
 }

@@ -41,6 +41,7 @@
   --ui-motion-duration-spinner: 750ms;
   --ui-motion-duration-busy: 1s;
   --ui-motion-duration-mark: 140ms;
+  --ui-motion-duration-chart-reveal: 360ms;
 }
 
 :root, [data-theme="light"] {

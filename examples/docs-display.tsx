@@ -143,7 +143,7 @@ const guides = {
       {name: 'categories / series', values: 'readonly string[] / readonly BaftChartSeries[]', description: 'مقادیر هر سری به‌ترتیب با دسته‌ها تطبیق دارند. صفر و مقدار منفی در نمودار محوری معتبرند. مقدار ناموجود یا نامتناهی، شکاف است.'},
       {name: 'showTooltip', values: 'boolean · false', description: 'نمایش نام دسته، سری و مقدار روی نقطه؛ برای نمودارهای سهمی، درصد نیز نمایش داده می‌شود.'},
       {name: 'interactive', values: 'boolean · false', description: 'انتخاب با کلیک، لمس، Enter یا Space. فعال‌سازی دوبارهٔ همان نقطه یا Escape انتخاب را پاک می‌کند.'},
-      {name: 'animated', values: 'boolean · false', description: 'ظاهرشدن نرم نمودار در شروع و هنگام تغییر نوع؛ تابع تنظیم کاهش حرکت دستگاه.'},
+      {name: 'animated', values: 'boolean · false', description: 'ظاهرشدن نرم نمودار در شروع و هنگام تغییر نوع. مدت پیش‌فرض ۳۶۰ میلی‌ثانیه است و با --ui-motion-duration-chart-reveal در همان بخش تنظیم می‌شود. در حالت کاهش حرکت اجرا نمی‌شود.'},
       {name: 'onPointClick / pointClick / point-click', values: 'BaftChartPoint', description: 'رویداد React، Angular و Vue برای فعال‌سازی نقطه؛ شامل مقدار خام و قالب‌بندی‌شده، نام و اندیس دسته و سری.'},
       {name: 'locale / dir / emptyMessage', values: 'string / rtl | ltr / string', description: 'قالب عدد با locale (پیش‌فرض fa)، جهت با dir یا چیدمان میزبان، و متن جایگزین با emptyMessage کنترل می‌شود.'},
     ],

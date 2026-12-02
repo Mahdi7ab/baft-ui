@@ -45,7 +45,7 @@ All three settings are off by default and work independently:
 
 - **`showTooltip`** displays the category, series, and formatted value on hover. Pie and donut points also show their share. With selection enabled, focus and touch selection can display these details too.
 - **`interactive`** turns data marks into focusable point buttons. Click, tap, or use Tab and Enter/Space to select. Activating the same point again clears its selection; Escape while focused on a point clears the tooltip and selection. After the pointer leaves, a selected point stays highlighted. Hovering another point temporarily shows its details instead.
-- **`animated`** fades in the plot on mount or a change of chart type and animates mark emphasis. It does not animate data updates or when the system requests reduced motion.
+- **`animated`** fades in the plot on mount or a change of chart type and animates mark emphasis. It does not animate data updates or when the system requests reduced motion. Set `--ui-motion-duration-chart-reveal` on the chart or an ancestor to change the plot fade (default `360ms`), and `--ui-motion-duration-mark` for mark emphasis (default `140ms`). Neither token enables animation on its own.
 
 Bind the point handler alongside the settings on the chart from the preceding examples:
 

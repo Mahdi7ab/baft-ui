@@ -40,3 +40,36 @@ test('motion durations inherit local overrides, retain legacy fallbacks and resp
     await media('reduce');
     assert.deepEqual(await durations(), Array(7).fill('0s'));
   }));
+
+
+test('chart reveal duration is scoped to opt-in charts and respects reduced motion',
+  {skip: !browser && 'Set CHROME_BIN to run'}, () => withChromiumBrowser(async ({send, evaluate}) => {
+    const token = '--ui-motion-duration-chart-reveal';
+    const chart = (animated: boolean) => `<div class="bf-chart" ${animated ? 'data-animated' : ''}>
+      <div class="bf-chart-plot"><svg></svg></div></div>`;
+    const fixture = `<style id="tokens">${sheet('tokens')}</style><style>${sheet('chart')}</style>
+      <main>${chart(true)}${chart(false)}</main>${chart(true)}`;
+    await evaluate(`document.body.innerHTML = ${JSON.stringify(fixture)}`);
+    const media = (value: string) => send('Emulation.setEmulatedMedia', {features: [{name: 'prefers-reduced-motion', value}]});
+    const reveals = () => evaluate(`Array.from(document.querySelectorAll('.bf-chart-plot svg'), el => {
+      const {animationName, animationDuration} = getComputedStyle(el);
+      return [animationName, animationDuration];
+    })`);
+    const override = (duration: string) => evaluate(`document.querySelector('main').style.setProperty('${token}', '${duration}')`);
+    const defaultReveal = ['bf-chart-reveal', '0.36s'];
+    const noReveal = ['none', '0s'];
+
+    await media('no-preference');
+    assert.equal(await evaluate(`getComputedStyle(document.documentElement).getPropertyValue('${token}').trim()`), '360ms');
+    assert.deepEqual(await reveals(), [defaultReveal, noReveal, defaultReveal]);
+    await evaluate(`document.querySelector('#tokens').sheet.disabled = true`);
+    assert.deepEqual(await reveals(), [defaultReveal, noReveal, defaultReveal], 'older hosts without the token definition');
+    await evaluate(`document.querySelector('#tokens').sheet.disabled = false`);
+    await override('600ms');
+    assert.deepEqual(await reveals(), [['bf-chart-reveal', '0.6s'], noReveal, defaultReveal]);
+    await override('0ms');
+    assert.deepEqual(await reveals(), [['bf-chart-reveal', '0s'], noReveal, defaultReveal]);
+    await override('600ms');
+    await media('reduce');
+    assert.deepEqual(await reveals(), [noReveal, noReveal, noReveal]);
+  }));
