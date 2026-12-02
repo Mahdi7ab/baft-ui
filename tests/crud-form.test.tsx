@@ -3,7 +3,7 @@ import { renderToStaticMarkup as html } from 'react-dom/server';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { CrudSimpleForm, CrudWizard } from '../react/crud';
-import { advanceForm, formPages, formValues, reconcileFormPosition, type CrudField } from '../angular/crud/form-model';
+import { advanceForm, formPages, formValues, reconcileFormPosition, type CrudField } from '../shared/crud/form-model';
 const fields: CrudField[] = [
   {key:'cost', type:'price', step:2, required:true},
   {key:'name', step:1, stepTitle:'Identity', required:true},

@@ -32,7 +32,7 @@ try {
     const consumer = join(scratch, version);
     mkdirSync(consumer);
     writeFileSync(join(consumer, 'package.json'), JSON.stringify({private: true, type: 'module'}));
-    for (const path of ['vue', 'shared', 'grid', 'angular/crud', 'examples/component-catalog.ts', 'examples/vue-demos', 'tests/fixtures/vue-compatibility.ts']) {
+    for (const path of ['vue', 'shared', 'grid', 'examples/component-catalog.ts', 'examples/vue-demos', 'tests/fixtures/vue-compatibility.ts']) {
       const destination = join(consumer, path);
       mkdirSync(dirname(destination), {recursive: true});
       cpSync(join(root, path), destination, {recursive: true});

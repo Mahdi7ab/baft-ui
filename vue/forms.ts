@@ -1,6 +1,6 @@
 import {cloneVNode, defineComponent, h, isVNode, mergeProps, ref, watchEffect, vModelText, vModelSelect, vModelCheckbox, vModelRadio, withDirectives, type PropType, type VNode} from 'vue';
 import {useBaftId} from './ids';
-import {formatGroupedNumber, normalizeNumericInput, restoreNumericCaret} from '../angular/crud/numeric-format';
+import {formatGroupedNumber, normalizeNumericInput, restoreNumericCaret} from '../shared/crud/numeric-format';
 import {addFiles} from '../shared/fields/files';
 import {lookupChoices, optionId} from '../shared/fields/lookup';
 import {groupOptions, setSelected, type BaftFieldKey, type BaftFieldOption} from '../shared/fields/options';

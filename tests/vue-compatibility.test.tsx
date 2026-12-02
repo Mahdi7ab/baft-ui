@@ -7,6 +7,7 @@ import {test} from 'node:test';
 import {pathToFileURL} from 'node:url';
 import {build} from 'esbuild';
 import {componentCount} from '../examples/component-catalog';
+import {assertVueCatalogCoverage} from './helpers/vue-catalog-coverage';
 import {browser, waitFor, withChromiumBrowser} from './helpers/reference-browser';
 
 const project = resolve(process.env.BAFT_VUE_COMPAT_ROOT ?? '.');
@@ -34,20 +35,19 @@ test('Vue consumer: render every catalog item and hydrate and interact using its
         export async function render() {
           const demos = {...forms,...data,...display,...editing,...feedback,...navigation};
           const catalog = [];
-          for (const {id, reactExport} of componentCatalog) catalog.push({id, component: ui[reactExport],
+          for (const {id} of componentCatalog) catalog.push({id,
             html: await renderToString(createSSRApp(demos[id].component))});
           const one = prefix => renderToString(ssrApp(prefix));
           const [left, right, repeat] = await Promise.all([one('left'), one('right'), one('left')]);
-          return {catalog,left,right,repeat};
+          return {api: ui,catalog,left,right,repeat};
         }
       `}, bundle: true, platform: 'node', format: 'cjs', outfile: join(dir, 'server.cjs'), metafile: true, absWorkingDir: project});
       const runner = createRequire(import.meta.url)(join(dir, 'server.cjs'));
       assert.equal(runner.version, version);
-      const {catalog, left, right, repeat} = await runner.render();
+      const {api, catalog, left, right, repeat} = await runner.render();
       assert.equal(catalog.length, componentCount);
-      assert.equal(new Set(catalog.map((entry: {component: unknown}) => entry.component)).size, catalog.length);
-      for (const {id, component, html} of catalog) {
-        assert.ok(component, `${id}: public export`);
+      assertVueCatalogCoverage(api);
+      for (const {id, html} of catalog) {
         assert.match(html, /<[a-z]/i, `${id}: renderable in Vue ${version}`);
       }
       assert.equal(left, repeat, 'identical prefixes in independent requests are deterministic');

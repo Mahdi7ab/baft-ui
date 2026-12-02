@@ -3,7 +3,7 @@ import { renderToStaticMarkup as html } from 'react-dom/server';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { GroupedNumberInput, PriceInput } from '../react/crud';
-import { formatGroupedNumber, normalizeNumericInput, restoreNumericCaret } from '../angular/crud/numeric-format';
+import { formatGroupedNumber, normalizeNumericInput, restoreNumericCaret } from '../shared/crud/numeric-format';
 
 test('grouping preserves localized digits, fractional edits, sign and null', () => {
   assert.deepEqual(normalizeNumericInput('-۱۲٬٣٤٥٫۶۰'), {display: '-12,345.60', value: -12345.6});
@@ -11,7 +11,7 @@ test('grouping preserves localized digits, fractional edits, sign and null', () 
   assert.deepEqual(normalizeNumericInput('-'), {display: '-', value: null});
   assert.deepEqual(normalizeNumericInput('-۴', {allowNegative: false}), {display: '4', value: 4});
   let caret: number | undefined;
-  restoreNumericCaret({value: '1,234.5', setSelectionRange: (n: number) => caret = n} as HTMLInputElement, '۱۲۳۴٫۵', 5);
+  restoreNumericCaret({value: '1,234.5', setSelectionRange: (n: number) => caret = n}, '۱۲۳۴٫۵', 5);
   assert.equal(caret, 6);
 });
 test('numeric controls expose grouped text, decimal keyboard and native attributes', () => {

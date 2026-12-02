@@ -3,7 +3,7 @@ import {renderToStaticMarkup as html} from 'react-dom/server';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {GenericCrudTable, type CrudColumn} from '../react/crud';
-import {cycleSort, tableRows} from '../angular/crud/table-model';
+import {cycleSort, tableRows} from '../shared/crud/table-model';
 const rows = Object.freeze([{id:12,name:'كيان',private:'secret'}, {id:2,name:'Jane',private:'secret'}]);
 const columns: CrudColumn<typeof rows[number]>[] = [{key:'id'}, {key:'name'}, {key:'private',showOnTable:false}];
 const props = {rows,columns,rowKey:(r:typeof rows[number]) => r.id};

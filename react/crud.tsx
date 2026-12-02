@@ -1,6 +1,6 @@
 import {crudFieldIssueMessage, resolveCrudFormMessages, type CrudFormMessages} from '../shared/crud-form-messages';
 import React, { useState } from 'react';
-import { formatGroupedNumber, normalizeNumericInput, restoreNumericCaret } from '../angular/crud/numeric-format';
+import { formatGroupedNumber, normalizeNumericInput, restoreNumericCaret } from '../shared/crud/numeric-format';
 
 export interface NumericInputProps extends Omit<React.InputHTMLAttributes<HTMLInputElement>, 'type' | 'value' | 'defaultValue' | 'onChange'> {
   value: number | null;
@@ -23,7 +23,7 @@ function NumericInput({value, onValueChange, allowNegative, onBlur, ...props}: N
 export function GroupedNumberInput(props: NumericInputProps) { return <NumericInput {...props} allowNegative />; }
 export function PriceInput(props: NumericInputProps) { return <NumericInput {...props} allowNegative={false} />; }
 
-import { advanceForm, fieldIssue, formPageIndex, formPages, formValues, reconcileFormPosition, type FormPosition, type CrudField, type CrudValue, type CrudValues } from '../angular/crud/form-model';
+import { advanceForm, fieldIssue, formPageIndex, formPages, formValues, reconcileFormPosition, type FormPosition, type CrudField, type CrudValue, type CrudValues } from '../shared/crud/form-model';
 export type { CrudField, CrudValue, CrudValues };
 export interface CrudFormProps {
   fields: readonly CrudField[];
@@ -71,7 +71,7 @@ function FormEditor({fields, values, onValuesChange, onSave, onCancel, busy, mes
 export function CrudSimpleForm(props: CrudFormProps) { return <FormEditor {...props} wizard={false} />; }
 export function CrudWizard(props: CrudFormProps) { return <FormEditor {...props} wizard />; }
 
-import { cellText, cycleSort, tableRows, type CrudColumn, type CrudAction, type CrudSort } from '../angular/crud/table-model';
+import { cellText, cycleSort, tableRows, type CrudColumn, type CrudAction, type CrudSort } from '../shared/crud/table-model';
 export type { CrudColumn, CrudAction, CrudSort };
 export interface GenericCrudTableProps<T> {
   rows: readonly T[];

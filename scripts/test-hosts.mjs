@@ -16,7 +16,7 @@ delete env.NODE_PATH;
 
 const hosts = {
   react: {
-    sources: ['react', 'angular/crud'], // React's CRUD models still live in angular/crud.
+    sources: ['react'],
     runtime: ['react', 'react-dom'],
     tools: ['@types/react', '@types/react-dom'],
     compiler: 'node_modules/typescript/bin/tsc',

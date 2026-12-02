@@ -4,9 +4,9 @@ import {
   type AllowedComponentProps, type PropType, type Slots, type VNodeProps,
 } from 'vue';
 import {useBaftId} from '../ids';
-import {advanceForm, fieldIssue, formPageIndex, formPages, formValues, reconcileFormPosition, type FormPosition, type CrudField, type CrudValue, type CrudValues} from '../../angular/crud/form-model';
-import {cellText, cycleSort, tableRows, type CrudAction, type CrudColumn, type CrudSort} from '../../angular/crud/table-model';
-import {formatGroupedNumber, normalizeNumericInput, restoreNumericCaret} from '../../angular/crud/numeric-format';
+import {advanceForm, fieldIssue, formPageIndex, formPages, formValues, reconcileFormPosition, type FormPosition, type CrudField, type CrudValue, type CrudValues} from '../../shared/crud/form-model';
+import {cellText, cycleSort, tableRows, type CrudAction, type CrudColumn, type CrudSort} from '../../shared/crud/table-model';
+import {formatGroupedNumber, normalizeNumericInput, restoreNumericCaret} from '../../shared/crud/numeric-format';
 
 export type {CrudField, CrudValue, CrudValues, CrudAction, CrudColumn, CrudSort};
 export interface CrudFormProps {
