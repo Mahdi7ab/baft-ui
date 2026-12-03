@@ -28,13 +28,23 @@ function resolveBrowser(): string | undefined {
 // Resolve on import so a missing required browser fails before tests can register a skip.
 export const browser = resolveBrowser();
 
-export async function waitFor<T>(description: string, read: () => Promise<T | undefined>): Promise<T> {
-  for (let i = 0; i < 160; ++i) {
-    const value = await read();
-    if (value !== undefined) return value;
+const replacedContext = /^Runtime\.evaluate: (Inspected target navigated or closed|Cannot find context with specified id|Execution context was destroyed\.)$/;
+
+export async function waitFor<T>(description: string, read: () => Promise<T | undefined>, timeoutMs = 8_000): Promise<T> {
+  const deadline = performance.now() + timeoutMs;
+  let cause;
+  do {
+    try {
+      const value = await read();
+      if (value !== undefined) return value;
+    } catch (error) {
+      // A polling read may race navigation; do not retry an action or a different error.
+      if (!(error instanceof Error) || !replacedContext.test(error.message)) throw error;
+      cause = error;
+    }
     await delay(50);
-  }
-  throw Error(`Timed out waiting for ${description}`);
+  } while (performance.now() < deadline);
+  throw Error(`Timed out waiting for ${description}`, {cause});
 }
 
 function cdp(socket: WebSocket) {
@@ -88,16 +98,39 @@ export async function withChromiumBrowser<T>(run: (session: BrowserSession) => P
   const profile = await mkdtemp(join(tmpdir(), 'baft-chromium-'));
   const chrome = spawn(browser, ['--headless', ...(process.getuid?.() === 0 ? ['--no-sandbox'] : []),
     '--disable-gpu', '--disable-background-networking', '--no-first-run', `--user-data-dir=${profile}`,
-    '--remote-debugging-port=0', 'about:blank'], {stdio: 'ignore', windowsHide: true});
+    '--remote-debugging-port=0', 'about:blank'], {stdio: ['ignore', 'ignore', 'pipe'], windowsHide: true});
   const exit = once(chrome, 'exit').catch(() => {});
+  let stderr = '';
+  let spawnError: Error | undefined;
+  chrome.stderr?.setEncoding('utf8').on('data', chunk => { stderr = (stderr + chunk).slice(-4096); });
+  chrome.on('error', error => { spawnError = error; });
   let socket: WebSocket | undefined;
   try {
-    const port = await waitFor('Chrome port', async () => (await readFile(join(profile, 'DevToolsActivePort'), 'utf8')
-      .catch(() => undefined))?.split(/\r?\n/)[0] || undefined);
-    const url = await waitFor('Chrome page', async () => {
-      const tabs: {type: string; webSocketDebuggerUrl: string}[] = await (await fetch(`http://127.0.0.1:${port}/json/list`)).json();
-      return tabs.find(tab => tab.type === 'page')?.webSocketDebuggerUrl;
-    });
+    const assertRunning = () => {
+      if (spawnError) throw spawnError;
+      if (chrome.exitCode !== null || chrome.signalCode !== null) {
+        throw Error(`Chrome exited before CDP was ready (${chrome.exitCode ?? chrome.signalCode})`);
+      }
+    };
+    let url: string;
+    try {
+      const port = await waitFor('Chrome port', async () => {
+        assertRunning();
+        const info = await readFile(join(profile, 'DevToolsActivePort'), 'utf8').catch(error => {
+          if (error.code !== 'ENOENT') throw error;
+        });
+        const port = info?.split(/\r?\n/)[0];
+        return port && /^\d+$/.test(port) ? port : undefined;
+      }, 25_000);
+      url = await waitFor('Chrome page', async () => {
+        assertRunning();
+        const tabs: {type: string; webSocketDebuggerUrl: string}[] = await (await fetch(`http://127.0.0.1:${port}/json/list`,
+          {signal: AbortSignal.timeout(3_000)})).json();
+        return tabs.find(tab => tab.type === 'page')?.webSocketDebuggerUrl;
+      });
+    } catch (cause) {
+      throw Error(`Chrome startup failed: ${cause instanceof Error ? cause.message : cause}\nChrome stderr: ${stderr.trim() || '(empty)'}`, {cause});
+    }
     socket = new WebSocket(url);
     await once(socket, 'open');
     const send = cdp(socket);
