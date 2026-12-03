@@ -73,7 +73,7 @@ jobs:
         with:
           name: pages-rehearsal
           path: dist/demo
-      - name: Smoke-test the stamped artifact
+      - name: Smoke-test Pages and the standalone order workflow
         env:
           BAFT_REQUIRE_PAGES_REVISION: '1'
         run: npm run smoke:browsers -- --project=${{ matrix.engine }}

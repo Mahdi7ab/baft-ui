@@ -1,32 +1,13 @@
 import assert from 'node:assert/strict';
-import {execFile} from 'node:child_process';
-import {mkdir, mkdtemp, rm} from 'node:fs/promises';
-import {join, resolve} from 'node:path';
-import {createRequire} from 'node:module';
 import test from 'node:test';
-import {promisify} from 'node:util';
 import {browser, pressReferenceKey, waitFor, withChromiumBrowser} from './helpers/reference-browser';
-
-const run = promisify(execFile);
-const require = createRequire(import.meta.url);
-const config = 'examples/workflows/vite.config.ts';
+import {startOrderWorkflowServer} from './helpers/order-workflow-server';
 
 test('the standalone order journey works in React, Angular and Vue production builds', {
   skip: !browser && 'Set CHROME_BIN to run', timeout: 90_000,
 }, async t => {
-  const ngc = require.resolve('@angular/compiler-cli/package.json').replace(/package\.json$/, 'bundles/src/bin/ngc.js');
-  await mkdir('dist', {recursive: true});
-  const scratch = await mkdtemp(resolve('dist/.order-workflow-test-'));
-  const compiled = join(scratch, 'compiled');
-  const {build, preview} = await import('vite');
-  let server: Awaited<ReturnType<typeof preview>> | undefined;
+  const {base, close} = await startOrderWorkflowServer();
   try {
-    await run(process.execPath, [ngc, '-p', 'examples/workflows/tsconfig.angular.json', '--outDir', compiled]);
-    const options = {configFile: config, logLevel: 'silent' as const, build: {outDir: join(scratch, 'site')},
-      resolve: {alias: {'/order-workflow-angular-entry.js': join(compiled, 'examples/workflows/angular/main.js')}}};
-    await build(options);
-    server = await preview({...options, preview: {host: '127.0.0.1', port: 0}});
-    const base = server.resolvedUrls!.local[0];
     await withChromiumBrowser(async ({send, evaluate}) => {
       await send('Emulation.setDeviceMetricsOverride', {width: 360, height: 800, deviceScaleFactor: 1, mobile: false});
       for (const adapter of ['react', 'angular', 'vue']) await t.test(adapter, async () => {
@@ -103,8 +84,6 @@ test('the standalone order journey works in React, Angular and Vue production bu
       });
     });
   } finally {
-    const http = server?.httpServer;
-    if (http) await new Promise<void>((resolve, reject) => http.close(error => error ? reject(error) : resolve()));
-    await rm(scratch, {recursive: true, force: true, maxRetries: 5, retryDelay: 100});
+    await close();
   }
 });

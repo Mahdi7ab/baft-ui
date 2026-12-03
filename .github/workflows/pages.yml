@@ -50,7 +50,7 @@ jobs:
         env:
           BAFT_REQUIRE_PAGES_REVISION: '1'
         run: npm run smoke:pages
-      - name: Smoke-test the stamped artifact in Firefox and WebKit
+      - name: Smoke-test Pages and the standalone order workflow in Firefox and WebKit
         env:
           BAFT_REQUIRE_PAGES_REVISION: '1'
         run: npm run smoke:browsers
