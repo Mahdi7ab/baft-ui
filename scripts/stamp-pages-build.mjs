@@ -1,20 +1,15 @@
 import {execFileSync} from 'node:child_process';
 import {readFile, writeFile} from 'node:fs/promises';
+import {githubPagesRevision} from './pages-provenance.mjs';
 
 const root = new URL('../', import.meta.url);
 const dist = new URL('dist/demo/', root);
 const sha = execFileSync('git', ['rev-parse', 'HEAD'], {cwd: root, encoding: 'utf8'}).trim();
-const {GITHUB_SHA, GITHUB_RUN_ID, GITHUB_RUN_ATTEMPT, GITHUB_REPOSITORY, GITHUB_SERVER_URL} = process.env;
+const {GITHUB_SHA, GITHUB_ACTIONS} = process.env;
 if (!/^[0-9a-f]{40}$/.test(sha) || (GITHUB_SHA && sha !== GITHUB_SHA)) {
   throw Error('Pages build source must match the checked-out Git revision and GITHUB_SHA');
 }
-const manifest = {schemaVersion: 1, sourceSha: sha};
-if (process.env.GITHUB_ACTIONS === 'true') {
-  if (!GITHUB_SHA || !GITHUB_REPOSITORY || !GITHUB_SERVER_URL || !/^\d+$/.test(GITHUB_RUN_ID ?? '') || !/^\d+$/.test(GITHUB_RUN_ATTEMPT ?? '')) {
-    throw Error('Missing GitHub Actions provenance for Pages');
-  }
-  manifest.workflowRun = new URL(`${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}/attempts/${GITHUB_RUN_ATTEMPT}`, `${GITHUB_SERVER_URL}/`).href;
-}
+const manifest = {schemaVersion: 1, ...(GITHUB_ACTIONS === 'true' ? githubPagesRevision() : {sourceSha: sha})};
 const index = await readFile(new URL('index.html', dist), 'utf8');
 if (!index.includes('</head>') || index.includes('name="baft-source-sha"')) {
   throw Error('Expected fresh dist/demo/index.html; run npm run build before stamping');
