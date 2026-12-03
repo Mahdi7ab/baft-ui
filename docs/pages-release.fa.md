@@ -8,6 +8,10 @@
 2. بعد از بازبینی و ادغام workflow، در GitHub به **Settings → Pages → Build and deployment → Source** بروید و **GitHub Actions** را انتخاب کنید. در **Settings → Environments → github-pages** انتشار را به `main` محدود کنید؛ گرفتن تأیید بازبین محیط نیز ممکن است.
 3. از **Actions → Publish Pages demo** شاخهٔ `main` را انتخاب و یک بار اجرا کنید. پس از موفقیت، `revision.json` را در ریشهٔ دموی منتشرشده (برای این پروژه `/baft-ui/revision.json`) باز کنید. `sourceSha` باید دقیقاً با SHA اجرای Actions یکی باشد. `workflowRun` به همان تلاش انتشار ارجاع می‌دهد؛ HTML نیز همان SHA را در متای `baft-source-sha` دارد. یک ورود مستقیم مانند `#/docs/components/data-grid` را روی سایت بررسی کنید.
 
+## تمرین انتشار بدون تغییر سایت
+
+گردش‌کار `CI` روی `development` و PR خروجی `dist/demo` را یک بار می‌سازد، SHA را روی آن ثبت می‌کند و آن را در Chrome می‌آزماید. سپس `pages-rehearsal` را به‌عنوان artifact همان اجرای CI بارگذاری می‌کند. Firefox و WebKit همان artifact را دانلود می‌کنند و بدون ساخت مجدد، SHA و مسیرهای اصلی را می‌آزمایند. از صفحهٔ اجرای CI می‌توانید artifact را تا ۷ روز دانلود کنید؛ برای تأیید تمرین، هر سه job باید موفق باشند. این مسیر دسترسی انتشار ندارد و از `gh-pages` استفاده نمی‌کند.
+
 ## چه چیزی منتشر می‌شود؟
 
 گردش‌کار ابتدا تست‌ها و بیلد را اجرا می‌کند، سپس روی `dist/demo` مهر SHA می‌زند. بعد روی **همان دایرکتوری** بررسی manifest، smoke ‌Chrome، Firefox و WebKit را اجرا می‌کند. فقط در صورت موفقیت همهٔ مراحل، همان artifact برای job انتشار ارسال می‌شود؛ job انتشار آن را دوباره نمی‌سازد. `development` و PR فقط بررسی می‌شوند و اختیار انتشار ندارند.

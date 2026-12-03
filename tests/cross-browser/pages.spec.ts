@@ -1,8 +1,12 @@
 import {expect, test} from '@playwright/test';
+import {assertPagesRevision} from '../helpers/pages-revision';
 import {startPagesServer} from '../helpers/pages-server';
 
 let pages: Awaited<ReturnType<typeof startPagesServer>> | undefined;
-test.beforeAll(async () => { pages = await startPagesServer(); });
+test.beforeAll(async () => {
+  pages = await startPagesServer();
+  if (process.env.BAFT_REQUIRE_PAGES_REVISION === '1') await assertPagesRevision(pages.base);
+});
 test.afterAll(async () => { await pages?.close(); });
 const docs = (component: string) => `${pages!.base}#/docs/components/${component}`;
 
