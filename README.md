@@ -1,20 +1,20 @@
 # Baft UI · بافت
 
-An RTL-first design system extracted from Colony’s dashboard UI. **Baft** means *weave* in Persian: three framework implementations share one set of design tokens.
+An RTL-first design system for **React, Angular, and Vue 3**, extracted from Colony’s dashboard UI. **Baft** means *weave* in Persian: the three source adapters share design tokens and behavior, with framework-native APIs.
 
-[برنامهٔ مرجع بافت](https://mahdi7ab.github.io/baft-ui/) · [راهنمای سیستم طراحی](docs/design-system.fa.md) · [نقشهٔ سایت](docs/site-map.fa.md) · [فهرست بهبودهای باقی‌مانده](docs/roadmap.fa.md)
+[دموی عمومی بافت](https://mahdi7ab.github.io/baft-ui/) · [راهنمای سیستم طراحی](docs/design-system.fa.md) · [نقشهٔ سایت](docs/site-map.fa.md) · [چک‌لیست دسترس‌پذیری](docs/accessibility-checklist.fa.md) · [نقشهٔ راه](docs/roadmap.fa.md)
 
 نشانی بدون هش صفحهٔ خانه را باز می‌کند. از آنجا می‌توانید به دمو (`#/demo`)، «شروع کار» (`#/get-started`) یا مستندات (`#/docs`) بروید. «شروع کار» اجرای دمو از روی سورس و انتخاب ورودی React، Angular یا Vue را توضیح می‌دهد. در مستندات می‌توانید دسته‌ها را مرور کنید، کامپوننت‌ها را به فارسی یا انگلیسی جست‌وجو کنید و پیش‌نمایش زنده و کد قابل‌کپی آن‌ها را ببینید. شش پیوند قبلی (`#/overview`، `#/orders`، `#/dispatch`، `#/settings`، `#/editor` و `#/gallery`) همچنان کار می‌کنند؛ `#/overview` همان نمای کلی دمو را باز می‌کند. پوسته و منوی برنامه از `BaftAppShell` استفاده می‌کنند. روی موبایل، منوی دمو یا مستندات با دکمهٔ همان بخش باز می‌شود؛ Escape آن را می‌بندد. اولین پیوند صفحه‌کلید اجازه می‌دهد مستقیم به محتوای صفحه بروید.
 
 از سربرگ هر صفحه، «تنظیمات ظاهر» را بزنید تا پنجرهٔ تنظیمات بدون خروج از صفحه باز شود. در آن می‌توانید پالت رنگی، حالت روشن/تیره یا مطابق سیستم، جهت چیدمان، فونت فارسی، اندازهٔ متن و تراکم محتوا را تغییر دهید. تغییرات همان لحظه در همهٔ صفحات اعمال می‌شوند و در همان مرورگر می‌مانند. «بازنشانی پیش‌فرض‌ها» فقط تنظیمات ظاهر را برمی‌گرداند. برای بستن پنجره «تمام» یا Escape را بزنید.
+
+کنترل سه‌حالتهٔ هدر (روشن، تیره یا مطابق سیستم) با «تنظیمات ظاهر» همگام است و انتخاب را در مرورگر نگه می‌دارد. برای استفادهٔ مستقل، `BaftThemeToggle` در React و Vue و `BaftThemeToggleComponent` در Angular را ببینید: `#/docs/components/theme-toggle`. همراه توکن‌ها، `styles/theme-toggle.css` را بارگذاری کنید؛ `styles/shell.css` آن را از قبل وارد می‌کند.
 
 ## Baft UI for coding agents · بافت برای عامل‌های کدنویسی
 
 Use the `$baft-ui` skill to build or refactor React, Angular, and Vue 3 interfaces, or extend Baft itself. No MCP server is required. [English installation guide and example prompts](docs/agent-skill.en.md).
 
 با Skill به نام `$baft-ui` می‌توانید از عامل بخواهید یک صفحهٔ React، Angular یا Vue 3 را با بافت بسازد، رابط موجود را مرحله‌ای ریفکتور کند یا خود کامپوننت‌های بافت را توسعه دهد. MCP لازم نیست. [نصب Skill، اتصال سورس و پرامپت‌های نمونه](docs/agent-skill.fa.md).
-
-کنترل سه‌حالتهٔ هدر (روشن، تیره یا مطابق سیستم) با «تنظیمات ظاهر» همگام است و انتخاب را در مرورگر نگه می‌دارد. برای استفادهٔ مستقل، `BaftThemeToggle` در React و Vue و `BaftThemeToggleComponent` در Angular را ببینید: `#/docs/components/theme-toggle`. همراه توکن‌ها، `styles/theme-toggle.css` را بارگذاری کنید؛ `styles/shell.css` آن را از قبل وارد می‌کند.
 
 ## گالری: ۶۴ کامپوننت مستقل
 
@@ -36,23 +36,31 @@ With Node 24 and npm:
 ```sh
 npm ci
 npm run dev
-npm test
-npm run build
 ```
 
-Open the local URL printed by Vite. Switch between light/dark, change text direction, or preview loading, empty and recoverable error states. The dashboard uses fictional order data and makes no API requests. `dist/demo` is a static site after building.
+Open the local URL printed by Vite. Switch between light/dark, change text direction, or preview loading, empty and recoverable error states. The dashboard uses fictional order data and makes no API requests. Run `npm run build` in a separate terminal to produce the static site in `dist/demo`.
 
 در میز عملیات سفارش (`#/demo`)، از «سناریوی دمو» نتیجهٔ اجرا را انتخاب کنید و «اجرای سناریو» را بزنید. هر اجرا ابتدا بارگذاری را نشان می‌دهد؛ حالت خالی یا خطا داده‌های ثبت‌شده را پاک نمی‌کند. «تلاش مجدد» سفارش‌های همین جلسه را برمی‌گرداند. «بازنشانی دمو» سفارش‌ها، ارسال‌ها، فیلترهای سفارش و یادداشت را به حالت اولیه برمی‌گرداند، بدون تغییر تنظیمات ظاهر.
 
-پس از اجرای برنامهٔ مرجع، در صفحهٔ «شروع کار با React» (`#/get-started/react`) راهنمای وارد کردن سورس و استایل‌ها را همراه با [نمونهٔ فرم برچسب‌دار](examples/first-order-form.tsx) ببینید.
-
-در صفحهٔ «شروع کار با Angular» (`#/get-started/angular`)، روش وارد کردن سورس و استایل‌های سراسری را همراه با [نمونهٔ مستقل Angular](examples/angular-order-alerts.component.ts) ببینید. `npm run build` قالب همین کامپوننت را با `ngc` بررسی می‌کند.
-
-در مستندات، زبانهٔ «کد» هر کامپوننت را باز کنید و از «فریم‌ورک کد» یکی از React، Angular یا Vue را انتخاب کنید. فقط کد همان فریم‌ورک نمایش داده می‌شود. انتخاب بین صفحهٔ خانه، صفحات کامپوننت و آیکن‌ها مشترک است و در همان مرورگر ذخیره می‌شود.
+در مستندات، زبانهٔ «کد» هر کامپوننت را باز کنید و React، Angular یا Vue را انتخاب کنید. این انتخاب در همان مرورگر ذخیره می‌شود. راهنمای API فرم CRUD، ویزارد CRUD و انتخاب‌گر محصول نیز با همین انتخاب عوض می‌شود. در هر سه آداپتور، فرم و ویزارد CRUD با `crudFormMessagesFa` و ورودی `messages` پیام‌های فارسی می‌گیرند؛ بدون این گزینه، پیام‌های پیش‌فرض انگلیسی‌اند.
 
 ### الگوی کامل ثبت سفارش
 
-[گردش‌کار ثبت سفارش](docs/order-workflow.fa.md) نمونهٔ مستقلی برای React، Angular و Vue است: اعتبارسنجی، انتظار، خطای قابل بازیابی، تلاش مجدد با همان شناسه و نمایش رسید. برای اجرای هر سه نسخه از راهنمای نمونه استفاده کنید؛ این مسیرها بخشی از دموی عمومی Pages نیستند.
+[گردش‌کار ثبت سفارش](docs/order-workflow.fa.md) یک نمونهٔ مستقل و بدون اتصال به سرویس واقعی برای React، Angular و Vue است. بعد از رد سفارش به‌دلیل موجودی ناکافی، پیش‌نویس حفظ می‌شود و کاربر تعداد را اصلاح می‌کند. ارسال سفارش اصلاح‌شده شناسهٔ تازه دارد؛ تلاش دوباره بعد از خطای موقت همان شناسه و داده‌ها را حفظ می‌کند. مسیر از اعتبارسنجی اولیه تا نمایش رسید را می‌توانید با صفحه‌کلید طی کنید.
+
+راهنما دستور اجرای `/workflows/react/`، `/workflows/angular/` و `/workflows/vue/` را توضیح می‌دهد. این مسیرها بخشی از دموی عمومی GitHub Pages نیستند.
+
+## استفاده در پروژهٔ میزبان
+
+بافت از سورس مصرف می‌شود و بستهٔ npm جداگانه ندارد. سورس پین‌شده را در مسیری در دسترس ابزار ساخت میزبان قرار دهید و ساختار پوشه‌هایی مانند `shared/`، `grid/` و `styles/fonts/` را حفظ کنید.
+
+| آداپتور | ورودی عمومی | استایل‌های پایه، به‌ترتیب ورود | شروع سریع |
+| --- | --- | --- | --- |
+| React | `react/index.tsx` | `styles/tokens.css`، سپس `styles/react.css` | `#/get-started/react` · [فرم نمونه](examples/first-order-form.tsx) |
+| Angular | `angular/index.ts` | `styles/tokens.css`، سپس `styles/angular-controls.css` | `#/get-started/angular` · [نمونهٔ مستقل](examples/angular-order-alerts.component.ts) |
+| Vue 3 | `vue/index.ts` | `styles/vue.css` (شامل توکن‌ها و استایل‌های مشترک) | `#/get-started/vue` · [نمونهٔ Vue](examples/vue-order-search.vue) |
+
+در React و Angular برای خانواده‌های مربوط، `styles/components.css` یا `styles/colony.css` را هم اضافه کنید. API آداپتورها از الگوی بومی هر فریم‌ورک پیروی می‌کند؛ نام ورودی‌ها و رویدادها لزوماً یکی نیست.
 
 ### نسخه‌بندی و مهاجرت سورس
 
@@ -103,14 +111,23 @@ const order = ref('')
 
 راهنمای تعاملی: `#/get-started/vue`. در صفحهٔ هر کامپوننت، برای کپی کد، در زبانهٔ «کد» گزینهٔ Vue را انتخاب کنید؛ برای اجرای نمونه، بخش «پیش‌نمایش زندهٔ Vue» را باز کنید. قراردادهای Vue از props، رویدادها، `v-model` و slot استفاده می‌کنند و لزوماً یکسان با آداپتورهای دیگر نیستند.
 
-### Local GitHub Pages smoke test
+## آزمون‌ها و انتشار دمو
+
+پس از `npm ci`، دستورهای زیر را از ریشهٔ مخزن اجرا کنید:
 
 ```sh
+npm test
 npm run build
 npm run smoke:pages
+npx playwright install firefox webkit
+npm run smoke:browsers
 ```
 
-Each build replaces the generated `dist/demo` output. The smoke test serves only `dist/demo` on loopback under `/baft-ui/`. It opens the landing page, `#/demo` and `#/docs/components/data-grid` as separate document loads, including the lazy Docs example. It requires Chrome or Chromium; set `CHROME_BIN` if it is not detected. The test is separate from `npm test`, which does not require a prior build. Nothing is pushed or published. See [the Pages release and rollback runbook](docs/pages-release.fa.md) for the `main` publishing gate and the deployed `revision.json`.
+- `npm test` به بیلد قبلی دمو نیاز ندارد. برای اینکه نبود Chrome به‌جای رد شدن تست‌های مرورگر خطا بدهد، `BAFT_REQUIRE_BROWSER=1` را فعال کنید و `CHROME_BIN` را روی مسیر مطلق فایل اجرایی Chrome بگذارید.
+- `npm run smoke:pages` خروجی `dist/demo` را با Chrome روی نشانی محلی `/baft-ui/` بررسی می‌کند. `npm run smoke:browsers` در Firefox و WebKit هم دموی تولیدی و هم نمونهٔ مستقل ثبت سفارش را می‌آزماید. برای اجرای فقط نمونهٔ ثبت سفارش، `npm run smoke:browsers -- order-workflow` به بیلد قبلی Pages نیاز ندارد.
+- سه مسیر دسترس‌پذیریِ اصلاح فرم، تأیید و لغو حذف، و اعلان تغییر داده‌های گرید با صفحه‌کلید در نمای باریک RTL بررسی می‌شوند. Chromium همچنین درخت دسترس‌پذیری، اسکن axe و حالت `forced-colors` را در مسیرهای مربوط بررسی می‌کند. این پوشش جای آزمون در Safari یا آزمون دستی با صفحه‌خوان واقعی را نمی‌گیرد. [چک‌لیست و روش اجرا](docs/accessibility-checklist.fa.md).
+
+در CI، خروجی دمو با SHA سورس نشانه‌گذاری می‌شود و Firefox و WebKit همان artifact آزموده‌شده در Chrome را بررسی می‌کنند. این تمرین چیزی منتشر نمی‌کند. گردش‌کار انتشار برای `main` طراحی شده و پس از استقرار، SHA و شناسهٔ تلاش انتشار را در `revision.json` و SHA را در HTML عمومی بررسی می‌کند. [راهنمای فعال‌سازی، بررسی نسخه و بازگشت Pages](docs/pages-release.fa.md).
 
 ## Components
 
@@ -192,8 +209,8 @@ For reusable text roles, load [typography.css](styles/typography.css) after the 
 
 ## Design decisions
 
-Set `dir="rtl"` or `dir="ltr"` on the surrounding surface. Add `.dark` for both adapters. Color, spacing, radii, control heights, typography and shadows are CSS custom properties. For semantic colors override `--ui-primary` **with** `--ui-on-primary`. Status badges always include a label. Controls preserve native keyboard semantics; loading buttons suppress duplicate activation. Format amounts in the caller so that zero stays distinct from missing data. React status messages default to Persian; pass `stateTitle` and `retryLabel` to localize them.
+Set `dir="rtl"` or `dir="ltr"` on the surrounding surface. Use `data-theme="dark"` or `.dark` with the shared tokens. Color, spacing, radii, control heights, typography and shadows are CSS custom properties. For semantic colors override `--ui-primary` **with** `--ui-on-primary`. Status badges always include a label. Controls preserve native keyboard semantics; loading buttons suppress duplicate activation. Format amounts in the caller so that zero stays distinct from missing data. React status messages default to Persian; pass `stateTitle` and `retryLabel` to localize them.
 
 ## Scope
 
-Includes reusable components and supporting UI directives. Business pages, application services, proprietary integrations, identity and backend code stay in Colony. These adapters preserve UI patterns, not every application workflow or service contract. The workbench exercises React; the build compiles Angular templates and checks React consumers.
+Includes reusable components and supporting UI directives. Business pages, application services, proprietary integrations, identity and backend code stay in Colony. These adapters preserve UI patterns, not every application workflow or service contract. The reference workbench uses React, with live Vue examples on component pages. The build checks the three source adapters and compiles Angular example templates; the standalone order workflow runs in all three frameworks.
