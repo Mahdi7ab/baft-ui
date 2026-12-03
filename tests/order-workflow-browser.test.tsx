@@ -42,6 +42,8 @@ test('the standalone order journey works in React, Angular and Vue production bu
         const target = (name: string) => `[data-order-focus="${name}"]`;
         await until('form ready', `location.href === ${JSON.stringify(page)} && !!document.querySelector('form')`);
         assert.equal(await evaluate(`document.documentElement.dir`), 'rtl');
+        assert.equal(await evaluate(`getComputedStyle(document.querySelector('main')).display`), 'grid');
+        assert.match(await evaluate(`getComputedStyle(document.querySelector('main')).fontFamily`), /Baft Vazir/);
         assert.equal(await evaluate(`document.documentElement.scrollWidth <= innerWidth`), true);
 
         await press('Tab'); await focus(recipient);
@@ -55,7 +57,7 @@ test('the standalone order journey works in React, Angular and Vue production bu
         // Tab order can include the remaining summary link earlier in the form, not between fields.
         await press('Tab'); await focus(quantity);
         await send('Input.insertText', {text: '۲'});
-        assert.equal(await evaluate(`!!document.querySelector('.bf-error-summary')`), false);
+        await until('corrected errors clear', `!document.querySelector('.bf-error-summary')`);
         await press('Enter'); await focus(target('pending'));
         assert.equal(await text(target('pending')), 'در حال ثبت سفارش…');
         assert.equal(await evaluate(`document.querySelector('${submit}').disabled && document.querySelector('form').getAttribute('aria-busy') === 'true'`), true);
