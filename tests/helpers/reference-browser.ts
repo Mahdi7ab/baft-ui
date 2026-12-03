@@ -117,7 +117,8 @@ export async function withChromiumBrowser<T>(run: (session: BrowserSession) => P
       const port = await waitFor('Chrome port', async () => {
         assertRunning();
         const info = await readFile(join(profile, 'DevToolsActivePort'), 'utf8').catch(error => {
-          if (error.code !== 'ENOENT') throw error;
+          // On Windows Chrome may briefly lock the port file while writing it.
+          if (error.code !== 'ENOENT' && error.code !== 'EBUSY') throw error;
         });
         const port = info?.split(/\r?\n/)[0];
         return port && /^\d+$/.test(port) ? port : undefined;
