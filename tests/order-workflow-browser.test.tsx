@@ -40,7 +40,13 @@ test('the standalone order journey works in React, Angular and Vue production bu
         const recipient = 'input[name="recipient"]';
         const quantity = 'input[name="quantity"]';
         const target = (name: string) => `[data-order-focus="${name}"]`;
+        const expectPending = async () => {
+          await focus(target('pending'));
+          assert.equal(await text(target('pending')), 'در حال ثبت سفارش…');
+          assert.equal(await evaluate(`document.querySelector('${submit}').disabled && document.querySelector('form').getAttribute('aria-busy') === 'true'`), true);
+        };
         await until('form ready', `location.href === ${JSON.stringify(page)} && !!document.querySelector('form')`);
+        assert.match(await text('main > p'), /نمونه.*۵.*خطای موجودی.*خطای موقت/);
         assert.equal(await evaluate(`document.documentElement.dir`), 'rtl');
         assert.equal(await evaluate(`getComputedStyle(document.querySelector('main')).display`), 'grid');
         assert.match(await evaluate(`getComputedStyle(document.querySelector('main')).fontFamily`), /Baft Vazir/);
@@ -56,14 +62,30 @@ test('the standalone order journey works in React, Angular and Vue production bu
         await send('Input.insertText', {text: 'سارا احمدی'});
         // Tab order can include the remaining summary link earlier in the form, not between fields.
         await press('Tab'); await focus(quantity);
-        await send('Input.insertText', {text: '۲'});
+        await send('Input.insertText', {text: '۶'});
         await until('corrected errors clear', `!document.querySelector('.bf-error-summary')`);
-        await press('Enter'); await focus(target('pending'));
-        assert.equal(await text(target('pending')), 'در حال ثبت سفارش…');
-        assert.equal(await evaluate(`document.querySelector('${submit}').disabled && document.querySelector('form').getAttribute('aria-busy') === 'true'`), true);
+        await press('Enter'); await expectPending();
+        await focus('.bf-error-summary');
+        assert.equal(await evaluate(`document.querySelectorAll('.bf-error-summary li').length`), 1);
+        const stockError = await text('.bf-error-summary__action');
+        assert.match(stockError, /۵ عدد موجود است/);
+        assert.match(stockError, /تعداد را کم کنید/);
+        assert.deepEqual(await evaluate(`[...document.querySelectorAll('form input[aria-invalid="true"]')].map(e => e.name)`), ['quantity']);
+        assert.equal(await evaluate(`document.querySelector(${JSON.stringify(quantity)}).getAttribute('aria-describedby')?.split(/\\s+/)
+          .some(id => document.getElementById(id)?.textContent.trim() === ${JSON.stringify(stockError)})`), true);
+        assert.deepEqual(await evaluate(`[...document.querySelectorAll('form input')].map(e => [e.value, e.readOnly || e.matches(':disabled')])`), [['سارا احمدی', false], ['۶', false]]);
+        assert.equal(await evaluate(`document.documentElement.scrollWidth <= innerWidth`), true);
+
+        await press('Tab'); await focus('.bf-error-summary__action');
+        await press('Enter'); await focus(quantity);
+        await pressReferenceKey(send, 'a', {accelerator: true});
+        await send('Input.insertText', {text: '۲'});
+        await until('stock error clears', `!document.querySelector('.bf-error-summary') && document.querySelector(${JSON.stringify(quantity)}).value === '۲'`);
+        await press('Enter'); await expectPending();
         // Even a direct duplicate submit while pending must not consume the successful retry.
         await evaluate(`document.querySelector('form').dispatchEvent(new Event('submit', {bubbles: true, cancelable: true}))`);
         await focus(target('failure'));
+        assert.equal(await text(target('failure')), 'ثبت سفارش موقتاً ممکن نیست');
         assert.equal(await text(submit), 'تلاش دوباره');
         assert.deepEqual(await evaluate(`[...document.querySelectorAll('form input')].map(e => [e.value, e.readOnly])`), [['سارا احمدی', true], ['۲', true]]);
 

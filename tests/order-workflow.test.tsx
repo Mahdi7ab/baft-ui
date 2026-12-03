@@ -54,6 +54,67 @@ test('workflow skips invalid requests, synchronously guards pending, retries the
   assert.deepEqual(workflow.snapshot(), {phase: 'editing', focus: 'recipient', draft: {recipient: '', quantity: ''}, errors: {}});
 });
 
+test('simulated host rejects over-limit orders before transient failure and applies stock per order', async () => {
+  const host = createSimulatedOrderHost(async () => {});
+  const recipient = 'سارا احمدی';
+  const oversized = {requestId: 'oversized', order: {recipient, quantity: 6}};
+  for (let attempt = 0; attempt < 2; attempt++) {
+    assert.deepEqual(await host.register(oversized), {ok: false, reason: 'insufficient-stock', available: 5});
+  }
+
+  for (const orderNumber of ['ORD-1042', 'ORD-1043']) {
+    const request = {requestId: `request-${orderNumber}`, order: {recipient, quantity: 5}};
+    assert.deepEqual(await host.register(request), {ok: false, reason: 'temporarily-unavailable'});
+    assert.deepEqual(await host.register(request), {ok: true, receipt: {orderNumber, order: request.order}});
+  }
+});
+
+test('workflow keeps an over-limit draft editable and retries only the corrected request', async () => {
+  const requests: OrderRequest[] = [];
+  const fixture = createSimulatedOrderHost(async () => {});
+  const host: OrderHost = {register(request) {requests.push(request); return fixture.register(request);}};
+  const workflow = createOrderWorkflow(host);
+  const recipient = 'سارا احمدی';
+  workflow.edit('recipient', recipient);
+  workflow.edit('quantity', '۶');
+  await workflow.submit();
+  assert.equal(requests.length, 1);
+  assert.equal(requests[0].order.quantity, 6);
+  const rejected = workflow.snapshot();
+  assert.equal(rejected.phase, 'editing');
+  assert.equal(rejected.focus, 'errors');
+  assert.deepEqual(rejected.draft, {recipient, quantity: '۶'});
+  assert.match(rejected.errors.quantity ?? '', /(?=\p{Script=Arabic})\p{Letter}/u);
+  assert.match(rejected.errors.quantity ?? '', /۵/);
+
+  workflow.edit('quantity', '۷');
+  const stillOverLimit = workflow.snapshot();
+  assert.equal(stillOverLimit.phase, 'editing');
+  assert.match(stillOverLimit.errors.quantity ?? '', /۵/);
+  await workflow.submit();
+  assert.equal(requests.length, 1);
+  assert.equal(workflow.snapshot().phase, 'editing');
+
+  workflow.edit('quantity', '۵');
+  const corrected = workflow.snapshot();
+  assert.equal(corrected.phase, 'editing');
+  assert.equal(corrected.errors.quantity, undefined);
+  await workflow.submit();
+  assert.equal(requests.length, 2);
+  assert.notEqual(requests[1].requestId, requests[0].requestId);
+  assert.deepEqual(requests[1].order, {recipient, quantity: 5});
+  assert.equal(workflow.snapshot().phase, 'failed');
+
+  await workflow.submit();
+  assert.equal(requests.length, 3);
+  assert.strictEqual(requests[2], requests[1]);
+  assert.equal(workflow.snapshot().phase, 'success');
+  workflow.viewResult();
+  const result = workflow.snapshot();
+  assert.equal(result.phase, 'result');
+  assert.deepEqual(result.receipt, {orderNumber: 'ORD-1042', order: {recipient, quantity: 5}});
+});
+
 test('a rejected host promise is recoverable instead of leaving the form pending', async () => {
   const workflow = createOrderWorkflow({register: async () => {throw Error('offline');}});
   workflow.edit('recipient', 'سارا احمدی');
