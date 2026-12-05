@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
+import {execFileSync} from 'node:child_process';
 import test, {type TestContext} from 'node:test';
 import {assertPagesRevision, githubPagesRevision, verifyPublishedPages} from '../scripts/pages-provenance.mjs';
+import {assertPagesRevision as assertSmokeRevision} from './helpers/pages-revision';
 
 const sourceSha = 'a'.repeat(40);
 const otherSha = 'b'.repeat(40);
@@ -89,4 +91,20 @@ test('published Pages verification fails after the final attempt or without an H
     /after 2 attempts: Unexpected Pages workflow attempt/);
   await assert.rejects(verifyPublishedPages('http://owner.example/baft-ui/', expected), /HTTPS Pages deployment URL/);
   assert.equal(fetch.mock.callCount(), 2);
+});
+
+test('local Pages smoke checks the current checkout, not just agreement between the served files', async t => {
+  const previous = process.env.GITHUB_ACTIONS;
+  process.env.GITHUB_ACTIONS = 'false';
+  t.after(() => {
+    if (previous === undefined) delete process.env.GITHUB_ACTIONS;
+    else process.env.GITHUB_ACTIONS = previous;
+  });
+  const current = execFileSync('git', ['rev-parse', 'HEAD'], {cwd: new URL('../', import.meta.url), encoding: 'utf8'}).trim();
+  const old = current === sourceSha ? otherSha : sourceSha;
+  const fetch = serve(t, [json({schemaVersion: 1, sourceSha: old}), json({schemaVersion: 1, sourceSha: current}), html(head(meta(current)))]);
+  await assert.rejects(assertSmokeRevision(base), /Unexpected Pages source SHA/);
+  assert.equal(fetch.mock.callCount(), 1, 'stale manifest must fail before checking the HTML');
+  await assertSmokeRevision(base);
+  assert.equal(fetch.mock.callCount(), 3);
 });
