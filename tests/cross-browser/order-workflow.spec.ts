@@ -15,7 +15,7 @@ test.afterAll(async () => {
 });
 
 for (const adapter of ['React', 'Angular', 'Vue']) {
-  test(`${adapter} standalone RTL order: correct stock, retry the same draft, and open the receipt by keyboard`, async ({page}) => {
+  test(`${adapter} standalone RTL order: validate, recover, and register two orders by keyboard`, async ({page}) => {
     await page.goto(`${server!.base}workflows/${adapter.toLowerCase()}/`);
     const main = page.getByRole('main');
     const recipient = main.getByRole('textbox', {name: /^نام گیرنده/});
@@ -24,14 +24,43 @@ for (const adapter of ['React', 'Angular', 'Vue']) {
     const stockMessage = /۵ عدد موجود است؛ تعداد را کم کنید/;
     const stockAction = summary.getByRole('button', {name: stockMessage});
     const recipientName = 'سارا احمدی';
+    const failure = main.getByRole('heading', {name: 'ثبت سفارش موقتاً ممکن نیست'});
+    const retry = main.getByRole('button', {name: 'تلاش دوباره', exact: true});
+    const success = main.getByRole('heading', {name: 'سفارش ثبت شد'});
+    const viewReceipt = main.getByRole('button', {name: 'مشاهدهٔ نتیجه', exact: true});
+    const receiptTitle = main.getByRole('heading', {name: 'جزئیات سفارش ثبت‌شده'});
+    const receipt = main.getByRole('definition');
+
+    async function activateNext(button: typeof retry) {
+      await page.keyboard.press('Tab');
+      await expect(button).toBeFocused();
+      await page.keyboard.press('Enter');
+    }
+
+    async function openReceipt() {
+      await expect(success).toBeFocused();
+      await activateNext(viewReceipt);
+      await expect(receiptTitle).toBeFocused();
+    }
 
     await expect(main.getByRole('heading', {name: 'ثبت سفارش', level: 1})).toBeVisible();
     await expect(main).toHaveCSS('direction', 'rtl');
     await expect(page.locator('html')).toHaveAttribute('lang', 'fa');
 
-    await test.step('Submit a valid Persian-digit quantity that exceeds stock', async () => {
+    await test.step('Submit an empty form and jump from the summary to the first field', async () => {
       await page.keyboard.press('Tab');
       await expect(recipient).toBeFocused();
+      await page.keyboard.press('Enter');
+      await expect(summary).toBeFocused();
+      await expect(summary.getByRole('listitem')).toHaveCount(2);
+      const recipientError = /نام گیرنده باید بین ۲ تا ۸۰ نویسه باشد/;
+      await expect(recipient).toHaveAccessibleDescription(recipientError);
+      await expect(quantity).toHaveAccessibleDescription(/تعداد را به‌صورت عددی بین ۱ تا ۹۹ وارد کنید/);
+      await activateNext(summary.getByRole('button', {name: recipientError}));
+      await expect(recipient).toBeFocused();
+    });
+
+    await test.step('Submit a valid Persian-digit quantity that exceeds stock', async () => {
       await page.keyboard.insertText(recipientName);
       await page.keyboard.press('Tab');
       await expect(quantity).toBeFocused();
@@ -66,7 +95,7 @@ for (const adapter of ['React', 'Angular', 'Vue']) {
     });
 
     await test.step('Keep both values read-only after temporary failure and retry', async () => {
-      await expect(main.getByRole('heading', {name: 'ثبت سفارش موقتاً ممکن نیست'})).toBeFocused();
+      await expect(failure).toBeFocused();
       await expect(recipient).toHaveValue(recipientName);
       await expect(quantity).toHaveValue('۲');
       for (const field of [recipient, quantity]) {
@@ -74,21 +103,35 @@ for (const adapter of ['React', 'Angular', 'Vue']) {
         await expect(field).not.toBeEditable();
       }
 
-      const retry = main.getByRole('button', {name: 'تلاش دوباره', exact: true});
-      await page.keyboard.press('Tab');
-      await expect(retry).toBeFocused();
-      await page.keyboard.press('Enter');
+      await activateNext(retry);
     });
 
-    await test.step('Open the receipt and verify the submitted order', async () => {
-      await expect(main.getByRole('heading', {name: 'سفارش ثبت شد'})).toBeFocused();
-      const viewReceipt = main.getByRole('button', {name: 'مشاهدهٔ نتیجه', exact: true});
-      await page.keyboard.press('Tab');
-      await expect(viewReceipt).toBeFocused();
-      await page.keyboard.press('Enter');
+    await test.step('Open the first receipt and verify the submitted order', async () => {
+      await openReceipt();
+      await expect(receipt).toHaveText(['ORD-1042', recipientName, 'دفتر برنامه‌ریزی هفتگی', '۲']);
+    });
 
-      await expect(main.getByRole('heading', {name: 'جزئیات سفارش ثبت‌شده'})).toBeFocused();
-      await expect(main.getByRole('definition')).toHaveText(['ORD-1042', recipientName, 'دفتر برنامه‌ریزی هفتگی', '۲']);
+    await test.step('Reset the form and register an independent second order', async () => {
+      await activateNext(main.getByRole('button', {name: 'ثبت سفارش دیگر', exact: true}));
+      await expect(recipient).toBeFocused();
+      await expect(receiptTitle).toBeHidden();
+      await expect(summary).toBeHidden();
+      for (const field of [recipient, quantity]) {
+        await expect(field).toHaveValue('');
+        await expect(field).toBeEditable();
+        await expect(field).not.toHaveAttribute('aria-invalid', 'true');
+      }
+
+      const secondRecipient = 'رضا کریمی';
+      await page.keyboard.insertText(secondRecipient);
+      await page.keyboard.press('Tab');
+      await expect(quantity).toBeFocused();
+      await page.keyboard.insertText('٣');
+      await page.keyboard.press('Enter');
+      await expect(failure).toBeFocused();
+      await activateNext(retry);
+      await openReceipt();
+      await expect(receipt).toHaveText(['ORD-1043', secondRecipient, 'دفتر برنامه‌ریزی هفتگی', '۳']);
     });
   });
 }
