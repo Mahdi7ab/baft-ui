@@ -108,3 +108,22 @@ test('local Pages smoke checks the current checkout, not just agreement between 
   await assertSmokeRevision(base);
   assert.equal(fetch.mock.callCount(), 3);
 });
+
+test('CI browser smoke checks the rehearsal producer attempt, not the browser retry attempt', async t => {
+  const env = {...github, GITHUB_ACTIONS: 'true', GITHUB_RUN_ATTEMPT: '3', BAFT_PAGES_BUILD_ATTEMPT: '2'};
+  const previous = Object.fromEntries(Object.keys(env).map(key => [key, process.env[key]]));
+  Object.assign(process.env, env);
+  t.after(() => {
+    for (const [key, value] of Object.entries(previous)) {
+      if (value === undefined) delete process.env[key];
+      else process.env[key] = value;
+    }
+  });
+  const browserAttempt = {...manifest, workflowRun: workflowRun.replace(/2$/, '3')};
+  serve(t, [json(browserAttempt), json(manifest), html(), json(manifest), json(browserAttempt), html()]);
+  await assert.rejects(assertSmokeRevision(base), /Unexpected Pages workflow attempt/);
+  await assertSmokeRevision(base);
+  delete process.env.BAFT_PAGES_BUILD_ATTEMPT;
+  await assert.rejects(assertSmokeRevision(base), /Unexpected Pages workflow attempt/);
+  await assertSmokeRevision(base);
+});
