@@ -1,10 +1,10 @@
-import {Component, enableProdMode, signal} from '@angular/core';
+import {afterNextRender, Component, enableProdMode, inject, Injector, signal} from '@angular/core';
 import {bootstrapApplication} from '@angular/platform-browser';
-import {CrudSimpleFormComponent, type CrudField, type CrudValues} from '../baft/angular';
+import {ConfirmDialogComponent, CrudSimpleFormComponent, type ConfirmDialogData, type CrudField, type CrudValues} from '../baft/angular';
 
 @Component({
   selector: 'fixture-app',
-  imports: [CrudSimpleFormComponent],
+  imports: [CrudSimpleFormComponent, ConfirmDialogComponent],
   template: `
     <main>
       <h1>Edit order</h1>
@@ -16,6 +16,13 @@ import {CrudSimpleFormComponent, type CrudField, type CrudValues} from '../baft/
           Saved order {{order['reference']}} (quantity: {{order['quantity']}})
         }
       </p>
+      <section data-host-confirmation>
+        <button #deleteDraft type="button" (click)="showConfirmation.set(true)">Delete draft</button>
+        <p role="status">{{draftStatus()}}</p>
+        @if (showConfirmation()) {
+          <app-confirm-dialog [data]="confirmation" (result)="finishConfirmation($event, deleteDraft)" />
+        }
+      </section>
     </main>
   `,
 })
@@ -26,6 +33,23 @@ class App {
   ];
   readonly values = signal<CrudValues>({});
   readonly saved = signal<CrudValues | null>(null);
+
+  private readonly injector = inject(Injector);
+  readonly showConfirmation = signal(false);
+  readonly draftStatus = signal('');
+  readonly confirmation: ConfirmDialogData = {
+    title: 'Delete order draft',
+    message: 'Delete draft SMOKE-42?',
+    cancelLabel: 'Cancel',
+    confirmLabel: 'Delete',
+    thresholdPercent: 0,
+  };
+
+  finishConfirmation(confirmed: boolean, opener: HTMLButtonElement): void {
+    this.showConfirmation.set(false);
+    this.draftStatus.set(confirmed ? 'Draft deleted.' : 'Draft kept.');
+    afterNextRender(() => opener.focus(), {injector: this.injector});
+  }
 }
 
 enableProdMode();

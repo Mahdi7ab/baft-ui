@@ -63,7 +63,7 @@ function verifyBuild(dir, styleMarker) {
   assert.ok(script && stylesheet, 'Built HTML must reference local JS and global CSS assets');
   assert.ok(readFileSync(join(dir, script)).length > 0);
   const css = readFileSync(join(dir, stylesheet), 'utf8');
-  for (const marker of ['--ui-control-main:', styleMarker, '.baft-crud']) {
+  for (const marker of ['--ui-control-main:', styleMarker, '.baft-crud', '.baft-pattern-dialog']) {
     assert.ok(css.includes(marker), `Compiled CSS is missing ${marker}`);
   }
   assert.ok(readdirSync(join(dir, 'assets')).some(name => name.endsWith('.woff2')), 'Vite must emit the Baft font');

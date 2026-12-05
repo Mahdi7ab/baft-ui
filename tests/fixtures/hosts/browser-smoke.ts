@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {resolve} from 'node:path';
 import {preview} from 'vite';
-import {browser, waitFor, withChromiumBrowser} from '../../helpers/reference-browser';
+import {browser, pressReferenceKey, waitFor, withChromiumBrowser} from '../../helpers/reference-browser';
 
 const args = process.argv.slice(2);
 const expectedNames = new Set(['React', 'Angular', 'Vue']);
@@ -34,7 +34,7 @@ if (!browser) {
         await evaluate(`document.querySelector('${submit}').click()`);
         await waitFor(`${name} required-field errors`, async () =>
           await evaluate(`document.querySelectorAll('form [aria-invalid="true"]').length === 2`) || undefined);
-        assert.equal(await evaluate(`document.querySelector('[role=status]').textContent.trim()`), '');
+        assert.equal(await evaluate(`document.querySelector('main > [role=status]').textContent.trim()`), '');
 
         // Dispatch real text input so framework event handlers update the host's controlled values.
         for (const [input, text] of [[0, 'SMOKE-42'], [1, '12']] as const) {
@@ -43,10 +43,38 @@ if (!browser) {
         }
         await evaluate(`document.querySelector('${submit}').click()`);
         await waitFor(`${name} host to render submitted values`, async () =>
-          await evaluate(`document.querySelector('[role=status]').textContent.trim() === 'Saved order SMOKE-42 (quantity: 12)'`) || undefined);
+          await evaluate(`document.querySelector('main > [role=status]').textContent.trim() === 'Saved order SMOKE-42 (quantity: 12)'`) || undefined);
         assert.equal(await evaluate(`document.querySelectorAll('form [aria-invalid="true"]').length`), 0);
+
+        const section = '[data-host-confirmation]';
+        const opener = `${section} > button`;
+        const status = `${section} > [role=status]`;
+        const dialog = `${section} dialog:modal`;
+        const action = `${dialog} footer button`;
+        const focused = (selector: string) => evaluate(`document.activeElement?.matches(${JSON.stringify(selector)})`);
+        assert.equal(await evaluate(`document.querySelector('${status}').textContent.trim()`), '');
+        await evaluate(`document.querySelector('${opener}').focus()`);
+        for (const [decision, result] of [['Escape', 'Draft kept.'], ['Enter', 'Draft deleted.']] as const) {
+          await pressReferenceKey(send, 'Enter');
+          await waitFor(`${name} to focus Cancel`, async () => await focused(`${action}:first-child`) || undefined);
+          const {nodes} = await send('Accessibility.getFullAXTree');
+          const modal = nodes.find((node: {ignored: boolean; role?: {value: string}; name?: {value: string}}) =>
+            !node.ignored && node.role?.value === 'dialog' && node.name?.value === 'Delete order draft');
+          assert.equal(modal?.description?.value, 'Delete draft SMOKE-42?', `${name}: accessible dialog description`);
+          assert.equal(await evaluate(`getComputedStyle(document.querySelector('${dialog} footer')).display`), 'flex',
+            `${name}: dialog stylesheet must apply`);
+          if (decision === 'Enter') {
+            await pressReferenceKey(send, 'Tab');
+            assert.ok(await focused(`${action}:last-child`), `${name}: Tab reaches Delete`);
+          }
+          await pressReferenceKey(send, decision);
+          await waitFor(`${name} to dismiss the dialog and report "${result}"`, async () =>
+            await evaluate(`!document.querySelector('${dialog}') &&
+              document.querySelector('${status}').textContent.trim() === ${JSON.stringify(result)}`) &&
+            await focused(opener) || undefined);
+        }
       });
-      console.log(`${name} production browser smoke passed (invalid → valid save).`);
+      console.log(`${name} production browser smoke passed (invalid → valid save; Escape → confirm dialog).`);
     } finally {
       await new Promise<void>((done, reject) => server.httpServer.close(error => error ? reject(error) : done()));
     }
