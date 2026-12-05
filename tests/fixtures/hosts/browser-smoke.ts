@@ -3,14 +3,22 @@ import {resolve} from 'node:path';
 import {preview} from 'vite';
 import {browser, waitFor, withChromiumBrowser} from '../../helpers/reference-browser';
 
-const roots = process.argv.slice(2);
-assert.equal(roots.length, 2, 'Expected the staged React and Angular host roots');
+const args = process.argv.slice(2);
+const expectedNames = new Set(['React', 'Angular', 'Vue']);
+assert.equal(args.length, expectedNames.size * 2, 'Expected three name/root pairs: React, Angular and Vue');
+const hosts = new Map<string, string>();
+for (let index = 0; index < args.length; index += 2) {
+  const [name, root] = args.slice(index, index + 2);
+  assert.ok(expectedNames.has(name), `Unexpected host name: ${name}`);
+  assert.ok(!hosts.has(name), `Duplicate host name: ${name}`);
+  assert.ok(root.trim(), `Expected a nonempty root for ${name}`);
+  hosts.set(name, root);
+}
 
 if (!browser) {
   console.log('Host browser smoke not run: Chrome not found. Set BAFT_REQUIRE_BROWSER=1 and CHROME_BIN to require it.');
 } else {
-  for (const [index, root] of roots.entries()) {
-    const name = ['React', 'Angular'][index];
+  for (const [name, root] of hosts) {
     const server = await preview({configFile: false, logLevel: 'silent', base: '/host-smoke/',
       build: {outDir: resolve(root, 'dist')}, preview: {host: '127.0.0.1', port: 0}});
     try {
@@ -19,8 +27,10 @@ if (!browser) {
         const submit = 'form button[type=submit]';
         await waitFor(`${name} CRUD form in the production build`, async () =>
           await evaluate(`Boolean(document.querySelector('${submit}'))`) || undefined);
-        assert.equal(await evaluate(`getComputedStyle(document.querySelector('fieldset')).display`), 'grid',
-          `${name} CRUD stylesheet must apply`);
+        assert.equal(await evaluate(`getComputedStyle(document.querySelector('form.baft-crud .baft-crud-fields')).display`), 'grid',
+          `${name} CRUD field grid styles must apply`);
+        assert.equal(await evaluate(`getComputedStyle(document.querySelector('form.baft-crud footer')).display`), 'flex',
+          `${name} CRUD action layout styles must apply`);
         await evaluate(`document.querySelector('${submit}').click()`);
         await waitFor(`${name} required-field errors`, async () =>
           await evaluate(`document.querySelectorAll('form [aria-invalid="true"]').length === 2`) || undefined);

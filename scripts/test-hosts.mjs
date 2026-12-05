@@ -16,6 +16,7 @@ delete env.NODE_PATH;
 
 const hosts = {
   react: {
+    label: 'React',
     sources: ['react'],
     runtime: ['react', 'react-dom'],
     tools: ['@types/react', '@types/react-dom'],
@@ -23,12 +24,21 @@ const hosts = {
     styleMarker: '.bf-button',
   },
   angular: {
+    label: 'Angular',
     sources: ['angular'],
     runtime: ['@angular/common', '@angular/core', '@angular/forms', '@angular/platform-browser', '@angular/router', 'rxjs', 'tslib'],
     tools: ['@angular/compiler', '@angular/compiler-cli', '@babel/core'],
     compiler: 'node_modules/@angular/compiler-cli/bundles/src/bin/ngc.js',
     viteConfig: ['--config', 'vite.config.mjs'],
     styleMarker: 'select[app-select]',
+  },
+  vue: {
+    label: 'Vue',
+    sources: ['vue'],
+    runtime: ['vue'],
+    tools: [],
+    compiler: 'node_modules/typescript/bin/tsc',
+    styleMarker: '.bf-button',
   },
 };
 
@@ -81,9 +91,9 @@ try {
     verifyBuild(join(dir, 'dist'), host.styleMarker);
   }
   run(root, [require.resolve('tsx/cli'), 'tests/fixtures/hosts/browser-smoke.ts',
-    ...Object.keys(hosts).map(name => join(scratch, name))]);
+    ...Object.entries(hosts).flatMap(([name, host]) => [host.label, join(scratch, name)])]);
 } finally {
   rmSync(scratch, {recursive: true, force: true, maxRetries: 10, retryDelay: 100});
 }
 
-console.log('\nReact and Angular host smoke passed. Vue remains covered by npm run test:vue-compat.');
+console.log('\nIndependent host checks completed for React, Angular and Vue.');
