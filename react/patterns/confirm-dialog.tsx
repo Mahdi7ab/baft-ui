@@ -1,4 +1,4 @@
-import React from 'react';
+import React, {useId} from 'react';
 import { DialogFrame } from './dialog-frame';
 export interface PriceWarning { id: number | string; name: string; oldPrice: string; newPrice: string; increasePercent: number }
 export interface CodeChange { productId: number | string; productName: string; oldCode?: string | null; newCode: string }
@@ -7,8 +7,9 @@ export interface ConfirmDialogData {
   priceWarnings?: readonly PriceWarning[]; codeChanges?: readonly CodeChange[];
 }
 export function ConfirmDialog({data, onResult}: {data: ConfirmDialogData; onResult: (confirmed: boolean) => void}) {
-  return <DialogFrame title={data.title} onDismiss={() => onResult(false)}>
-    <p>{data.message}</p>
+  const messageId = useId();
+  return <DialogFrame title={data.title} describedBy={messageId} onDismiss={() => onResult(false)}>
+    <p id={messageId}>{data.message}</p>
     {data.thresholdPercent != null && <p>آستانهٔ هشدار افزایش قیمت: {data.thresholdPercent}٪</p>}
     {!!data.codeChanges?.length && <table><caption>تغییر کد محصولات</caption><thead><tr><th>محصول</th><th>کد قبلی</th><th>کد جدید</th></tr></thead>
       <tbody>{data.codeChanges.map(c => <tr key={c.productId}><th>{c.productName}</th><td><bdi>{c.oldCode || 'بدون کد'}</bdi></td><td><bdi>{c.newCode}</bdi></td></tr>)}</tbody></table>}

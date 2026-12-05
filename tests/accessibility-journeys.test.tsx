@@ -161,10 +161,10 @@ for (const forced of [false, true]) {
     for (const decision of ['cancel', 'escape', 'confirm']) {
       await pressReferenceKey(send, 'Enter');
       await focusIs(session, cancel);
-      await expectAX(session, 'dialog', 'حذف پیش‌نویس سفارش');
+      const modal = await expectAX(session, 'dialog', 'حذف پیش‌نویس سفارش');
+      assert.equal(modal.description?.value, 'پیش‌نویس سفارش ۱۰۴۲ حذف شود؟ این نمونه داده‌ای را تغییر نمی‌دهد.');
       await expectAX(session, 'button', 'انصراف');
       await expectAX(session, 'button', 'حذف پیش‌نویس');
-      assert.match(await evaluate(`document.querySelector('${dialog} p').innerText`), /پیش‌نویس سفارش ۱۰۴۲ حذف شود/);
       if (decision !== 'cancel') await tabTo(session, confirm, 1);
       if (forced) await expectFocusOutline(session, `confirm-dialog: ${decision}`);
       await audit(session, dialog, `confirm-dialog: open before ${decision}`);

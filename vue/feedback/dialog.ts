@@ -6,6 +6,7 @@ export const ModalFrame = defineComponent({
   name: 'BaftFeedbackModalFrame',
   props: {
     title: { type: String, required: true },
+    describedBy: String,
     nativeDismiss: Boolean,
     frameClass: { type: String, default: 'baft-pattern-dialog' },
   },
@@ -23,6 +24,7 @@ export const ModalFrame = defineComponent({
       ref: element,
       class: props.frameClass,
       'aria-label': props.title,
+      'aria-describedby': props.describedBy,
       onCancel: (event: Event) => {
         if (props.nativeDismiss) return;
         event.preventDefault();

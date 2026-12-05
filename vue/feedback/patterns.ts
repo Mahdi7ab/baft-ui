@@ -1,5 +1,6 @@
 import { createVNode, defineComponent, h, type PropType, type VNodeChild } from 'vue';
 import { ModalFrame } from './dialog';
+import { useBaftId } from '../ids';
 
 export interface PriceWarning {
   id: number | string;
@@ -44,11 +45,13 @@ export const ConfirmDialog = defineComponent({
   emits: { result: (_confirmed: boolean) => true },
   setup(props, { emit }) {
     const cancel = () => emit('result', false);
+    const {id, anchor} = useBaftId();
+    const messageId = `${id}-confirm-message`;
     return () => {
       const data = props.data;
-      return createVNode(ModalFrame, { title: data.title, onDismiss: cancel }, {
+      return createVNode(ModalFrame, { ...anchor, title: data.title, describedBy: messageId, onDismiss: cancel }, {
         default: () => [
-          h('p', data.message),
+          h('p', {id: messageId}, data.message),
           data.thresholdPercent == null ? null : h('p', `آستانهٔ هشدار افزایش قیمت: ${data.thresholdPercent}٪`),
           data.codeChanges?.length ? previewTable('تغییر کد محصولات', ['محصول', 'کد قبلی', 'کد جدید'], data.codeChanges,
             change => change.productId, change => [change.productName, h('bdi', change.oldCode || 'بدون کد'), h('bdi', change.newCode)]) : null,

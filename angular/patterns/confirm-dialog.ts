@@ -11,8 +11,8 @@ export interface ConfirmDialogData {
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @let d = data();
-    <baft-dialog-frame [heading]="d.title" (dismissed)="result.emit(false)">
-      <p>{{d.message}}</p>
+    <baft-dialog-frame [heading]="d.title" [describedBy]="messageId" (dismissed)="result.emit(false)">
+      <p [id]="messageId">{{d.message}}</p>
       @if (d.thresholdPercent != null) { <p>آستانهٔ هشدار افزایش قیمت: {{d.thresholdPercent}}٪</p> }
       @if (d.codeChanges?.length) {
         <table><caption>تغییر کد محصولات</caption><thead><tr><th>محصول</th><th>کد قبلی</th><th>کد جدید</th></tr></thead>
@@ -28,6 +28,8 @@ export interface ConfirmDialogData {
   `,
 })
 export class ConfirmDialogComponent {
+  private static nextId = 0;
+  protected readonly messageId = `baft-confirm-dialog-message-${ConfirmDialogComponent.nextId++}`;
   readonly data = input.required<ConfirmDialogData>();
   readonly result = output<boolean>();
 }

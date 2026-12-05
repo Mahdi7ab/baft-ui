@@ -23,7 +23,7 @@ for (const {name, result} of decisions) {
     const dialog = page.getByRole('dialog', {name: 'حذف پیش‌نویس سفارش'});
     const cancel = dialog.getByRole('button', {name: 'انصراف', exact: true});
     const confirm = dialog.getByRole('button', {name: 'حذف پیش‌نویس', exact: true});
-    await expect(dialog).toContainText('پیش‌نویس سفارش ۱۰۴۲ حذف شود؟');
+    await expect(dialog).toHaveAccessibleDescription('پیش‌نویس سفارش ۱۰۴۲ حذف شود؟ این نمونه داده‌ای را تغییر نمی‌دهد.');
     await expect(cancel).toBeFocused();
     // Tab can reach the destructive action but background content must stay inert.
     await page.keyboard.press('Tab');
@@ -43,3 +43,18 @@ for (const {name, result} of decisions) {
     await statusBefore?.dispose();
   });
 }
+
+test('RTL Vue confirm dialog exposes the action message as its accessible description', async ({page, docsUrl}) => {
+  await page.goto(docsUrl('confirm-dialog'));
+  const preview = page.locator('[data-vue-component="confirm-dialog"]');
+  await preview.locator('summary').press('Enter');
+  const opener = preview.getByRole('button', {name: 'بررسی حذف پیش‌نویس'});
+  await opener.press('Enter');
+  const dialog = preview.getByRole('dialog', {name: 'حذف پیش‌نویس'});
+  await expect(dialog).toHaveAccessibleDescription('این پیش‌نویس حذف شود؟');
+  await expect(dialog.getByRole('button', {name: 'انصراف'})).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(dialog).toBeHidden();
+  await expect(opener).toBeFocused();
+  await expect(preview.getByRole('status')).toHaveText('پیش‌نویس باقی ماند.');
+});
