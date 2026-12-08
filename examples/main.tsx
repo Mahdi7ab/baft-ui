@@ -48,7 +48,7 @@ import {scheduleShipment, type OrderOperations, type ShipmentDraft} from './ship
 import {activePageHref, ordersHref, pageHref, routeFromHash, sectionHref, routeTitle, sidebarForRoute, siteLinks} from './routes';
 
 import {workspaceLanguage, workspaceSidebar} from './workspace-navigation';
-import {AppLauncher} from './app-launcher';
+import {AppLauncher, WorkspaceProfile} from './app-launcher';
 
 const DocsLayout = lazy(() => import('./docs-layout'));
 const DocsTokens = lazy(() => import('./docs-tokens'));
@@ -163,7 +163,7 @@ function ReferenceApp() {
   return (
     <div className="ref-app" data-text-size={textSize} data-density={density} data-page={page} data-poster={page === 'gallery' && new URLSearchParams(location.search).has('poster') || undefined}
       lang={english ? 'en' : 'fa'} dir={activeDirection} style={font === 'system' ? {"--ui-font-fa": "system-ui, sans-serif"} as React.CSSProperties : undefined}>
-      <BaftAppShell collapsibleNavigation groups={sidebar?.groups} currentRoute={currentHref} navigationLabel={sidebar?.label} palette={palette}
+      <BaftAppShell collapsibleNavigation desktopNavigationControl={workspace ? 'sidebar' : 'header'} groups={sidebar?.groups} currentRoute={currentHref} navigationLabel={sidebar?.label} palette={palette}
         skipLabel={english ? 'Skip to content' : undefined} themeLabel={english ? 'Display mode' : undefined}
         themeModeLabels={english ? {light: 'Light', dark: 'Dark', system: 'System'} : undefined}
         navigationModeLabels={english ? {open: 'Open navigation', icons: 'Show navigation icons', closed: 'Close navigation'} : undefined}
@@ -184,15 +184,23 @@ function ReferenceApp() {
           {hasDocsSearch && docsSearch.field}
         </>}
         accountActions={<>
-          <Button variant="ghost" className="ref-appearance-trigger" aria-haspopup="dialog"
+          {workspace && <a className="ref-workspace-help ref-workspace-action" href={pageHref('docs')}
+            aria-label={t('Help', 'راهنما')} title={t('Help', 'راهنما')}>
+            <RefIcon path="M12 3a9 9 0 1 0 .01 0z M9 9a3 3 0 0 1 6 0c0 2-3 2-3 4m0 3h.01" />
+          </a>}
+          <Button variant="ghost" className={workspace ? 'ref-appearance-trigger ref-workspace-action' : 'ref-appearance-trigger'} aria-haspopup="dialog"
+            aria-label={workspace ? t('Settings', 'تنظیمات') : undefined} title={workspace ? t('Settings', 'تنظیمات') : undefined}
             onClick={event => {
               // Native dialogs restore to the focused element, even on platforms that don't focus clicked buttons.
               event.currentTarget.focus({preventScroll: true});
               setAppearanceDialogRoute(hash);
             }}>
-            <RefIcon name="settings" />{t('Appearance', appearanceTitle)}
+            <RefIcon name="settings" />{!workspace && appearanceTitle}
           </Button>
-          {workspace && <AppLauncher key={hash} english={english} currentHref={currentHref} />}
+          {workspace && <React.Fragment key={hash}>
+            <AppLauncher english={english} currentHref={currentHref} />
+            <WorkspaceProfile english={english} />
+          </React.Fragment>}
         </>}>
         <article className="ref-content" data-page={page}>
           {page === 'home' ? <StudioLanding headingRef={heading} orders={operations.orders} /> : <h1 ref={heading} tabIndex={-1}>{title}</h1>}

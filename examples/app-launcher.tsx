@@ -41,7 +41,7 @@ export function AppLauncher({english, currentHref}: {english: boolean; currentHr
         {[6, 12, 18].flatMap(y => [6, 12, 18].map(x => <circle key={`${x}-${y}`} cx={x} cy={y} r={1.6} />))}
       </svg>
     </button>
-    <nav id={panelId} className="ref-app-launcher-panel" aria-label={label} hidden={!open}>
+    <nav id={panelId} className="ref-app-launcher-panel ref-workspace-popover" aria-label={label} hidden={!open}>
       <ul>
         {workspaceSiteLinks(english).map(({href, icon, label}) => <li key={href}>
           <a href={href} aria-current={href === currentHref ? 'page' : undefined} onClick={dismissAndFocus}>
@@ -51,5 +51,42 @@ export function AppLauncher({english, currentHref}: {english: boolean; currentHr
         </li>)}
       </ul>
     </nav>
+  </div>;
+}
+
+export function WorkspaceProfile({english}: {english: boolean}) {
+  const [open, setOpen] = useState(false);
+  const root = useRef<HTMLDivElement>(null);
+  const panelId = useId();
+  const label = english ? 'Profile' : 'نمایه';
+  useEffect(() => {
+    if (!open) return;
+    function dismissOutside(event: PointerEvent) {
+      if (root.current && !event.composedPath().includes(root.current)) setOpen(false);
+    }
+    document.addEventListener('pointerdown', dismissOutside);
+    return () => document.removeEventListener('pointerdown', dismissOutside);
+  }, [open]);
+
+  return <div ref={root} onBlur={event => {
+    if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) setOpen(false);
+  }} onKeyDown={event => {
+    if (open && event.key === 'Escape') {
+      event.stopPropagation();
+      event.preventDefault();
+      setOpen(false);
+    }
+  }}>
+    <button type="button" className="ref-workspace-profile-trigger ref-workspace-action" aria-label={label} title={label}
+      aria-expanded={open} aria-controls={panelId} onClick={event => {
+        event.currentTarget.focus({preventScroll: true});
+        setOpen(previous => !previous);
+      }}>
+      <RefIcon name="user" />
+    </button>
+    <section id={panelId} className="ref-workspace-profile-panel ref-workspace-popover" aria-label={label} hidden={!open}>
+      <strong>{english ? 'Guest profile' : 'نمایهٔ مهمان'}</strong>
+      <p>{english ? 'This demo runs without an account.' : 'این دمو بدون حساب کاربری اجرا می‌شود.'}</p>
+    </section>
   </div>;
 }

@@ -717,7 +717,7 @@ body { margin: 0; font-size: 1rem; line-height: 1.65; }
 .ref-app-launcher-trigger:hover,
 .ref-app-launcher-trigger[aria-expanded='true'] { background: var(--ui-surface-muted); color: var(--ui-text); }
 .ref-app-launcher-trigger svg { inline-size: 1.5rem; block-size: 1.5rem; fill: currentColor; }
-.ref-app-launcher-panel {
+.ref-workspace-popover {
   position: absolute;
   z-index: 4;
   inset-block-start: calc(100% + var(--ui-space-2));
@@ -765,3 +765,41 @@ body { margin: 0; font-size: 1rem; line-height: 1.65; }
 .ref-app-launcher-panel li:nth-child(3) .ref-app-launcher-icon { background: var(--ui-warning-surface); color: var(--ui-warning); }
 .ref-app-launcher-panel a[aria-current='page'] { background: var(--ui-info-surface); color: var(--ui-info); }
 .ref-app-launcher-panel a:hover { background: var(--ui-surface-muted); color: var(--ui-text); }
+
+/* Workspace header: service at the start; Help, Settings, Apps and Profile at the end. */
+.ref-app:not([data-poster]):is([data-page='demo'], [data-page='gallery']) > .bf-shell > .bf-shell-layout > .bf-shell-header > .bf-shell-actions {
+  gap: var(--ui-space-1);
+  flex-wrap: nowrap;
+}
+.ref-app:not([data-poster]):is([data-page='demo'], [data-page='gallery']) > .bf-shell > .bf-shell-layout > .bf-shell-header .bf-shell-theme {
+  display: none;
+}
+.ref-app > .bf-shell > .bf-shell-layout .bf-shell-actions .ref-workspace-action {
+  display: grid;
+  place-items: center;
+  inline-size: var(--ui-control-touch);
+  block-size: var(--ui-control-touch);
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--ui-text-muted);
+  text-decoration: none;
+  cursor: pointer;
+}
+.ref-app > .bf-shell > .bf-shell-layout .bf-shell-actions .ref-workspace-action:is(:hover, [aria-expanded='true']) {
+  background: var(--ui-surface-muted);
+  color: var(--ui-text);
+}
+.ref-app > .bf-shell > .bf-shell-layout .bf-shell-actions .ref-workspace-profile-trigger {
+  background: var(--ui-info-surface);
+  color: var(--ui-info);
+}
+.ref-workspace-action .ref-icon { inline-size: 1.375rem; block-size: 1.375rem; }
+.ref-workspace-profile-panel p { margin: var(--ui-space-1) 0 0; color: var(--ui-text-muted); }
+@media (width <= 32rem) {
+  .ref-app:not([data-poster]):is([data-page='demo'], [data-page='gallery']) > .bf-shell > .bf-shell-layout > .bf-shell-header {
+    column-gap: var(--ui-space-2);
+    padding-inline: var(--ui-space-3);
+  }
+}

@@ -57,7 +57,7 @@ test('appearance dialog keeps route and scroll, applies preferences live, and re
     assert.deepEqual(await context(), ['#/demo', 0, scroll, true]);
     assert.equal(await active(`${dialog} select[name="palette"]`), true);
     assert.equal(await evaluate(`document.querySelector('${dialog}').getAttribute('aria-label')`), 'تنظیمات ظاهر');
-    await evaluate(`document.querySelector('.bf-shell-theme input:checked').focus()`);
+    await evaluate(`document.querySelector('.ref-workspace-help').focus()`);
     assert.equal(await active(`${dialog} select[name="palette"]`), true, 'background controls are inert');
     await pressReferenceKey(send, 'Escape');
     await closed();
@@ -81,10 +81,10 @@ test('appearance dialog keeps route and scroll, applies preferences live, and re
     assert.ok(updated.headingSize > original.headingSize);
     assert.ok(updated.padding < original.padding);
     assert.equal(await evaluate(`getComputedStyle(document.querySelector('${dialog}')).direction`), 'ltr');
+    // Workspace settings can override the system preference even though the quick toggle is hidden.
+    await select('theme', 'light');
     await click(`${dialog} .ref-appearance-close`);
     await closed();
-    // The quick toggle overrides the system preference with an explicit theme.
-    await click('.bf-shell-theme input[value=light]');
     assert.equal((await surface()).theme, 'light');
     await media('light');
     await media('dark');

@@ -665,12 +665,14 @@ test('reference app restores deep links and history and displays consistent demo
         await clickHeader('#/demo');
         await expectPage('#/demo', 'میز عملیات سفارش', true);
         await expectSidebar('منوی دمو', demoLinks, ['#/demo']);
-        assert.deepEqual(await evaluate(`Array.from(document.querySelectorAll('header nav a'), a => a.getAttribute('href'))`),
-          ['#/', '#/demo', '#/docs', '#/gallery']);
-        await evaluate(`window.demoHeader = document.querySelector('.bf-shell-header');
-          window.demoHeader.querySelector('.bf-shell-theme input[value=light]').click()`);
+        await evaluate(`window.demoHeader = document.querySelector('.bf-shell-header'); void 0`);
+        assert.equal(await evaluate(`window.demoHeader.querySelector('.bf-shell-theme').checkVisibility()`), false);
         await openAppearance();
-        assert.equal(await evaluate(`document.querySelector('select[name="theme"]').value`), 'light');
+        await selectSetting('theme', 'light');
+        assert.deepEqual(await evaluate(`[
+          window.demoHeader.closest('.bf-shell').dataset.theme,
+          window.demoHeader.querySelector('.bf-shell-theme input:checked').value,
+        ]`), ['light', 'light']);
         await selectSetting('theme', 'dark');
         await selectSetting('palette', 'jade');
         await selectSetting('font', 'system');
@@ -689,7 +691,10 @@ test('reference app restores deep links and history and displays consistent demo
           [group.querySelector('.bf-menu-label').textContent, group.querySelector('.bf-menu-badge').textContent, group.open])`),
           docsCategories.map(([category, label]) => [label, docsCount(category as ComponentCategory), false]));
         assert.equal(await evaluate(`document.querySelector('.ref-docs-footer a').getAttribute('href')`), '#/gallery');
-        assert.equal(await evaluate(`document.querySelector('.bf-shell-header') === window.demoHeader`), true);
+        assert.deepEqual(await evaluate(`[
+          document.querySelector('.bf-shell-header') === window.demoHeader,
+          window.demoHeader.querySelector('.bf-shell-theme').checkVisibility(),
+        ]`), [true, true]);
         await expectAppearance('dark', 'jade', 'ltr', 'system-ui, sans-serif');
         const searchField = '.bf-shell-header input[name="docs-search"]';
         const searchResults = '.ref-docs-search-results';

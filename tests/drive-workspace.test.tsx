@@ -105,3 +105,44 @@ test('app launcher supports keyboard, route changes and narrow RTL layout', {
   })()`);
   assert.equal(await evaluate(`document.querySelector('${panel} [aria-current="page"]').hash`), '#/gallery');
 }, {workspaceLanguage: 'en'}));
+
+test('workspace profile opens locally and dismisses by keyboard, pointer, and route change', {
+  skip: !browser && 'Set CHROME_BIN to run', timeout: 45_000,
+}, () => withReferenceBrowser(async ({base, send, evaluate}) => {
+  const until = (label: string, expression: string) => waitFor(label, async () => await evaluate(expression) || undefined);
+  const trigger = '.ref-workspace-profile-trigger';
+  const state = () => evaluate(`(() => {
+    const button = document.querySelector('${trigger}');
+    const panel = document.getElementById(button.getAttribute('aria-controls'));
+    return [location.hash, button.getAttribute('aria-expanded'), panel.checkVisibility(), panel.textContent.includes('Guest profile')];
+  })()`);
+  await send('Emulation.setDeviceMetricsOverride', {width: 320, height: 740, deviceScaleFactor: 1, mobile: true});
+  await send('Page.navigate', {url: base + '#/demo'});
+  await until('profile trigger', `!!document.querySelector('${trigger}[aria-expanded="false"]')`);
+  assert.deepEqual(await state(), ['#/demo', 'false', false, true]);
+  await evaluate(`document.querySelector('${trigger}').focus()`);
+  await pressReferenceKey(send, 'Enter');
+  assert.deepEqual(await state(), ['#/demo', 'true', true, true]);
+  assert.equal(await evaluate(`(() => {
+    const button = document.querySelector('${trigger}');
+    const r = document.getElementById(button.getAttribute('aria-controls')).getBoundingClientRect();
+    return r.left >= 0 && r.right <= document.documentElement.clientWidth && r.top >= 0 && r.bottom <= innerHeight;
+  })()`), true);
+  await pressReferenceKey(send, 'Escape');
+  assert.deepEqual(await state(), ['#/demo', 'false', false, true]);
+  assert.equal(await evaluate(`document.activeElement.matches('${trigger}')`), true);
+
+  await pressReferenceKey(send, ' ');
+  assert.deepEqual(await state(), ['#/demo', 'true', true, true]);
+  const point = await evaluate(`(() => {
+    const r = document.querySelector('main').getBoundingClientRect();
+    return {x: r.left + 5, y: Math.min(r.bottom - 5, innerHeight - 5)};
+  })()`);
+  await send('Input.dispatchMouseEvent', {type: 'mousePressed', button: 'left', clickCount: 1, ...point});
+  await send('Input.dispatchMouseEvent', {type: 'mouseReleased', button: 'left', clickCount: 1, ...point});
+  assert.deepEqual(await state(), ['#/demo', 'false', false, true]);
+
+  await evaluate(`document.querySelector('${trigger}').click(); location.hash = '#/gallery'; void 0`);
+  await until('gallery ready', `!!document.querySelector('.ref-library-items')`);
+  assert.deepEqual(await state(), ['#/gallery', 'false', false, true]);
+}, {workspaceLanguage: 'en'}));

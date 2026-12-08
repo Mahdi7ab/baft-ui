@@ -200,6 +200,7 @@ const guides = {
     api: [
       {name: 'groups / currentRoute', values: 'BaftShellGroup[] / string', description: 'پیوندها را گروه‌بندی کنید و نشانی دقیق مسیر جاری را بدهید تا پیوند مناسب به‌عنوان صفحهٔ جاری مشخص شود.'},
       {name: 'collapsibleNavigation / navigationModeLabels', values: 'boolean / Record<BaftMenuMode, string>', description: 'کنترل سه‌حالتهٔ منوی کناری را فعال کنید. در دسکتاپ کنترل در سربرگ و در موبایل کنار دکمهٔ ناوبری است؛ عنوان کنترل‌ها قابل ترجمه است.'},
+      {name: 'desktopNavigationControl', values: 'header | sidebar (React)', description: 'با sidebar، کنترل سه‌حالتهٔ دسکتاپ به پایین منوی کناری منتقل می‌شود و بعد از بستن منو در نوار باریک باقی می‌ماند. پیش‌فرض header است.'},
       {name: 'brand / toolbar / children', values: 'ReactNode', description: 'نشان، کنترل‌های نوار بالا و محتوای هر مسیر را از برنامه وارد کنید.'},
       {name: 'theme / onThemeChange', values: 'light | dark | system / callback', description: 'تم پوسته را کنترل کنید. در حالت system پوسته با تغییر تنظیمات سیستم، تم را به‌روز می‌کند.'},
     ],

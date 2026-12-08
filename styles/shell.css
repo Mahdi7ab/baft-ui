@@ -70,3 +70,22 @@
   .bf-shell-side nav { margin-block-start: var(--ui-space-2); }
   .bf-shell-side nav[data-expanded='false'] { display: none; }
 }
+
+/* Opt-in desktop rail: the footer stays reachable after collapsing the menu. */
+@media (width > 48rem) {
+  .bf-shell-side[data-desktop-control='sidebar'] {
+    display: flex;
+    flex-direction: column;
+    min-block-size: 0;
+  }
+  .bf-shell-side[data-desktop-control='sidebar'][data-mode='closed'] {
+    inline-size: calc(var(--ui-control-touch) + 2 * var(--ui-space-2) + 1px);
+    padding-inline: var(--ui-space-2);
+  }
+  .bf-shell-side[data-desktop-control='sidebar'] > .bf-menu { overflow: auto; }
+  .bf-shell-side[data-desktop-control='sidebar'] > .bf-shell-mode-desktop {
+    display: inline-grid;
+    align-self: flex-start;
+    margin-block-start: auto;
+  }
+}

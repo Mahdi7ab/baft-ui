@@ -40,12 +40,14 @@ export interface BaftAppShellProps {
   loading?: boolean; showSplash?: boolean; splash?: ReactNode;
   /** Adds a three-state sidebar without changing the default disclosure behavior. */
   collapsibleNavigation?: boolean;
+  /** Keep the desktop mode switch reachable at the foot of the sidebar. */
+  desktopNavigationControl?: 'header' | 'sidebar';
   navigationModeLabels?: Readonly<Record<BaftMenuMode, string>>;
   navigationLabel?: string; themeLabel?: string; themeModeLabels?: BaftThemeModeLabels; loadingLabel?: string; skipLabel?: string;
 }
 export function BaftAppShell({groups = [], currentRoute, brand, toolbar, accountActions, notifications, children,
   palette, theme, onThemeChange, loading, showSplash, splash, navigationLabel = 'ناوبری', themeLabel = 'حالت نمایش', themeModeLabels,
-  collapsibleNavigation = false, navigationModeLabels = defaultNavigationModeLabels, loadingLabel = 'در حال بارگذاری', skipLabel = 'رفتن به محتوا'}: BaftAppShellProps) {
+  collapsibleNavigation = false, desktopNavigationControl = 'header', navigationModeLabels = defaultNavigationModeLabels, loadingLabel = 'در حال بارگذاری', skipLabel = 'رفتن به محتوا'}: BaftAppShellProps) {
   const id = useId(), trigger = useRef<HTMLButtonElement>(null), main = useRef<HTMLElement>(null);
   const [expanded, setExpanded] = useState(false), [localTheme, setLocalTheme] = useState<BaftThemeMode>('light');
   const narrow = useSyncExternalStore(subscribeToNarrowShell, isNarrowShell, serverMediaFallback);
@@ -68,23 +70,27 @@ export function BaftAppShell({groups = [], currentRoute, brand, toolbar, account
     if (!expanded || !trigger.current?.getClientRects().length) return;
     setExpanded(false); destination?.focus();
   }
+  const hasSidebarControl = collapsibleNavigation && desktopNavigationControl === 'sidebar';
+  const desktopControl = collapsibleNavigation && groups.length > 0 && <button type="button" className="bf-shell-mode bf-shell-mode-desktop"
+    aria-controls={id+'-nav'} aria-expanded={desktopMode !== 'closed'} aria-label={navigationModeLabels[nextMode]}
+    title={navigationModeLabels[nextMode]} onClick={() => setDesktopMode(nextMode)}>
+    <ShellNavigationIcon path={menuModeIcons[nextMode]} />
+  </button>;
   return <div className="bf-shell" data-palette={palette} data-theme={resolvedTheme}>
     {showSplash && <BaftSplash>{splash ?? loadingLabel}</BaftSplash>}
     <div className="bf-shell-layout" hidden={showSplash}>
       <a className="bf-shell-skip bf-skip-link" href={'#'+id+'-main'} onClick={e => focusShellContent(e, main.current)}>{skipLabel}</a>
       <header className="bf-shell-header">
-        {collapsibleNavigation && groups.length > 0 && <button type="button" className="bf-shell-mode bf-shell-mode-desktop"
-          aria-controls={id+'-nav'} aria-expanded={desktopMode !== 'closed'} aria-label={navigationModeLabels[nextMode]}
-          title={navigationModeLabels[nextMode]} onClick={() => setDesktopMode(nextMode)}>
-          <ShellNavigationIcon path={menuModeIcons[nextMode]} />
-        </button>}
+        {desktopNavigationControl === 'header' && desktopControl}
         {brand}{toolbar}<div className="bf-shell-actions">{notifications}{accountActions}
           <BaftThemeToggle className="bf-shell-theme" iconsOnly value={mode} label={themeLabel} labels={themeModeLabels}
             onValueChange={next => { if (theme === undefined) setLocalTheme(next); onThemeChange?.(next); }} />
         </div>
       </header>
       {loading && <BaftLoadingBar label={loadingLabel}/>}
-      {groups.length > 0 && <aside className="bf-shell-side" data-mode={sideMode} hidden={!narrow && sideMode === 'closed'} onKeyDown={event => {
+      {groups.length > 0 && <aside className="bf-shell-side" data-mode={sideMode}
+        data-desktop-control={hasSidebarControl ? 'sidebar' : undefined}
+        hidden={!narrow && sideMode === 'closed' && !hasSidebarControl} onKeyDown={event => {
         if (event.key === 'Escape' && !event.defaultPrevented) close(trigger.current);
       }}>
         <div className="bf-shell-mobile-controls">
@@ -102,6 +108,7 @@ export function BaftAppShell({groups = [], currentRoute, brand, toolbar, account
           onLinkClick={(_, event) => {
             if (event.button === 0 && !event.defaultPrevented && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) close(main.current);
           }} />
+        {desktopNavigationControl === 'sidebar' && desktopControl}
       </aside>}
       <main className="bf-shell-main" id={id+'-main'} ref={main} tabIndex={-1} aria-busy={!!loading}>{children}</main>
     </div>

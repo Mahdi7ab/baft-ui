@@ -103,11 +103,10 @@ test('keyboard journey: Home → Demo → Docs → copy the Button example', bro
     await press('Enter');
     await expectPage('#/demo', 'میز عملیات سفارش');
     const demoSide = 'nav[aria-label="منوی دمو"]';
-    await reverseTab(`${demoSide} a[href="#/editor"]`, `${demoSide} a[href="#/dispatch"]`,
-      `${demoSide} a[href="#/orders"]`, `${demoSide} a[href="#/demo"]`, `${demoSide} summary`,
-      '.bf-shell-header .bf-shell-theme input:checked', '.ref-app-launcher-trigger');
-    await press('Enter');
-    await tab(...['#/', '#/demo', '#/docs'].map(href => `.ref-app-launcher-panel a[href="${href}"]`));
+    await reverseTab('.bf-shell-side .bf-shell-mode-desktop', `${demoSide} a[href="#/editor"]`,
+      `${demoSide} a[href="#/dispatch"]`, `${demoSide} a[href="#/orders"]`, `${demoSide} a[href="#/demo"]`,
+      `${demoSide} summary`, '.ref-workspace-profile-trigger', '.ref-app-launcher-trigger',
+      '.ref-appearance-trigger', '.ref-workspace-help');
     await press('Enter');
     await expectPage('#/docs', 'مستندات');
     await tab(mainLink(forms));

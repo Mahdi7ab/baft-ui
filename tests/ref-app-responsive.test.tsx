@@ -194,13 +194,26 @@ test('demo and gallery launchers fit at narrow and wide widths in Persian and En
               document.documentElement.lang === '${lang}' && !!document.querySelector('${ready}') &&
               document.fonts.status === 'loaded'`) || undefined);
             assert.deepEqual(await evaluate(`(() => {
-              const trigger = document.querySelector('${launcherTrigger}');
-              const appearance = document.querySelector('.bf-shell-actions .ref-appearance-trigger');
-              const next = appearance?.nextElementSibling;
-              return [!!document.querySelector('.ref-site-nav'), trigger?.checkVisibility(),
-                !!trigger && (next === trigger || next?.contains(trigger)), trigger?.getAttribute('aria-expanded'),
-                [...document.querySelectorAll('.ref-app-launcher-panel a')].some(link => link.checkVisibility())];
-            })()`), [false, true, true, 'false', false], context);
+              const header = document.querySelector('.bf-shell-header');
+              const selectors = ['.ref-workspace-help', '.ref-appearance-trigger', '.ref-app-launcher-trigger',
+                '.ref-workspace-profile-trigger'];
+              const controls = [...header.querySelectorAll(selectors.join(','))];
+              return {
+                order: controls.map(control => selectors.find(selector => control.matches(selector))),
+                visible: controls.map(control => control.checkVisibility()),
+                tags: controls.map(control => control.localName),
+                help: header.querySelector('.ref-workspace-help')?.getAttribute('href'),
+                siteNav: !!header.querySelector('.ref-site-nav'),
+                theme: header.querySelector('.bf-shell-theme')?.checkVisibility(),
+                desktopModeVisible: document.querySelector('.bf-shell-side .bf-shell-mode-desktop')?.checkVisibility(),
+                launcherExpanded: header.querySelector('${launcherTrigger}')?.getAttribute('aria-expanded'),
+                launcherLinksVisible: [...header.querySelectorAll('.ref-app-launcher-panel a')].some(link => link.checkVisibility()),
+              };
+            })()`), {
+              order: ['.ref-workspace-help', '.ref-appearance-trigger', '.ref-app-launcher-trigger', '.ref-workspace-profile-trigger'],
+              visible: [true, true, true, true], tags: ['a', 'button', 'button', 'button'], help: '#/docs',
+              siteNav: false, theme: false, desktopModeVisible: !viewport.mobile, launcherExpanded: 'false', launcherLinksVisible: false,
+            }, context);
             await evaluate(`document.querySelector('${launcherTrigger}').click()`);
             assert.deepEqual(await evaluate(`(() => {
               const panel = document.querySelector('.ref-app-launcher-panel');
@@ -341,7 +354,7 @@ test('home and demo share the selected appearance across navigation',
       assert.equal(appearances.size, modes.length * Object.keys(palettes).length);
     }));
 
-test('demo keeps the desktop mode control at the sidebar edge and inline compact group arrows',
+test('demo and gallery keep the desktop mode control reachable after the sidebar navigation',
   {skip: !browser && 'Set CHROME_BIN to run', timeout: 60_000}, () =>
     withReferenceBrowser(async ({base, send, evaluate}) => {
       const desktop = '.bf-shell-mode-desktop';
@@ -385,19 +398,36 @@ test('demo keeps the desktop mode control at the sidebar edge and inline compact
           select.dispatchEvent(new Event('change', {bubbles: true}));
         })()`);
         await click('dialog[open] .ref-appearance-close');
-        for (const mode of ['open', 'icons', 'closed']) {
-          await expectMode(mode);
-          assert.equal(await evaluate(`(() => {
-            const button = document.querySelector('${desktop}');
-            const header = button.closest('header').getBoundingClientRect();
-            const control = button.getBoundingClientRect();
-            return control.width >= 44 && getComputedStyle(button).direction === '${direction}' &&
-              (${direction === 'rtl'} ? header.right - control.right : control.left - header.left) < 24;
-          })()`), true, `${direction} · ${mode}: keep the control on the sidebar side`);
-          if (mode === 'icons') await checkCompactDisclosure();
-          await click(desktop);
+        for (const [hash, ready] of [['#/demo', '.ref-order-dashboard'], ['#/gallery', '.ref-library-items']]) {
+          await send('Page.navigate', {url: base + hash});
+          await waitFor(hash, async () => await evaluate(`location.hash === '${hash}' && !!document.querySelector('${ready}')`) || undefined);
+          for (const mode of ['open', 'icons', 'closed']) {
+            await expectMode(mode);
+            assert.deepEqual(await evaluate(`(() => {
+              const button = document.querySelector('${desktop}');
+              const side = document.querySelector('.bf-shell-side');
+              const nav = side.querySelector('nav');
+              const r = button.getBoundingClientRect();
+              const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+              return {
+                afterNav: side.contains(button) && !!(nav.compareDocumentPosition(button) & Node.DOCUMENT_POSITION_FOLLOWING),
+                controlsNav: document.getElementById(button.getAttribute('aria-controls')) === nav,
+                expanded: button.getAttribute('aria-expanded'),
+                usable: r.width >= 44 && r.height >= 44 && button.contains(hit),
+                direction: getComputedStyle(button).direction,
+                navVisible: nav.checkVisibility(),
+              };
+            })()`), {
+              afterNav: true, controlsNav: true, expanded: String(mode !== 'closed'), usable: true,
+              direction, navVisible: mode !== 'closed',
+            }, `${hash} · ${direction} · ${mode}`);
+            if (hash === '#/demo' && mode === 'icons') await checkCompactDisclosure();
+            await evaluate(`document.querySelector('${desktop}').focus()`);
+            await pressReferenceKey(send, 'Enter');
+            assert.equal(await evaluate(`document.activeElement.matches('${desktop}')`), true);
+          }
+          await expectMode('open');
         }
-        await expectMode('open');
       }
 
       await viewport(390, true);
