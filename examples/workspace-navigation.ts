@@ -25,7 +25,13 @@ export function workspaceSidebar(library: boolean, english: boolean) {
     label: library ? (english ? 'Library' : 'کتابخانه') : (english ? 'Order workspace' : 'میز عملیات سفارش'),
     icon: library ? icons.grid : icons.folder, links,
   };
-  return {label: english ? 'Workspace navigation' : (library ? 'منوی کتابخانه' : 'منوی دمو'), groups: [group]};
+  const destinations: BaftShellGroup = {
+    label: library ? 'Demo' : 'Library', icon: library ? icons.folder : icons.grid,
+    links: library ? [{href: pageHref('demo'), label: 'Order workspace', icon: icons.home}]
+      : [{href: pageHref('gallery'), label: 'Components', icon: icons.grid},
+        {href: pageHref('docs'), label: 'Documentation', icon: icons.book}],
+  };
+  return {label: english ? 'Workspace navigation' : (library ? 'منوی کتابخانه' : 'منوی دمو'), groups: english ? [group, destinations] : [group]};
 }
 
 export function workspaceLanguage(params: URLSearchParams): 'en' | 'fa' {

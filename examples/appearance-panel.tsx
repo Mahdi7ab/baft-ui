@@ -4,6 +4,7 @@ import {Button, Select} from '../react/primitives';
 import {normalizeDensity, normalizeDirection, normalizeFont, normalizeTextSize, normalizeTheme, type AppearancePreferences} from './appearance';
 import {normalizePalette, palettes} from './palettes';
 import {RefIcon} from './ref-icon';
+import googleSansLicense from '../styles/fonts/google-sans/OFL.txt?url&no-inline';
 
 export const appearanceTitle = 'تنظیمات ظاهر';
 
@@ -71,6 +72,7 @@ export function AppearancePanel({english = false, preferences: {palette, theme, 
         </label>
       </fieldset>
     </div>
+    {english && <p className="ref-appearance-note"><a href={googleSansLicense} download="Google-Sans-OFL.txt">Google Sans font license</a></p>}
     <div className="ref-appearance-actions">
       <Button className="ref-appearance-reset" variant="ghost" onClick={onReset}><RefIcon name="reset" />{t('Reset defaults', 'بازنشانی پیش‌فرض‌ها')}</Button>
       {onClose && <Button className="ref-appearance-close" onClick={onClose}><RefIcon name="checkmark" />{t('Done', 'تمام')}</Button>}

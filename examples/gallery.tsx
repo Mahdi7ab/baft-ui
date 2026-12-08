@@ -4,7 +4,7 @@ import {createPortal} from 'react-dom';
 import * as C from '../react';
 import {componentCatalog, componentCategories, componentCount, type CatalogReactExport, type ComponentCategory} from './component-catalog';
 import {searchDocs} from './docs-search-index';
-import {categoryIcons, componentHref} from './routes';
+import {categoryIcons, componentHref, iconForComponent} from './routes';
 import {workspaceCategories} from './workspace-navigation';
 const options=[{key:1,label:'انبار مرکزی'},{key:2,label:'انبار غرب'}];
 const notice={id:'1',title:'آمادهٔ ارسال',message:'سفارش بررسی شد.',isRead:false};
@@ -36,9 +36,13 @@ export const samples = {
 const categories = Object.entries(componentCategories) as [ComponentCategory, string][];
 const number = new Intl.NumberFormat('fa');
 
-export function Gallery({english = false}: {english?: boolean}) {
+type GallerySearch = {query: string; setQuery: (value: string) => void; focus: () => void};
+
+export function Gallery({english = false, search}: {english?: boolean; search?: GallerySearch}) {
   const t = (en: string, fa: string) => english ? en : fa;
-  const [query, setQuery] = useState('');
+  const [localQuery, setLocalQuery] = useState('');
+  const query = search?.query ?? localQuery;
+  const setQuery = search?.setQuery ?? setLocalQuery;
   const [category, setCategory] = useState<ComponentCategory | 'all'>('all');
   const [view, setView] = useState<'list' | 'grid'>('list');
   const poster = new URLSearchParams(location.search).has('poster');
@@ -54,10 +58,10 @@ export function Gallery({english = false}: {english?: boolean}) {
 
   return <section className="catalog ref-library" aria-label={t('Components', 'فهرست کامپوننت‌ها')}>
     <div className="ref-library-toolbar">
-      <label className="ref-library-search">
+      {!search && <label className="ref-library-search">
         <RefIcon name="search" /><span className="bf-visually-hidden">{t('Search components', 'جست‌وجوی کامپوننت‌ها')}</span>
         <C.Input type="search" value={query} onChange={event => setQuery(event.target.value)} placeholder={t('Search in components', 'جست‌وجو در کامپوننت‌ها')} />
-      </label>
+      </label>}
       <div className="ref-library-view" role="group" aria-label={t('Component view', 'نمای کامپوننت‌ها')}>
         <C.Button type="button" variant="ghost" aria-pressed={view === 'list'} onClick={() => setView('list')}><RefIcon name="list" />{t('List', 'فهرست')}</C.Button>
         <C.Button type="button" variant="ghost" aria-pressed={view === 'grid'} onClick={() => setView('grid')}><RefIcon name="grid" />{t('Grid', 'شبکه')}</C.Button>
@@ -72,20 +76,24 @@ export function Gallery({english = false}: {english?: boolean}) {
     {matches.length === 0 ? <div className="ref-library-empty">
       <p>{t('No components found.', 'کامپوننتی پیدا نشد.')}</p>
       <C.Button variant="ghost" onClick={event => {
-        event.currentTarget.closest('.ref-library')?.querySelector('input')?.focus();
+        if (search) search.focus();
+        else event.currentTarget.closest('.ref-library')?.querySelector('input')?.focus();
         setQuery(''); setCategory('all');
       }}>{t('Clear filters', 'پاک کردن فیلترها')}</C.Button>
     </div> : <ul className="ref-library-items" data-view={view}>
-      {matches.map(({id, category, nameFa, nameEn, reactExport}) => <li key={id}>
-        <div className="ref-library-item">
-          <a className="ref-library-name" href={componentHref(id)}><RefIcon path={categoryIcons[category]} /><span>{english ? nameEn : nameFa}</span></a>
-          <small>{english ? workspaceCategories[category] : componentCategories[category]}</small><bdi lang="en">{reactExport}</bdi>
-        </div>
-        <details open={view === 'grid' ? true : undefined} key={view}>
-          <summary aria-label={t('Preview ' + nameEn, 'پیش‌نمایش ' + nameFa)}>{t('Preview', 'پیش‌نمایش')}</summary>
-          <div className="ref-library-sample" lang="fa" dir="rtl">{samples[reactExport]}</div>
-        </details>
-      </li>)}
+      {matches.map(component => {
+        const {id, category, nameFa, nameEn, reactExport} = component;
+        return <li key={id}>
+          <div className="ref-library-item">
+            <a className="ref-library-name" href={componentHref(id)}><RefIcon path={iconForComponent(component)} /><span>{english ? nameEn : nameFa}</span></a>
+            <small>{english ? workspaceCategories[category] : componentCategories[category]}</small><bdi lang="en">{reactExport}</bdi>
+          </div>
+          <details open={view === 'grid' ? true : undefined} key={view}>
+            <summary aria-label={t('Preview ' + nameEn, 'پیش‌نمایش ' + nameFa)}>{t('Preview', 'پیش‌نمایش')}</summary>
+            <div className="ref-library-sample" lang="fa" dir="rtl">{samples[reactExport]}</div>
+          </details>
+        </li>;
+      })}
     </ul>}
   </section>;
 }

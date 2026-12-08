@@ -7,6 +7,8 @@ import {orderStatusColumn} from './order-grid';
 import {ordersHref, pageHref} from './routes';
 import {ordersAwaitingShipment, type OrderOperations} from './shipment-scheduling';
 
+const latinDigits = (text: string) => text.replace(/[۰-۹٠-٩]/g, digit => String('۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩'.indexOf(digit) % 10));
+const searchKey = (text: string) => latinDigits(text).trim().toLowerCase();
 const digits = new Intl.NumberFormat('fa');
 const queueColumns: DataGridColumn<SampleOrder>[] = [
   {field: 'id', header: 'سفارش', width: 68, render: order => <bdi>{order.id}</bdi>},
@@ -17,16 +19,18 @@ const queueColumns: DataGridColumn<SampleOrder>[] = [
 const statuses = Object.keys(orderStatuses) as OrderStatus[];
 const englishStatuses: Record<OrderStatus, string> = {'needs-scheduling': 'Awaiting shipment', 'ready-to-ship': 'Ready to ship', shipped: 'Shipped'};
 const englishQueueColumns: DataGridColumn<SampleOrder>[] = [
-  {...queueColumns[0], header: 'Order', render: order => <bdi>{order.id.replace(/[۰-۹]/g, digit => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(digit)))}</bdi>},
+  {...queueColumns[0], header: 'Order', render: order => <bdi>{latinDigits(order.id)}</bdi>},
   {...queueColumns[1], header: 'Recipient', render: order => <bdi lang="fa">{order.recipient}</bdi>},
   {...queueColumns[2], header: 'Status', render: order => <StatusBadge tone={orderStatuses[order.status].tone} label={englishStatuses[order.status]} />},
 ];
 const categories = statuses.map(status => status === actionRequiredStatus ? 'منتظر هماهنگی' : orderStatuses[status].label);
 
-export function OrderDashboard({data, english = false}: {data: OrderOperations; english?: boolean}) {
+export function OrderDashboard({data, english = false, filter = ''}: {data: OrderOperations; english?: boolean; filter?: string}) {
   const t = (en: string, fa: string) => english ? en : fa;
   const format = (count: number) => english ? String(count) : digits.format(count);
   const needsAction = ordersAwaitingShipment(data);
+  const query = searchKey(filter);
+  const visibleQueue = query ? needsAction.filter(order => searchKey(`${order.id} ${order.recipient} ${englishStatuses[order.status]}`).includes(query)) : needsAction;
   const counts = new Map<OrderStatus, number>();
   for (const {status} of data.orders) counts.set(status, (counts.get(status) ?? 0) + 1);
   return <div className="ref-order-dashboard">
@@ -37,8 +41,9 @@ export function OrderDashboard({data, english = false}: {data: OrderOperations; 
     <section className="ref-demo-queue" aria-labelledby="demo-queue-title">
       <h2 id="demo-queue-title" className="ref-icon-label"><RefIcon name="delivery" />{t('Shipping queue', 'صف هماهنگی ارسال')}</h2>
       <p className="ref-lead">{t('Orders that still need a delivery time and destination.', 'این سفارش‌ها هنوز زمان و مقصد ارسال ندارند.')}</p>
-      <BaftDataGrid label={t('Shipping queue', 'صف هماهنگی ارسال')} rows={needsAction} columns={english ? englishQueueColumns : queueColumns} rowKey={order => order.id}
-        emptyText={t('No orders are awaiting shipment.', 'هیچ سفارشی در انتظار هماهنگی ارسال نیست.')} />
+      {english && <p className="bf-visually-hidden" role="status">{query ? `${visibleQueue.length} matching orders` : ''}</p>}
+      <BaftDataGrid label={t('Shipping queue', 'صف هماهنگی ارسال')} rows={visibleQueue} columns={english ? englishQueueColumns : queueColumns} rowKey={order => order.id}
+        emptyText={query ? 'No matching orders.' : t('No orders are awaiting shipment.', 'هیچ سفارشی در انتظار هماهنگی ارسال نیست.')} />
     </section>
     <section className="ref-demo-overview" aria-labelledby="demo-summary-title">
       <h2 id="demo-summary-title">{t('Summary', 'خلاصهٔ عملیات')}</h2>

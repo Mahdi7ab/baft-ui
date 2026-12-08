@@ -50,9 +50,18 @@ test('workspace defaults to English and highlights Drive-style navigation withou
     return [document.documentElement.lang, app.dir, active.textContent, style.textDecorationLine,
       style.borderRadius, style.backgroundColor !== getComputedStyle(side).backgroundColor];
   })()`), ['en', 'ltr', 'Overview', 'none', '32px', true]);
-  await evaluate(`document.querySelector('.ref-site-nav a[href="#/gallery"]').click()`);
+  await until('locally loaded Google Sans', "[...document.fonts].some(font => font.family === 'Google Sans' && font.status === 'loaded')");
+  await evaluate("document.querySelector('.ref-drive-header-search input').focus()");
+  await send('Input.insertText', {text: '۱۰۲۴'});
+  await until('matching queue row', "document.querySelectorAll('.ref-demo-queue tbody tr').length === 1 && document.querySelector('.ref-demo-queue tbody tr').textContent.includes('1024')");
+  await evaluate("document.querySelector('.bf-shell-side a[href=\"#/gallery\"]').click()");
   await until('English component library', `document.querySelector('.ref-library-search input')?.placeholder === 'Search in components'`);
   assert.equal(await evaluate(`document.querySelector('.bf-shell-side a[aria-current="page"]').textContent`), 'Component library');
+  await evaluate("document.querySelector('.ref-drive-header-search input').focus()");
+  await send('Input.insertText', {text: 'Button'});
+  await until('matching component', "document.querySelectorAll('.ref-library-items > li').length === 1");
+  await send('Emulation.setDeviceMetricsOverride', {width: 390, height: 844, deviceScaleFactor: 1, mobile: false});
+  assert.ok(await evaluate("document.documentElement.scrollWidth <= document.documentElement.clientWidth"));
   await send('Page.navigate', {url: base + '?lang=fa#/gallery'});
   await until('Persian language override', `document.documentElement.lang === 'fa' && document.querySelector('.ref-app')?.dir === 'rtl' && !!document.querySelector('.ref-library-items')`);
 }, {workspaceLanguage: 'en'}));

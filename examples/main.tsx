@@ -77,6 +77,9 @@ const initialOperations: OrderOperations = {orders: sampleOrders, shipments: sam
 const initialNote = '<p>یادداشت تحویل را اینجا بنویسید.</p>';
 
 function ReferenceApp() {
+  const [componentQuery, setComponentQuery] = useState('');
+  const [queueQuery, setQueueQuery] = useState('');
+  const workspaceSearch = useRef<HTMLInputElement>(null);
   const [note, setNote] = useState(initialNote);
   const hash = useSyncExternalStore(subscribeToHash, readHash);
   const route = routeFromHash(hash);
@@ -138,6 +141,7 @@ function ReferenceApp() {
     setOperations(initialOperations);
     setOrderViews({});
     setNote(initialNote);
+    setQueueQuery('');
     scenario.reset();
   }
   function recoverDemo() {
@@ -170,6 +174,12 @@ function ReferenceApp() {
         toolbar={<>
           <BaftMenu label={t('Site sections', 'بخش‌های سایت')} className="ref-site-nav" orientation="horizontal" links={workspace && (english || page === 'gallery') ? workspaceSiteLinks(english) : siteLinks}
             currentHref={currentHref} sectionHref={workspace && page === 'gallery' ? undefined : sectionHref(route)} />
+          {english && <label className="ref-library-search ref-drive-header-search">
+            <RefIcon name="search" /><span className="bf-visually-hidden">{page === 'gallery' ? 'Search components' : 'Search shipping queue'}</span>
+            <Input ref={workspaceSearch} type="search" value={page === 'gallery' ? componentQuery : queueQuery}
+              placeholder={page === 'gallery' ? 'Search in components' : 'Search shipping queue'}
+              onChange={event => (page === 'gallery' ? setComponentQuery : setQueueQuery)(event.target.value)} />
+          </label>}
           {hasDocsSearch && docsSearch.field}
         </>}
         accountActions={<Button variant="ghost" className="ref-appearance-trigger" aria-haspopup="dialog"
@@ -198,7 +208,7 @@ function ReferenceApp() {
             {page === 'docs/icons' && <DocsMaterialIcons />}
             {page === 'docs/tokens' && <DocsTokens />}
             {page === 'docs/layout' && <DocsLayout />}
-            {page === 'gallery' && <Gallery english={english} />}
+            {page === 'gallery' && <Gallery english={english} search={english ? {query: componentQuery, setQuery: setComponentQuery, focus: () => workspaceSearch.current?.focus()} : undefined} />}
             {page === 'editor' && <TextEditor label="یادداشت سفارش" value={note} onChange={setNote} showCharacterCount />}
           </Suspense>
           {isOrderDemo && <p className="ref-demo-announcement bf-visually-hidden" role="status" aria-atomic="true">{english ? scenario.englishAnnouncement : scenario.announcement}</p>}
@@ -206,7 +216,7 @@ function ReferenceApp() {
             <p className="ref-lead ref-demo-intro">{t('Review orders awaiting shipment and track deliveries. All data is for demonstration.', 'سفارش‌های نیازمند هماهنگی را پیدا کنید و ارسال‌ها را پیگیری کنید. همهٔ داده‌ها آزمایشی‌اند.')}</p>
             <DemoScenarioControls english={english} outcome={scenario.outcome} wasReset={scenario.wasReset} onOutcomeChange={scenario.setOutcome}
               onStart={scenario.start} onReset={resetDemo} />
-            {state === 'ready' && <OrderDashboard english={english} data={operations} />}
+            {state === 'ready' && <OrderDashboard english={english} filter={english ? queueQuery : undefined} data={operations} />}
           </>}
           {isOrderDemo && state !== 'ready' && <DemoDataState english={english} state={state} onRecover={recoverDemo} />}
           {page === 'settings' && <div className="ref-settings">
