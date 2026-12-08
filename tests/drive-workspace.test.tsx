@@ -34,3 +34,25 @@ test('Drive palette and the browsable library work on a narrow RTL viewport', {
   await until('palette persists on dashboard', `!!document.querySelector('.bf-shell[data-palette="drive"] .ref-drive-shortcuts')`);
   assert.deepEqual(await evaluate(`[...document.querySelectorAll('.ref-drive-shortcuts a')].map(link => link.getAttribute('href'))`), ['#/orders', '#/dispatch']);
 }));
+
+test('workspace defaults to English and highlights Drive-style navigation without underlines', {
+  skip: !browser && 'Set CHROME_BIN to run', timeout: 45_000,
+}, () => withReferenceBrowser(async ({base, send, evaluate}) => {
+  const until = (label: string, expression: string) => waitFor(label, async () => await evaluate(expression) || undefined);
+  await send('Emulation.setDeviceMetricsOverride', {width: 1280, height: 900, deviceScaleFactor: 1, mobile: false});
+  await send('Page.navigate', {url: base + '#/demo'});
+  await until('English order workspace', `document.querySelector('main h1')?.textContent === 'Order workspace'`);
+  assert.deepEqual(await evaluate(`(() => {
+    const app = document.querySelector('.ref-app');
+    const side = app.querySelector('.bf-shell-side .bf-menu');
+    const active = side.querySelector('[aria-current="page"]');
+    const style = getComputedStyle(active);
+    return [document.documentElement.lang, app.dir, active.textContent, style.textDecorationLine,
+      style.borderRadius, style.backgroundColor !== getComputedStyle(side).backgroundColor];
+  })()`), ['en', 'ltr', 'Overview', 'none', '32px', true]);
+  await evaluate(`document.querySelector('.ref-site-nav a[href="#/gallery"]').click()`);
+  await until('English component library', `document.querySelector('.ref-library-search input')?.placeholder === 'Search in components'`);
+  assert.equal(await evaluate(`document.querySelector('.bf-shell-side a[aria-current="page"]').textContent`), 'Component library');
+  await send('Page.navigate', {url: base + '?lang=fa#/gallery'});
+  await until('Persian language override', `document.documentElement.lang === 'fa' && document.querySelector('.ref-app')?.dir === 'rtl' && !!document.querySelector('.ref-library-items')`);
+}, {workspaceLanguage: 'en'}));

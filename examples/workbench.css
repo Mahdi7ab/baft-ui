@@ -657,3 +657,21 @@ body { margin: 0; font-size: 1rem; line-height: 1.65; }
   .ref-app:not([data-poster]) .ref-content:is([data-page='demo'], [data-page='gallery']) { padding: var(--ui-space-3); }
   .ref-library-search .bf-input { font-size: max(1rem, var(--ui-font-md)); }
 }
+
+/* The workbench uses quiet Drive-style navigation; adapter menu defaults are unchanged. */
+.ref-app > .bf-shell > .bf-shell-layout :is(.ref-site-nav, .bf-shell-side > .bf-menu) .bf-menu-link {
+  text-decoration: none;
+}
+.ref-app > .bf-shell > .bf-shell-layout :is(.ref-site-nav, .bf-shell-side > .bf-menu) :is(.bf-menu-link, .bf-menu-summary) {
+  border-radius: 2rem;
+}
+.ref-app:not([data-poster]):is([data-page='demo'], [data-page='gallery']) > .bf-shell > .bf-shell-layout > .bf-shell-side .bf-menu[data-mode='open'] :is(.bf-menu-link, .bf-menu-summary) {
+  gap: var(--ui-space-3);
+  padding-inline: var(--ui-space-3);
+}
+.ref-app:not([data-poster]):is([data-page='demo'], [data-page='gallery']) > .bf-shell > .bf-shell-layout > .bf-shell-side .bf-menu[data-mode='open'] > .bf-menu-group > .bf-menu-list {
+  padding-inline-start: 0;
+}
+@media (width > 48rem) {
+  .ref-app:not([data-poster]):is([data-page='demo'], [data-page='gallery']) > .bf-shell > .bf-shell-layout > .bf-shell-side[data-mode='open'] { inline-size: min(16rem, 27vw); }
+}

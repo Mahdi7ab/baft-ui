@@ -24,10 +24,15 @@ const storageKeys = {
 } as const satisfies Record<keyof AppearancePreferences, string>;
 
 export const normalizeTheme = (value: unknown) => value === 'light' || value === 'system' ? value : defaultAppearance.theme;
-export const normalizeDirection = (value: unknown) => value === 'ltr' ? value : defaultAppearance.direction;
+export const normalizeDirection = (value: unknown) => value === 'ltr' || value === 'rtl' ? value : defaultAppearance.direction;
 export const normalizeFont = (value: unknown) => value === 'system' ? value : defaultAppearance.font;
 export const normalizeTextSize = (value: unknown) => value === 'large' || value === 'extra-large' ? value : defaultAppearance.textSize;
 export const normalizeDensity = (value: unknown) => value === 'compact' ? value : defaultAppearance.density;
+
+export function hasSavedDirection() {
+  try { return localStorage.getItem(storageKeys.direction) !== null; }
+  catch { return false; }
+}
 
 export function readAppearance(storage?: Pick<Storage, 'getItem'>): AppearancePreferences {
   const read = (key: keyof AppearancePreferences) => {

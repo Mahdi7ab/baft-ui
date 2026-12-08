@@ -150,7 +150,7 @@ export async function withChromiumBrowser<T>(run: (session: BrowserSession) => P
   }
 }
 
-export async function withReferenceBrowser<T>(run: (session: BrowserSession & {base: string}) => Promise<T>): Promise<T> {
+export async function withReferenceBrowser<T>(run: (session: BrowserSession & {base: string}) => Promise<T>, {workspaceLanguage = 'fa'}: {workspaceLanguage?: 'en' | 'fa'} = {}): Promise<T> {
   const scratch = await mkdtemp(join(tmpdir(), 'baft-ref-browser-'));
   try {
     const {createServer} = await import('vite');
@@ -160,7 +160,15 @@ export async function withReferenceBrowser<T>(run: (session: BrowserSession & {b
       await server.listen();
       const base = server.resolvedUrls!.local[0];
       assert.equal(new URL(base).pathname, '/baft-ui/');
-      return await withChromiumBrowser(session => run({...session, base}));
+      return await withChromiumBrowser(async session => {
+        if (workspaceLanguage === 'fa') {
+          await session.send('Page.enable');
+          await session.send('Page.addScriptToEvaluateOnNewDocument', {
+            source: `try { localStorage.setItem('baft.workspace.language', 'fa'); } catch {}`,
+          });
+        }
+        return await run({...session, base});
+      });
     } finally {
       await server.close();
     }

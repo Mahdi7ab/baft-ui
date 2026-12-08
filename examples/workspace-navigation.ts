@@ -1,0 +1,36 @@
+import type {BaftShellGroup} from '../react/shell';
+import {baftMenuIcons as icons} from '../react/navigation/menu';
+import {pageHref, siteLinks} from './routes';
+
+export const workspaceCategories = {forms: 'Forms', editing: 'Editing', data: 'Data', navigation: 'Navigation', display: 'Display', feedback: 'Feedback'} as const;
+export const workspaceSiteLinks = (english: boolean) => [
+  ...siteLinks.map((link, index) => ({...link, label: english ? (['Home', 'Demo', 'Docs'] as const)[index] : link.label})),
+  {href: pageHref('gallery'), label: english ? 'Components' : 'کامپوننت‌ها', icon: icons.grid},
+];
+
+export function workspaceSidebar(library: boolean, english: boolean) {
+  const links = library ? [
+    {href: pageHref('gallery'), label: english ? 'Component library' : 'کتابخانهٔ کامپوننت‌ها', icon: icons.grid},
+    {href: pageHref('docs'), label: english ? 'Documentation' : 'مستندات', icon: icons.book},
+    {href: pageHref('docs/icons'), label: english ? 'Icons' : 'آیکن‌ها', icon: icons.shapes},
+    {href: pageHref('docs/tokens'), label: english ? 'Design tokens' : 'توکن‌های طراحی', icon: icons.list},
+    {href: pageHref('docs/layout'), label: english ? 'Layout guide' : 'راهنمای چیدمان', icon: icons.panel},
+  ] : [
+    {href: pageHref('demo'), label: english ? 'Overview' : 'نمای کلی', icon: icons.home},
+    {href: pageHref('orders'), label: english ? 'Orders' : 'پیگیری سفارش‌ها', icon: icons.folder},
+    {href: pageHref('dispatch'), label: english ? 'Shipping' : 'هماهنگی ارسال', icon: icons.delivery},
+    {href: pageHref('editor'), label: english ? 'Text editor' : 'ویرایشگر متن', icon: icons.edit},
+  ];
+  const group: BaftShellGroup = {
+    label: library ? (english ? 'Library' : 'کتابخانه') : (english ? 'Order workspace' : 'میز عملیات سفارش'),
+    icon: library ? icons.grid : icons.folder, links,
+  };
+  return {label: english ? 'Workspace navigation' : (library ? 'منوی کتابخانه' : 'منوی دمو'), groups: [group]};
+}
+
+export function workspaceLanguage(params: URLSearchParams): 'en' | 'fa' {
+  const requested = params.get('lang');
+  if (requested === 'fa' || requested === 'en') return requested;
+  try { return localStorage.getItem('baft.workspace.language') === 'fa' ? 'fa' : 'en'; }
+  catch { return 'en'; }
+}

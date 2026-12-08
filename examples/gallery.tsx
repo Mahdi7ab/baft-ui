@@ -5,6 +5,7 @@ import * as C from '../react';
 import {componentCatalog, componentCategories, componentCount, type CatalogReactExport, type ComponentCategory} from './component-catalog';
 import {searchDocs} from './docs-search-index';
 import {categoryIcons, componentHref} from './routes';
+import {workspaceCategories} from './workspace-navigation';
 const options=[{key:1,label:'انبار مرکزی'},{key:2,label:'انبار غرب'}];
 const notice={id:'1',title:'آمادهٔ ارسال',message:'سفارش بررسی شد.',isRead:false};
 const fields=[{key:'name',header:'عنوان'}] as const;
@@ -35,7 +36,8 @@ export const samples = {
 const categories = Object.entries(componentCategories) as [ComponentCategory, string][];
 const number = new Intl.NumberFormat('fa');
 
-export function Gallery() {
+export function Gallery({english = false}: {english?: boolean}) {
+  const t = (en: string, fa: string) => english ? en : fa;
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState<ComponentCategory | 'all'>('all');
   const [view, setView] = useState<'list' | 'grid'>('list');
@@ -50,38 +52,38 @@ export function Gallery() {
     )}</div>
   </section>;
 
-  return <section className="catalog ref-library" aria-label="فهرست کامپوننت‌ها">
+  return <section className="catalog ref-library" aria-label={t('Components', 'فهرست کامپوننت‌ها')}>
     <div className="ref-library-toolbar">
       <label className="ref-library-search">
-        <RefIcon name="search" /><span className="bf-visually-hidden">جست‌وجوی کامپوننت‌ها</span>
-        <C.Input type="search" value={query} onChange={event => setQuery(event.target.value)} placeholder="جست‌وجو در کامپوننت‌ها" />
+        <RefIcon name="search" /><span className="bf-visually-hidden">{t('Search components', 'جست‌وجوی کامپوننت‌ها')}</span>
+        <C.Input type="search" value={query} onChange={event => setQuery(event.target.value)} placeholder={t('Search in components', 'جست‌وجو در کامپوننت‌ها')} />
       </label>
-      <div className="ref-library-view" role="group" aria-label="نمای کامپوننت‌ها">
-        <C.Button type="button" variant="ghost" aria-pressed={view === 'list'} onClick={() => setView('list')}><RefIcon name="list" />فهرست</C.Button>
-        <C.Button type="button" variant="ghost" aria-pressed={view === 'grid'} onClick={() => setView('grid')}><RefIcon name="grid" />شبکه</C.Button>
+      <div className="ref-library-view" role="group" aria-label={t('Component view', 'نمای کامپوننت‌ها')}>
+        <C.Button type="button" variant="ghost" aria-pressed={view === 'list'} onClick={() => setView('list')}><RefIcon name="list" />{t('List', 'فهرست')}</C.Button>
+        <C.Button type="button" variant="ghost" aria-pressed={view === 'grid'} onClick={() => setView('grid')}><RefIcon name="grid" />{t('Grid', 'شبکه')}</C.Button>
       </div>
     </div>
-    <div className="ref-library-filters" role="group" aria-label="دسته‌بندی کامپوننت‌ها">
-      <C.Button type="button" variant="ghost" aria-pressed={category === 'all'} onClick={() => setCategory('all')}>همه</C.Button>
+    <div className="ref-library-filters" role="group" aria-label={t('Component categories', 'دسته‌بندی کامپوننت‌ها')}>
+      <C.Button type="button" variant="ghost" aria-pressed={category === 'all'} onClick={() => setCategory('all')}>{t('All', 'همه')}</C.Button>
       {categories.map(([id, label]) => <C.Button key={id} type="button" variant="ghost" aria-pressed={category === id}
-        onClick={() => setCategory(id)}><RefIcon path={categoryIcons[id]} />{label}</C.Button>)}
+        onClick={() => setCategory(id)}><RefIcon path={categoryIcons[id]} />{english ? workspaceCategories[id] : label}</C.Button>)}
     </div>
-    <p className="ref-library-count" role="status">{number.format(matches.length)} کامپوننت</p>
+    <p className="ref-library-count" role="status">{english ? `${matches.length} ${matches.length === 1 ? 'component' : 'components'}` : `${number.format(matches.length)} کامپوننت`}</p>
     {matches.length === 0 ? <div className="ref-library-empty">
-      <p>کامپوننتی پیدا نشد.</p>
+      <p>{t('No components found.', 'کامپوننتی پیدا نشد.')}</p>
       <C.Button variant="ghost" onClick={event => {
         event.currentTarget.closest('.ref-library')?.querySelector('input')?.focus();
         setQuery(''); setCategory('all');
-      }}>پاک کردن فیلترها</C.Button>
+      }}>{t('Clear filters', 'پاک کردن فیلترها')}</C.Button>
     </div> : <ul className="ref-library-items" data-view={view}>
-      {matches.map(({id, category, nameFa, reactExport}) => <li key={id}>
+      {matches.map(({id, category, nameFa, nameEn, reactExport}) => <li key={id}>
         <div className="ref-library-item">
-          <a className="ref-library-name" href={componentHref(id)}><RefIcon path={categoryIcons[category]} /><span>{nameFa}</span></a>
-          <small>{componentCategories[category]}</small><bdi lang="en">{reactExport}</bdi>
+          <a className="ref-library-name" href={componentHref(id)}><RefIcon path={categoryIcons[category]} /><span>{english ? nameEn : nameFa}</span></a>
+          <small>{english ? workspaceCategories[category] : componentCategories[category]}</small><bdi lang="en">{reactExport}</bdi>
         </div>
         <details open={view === 'grid' ? true : undefined} key={view}>
-          <summary aria-label={'پیش‌نمایش ' + nameFa}>پیش‌نمایش</summary>
-          <div className="ref-library-sample">{samples[reactExport]}</div>
+          <summary aria-label={t('Preview ' + nameEn, 'پیش‌نمایش ' + nameFa)}>{t('Preview', 'پیش‌نمایش')}</summary>
+          <div className="ref-library-sample" lang="fa" dir="rtl">{samples[reactExport]}</div>
         </details>
       </li>)}
     </ul>}

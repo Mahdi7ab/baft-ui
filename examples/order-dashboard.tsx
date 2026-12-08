@@ -1,5 +1,5 @@
 import {BaftDataGrid, type DataGridColumn} from '../react/data-grid';
-import {StatCard} from '../react/primitives';
+import {StatusBadge, StatCard} from '../react/primitives';
 import {BaftChart} from '../react/chart';
 import {RefIcon} from './ref-icon';
 import {actionRequiredStatus, orderStatuses, type OrderStatus, type SampleOrder} from './demo-data';
@@ -15,39 +15,47 @@ const queueColumns: DataGridColumn<SampleOrder>[] = [
 ];
 
 const statuses = Object.keys(orderStatuses) as OrderStatus[];
+const englishStatuses: Record<OrderStatus, string> = {'needs-scheduling': 'Awaiting shipment', 'ready-to-ship': 'Ready to ship', shipped: 'Shipped'};
+const englishQueueColumns: DataGridColumn<SampleOrder>[] = [
+  {...queueColumns[0], header: 'Order', render: order => <bdi>{order.id.replace(/[۰-۹]/g, digit => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(digit)))}</bdi>},
+  {...queueColumns[1], header: 'Recipient', render: order => <bdi lang="fa">{order.recipient}</bdi>},
+  {...queueColumns[2], header: 'Status', render: order => <StatusBadge tone={orderStatuses[order.status].tone} label={englishStatuses[order.status]} />},
+];
 const categories = statuses.map(status => status === actionRequiredStatus ? 'منتظر هماهنگی' : orderStatuses[status].label);
 
-export function OrderDashboard({data}: {data: OrderOperations}) {
+export function OrderDashboard({data, english = false}: {data: OrderOperations; english?: boolean}) {
+  const t = (en: string, fa: string) => english ? en : fa;
+  const format = (count: number) => english ? String(count) : digits.format(count);
   const needsAction = ordersAwaitingShipment(data);
   const counts = new Map<OrderStatus, number>();
   for (const {status} of data.orders) counts.set(status, (counts.get(status) ?? 0) + 1);
   return <div className="ref-order-dashboard">
-    <nav className="ref-shortcuts ref-drive-shortcuts" aria-label="مسیرهای عملیات سفارش">
-      <a className="ref-drive-primary" href={ordersHref()}><RefIcon name="folder" />همهٔ سفارش‌ها</a>
-      <a href={pageHref('dispatch')}><RefIcon name="delivery" />هماهنگی ارسال</a>
+    <nav className="ref-shortcuts ref-drive-shortcuts" aria-label={t('Order shortcuts', 'مسیرهای عملیات سفارش')}>
+      <a className="ref-drive-primary" href={ordersHref()}><RefIcon name="folder" />{t('All orders', 'همهٔ سفارش‌ها')}</a>
+      <a href={pageHref('dispatch')}><RefIcon name="delivery" />{t('Schedule shipment', 'هماهنگی ارسال')}</a>
     </nav>
     <section className="ref-demo-queue" aria-labelledby="demo-queue-title">
-      <h2 id="demo-queue-title" className="ref-icon-label"><RefIcon name="delivery" />صف هماهنگی ارسال</h2>
-      <p className="ref-lead">این سفارش‌ها هنوز زمان و مقصد ارسال ندارند.</p>
-      <BaftDataGrid label="صف هماهنگی ارسال" rows={needsAction} columns={queueColumns} rowKey={order => order.id}
-        emptyText="هیچ سفارشی در انتظار هماهنگی ارسال نیست." />
+      <h2 id="demo-queue-title" className="ref-icon-label"><RefIcon name="delivery" />{t('Shipping queue', 'صف هماهنگی ارسال')}</h2>
+      <p className="ref-lead">{t('Orders that still need a delivery time and destination.', 'این سفارش‌ها هنوز زمان و مقصد ارسال ندارند.')}</p>
+      <BaftDataGrid label={t('Shipping queue', 'صف هماهنگی ارسال')} rows={needsAction} columns={english ? englishQueueColumns : queueColumns} rowKey={order => order.id}
+        emptyText={t('No orders are awaiting shipment.', 'هیچ سفارشی در انتظار هماهنگی ارسال نیست.')} />
     </section>
     <section className="ref-demo-overview" aria-labelledby="demo-summary-title">
-      <h2 id="demo-summary-title">خلاصهٔ عملیات</h2>
+      <h2 id="demo-summary-title">{t('Summary', 'خلاصهٔ عملیات')}</h2>
       <div className="ref-demo-stats">
         <div className="ref-demo-priority">
-          <StatCard title="نیازمند اقدام" value={digits.format(needsAction.length)} unit="سفارش">
-            <a className="ref-demo-filter-link" href={ordersHref(actionRequiredStatus)}><RefIcon name="filter" />مشاهدهٔ سفارش‌های نیازمند اقدام</a>
+          <StatCard title={t('Needs action', 'نیازمند اقدام')} value={format(needsAction.length)} unit={t('orders', 'سفارش')}>
+            <a className="ref-demo-filter-link" href={ordersHref(actionRequiredStatus)}><RefIcon name="filter" />{t('View orders that need action', 'مشاهدهٔ سفارش‌های نیازمند اقدام')}</a>
           </StatCard>
         </div>
-        <StatCard title="سفارش‌های نمونه" value={digits.format(data.orders.length)} unit="سفارش" />
-        <StatCard title="ارسال‌های نمونه" value={digits.format(data.shipments.length)} unit="ارسال" />
+        <StatCard title={t('Sample orders', 'سفارش‌های نمونه')} value={format(data.orders.length)} unit={t('orders', 'سفارش')} />
+        <StatCard title={t('Sample shipments', 'ارسال‌های نمونه')} value={format(data.shipments.length)} unit={t('shipments', 'ارسال')} />
       </div>
     </section>
     <section className="ref-demo-chart" aria-labelledby="demo-chart-title">
-      <h2 id="demo-chart-title" className="ref-icon-label"><RefIcon name="chart" />گزارش وضعیت</h2>
-      <BaftChart type="bar" label="سفارش‌ها به تفکیک وضعیت" description="تعداد سفارش در همین جلسهٔ دمو" categories={categories}
-        series={[{label: 'تعداد سفارش', values: statuses.map(status => counts.get(status) ?? 0)}]} />
+      <h2 id="demo-chart-title" className="ref-icon-label"><RefIcon name="chart" />{t('Status report', 'گزارش وضعیت')}</h2>
+      <BaftChart type="bar" label={t('Orders by status', 'سفارش‌ها به تفکیک وضعیت')} description={t('Orders in this demo session', 'تعداد سفارش در همین جلسهٔ دمو')} categories={english ? statuses.map(status => englishStatuses[status]) : categories}
+        series={[{label: t('Orders', 'تعداد سفارش'), values: statuses.map(status => counts.get(status) ?? 0)}]} />
     </section>
   </div>;
 }

@@ -31,7 +31,7 @@ import { OrderGrid } from "./order-grid";
 import {OrderPrintAction, OrderPrintReport} from './order-print';
 import {defaultQuery, type BaftGridQuery} from "../grid";
 import "../styles/colony.css";
-import {readAppearance, resetAppearance, saveAppearancePreference, type AppearancePreferences} from './appearance';
+import {hasSavedDirection, readAppearance, resetAppearance, saveAppearancePreference, type AppearancePreferences} from './appearance';
 import {appearanceTitle, AppearanceDialog, AppearancePanel} from './appearance-panel';
 
 import {RefIcon} from './ref-icon';
@@ -46,6 +46,8 @@ import {useDemoScenario} from './demo-scenario';
 import {DemoDataState, DemoScenarioControls} from './demo-scenario-controls';
 import {scheduleShipment, type OrderOperations, type ShipmentDraft} from './shipment-scheduling';
 import {activePageHref, ordersHref, pageHref, routeFromHash, sectionHref, routeTitle, sidebarForRoute, siteLinks} from './routes';
+
+import {workspaceLanguage, workspaceSidebar, workspaceSiteLinks} from './workspace-navigation';
 
 const DocsLayout = lazy(() => import('./docs-layout'));
 const DocsTokens = lazy(() => import('./docs-tokens'));
@@ -81,16 +83,21 @@ function ReferenceApp() {
   const {page} = route;
   const docsSearch = useDocsSearch(hash);
   const hasDocsSearch = page === 'docs' || page === 'doc-category' || page === 'doc-component';
-  const title = routeTitle(route);
+  const params = new URLSearchParams(location.search);
+  const workspace = (page === 'demo' || page === 'gallery') && !params.has('poster');
+  const english = workspace && workspaceLanguage(params) === 'en';
+  const title = english ? (page === 'gallery' ? 'Component library' : 'Order workspace') : routeTitle(route);
+  const t = (en: string, fa: string) => english ? en : fa;
   const currentHref = activePageHref(route);
-  const sidebar = sidebarForRoute(route);
+  const sidebar = workspace && (english || page === 'gallery') ? workspaceSidebar(page === 'gallery', english) : sidebarForRoute(route);
   const heading = useRef<HTMLHeadingElement>(null);
   const orderSearch = useRef<HTMLInputElement>(null);
   const previous = useRef(hash);
   const [appearanceDialogRoute, setAppearanceDialogRoute] = useState<string | null>(null);
   const appearanceOpen = appearanceDialogRoute === hash;
   useEffect(() => {
-    document.title = `${title} | برنامهٔ مرجع بافت`;
+    document.documentElement.lang = english ? 'en' : 'fa';
+    document.title = `${title} | ${english ? 'Baft UI' : 'برنامهٔ مرجع بافت'}`;
     if (previous.current !== hash) {
       setAppearanceDialogRoute(null);
       const target = heading.current;
@@ -99,8 +106,9 @@ function ReferenceApp() {
       target?.focus({preventScroll: true});
       previous.current = hash;
     }
-  }, [hash, title]);
+  }, [hash, title, english]);
   const [appearance, setAppearance] = useState(readAppearance);
+  const [directionExplicit, setDirectionExplicit] = useState(hasSavedDirection);
   const {palette, theme, font, direction, textSize, density} = appearance;
   const scenario = useDemoScenario();
   const {state} = scenario;
@@ -140,20 +148,28 @@ function ReferenceApp() {
   function updateAppearance<K extends keyof AppearancePreferences>(key: K, value: AppearancePreferences[K]) {
     setAppearance(previous => ({...previous, [key]: value}));
     saveAppearancePreference(key, value);
+    if (key === 'direction') setDirectionExplicit(true);
   }
-  const appearancePanel = {preferences: appearance, onChange: updateAppearance, onReset: () => setAppearance(resetAppearance())};
+  const activeDirection = english && !directionExplicit ? 'ltr' : direction;
+  const appearancePanel = {preferences: {...appearance, direction: activeDirection}, onChange: updateAppearance, onReset: () => {
+    setAppearance(resetAppearance());
+    setDirectionExplicit(false);
+  }};
   return (
     <div className="ref-app" data-text-size={textSize} data-density={density} data-page={page} data-poster={page === 'gallery' && new URLSearchParams(location.search).has('poster') || undefined}
-      lang="fa" dir={direction} style={font === 'system' ? {"--ui-font-fa": "system-ui, sans-serif"} as React.CSSProperties : undefined}>
+      lang={english ? 'en' : 'fa'} dir={activeDirection} style={font === 'system' ? {"--ui-font-fa": "system-ui, sans-serif"} as React.CSSProperties : undefined}>
       <BaftAppShell collapsibleNavigation groups={sidebar?.groups} currentRoute={currentHref} navigationLabel={sidebar?.label} palette={palette}
+        skipLabel={english ? 'Skip to content' : undefined} themeLabel={english ? 'Display mode' : undefined}
+        themeModeLabels={english ? {light: 'Light', dark: 'Dark', system: 'System'} : undefined}
+        navigationModeLabels={english ? {open: 'Open navigation', icons: 'Show navigation icons', closed: 'Close navigation'} : undefined}
         theme={theme} onThemeChange={value => updateAppearance('theme', value)}
         brand={<strong className="ref-brand">
           <img className="ref-brand-mark" src={baftMark} alt="" width={32} height={32} />
-          <span dir="rtl">بافت <bdi lang="en">UI</bdi></span>
+          {english ? <span>Baft UI</span> : <span dir="rtl">بافت <bdi lang="en">UI</bdi></span>}
         </strong>}
         toolbar={<>
-          <BaftMenu label="بخش‌های سایت" className="ref-site-nav" orientation="horizontal" links={siteLinks}
-            currentHref={currentHref} sectionHref={sectionHref(route)} />
+          <BaftMenu label={t('Site sections', 'بخش‌های سایت')} className="ref-site-nav" orientation="horizontal" links={workspace && (english || page === 'gallery') ? workspaceSiteLinks(english) : siteLinks}
+            currentHref={currentHref} sectionHref={workspace && page === 'gallery' ? undefined : sectionHref(route)} />
           {hasDocsSearch && docsSearch.field}
         </>}
         accountActions={<Button variant="ghost" className="ref-appearance-trigger" aria-haspopup="dialog"
@@ -162,7 +178,7 @@ function ReferenceApp() {
             event.currentTarget.focus({preventScroll: true});
             setAppearanceDialogRoute(hash);
           }}>
-          <RefIcon name="settings" />{appearanceTitle}
+          <RefIcon name="settings" />{t('Appearance', appearanceTitle)}
         </Button>}>
         <article className="ref-content" data-page={page}>
           {page === 'home' ? <StudioLanding headingRef={heading} orders={operations.orders} /> : <h1 ref={heading} tabIndex={-1}>{title}</h1>}
@@ -176,23 +192,23 @@ function ReferenceApp() {
             <p className="ref-docs-resources"><a className="ref-icon-label" href={pageHref('home')}><RefIcon name="home" />بازگشت به خانه</a>
               <a className="ref-icon-label" href={pageHref('docs')}><RefIcon name="book" />مستندات</a></p>
           </>}
-          <Suspense fallback={<p role="status">در حال بارگیری صفحه…</p>}>
+          <Suspense fallback={<p role="status">{t('Loading page…', 'در حال بارگیری صفحه…')}</p>}>
             {page === 'get-started/react' && <ReactQuickStart />}
             {page === 'get-started/vue' && <VueQuickStart />}
             {page === 'docs/icons' && <DocsMaterialIcons />}
             {page === 'docs/tokens' && <DocsTokens />}
             {page === 'docs/layout' && <DocsLayout />}
-            {page === 'gallery' && <Gallery />}
+            {page === 'gallery' && <Gallery english={english} />}
             {page === 'editor' && <TextEditor label="یادداشت سفارش" value={note} onChange={setNote} showCharacterCount />}
           </Suspense>
-          {isOrderDemo && <p className="ref-demo-announcement bf-visually-hidden" role="status" aria-atomic="true">{scenario.announcement}</p>}
+          {isOrderDemo && <p className="ref-demo-announcement bf-visually-hidden" role="status" aria-atomic="true">{english ? scenario.englishAnnouncement : scenario.announcement}</p>}
           {page === 'demo' && <>
-            <p className="ref-lead ref-demo-intro">سفارش‌های نیازمند هماهنگی را پیدا کنید و ارسال‌ها را پیگیری کنید. همهٔ داده‌ها آزمایشی‌اند.</p>
-            <DemoScenarioControls outcome={scenario.outcome} wasReset={scenario.wasReset} onOutcomeChange={scenario.setOutcome}
+            <p className="ref-lead ref-demo-intro">{t('Review orders awaiting shipment and track deliveries. All data is for demonstration.', 'سفارش‌های نیازمند هماهنگی را پیدا کنید و ارسال‌ها را پیگیری کنید. همهٔ داده‌ها آزمایشی‌اند.')}</p>
+            <DemoScenarioControls english={english} outcome={scenario.outcome} wasReset={scenario.wasReset} onOutcomeChange={scenario.setOutcome}
               onStart={scenario.start} onReset={resetDemo} />
-            {state === 'ready' && <OrderDashboard data={operations} />}
+            {state === 'ready' && <OrderDashboard english={english} data={operations} />}
           </>}
-          {isOrderDemo && state !== 'ready' && <DemoDataState state={state} onRecover={recoverDemo} />}
+          {isOrderDemo && state !== 'ready' && <DemoDataState english={english} state={state} onRecover={recoverDemo} />}
           {page === 'settings' && <div className="ref-settings">
             <WidgetShell title="ظاهر سایت"><AppearancePanel {...appearancePanel} /></WidgetShell>
           </div>}
@@ -230,7 +246,7 @@ function ReferenceApp() {
           {route.page === 'dispatch' && state === 'ready' && <DispatchControls key={hash} orderId={route.orderId}
             data={operations} onSchedule={submitShipment} />}
         </article>
-        {appearanceOpen && <AppearanceDialog {...appearancePanel} onClose={() => setAppearanceDialogRoute(null)} />}
+        {appearanceOpen && <AppearanceDialog english={english} {...appearancePanel} onClose={() => setAppearanceDialogRoute(null)} />}
       </BaftAppShell>
       {page === 'orders' && <OrderPrintReport orders={operations.orders} query={query} marked={marked} status={status} state={state} />}
     </div>

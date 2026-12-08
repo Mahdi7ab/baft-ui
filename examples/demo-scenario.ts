@@ -17,6 +17,10 @@ export const demoStateTitles: Record<State, string> = {
   empty: 'در این سناریو سفارشی وجود ندارد',
   error: 'بارگذاری سفارش‌ها ناموفق بود',
 };
+export const englishDemoStates: Record<State, string> = {
+  ready: 'Sample orders are ready', loading: 'Loading orders', empty: 'No orders in this scenario', error: 'Could not load orders',
+};
+export const englishDemoReset = 'Orders, shipments, and notes were reset.';
 export const demoResetMessage = 'سفارش‌ها، ارسال‌ها و یادداشت دمو به حالت اولیه برگشتند.';
 
 export function useDemoScenario() {
@@ -33,6 +37,7 @@ export function useDemoScenario() {
   const wasReset = run.state !== 'loading' && run.reset === true;
   return {
     outcome, setOutcome, state: run.state, wasReset,
+    englishAnnouncement: wasReset ? englishDemoReset : englishDemoStates[run.state],
     announcement: wasReset ? demoResetMessage : demoStateTitles[run.state],
     start: () => setRun({state: 'loading', outcome}),
     recover: () => {
