@@ -164,14 +164,25 @@ const englishDocsSidebar = {label: 'Documentation navigation', groups: [
   ]},
 ]} satisfies {label: string; groups: readonly BaftShellGroup[]};
 
+// The breadcrumb already links to the category on component pages.
+function withoutCategoryOverview(sidebar: {label: string; groups: readonly BaftShellGroup[]}) {
+  const [directory, ...rest] = sidebar.groups;
+  return {...sidebar, groups: [{...directory, groups: directory.groups?.map(group => ({
+    ...group, links: group.links.filter(({href}) => !href.startsWith('#/docs/categories/')),
+  }))}, ...rest]};
+}
+
+const componentDocsSidebar = withoutCategoryOverview(docsSidebar);
+const englishComponentDocsSidebar = withoutCategoryOverview(englishDocsSidebar);
+
 export function sidebarForRoute(route: Route, english = false) {
   switch (route.page) {
     case 'demo':
     case 'orders':
     case 'dispatch':
     case 'editor': return demoSidebar;
+    case 'doc-component': return english ? englishComponentDocsSidebar : componentDocsSidebar;
     case 'doc-category':
-    case 'doc-component':
     case 'docs':
     case 'docs/icons':
     case 'docs/tokens':

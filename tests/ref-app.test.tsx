@@ -43,6 +43,8 @@ test('the demo and docs sidebars stay within their own destinations', () => {
 test('docs menu nests each category and its topics without duplicate or missing component links', () => {
   const docs = sidebarForRoute(routeFromHash('#/docs'));
   assert.ok(docs);
+  const componentDocs = sidebarForRoute(routeFromHash('#/docs/components/date-picker'));
+  assert.ok(componentDocs);
   const [directory, resources] = docs.groups;
   const icons = routeFromHash('#/docs/icons');
   assert.equal(sidebarForRoute(icons), docs);
@@ -70,8 +72,24 @@ test('docs menu nests each category and its topics without duplicate or missing 
       const route = routeFromHash(link.href);
       assert.ok(link.icon);
       assert.equal(routeTitle(route), link.label);
-      assert.equal(sidebarForRoute(route), docs);
+      assert.equal(sidebarForRoute(route), componentDocs);
     }
+  }
+});
+
+test('component sidebars omit category overview links in both languages', () => {
+  for (const english of [false, true]) {
+    const sidebar = sidebarForRoute(routeFromHash('#/docs/components/date-picker'), english);
+    const index = sidebarForRoute(routeFromHash('#/docs'), english);
+    assert.ok(sidebar && index);
+    const groups = sidebar.groups[0].groups;
+    assert.ok(groups);
+    for (const group of groups) {
+      assert.ok(group.links.every(({href}) => !href.startsWith('#/docs/categories/')));
+    }
+    const componentLinks = groups.flatMap(group => [...group.links, ...group.groups?.flatMap(topic => topic.links) ?? []]);
+    assert.deepEqual(componentLinks.map(({href}) => href).sort(), componentCatalog.map(({id}) => `#/docs/components/${id}`).sort());
+    assert.ok(index.groups[0].groups?.some(group => group.links.some(({href}) => href === '#/docs/categories/editing')));
   }
 });
 
