@@ -1,4 +1,5 @@
 import {createContext, useContext, useState, type ReactNode} from 'react';
+import {useDocsExampleEnglish} from './docs-example-language';
 import {Select} from '../react/primitives';
 
 const frameworks = ['React', 'Angular', 'Vue'] as const;
@@ -41,10 +42,11 @@ export function useDocsFramework() {
   return preference;
 }
 
-export function DocsFrameworkSelect({label = 'فریم‌ورک کد'}: {label?: string} = {}) {
+export function DocsFrameworkSelect({label}: {label?: string} = {}) {
+  const english = useDocsExampleEnglish();
   const {framework, selectFramework} = useDocsFramework();
   return <label className="ref-docs-framework-select">
-    <span>{label}</span>
+    <span>{label ?? (english ? 'Code framework' : 'فریم‌ورک کد')}</span>
     <Select name="docs-framework" controlSize="lg" dir="ltr" value={framework} onChange={event => {
       const next = frameworks.find(value => value === event.currentTarget.value);
       if (next) selectFramework(next);

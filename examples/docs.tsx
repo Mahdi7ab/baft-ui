@@ -6,6 +6,7 @@ import {
   catalogSections, componentCategories, componentCount, componentsInCategory, formatCatalogCount,
   type CatalogComponent, type ComponentCategory,
 } from './component-catalog';
+import {DocsExampleLanguageContext} from './docs-example-language';
 import {DocsVueComponentContext, DocsVueDemo} from './docs-vue-demo';
 import {searchDocs} from './docs-search-index';
 import {categoryHref, categoryIcons, componentHref, iconForComponent, pageHref, pages} from './routes';
@@ -148,12 +149,12 @@ export function DocsComponent({component, search, english = false}: DocsProps & 
         component.category === 'navigation' ? <NavigationGuide id={component.id} /> :
           component.category === 'display' ? <DisplayGuide id={component.id} /> :
             component.category === 'feedback' ? <FeedbackGuide id={component.id} /> : null;
-  return <div className="ref-docs" lang={english ? 'en' : 'fa'}>
+  return <DocsExampleLanguageContext.Provider value={english}><div className="ref-docs" lang={english ? 'en' : 'fa'}>
     <BaftBreadcrumb label={english ? 'Breadcrumb' : undefined}
       items={[docsCrumb(english), categoryCrumb(component.category, english), {label: english ? component.nameEn : component.nameFa}]} />
     <DocsSearchContent key={component.id} search={search}>
       {!english && <p className="ref-lead ref-docs-component-name"><bdi lang="en" dir="ltr">{component.nameEn}</bdi></p>}
-      {english && guide && <p className="ref-lead ref-docs-component-name">The detailed guide and examples are in Persian.</p>}
+      {english && guide && <p className="ref-lead ref-docs-component-name">The detailed guide is in Persian.</p>}
       {guide ? <Suspense fallback={<p role="status">{english ? 'Loading guide…' : 'در حال بارگیری راهنما…'}</p>}>
         <div lang="fa" dir="rtl">
           <DocsVueComponentContext.Provider value={component}>{guide}</DocsVueComponentContext.Provider>
@@ -161,7 +162,7 @@ export function DocsComponent({component, search, english = false}: DocsProps & 
       </Suspense> : english ?
         <p>This component guide is not ready yet. <a href={pageHref('gallery')}>See examples in the gallery.</a></p> :
         <p>راهنمای این کامپوننت در حال آماده‌سازی است. <a href={pageHref('gallery')}>نمونه‌ها را در گالری ببینید.</a></p>}
-      <div lang="fa" dir="rtl"><DocsVueDemo component={component} /></div>
+      <DocsVueDemo component={component} />
     </DocsSearchContent>
-  </div>;
+  </div></DocsExampleLanguageContext.Provider>;
 }

@@ -4,6 +4,9 @@ import {RefIcon} from './ref-icon';
 import {ButtonExample, defaultButtonExampleOptions, type ButtonExampleOptions} from './docs-button-example';
 import reactSource from './docs-button-example.tsx?raw';
 import angularSource from './docs-button-example.component.ts?raw';
+import {ButtonEnglishExample} from './docs-button-example.en';
+import englishReactSource from './docs-button-example.en.tsx?raw';
+import englishAngularSource from './docs-button-example.en.component.ts?raw';
 import {DocsComponentGuide, type ComponentGuide} from './docs-component-guide';
 
 const buttonGuide = {
@@ -20,15 +23,25 @@ const buttonGuide = {
   accessibility: <>متن دکمه را با نام عمل بنویسید، مثل «ثبت سفارش». اگر دکمه فقط آیکون دارد، نام عمل را با <code dir="ltr" lang="en">aria-label</code> مشخص کنید. دکمهٔ فعال با <kbd dir="ltr" lang="en">Enter</kbd> و <kbd dir="ltr" lang="en">Space</kbd> کار می‌کند.</>,
 } satisfies Pick<ComponentGuide, 'usage' | 'api' | 'accessibility'>;
 
-const variants = {
-  primary: 'اصلی', secondary: 'ثانویه', ghost: 'بدون کادر', danger: 'خطر',
-} satisfies Record<ButtonExampleOptions['variant'], string>;
-const sizes = {
-  sm: 'کوچک', md: 'متوسط', lg: 'بزرگ',
-} satisfies Record<ButtonExampleOptions['size'], string>;
-const toggles = [
-  ['disabled', 'غیرفعال'], ['loading', 'در حال بارگذاری'], ['fullWidth', 'تمام‌عرض'],
-] as const;
+const labels = {
+  persian: {
+    title: 'تنظیمات نمونه',
+    description: 'تغییرات هم در پیش‌نمایش و هم در کد اعمال می‌شوند.',
+    variant: 'ظاهر', size: 'اندازه', reset: 'بازنشانی',
+    variants: {primary: 'اصلی', secondary: 'ثانویه', ghost: 'بدون کادر', danger: 'خطر'},
+    sizes: {sm: 'کوچک', md: 'متوسط', lg: 'بزرگ'},
+    toggles: {disabled: 'غیرفعال', loading: 'در حال بارگذاری', fullWidth: 'تمام‌عرض'},
+  },
+  english: {
+    title: 'Example settings',
+    description: 'Your changes apply to both the preview and the code.',
+    variant: 'Variant', size: 'Size', reset: 'Reset',
+    variants: {primary: 'Primary', secondary: 'Secondary', ghost: 'Ghost', danger: 'Danger'},
+    sizes: {sm: 'Small', md: 'Medium', lg: 'Large'},
+    toggles: {disabled: 'Disabled', loading: 'Loading', fullWidth: 'Full width'},
+  },
+};
+const toggleNames = ['disabled', 'loading', 'fullWidth'] as const;
 
 function ButtonOptionSelect<T extends string>({label, name, choices, value, onChange}: {
   label: string; name: string; choices: Record<T, string>; value: T; onChange: (value: T) => void;
@@ -74,30 +87,40 @@ export function ButtonGuide() {
     setResetVersion(previous => previous + 1);
   }
 
+  function example(english: boolean): NonNullable<ComponentGuide['example']['english']> {
+    const copy = english ? labels.english : labels.persian;
+    const Preview = english ? ButtonEnglishExample : ButtonExample;
+    return {
+      controls: <div className="ref-docs-example-controls" role="group" aria-labelledby={id}
+        lang={english ? 'en' : 'fa'} dir={english ? 'ltr' : 'rtl'}>
+        <h3 id={id}>{copy.title}</h3>
+        <p className="ref-lead">{copy.description}</p>
+        <div className="ref-docs-example-selects">
+          <ButtonOptionSelect label={copy.variant} name="variant" choices={copy.variants} value={options.variant}
+            onChange={value => update('variant', value)} />
+          <ButtonOptionSelect label={copy.size} name="size" choices={copy.sizes} value={options.size}
+            onChange={value => update('size', value)} />
+        </div>
+        <div className="ref-docs-example-toggles">
+          {toggleNames.map(name => <label key={name}>
+            <Choice name={name} checked={options[name]} onChange={event => update(name, event.currentTarget.checked)} />
+            {copy.toggles[name]}
+          </label>)}
+          <Button variant="ghost" size="lg" onClick={reset}><RefIcon name="reset" />{copy.reset}</Button>
+        </div>
+      </div>,
+      preview: <div className="ref-docs-button-example"><Preview key={resetVersion} options={options} /></div>,
+      snippets: [
+        {framework: 'React', code: withOptions(english ? englishReactSource : reactSource, reactOptions, options)},
+        {framework: 'Angular', code: withOptions(english ? englishAngularSource : angularSource, angularOptions, options)},
+      ],
+    };
+  }
+
   return <DocsComponentGuide guide={{...buttonGuide, example: {
-    controls: <div className="ref-docs-example-controls" role="group" aria-labelledby={id}>
-      <h3 id={id}>تنظیمات نمونه</h3>
-      <p className="ref-lead">تغییرات هم در پیش‌نمایش و هم در کد اعمال می‌شوند.</p>
-      <div className="ref-docs-example-selects">
-        <ButtonOptionSelect label="ظاهر" name="variant" choices={variants} value={options.variant}
-          onChange={value => update('variant', value)} />
-        <ButtonOptionSelect label="اندازه" name="size" choices={sizes} value={options.size}
-          onChange={value => update('size', value)} />
-      </div>
-      <div className="ref-docs-example-toggles">
-        {toggles.map(([name, label]) => <label key={name}>
-          <Choice name={name} checked={options[name]} onChange={event => update(name, event.currentTarget.checked)} />
-          {label}
-        </label>)}
-        <Button variant="ghost" size="lg" onClick={reset}><RefIcon name="reset" />بازنشانی</Button>
-      </div>
-    </div>,
-    preview: <div className="ref-docs-button-example"><ButtonExample key={resetVersion} options={options} /></div>,
+    ...example(false),
+    english: example(true),
     formatVueCode: code => options === defaultButtonExampleOptions ? code : code.replace('<Button @click=', () =>
       `<Button variant="${options.variant}" size="${options.size}" :disabled="${options.disabled}" :loading="${options.loading}" :full-width="${options.fullWidth}" @click=`),
-    snippets: [
-      {framework: 'React', code: withOptions(reactSource, reactOptions, options)},
-      {framework: 'Angular', code: withOptions(angularSource, angularOptions, options)},
-    ],
   }}} />;
 }

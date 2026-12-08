@@ -2,6 +2,9 @@ import {DocsComponentGuide, type ComponentGuide} from './docs-component-guide';
 import TextEditor from './docs-editing/text-editor';
 import TextEditorReact from './docs-editing/text-editor.tsx?raw';
 import TextEditorAngular from './docs-editing/text-editor.component.ts?raw';
+import TextEditorEnglish from './docs-editing/text-editor.en';
+import TextEditorEnglishReact from './docs-editing/text-editor.en.tsx?raw';
+import TextEditorEnglishAngular from './docs-editing/text-editor.en.component.ts?raw';
 
 const guide = {
   usage: <>برای محتوایی مثل یادداشت سفارش که به قالب‌بندی نیاز دارد، از ویرایشگر متن غنی استفاده کنید.
@@ -9,6 +12,10 @@ const guide = {
   example: {
     preview: <div className="ref-docs-editing-example"><TextEditor /></div>,
     snippets: [{framework: 'React', code: TextEditorReact}, {framework: 'Angular', code: TextEditorAngular}],
+    english: {
+      preview: <div className="ref-docs-editing-example"><TextEditorEnglish /></div>,
+      snippets: [{framework: 'React', code: TextEditorEnglishReact}, {framework: 'Angular', code: TextEditorEnglishAngular}],
+    },
   },
   api: [
     {name: 'value / onChange', values: 'string / callback', description: 'محتوا را به صورت HTML نگه دارید و رشتهٔ جدید را بعد از ویرایش دریافت کنید. برای نمایش کد خروجی، آن را به‌صورت متن درج کنید.'},

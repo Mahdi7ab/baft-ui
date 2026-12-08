@@ -5,51 +5,90 @@ import {DocsComponentGuide, type ComponentGuide} from './docs-component-guide';
 import Input from './docs-forms/input';
 import InputReact from './docs-forms/input.tsx?raw';
 import InputAngular from './docs-forms/input.component.ts?raw';
+import InputEnglish from './docs-forms/input.en';
+import InputEnglishReact from './docs-forms/input.en.tsx?raw';
+import InputEnglishAngular from './docs-forms/input.en.component.ts?raw';
 import Textarea from './docs-forms/textarea';
 import TextareaReact from './docs-forms/textarea.tsx?raw';
 import TextareaAngular from './docs-forms/textarea.component.ts?raw';
+import TextareaEnglish from './docs-forms/textarea.en';
+import TextareaEnglishReact from './docs-forms/textarea.en.tsx?raw';
+import TextareaEnglishAngular from './docs-forms/textarea.en.component.ts?raw';
 import Select from './docs-forms/select';
 import SelectReact from './docs-forms/select.tsx?raw';
 import SelectAngular from './docs-forms/select.component.ts?raw';
+import SelectEnglish from './docs-forms/select.en';
+import SelectEnglishReact from './docs-forms/select.en.tsx?raw';
+import SelectEnglishAngular from './docs-forms/select.en.component.ts?raw';
 import Choice from './docs-forms/choice';
 import ChoiceReact from './docs-forms/choice.tsx?raw';
 import ChoiceAngular from './docs-forms/choice.component.ts?raw';
+import ChoiceEnglish from './docs-forms/choice.en';
+import ChoiceEnglishReact from './docs-forms/choice.en.tsx?raw';
+import ChoiceEnglishAngular from './docs-forms/choice.en.component.ts?raw';
 import FormField from './docs-forms/form-field';
 import FormFieldReact from './docs-forms/form-field.tsx?raw';
 import FormFieldAngular from './docs-forms/form-field.component.ts?raw';
+import FormFieldEnglish from './docs-forms/form-field.en';
+import FormFieldEnglishReact from './docs-forms/form-field.en.tsx?raw';
+import FormFieldEnglishAngular from './docs-forms/form-field.en.component.ts?raw';
 import MaskedInput from './docs-forms/masked-input';
 import MaskedInputReact from './docs-forms/masked-input.tsx?raw';
 import MaskedInputAngular from './docs-forms/masked-input.component.ts?raw';
+import MaskedInputEnglish from './docs-forms/masked-input.en';
+import MaskedInputEnglishReact from './docs-forms/masked-input.en.tsx?raw';
+import MaskedInputEnglishAngular from './docs-forms/masked-input.en.component.ts?raw';
 import PriceInput from './docs-forms/price-input';
 import PriceInputReact from './docs-forms/price-input.tsx?raw';
 import PriceInputAngular from './docs-forms/price-input.component.ts?raw';
+import PriceInputEnglish from './docs-forms/price-input.en';
+import PriceInputEnglishReact from './docs-forms/price-input.en.tsx?raw';
+import PriceInputEnglishAngular from './docs-forms/price-input.en.component.ts?raw';
 import GroupedNumberInput from './docs-forms/grouped-number-input';
 import GroupedNumberInputReact from './docs-forms/grouped-number-input.tsx?raw';
 import GroupedNumberInputAngular from './docs-forms/grouped-number-input.component.ts?raw';
+import GroupedNumberInputEnglish from './docs-forms/grouped-number-input.en';
+import GroupedNumberInputEnglishReact from './docs-forms/grouped-number-input.en.tsx?raw';
+import GroupedNumberInputEnglishAngular from './docs-forms/grouped-number-input.en.component.ts?raw';
 import FileUpload from './docs-forms/file-upload';
 import FileUploadReact from './docs-forms/file-upload.tsx?raw';
 import FileUploadAngular from './docs-forms/file-upload.component.ts?raw';
+import FileUploadEnglish from './docs-forms/file-upload.en';
+import FileUploadEnglishReact from './docs-forms/file-upload.en.tsx?raw';
+import FileUploadEnglishAngular from './docs-forms/file-upload.en.component.ts?raw';
 import MultiSelect from './docs-forms/multi-select';
 import MultiSelectReact from './docs-forms/multi-select.tsx?raw';
 import MultiSelectAngular from './docs-forms/multi-select.component.ts?raw';
+import MultiSelectEnglish from './docs-forms/multi-select.en';
+import MultiSelectEnglishReact from './docs-forms/multi-select.en.tsx?raw';
+import MultiSelectEnglishAngular from './docs-forms/multi-select.en.component.ts?raw';
 import Lookup from './docs-forms/lookup';
 import LookupReact from './docs-forms/lookup.tsx?raw';
 import LookupAngular from './docs-forms/lookup.component.ts?raw';
+import LookupEnglish from './docs-forms/lookup.en';
+import LookupEnglishReact from './docs-forms/lookup.en.tsx?raw';
+import LookupEnglishAngular from './docs-forms/lookup.en.component.ts?raw';
 
 type FormGuideId = Exclude<Extract<CatalogComponent, {category: 'forms'}>['id'], 'button'>;
 
-function example(Preview: ComponentType, react: string, angular: string): ComponentGuide['example'] {
+type Example = readonly [Preview: ComponentType, react: string, angular: string];
+
+function localizedExample([Preview, react, angular]: Example): NonNullable<ComponentGuide['example']['english']> {
   return {
     preview: <div className="ref-docs-form-example"><Preview /></div>,
     snippets: [{framework: 'React', code: react}, {framework: 'Angular', code: angular}],
   };
 }
 
+function example(persian: Example, english: Example): ComponentGuide['example'] {
+  return {...localizedExample(persian), english: localizedExample(english)};
+}
+
 // Keep the catalog and the available examples in sync at compile time.
 const guides = {
   'input': {
     usage: 'برای دادهٔ تک‌خطی مثل نام گیرنده از ورودی متن استفاده کنید. در این نمونه، نام واردشده را بلافاصله زیر ورودی می‌بینید.',
-    example: example(Input, InputReact, InputAngular),
+    example: example([Input, InputReact, InputAngular], [InputEnglish, InputEnglishReact, InputEnglishAngular]),
     api: [
       {name: 'value / onChange', values: 'string / event handler', description: 'در ورودی کنترل‌شده، متن را از رویداد تغییر بخوانید و در وضعیت فرم نگه دارید.'},
       {name: 'controlSize', values: 'sm | md | lg', description: 'ارتفاع و فاصلهٔ داخلی ورودی را تنظیم می‌کند.'},
@@ -58,7 +97,7 @@ const guides = {
   },
   'textarea': {
     usage: 'برای یادداشت یا توضیحی که ممکن است چند خط شود از ورودی چندخطی استفاده کنید. این نمونه شمارنده و حد طول متن دارد.',
-    example: example(Textarea, TextareaReact, TextareaAngular),
+    example: example([Textarea, TextareaReact, TextareaAngular], [TextareaEnglish, TextareaEnglishReact, TextareaEnglishAngular]),
     api: [
       {name: 'rows / maxLength', values: 'number', description: 'تعداد سطرهای اولیه و حداکثر طول ورودی را تعیین می‌کند.'},
       {name: 'value / onChange', values: 'string / event handler', description: 'متن فعلی را بخوانید؛ برای شمارنده نیازی به ارسال فرم نیست.'},
@@ -67,7 +106,7 @@ const guides = {
   },
   'select': {
     usage: 'وقتی یک گزینه از فهرستی کوتاه لازم است، از فهرست انتخاب بومی استفاده کنید. اینجا روش ارسال را تغییر دهید.',
-    example: example(Select, SelectReact, SelectAngular),
+    example: example([Select, SelectReact, SelectAngular], [SelectEnglish, SelectEnglishReact, SelectEnglishAngular]),
     api: [
       {name: 'value / onChange', values: 'string / event handler', description: 'شناسهٔ گزینهٔ فعلی را نگه می‌دارد و پس از تغییر آن را در اختیار فرم می‌گذارد.'},
       {name: 'children', values: '<option> | <optgroup>', description: 'عنوان نمایشی را از مقدار ارسالی هر گزینه جدا کنید.'},
@@ -76,7 +115,7 @@ const guides = {
   },
   'choice': {
     usage: 'برای یک انتخاب مستقل مثل دریافت اعلان از چک‌باکس استفاده کنید. برای انتخاب دقیقاً یک گزینه از یک گروه، دکمه‌های رادیویی با نام مشترک مناسب‌اند.',
-    example: example(Choice, ChoiceReact, ChoiceAngular),
+    example: example([Choice, ChoiceReact, ChoiceAngular], [ChoiceEnglish, ChoiceEnglishReact, ChoiceEnglishAngular]),
     api: [
       {name: 'type', values: 'checkbox | radio', description: 'پیش‌فرض چک‌باکس است. نوع رادیویی را برای گزینه‌های انحصاری به کار ببرید.'},
       {name: 'checked / onChange', values: 'boolean / event handler', description: 'وضعیت انتخاب را تعیین می‌کند؛ مقدار بولی را از checked بخوانید.'},
@@ -85,7 +124,7 @@ const guides = {
   },
   'form-field': {
     usage: 'برچسب، راهنما و خطای یک ورودی را با فیلد فرم کنار هم قرار دهید. برای دیدن خطا نمونه را با کد خالی ثبت کنید.',
-    example: example(FormField, FormFieldReact, FormFieldAngular),
+    example: example([FormField, FormFieldReact, FormFieldAngular], [FormFieldEnglish, FormFieldEnglishReact, FormFieldEnglishAngular]),
     api: [
       {name: 'label / hint / error', values: 'string', description: 'عنوان، راهنمای کوتاه و پیام مشخصِ اصلاح ورودی را نمایش می‌دهد.'},
       {name: 'children', values: 'render function', description: 'ویژگی‌های دریافتی را به ورودی منتقل کنید تا شناسه، توضیح و وضعیت نامعتبر به آن متصل شوند.'},
@@ -94,7 +133,7 @@ const guides = {
   },
   'masked-input': {
     usage: 'برای داده‌ای با شکل مشخص، مثل شمارهٔ همراه، از ورودی قالب‌دار استفاده کنید. رقم‌های فارسی را امتحان کنید و مقدار خام را ببینید.',
-    example: example(MaskedInput, MaskedInputReact, MaskedInputAngular),
+    example: example([MaskedInput, MaskedInputReact, MaskedInputAngular], [MaskedInputEnglish, MaskedInputEnglishReact, MaskedInputEnglishAngular]),
     api: [
       {name: 'mask', values: 'mobile | integer | grouped', description: 'قالب نمایش و محدودیت رقم‌ها را مشخص می‌کند.'},
       {name: 'value / onValueChange', values: 'string / callback', description: 'رقم‌های خام به‌صورت رشته خوانده می‌شوند تا صفرِ اول شماره از بین نرود.'},
@@ -103,7 +142,7 @@ const guides = {
   },
   'price-input': {
     usage: 'برای مبلغ غیرمنفی از ورودی قیمت استفاده کنید. نمایش رقم‌ها گروه‌بندی می‌شود اما مقدار فرم یک عدد است.',
-    example: example(PriceInput, PriceInputReact, PriceInputAngular),
+    example: example([PriceInput, PriceInputReact, PriceInputAngular], [PriceInputEnglish, PriceInputEnglishReact, PriceInputEnglishAngular]),
     api: [
       {name: 'value / onValueChange', values: 'number | null / callback', description: 'مبلغ را بدون جداکننده می‌دهد؛ در حالت خالی مقدار null است.'},
     ],
@@ -111,7 +150,7 @@ const guides = {
   },
   'grouped-number-input': {
     usage: 'برای عددی که می‌تواند مثبت یا منفی باشد، مثل تغییر موجودی انبار، از ورودی عدد با جداکننده استفاده کنید.',
-    example: example(GroupedNumberInput, GroupedNumberInputReact, GroupedNumberInputAngular),
+    example: example([GroupedNumberInput, GroupedNumberInputReact, GroupedNumberInputAngular], [GroupedNumberInputEnglish, GroupedNumberInputEnglishReact, GroupedNumberInputEnglishAngular]),
     api: [
       {name: 'value / onValueChange', values: 'number | null / callback', description: 'عدد علامت‌دار بدون جداکننده را برمی‌گرداند؛ ورودی خالی null است.'},
     ],
@@ -119,7 +158,7 @@ const guides = {
   },
   'file-upload': {
     usage: 'برای افزودن پیوست به یک فرم، ابتدا فایل‌ها را محلی انتخاب و بررسی کنید. این نمونه انتخاب، پیش‌نمایش و حذف تصویر را بدون ارسال به سرور نشان می‌دهد.',
-    example: example(FileUpload, FileUploadReact, FileUploadAngular),
+    example: example([FileUpload, FileUploadReact, FileUploadAngular], [FileUploadEnglish, FileUploadEnglishReact, FileUploadEnglishAngular]),
     api: [
       {name: 'value / onChange', values: 'File[] / callback', description: 'به فهرست فایل‌های محلی دسترسی می‌دهد. ساخت FormData و ارسال بر عهدهٔ برنامه است.'},
       {name: 'allowedTypes / accept', values: 'string[] / string', description: 'اولی نوع فایل را در کامپوننت بررسی می‌کند؛ دومی صرفاً راهنمای پنجرهٔ انتخاب است.'},
@@ -129,7 +168,7 @@ const guides = {
   },
   'multi-select': {
     usage: 'برای انتخاب چند گزینه از یک فهرستِ جست‌وجوشدنی استفاده کنید. جست‌وجو فقط موارد قابل مشاهده را تغییر می‌دهد، نه انتخاب‌های قبلی را.',
-    example: example(MultiSelect, MultiSelectReact, MultiSelectAngular),
+    example: example([MultiSelect, MultiSelectReact, MultiSelectAngular], [MultiSelectEnglish, MultiSelectEnglishReact, MultiSelectEnglishAngular]),
     api: [
       {name: 'options', values: 'BaftFieldOption[]', description: 'گزینه‌ها کلید یکتا دارند و می‌توانند گروه یا وضعیت غیرفعال داشته باشند.'},
       {name: 'value / onChange', values: 'BaftFieldKey[] / callback', description: 'آرایه‌ای از کلیدهای انتخاب‌شده را نگه می‌دارد.'},
@@ -138,7 +177,7 @@ const guides = {
   },
   'lookup': {
     usage: 'برای پیدا کردن و انتخاب یک موجودیت، مثل مقصد ارسال، جست‌وجو و انتخاب را کنار هم قرار دهید. این نمونه با دادهٔ محلی کار می‌کند.',
-    example: example(Lookup, LookupReact, LookupAngular),
+    example: example([Lookup, LookupReact, LookupAngular], [LookupEnglish, LookupEnglishReact, LookupEnglishAngular]),
     api: [
       {name: 'options', values: 'BaftFieldOption[]', description: 'فهرست موجودیت‌ها را با کلید یکتا و عنوان نمایشی می‌گیرد.'},
       {name: 'value / onChange', values: 'BaftFieldKey | null / callback', description: 'کلید انتخاب‌شده و شیء متناظر را می‌دهد؛ پاک کردن انتخاب مقدار null می‌دهد.'},

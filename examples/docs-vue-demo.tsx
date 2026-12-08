@@ -3,7 +3,10 @@ import type {Component} from 'vue';
 import type {CatalogComponent, ComponentCategory} from './component-catalog';
 import {DocsCodeSnippet, type AnnounceCopyResult} from './docs-code-snippet';
 
-interface Demo {component: Component; code: string}
+import {useDocsExampleEnglish} from './docs-example-language';
+
+interface DemoVariant {component: Component; code: string}
+interface Demo extends DemoVariant {english: DemoVariant}
 export const vueDemoLoaders = {
   forms: () => import('./vue-demos/forms'),
   editing: () => import('./vue-demos/editing'),
@@ -29,29 +32,33 @@ function useVueDemo({category, id}: CatalogComponent) {
 }
 
 export function DocsVueCode({onCopyResult, formatCode}: {onCopyResult: AnnounceCopyResult; formatCode?: (code: string) => string}) {
+  const english = useDocsExampleEnglish();
   const component = useContext(DocsVueComponentContext);
   if (!component) throw new Error('Vue source requires a component docs route');
   const demo = useVueDemo(component);
-  if (demo === undefined) return <p className="ref-docs-code-message" role="status">در حال بارگیری کد Vue…</p>;
-  if (demo === null) return <p className="ref-docs-code-message" role="status">کد Vue در دسترس نیست. صفحه را دوباره بارگیری کنید.</p>;
-  return <DocsCodeSnippet framework="Vue" code={formatCode?.(demo.code) ?? demo.code} onCopyResult={onCopyResult} />;
+  if (demo === undefined) return <p className="ref-docs-code-message" role="status">{english ? 'Loading Vue code…' : 'در حال بارگیری کد Vue…'}</p>;
+  if (demo === null) return <p className="ref-docs-code-message" role="status">{english ? 'Vue code unavailable. Reload the page to retry.' : 'کد Vue در دسترس نیست. صفحه را دوباره بارگیری کنید.'}</p>;
+  const {code} = english ? demo.english : demo;
+  return <DocsCodeSnippet framework="Vue" code={formatCode?.(code) ?? code} onCopyResult={onCopyResult} />;
 }
 
 const VueExample = lazy(() => import('./docs-vue-example'));
-const loadingPreview = <p role="status">در حال بارگیری پیش‌نمایش Vue…</p>;
 
 function DocsVuePreview({component}: {component: CatalogComponent}) {
+  const english = useDocsExampleEnglish();
+  const loadingPreview = <p role="status">{english ? 'Loading Vue preview…' : 'در حال بارگیری پیش‌نمایش Vue…'}</p>;
   const demo = useVueDemo(component);
   if (demo === undefined) return loadingPreview;
-  if (demo === null) return <p role="status">پیش‌نمایش Vue بارگیری نشد. صفحه را دوباره بارگیری کنید.</p>;
-  return <Suspense fallback={loadingPreview}><VueExample component={demo.component} /></Suspense>;
+  if (demo === null) return <p role="status">{english ? 'Vue preview unavailable. Reload the page to retry.' : 'پیش‌نمایش Vue بارگیری نشد. صفحه را دوباره بارگیری کنید.'}</p>;
+  return <Suspense fallback={loadingPreview}><VueExample component={(english ? demo.english : demo).component} /></Suspense>;
 }
 
 export function DocsVueDemo({component}: {component: CatalogComponent}) {
+  const english = useDocsExampleEnglish();
   const [open, setOpen] = useState(false);
-  return <details className="ref-docs-vue" data-vue-component={component.id} open={open}
+  return <details className="ref-docs-vue" data-vue-component={component.id} lang={english ? 'en' : 'fa'} dir={english ? 'ltr' : 'rtl'} open={open}
     onToggle={event => setOpen(event.currentTarget.open)}>
-    <summary>پیش‌نمایش زندهٔ <bdi lang="en">Vue</bdi></summary>
+    <summary>{english ? 'Live Vue preview' : <>پیش‌نمایش زندهٔ <bdi lang="en">Vue</bdi></>}</summary>
     {open && <DocsVuePreview component={component} />}
   </details>;
 }

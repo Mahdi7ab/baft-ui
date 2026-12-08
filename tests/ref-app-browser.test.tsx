@@ -1729,7 +1729,7 @@ test('reference app restores deep links and history and displays consistent demo
           await expectExampleTab(0, false);
           assert.deepEqual(await evaluate(`(() => {
             const preview = document.querySelector('${displayPreview}');
-            return [preview.lang, getComputedStyle(preview).direction, window.innerWidth];
+            return [preview.closest('[lang]').lang, getComputedStyle(preview).direction, window.innerWidth];
           })()`), ['fa', 'rtl', 320]);
           assert.match(await evaluate(`document.querySelector('${displayPreview}').textContent`), /[\u0600-\u06ff]/);
           switch (component.id) {
@@ -1960,7 +1960,7 @@ test('reference app restores deep links and history and displays consistent demo
           await expectExampleTab(0, false);
           assert.deepEqual(await evaluate(`(() => {
             const preview = document.querySelector('${feedbackPreview}');
-            return [preview.lang, getComputedStyle(preview).direction, window.innerWidth];
+            return [preview.closest('[lang]').lang, getComputedStyle(preview).direction, window.innerWidth];
           })()`), ['fa', 'rtl', 320]);
           assert.match(await evaluate(`document.querySelector('${feedbackPreview}').textContent`), /[\u0600-\u06ff]/);
           const closeLabel = modalCloseLabels[component.id];

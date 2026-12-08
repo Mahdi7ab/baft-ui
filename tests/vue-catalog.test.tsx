@@ -23,19 +23,27 @@ test('Vue catalog coverage rejects missing exports, unregistered components and 
 
 test('every catalog entry has usable Vue example source', async () => {
   for (const {id: category, components} of catalogSections) {
-    const {demos}: {demos: Partial<Record<CatalogComponent['id'], {component: Component; code: string}>>} = await vueDemoLoaders[category]();
+    const {demos} = await vueDemoLoaders[category]();
+    const catalogDemos: Partial<Record<CatalogComponent['id'], {
+      component: Component; code: string; english?: {component: Component; code: string};
+    }>> = demos;
     assert.deepEqual(Object.keys(demos).sort(), components.map(component => component.id).sort());
     for (const {id, reactExport} of components) {
-      const demo = demos[id];
-      assert.ok(demo?.component && demo.code.includes(reactExport), `${id}: missing demo or example`);
-      assert.ok(demo.code.includes("from '../baft-ui/vue'"), `${id}: example must use the documented public entry point`);
-      assert.ok(demo.code.includes("import '../baft-ui/styles/vue.css'"), `${id}: example must include shared styles`);
-      const rendered = await renderToString(createSSRApp(demo.component));
-      assert.match(rendered, /<[a-z]/i, `${id}: demo must render a preview`);
-      const {descriptor, errors} = parse(demo.code, {filename: `${id}.vue`});
-      assert.deepEqual(errors, [], id);
-      if (descriptor.script || descriptor.scriptSetup) assert.doesNotThrow(() => compileScript(descriptor, {id}), id);
-      if (descriptor.template) assert.deepEqual(compileTemplate({id, filename: `${id}.vue`, source: descriptor.template.content}).errors, [], id);
+      const demo = catalogDemos[id];
+      assert.ok(demo?.english, `${id}: missing English example`);
+      assert.doesNotMatch(demo.english.code, /\p{Script=Arabic}/u, `${id}: untranslated source`);
+      for (const [locale, variant] of [['fa', demo], ['en', demo.english]] as const) {
+        const filename = `${id}.${locale}.vue`;
+        assert.ok(variant.component && variant.code.includes(reactExport), `${filename}: missing demo or example`);
+        assert.ok(variant.code.includes("from '../baft-ui/vue'"), `${filename}: example must use the documented public entry point`);
+        assert.ok(variant.code.includes("import '../baft-ui/styles/vue.css'"), `${filename}: example must include shared styles`);
+        const rendered = await renderToString(createSSRApp(variant.component));
+        assert.match(rendered, /<[a-z]/i, `${filename}: demo must render a preview`);
+        const {descriptor, errors} = parse(variant.code, {filename});
+        assert.deepEqual(errors, [], filename);
+        if (descriptor.script || descriptor.scriptSetup) assert.doesNotThrow(() => compileScript(descriptor, {id: filename}), filename);
+        if (descriptor.template) assert.deepEqual(compileTemplate({id: filename, filename, source: descriptor.template.content}).errors, [], filename);
+      }
     }
   }
 });

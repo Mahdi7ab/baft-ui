@@ -4,30 +4,48 @@ import {DocsComponentGuide, type ComponentGuide} from './docs-component-guide';
 import DatePicker from './docs-editing/date-picker';
 import DatePickerReact from './docs-editing/date-picker.tsx?raw';
 import DatePickerAngular from './docs-editing/date-picker.component.ts?raw';
+import DatePickerEnglish from './docs-editing/date-picker.en';
+import DatePickerEnglishReact from './docs-editing/date-picker.en.tsx?raw';
+import DatePickerEnglishAngular from './docs-editing/date-picker.en.component.ts?raw';
 import TimePicker from './docs-editing/time-picker';
 import TimePickerReact from './docs-editing/time-picker.tsx?raw';
 import TimePickerAngular from './docs-editing/time-picker.component.ts?raw';
+import TimePickerEnglish from './docs-editing/time-picker.en';
+import TimePickerEnglishReact from './docs-editing/time-picker.en.tsx?raw';
+import TimePickerEnglishAngular from './docs-editing/time-picker.en.component.ts?raw';
 import DateTimePicker from './docs-editing/date-time-picker';
 import DateTimePickerReact from './docs-editing/date-time-picker.tsx?raw';
 import DateTimePickerAngular from './docs-editing/date-time-picker.component.ts?raw';
+import DateTimePickerEnglish from './docs-editing/date-time-picker.en';
+import DateTimePickerEnglishReact from './docs-editing/date-time-picker.en.tsx?raw';
+import DateTimePickerEnglishAngular from './docs-editing/date-time-picker.en.component.ts?raw';
 import DateRangePicker from './docs-editing/date-range-picker';
 import DateRangePickerReact from './docs-editing/date-range-picker.tsx?raw';
 import DateRangePickerAngular from './docs-editing/date-range-picker.component.ts?raw';
+import DateRangePickerEnglish from './docs-editing/date-range-picker.en';
+import DateRangePickerEnglishReact from './docs-editing/date-range-picker.en.tsx?raw';
+import DateRangePickerEnglishAngular from './docs-editing/date-range-picker.en.component.ts?raw';
 
 type PickerGuideId = Exclude<Extract<CatalogComponent, {category: 'editing'}>['id'], 'text-editor'>;
 
-function example(Preview: ComponentType, react: string, angular: string): ComponentGuide['example'] {
+type Example = readonly [Preview: ComponentType, react: string, angular: string];
+
+function localizedExample([Preview, react, angular]: Example): NonNullable<ComponentGuide['example']['english']> {
   return {
     preview: <div className="ref-docs-editing-example"><Preview /></div>,
     snippets: [{framework: 'React', code: react}, {framework: 'Angular', code: angular}],
   };
 }
 
+function example(persian: Example, english: Example): ComponentGuide['example'] {
+  return {...localizedExample(persian), english: localizedExample(english)};
+}
+
 const guides = {
   'date-picker': {
     usage: <>تاریخ را در تقویم شمسی یا تقویم نمایشی دلخواه انتخاب کنید. نمونه، تاریخ میلادی متناظر را به شکل
       {' '}<code dir="ltr">YYYY-MM-DD</code> نشان می‌دهد؛ این مقدار یک تاریخ است، نه یک زمان.</>,
-    example: example(DatePicker, DatePickerReact, DatePickerAngular),
+    example: example([DatePicker, DatePickerReact, DatePickerAngular], [DatePickerEnglish, DatePickerEnglishReact, DatePickerEnglishAngular]),
     api: [
       {name: 'value / onChange', values: 'string | null / callback', description: 'با کامل شدن انتخاب، تاریخ میلادی را دریافت می‌کنید. پاک کردن انتخاب مقدار null می‌دهد.'},
       {name: 'calendar', values: "'jalali' | 'gregorian' | 'islamic-civil'", description: 'تقویم نمایشی؛ پیش‌فرض شمسی است. قالب مقدار و مرزها همیشه میلادی می‌ماند.'},
@@ -38,7 +56,7 @@ const guides = {
   'time-picker': {
     usage: <>برای ساعتی که به تاریخ وابسته نیست، مثل ساعت آغاز کار، از انتخاب ساعت استفاده کنید. نمونه ساعت و دقیقهٔ انتخابی را
       در قالب ۲۴ساعتهٔ <code dir="ltr">HH:mm</code> نمایش می‌دهد.</>,
-    example: example(TimePicker, TimePickerReact, TimePickerAngular),
+    example: example([TimePicker, TimePickerReact, TimePickerAngular], [TimePickerEnglish, TimePickerEnglishReact, TimePickerEnglishAngular]),
     api: [
       {name: 'value / onChange', values: 'string | null / callback', description: 'ساعت کامل را بدون ثانیه و منطقهٔ زمانی می‌دهد. با پاک کردن یکی از بخش‌ها، مقدار null است.'},
       {name: 'min / max', values: 'HH:mm', description: 'در صورت نیاز، بازهٔ ساعت مجاز را با همین قالب ۲۴ساعته محدود کنید.'},
@@ -48,7 +66,7 @@ const guides = {
   'date-time-picker': {
     usage: <>تاریخ و ساعت را با تقویم شمسی، میلادی یا قمری محاسباتی انتخاب کنید. با عوض کردن تقویم، تاریخِ انتخاب‌شده و ساعت ثابت می‌مانند؛ فقط نمایش عوض می‌شود.
       مقدار مدل همیشه میلادی و در قالب <bdi dir="ltr"><code className="ref-docs-calendar-format">YYYY-MM-DDTHH:mm</code></bdi> است، بدون ثانیه یا منطقهٔ زمانی.</>,
-    example: example(DateTimePicker, DateTimePickerReact, DateTimePickerAngular),
+    example: example([DateTimePicker, DateTimePickerReact, DateTimePickerAngular], [DateTimePickerEnglish, DateTimePickerEnglishReact, DateTimePickerEnglishAngular]),
     api: [
       {name: 'calendar', values: "'jalali' | 'gregorian' | 'islamic-civil'", description: 'تقویم نمایشی؛ پیش‌فرض شمسی است. تغییر تقویم رویداد تغییر مقدار نمی‌دهد و انتخاب ناقص را کنار می‌گذارد. هر سه حالت بازهٔ سال‌های ۱۲۰۰ تا ۱۵۹۹ شمسی را نمایش می‌دهند. حالت قمری محاسباتی است، نه ام‌القری یا رؤیت هلال.'},
       {name: 'value / onChange', values: 'string | null / callback', description: 'پس از انتخاب کامل، تاریخ میلادی و ساعت ۲۴ساعته را در یک رشته می‌دهد. انتخاب ناقص مقدار تازه‌ای منتشر نمی‌کند.'},
@@ -59,7 +77,7 @@ const guides = {
   'date-range-picker': {
     usage: <>برای فیلتر کردن گزارش‌ها بر اساس تاریخ، آغاز و پایان بازه را جداگانه انتخاب کنید. نمونه هر دو تاریخ را از فیلدهای
       {' '}<code dir="ltr">from</code> و <code dir="ltr">to</code> می‌خواند.</>,
-    example: example(DateRangePicker, DateRangePickerReact, DateRangePickerAngular),
+    example: example([DateRangePicker, DateRangePickerReact, DateRangePickerAngular], [DateRangePickerEnglish, DateRangePickerEnglishReact, DateRangePickerEnglishAngular]),
     api: [
       {name: 'value / onChange', values: 'BaftDateRange | null / callback', description: 'هر دو سر بازه رشتهٔ میلادی YYYY-MM-DD هستند. با انتخاب یک سر، هنوز بازه‌ای منتشر نمی‌شود؛ پاک کردن انتخاب مقدار null می‌دهد.'},
       {name: 'calendar', values: "'jalali' | 'gregorian' | 'islamic-civil'", description: 'تقویم نمایشی هر دو سر بازه؛ پیش‌فرض شمسی است. قالب خروجی میلادی می‌ماند.'},
