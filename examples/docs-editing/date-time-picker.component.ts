@@ -18,7 +18,7 @@ import {BaftDateTimePicker, UiSelectDirective, type BaftCalendar} from '../../an
           </select>
         </label>
       </div>
-      <baft-date-time-picker label="تاریخ و ساعت تحویل" [calendar]="calendar()" [formControl]="dateTime" />
+      <baft-date-time-picker [clearable]="true" label="تاریخ و ساعت تحویل" [calendar]="calendar()" [formControl]="dateTime" />
       <p role="status">
         @if (dateTime.value; as value) {
           مقدار مدل: <bdi dir="ltr">{{ value }}</bdi>

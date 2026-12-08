@@ -1,6 +1,6 @@
-import {dateEdges, dateMonthLength, dateMonthName, readDate, writeDate, type BaftCalendar} from './systems';
+import {dateEdges, dateMonthLength, dateMonthName, readDate, writeDate, type BaftCalendar, type BaftCalendarLocale} from './systems';
 
-export type {BaftCalendar} from './systems';
+export type {BaftCalendar, BaftCalendarLocale} from './systems';
 export type PickerKind = 'date' | 'time';
 export type Parts = readonly (number | null)[];
 const sequence = (start: number, length: number) => Array.from({length}, (_, i) => start + i);
@@ -47,6 +47,8 @@ export function selectPart(kind: PickerKind, parts: Parts, index: number, raw: s
 }
 export const labels = {date: ['سال', 'ماه', 'روز'], time: ['ساعت', 'دقیقه']};
 export const titles = {date: 'تاریخ', time: 'زمان'};
-export function optionText(kind: PickerKind, index: number, n: number, calendar: BaftCalendar = 'jalali') {
-  return kind === 'date' && index === 1 ? dateMonthName(calendar, n) : persian(kind === 'time' ? pad(n) : String(n));
+export function optionText(kind: PickerKind, index: number, n: number, calendar: BaftCalendar = 'jalali', locale?: BaftCalendarLocale) {
+  if (kind === 'date' && index === 1) return dateMonthName(calendar, n, locale);
+  const number = kind === 'time' ? pad(n) : String(n);
+  return locale === 'en' ? number : persian(number);
 }

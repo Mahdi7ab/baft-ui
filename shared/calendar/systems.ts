@@ -1,4 +1,5 @@
 export type BaftCalendar = 'jalali' | 'gregorian' | 'islamic-civil';
+export type BaftCalendarLocale = 'fa' | 'en';
 type DateParts = [year: number, month: number, day: number];
 
 const dayMs = 86_400_000;
@@ -9,7 +10,13 @@ const monthNames: Record<BaftCalendar, readonly string[]> = {
   gregorian: 'ژانویه فوریه مارس آوریل مه ژوئن ژوئیه اوت سپتامبر اکتبر نوامبر دسامبر'.split(' '),
   'islamic-civil': ['محرم', 'صفر', 'ربیع‌الاول', 'ربیع‌الثانی', 'جمادی‌الاول', 'جمادی‌الثانی', 'رجب', 'شعبان', 'رمضان', 'شوال', 'ذی‌القعده', 'ذی‌الحجه'],
 };
-export const dateMonthName = (system: BaftCalendar, month: number) => monthNames[system][month - 1];
+const englishMonthNames: Record<BaftCalendar, readonly string[]> = {
+  jalali: 'Farvardin Ordibehesht Khordad Tir Mordad Shahrivar Mehr Aban Azar Dey Bahman Esfand'.split(' '),
+  gregorian: 'January February March April May June July August September October November December'.split(' '),
+  'islamic-civil': ['Muharram', 'Safar', 'Rabi al-Awwal', 'Rabi al-Thani', 'Jumada al-Awwal', 'Jumada al-Thani', 'Rajab', 'Shaban', 'Ramadan', 'Shawwal', 'Dhu al-Qidah', 'Dhu al-Hijjah'],
+};
+export const dateMonthName = (system: BaftCalendar, month: number, locale?: BaftCalendarLocale) =>
+  (locale === 'en' ? englishMonthNames : monthNames)[system][month - 1];
 
 let persianCalendar: Intl.DateTimeFormat | undefined;
 function jalaliParts(stamp: number): DateParts {

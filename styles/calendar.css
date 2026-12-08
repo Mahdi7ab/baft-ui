@@ -32,3 +32,23 @@
   .bf-calendar select:disabled { color: GrayText; opacity: 1; }
   .bf-calendar select[aria-invalid="true"] { border-style: dashed; }
 }
+.bf-calendar-clear {
+  display: block;
+  margin-block-start: var(--ui-space-2, .5rem);
+  min-block-size: var(--ui-control-main, 2.5rem);
+  padding-inline: var(--ui-space-2, .5rem);
+  border: 0;
+  border-radius: var(--ui-radius-sm, .5rem);
+  background: transparent;
+  color: var(--ui-primary);
+  font: inherit;
+  font-size: var(--ui-font-sm);
+  cursor: pointer;
+}
+.bf-calendar-clear:enabled:not([aria-disabled='true']):hover { background: var(--ui-surface-muted); }
+.bf-calendar-clear:focus-visible { outline: var(--ui-focus-width, 2px) solid currentColor; outline-offset: var(--ui-focus-offset, 2px); }
+.bf-calendar-clear:disabled, .bf-calendar-clear[aria-disabled='true'] { color: var(--ui-text-muted); cursor: default; }
+@media (forced-colors: active) {
+  .bf-calendar-clear:focus-visible { outline-color: Highlight; }
+  .bf-calendar-clear:disabled, .bf-calendar-clear[aria-disabled='true'] { color: GrayText; }
+}

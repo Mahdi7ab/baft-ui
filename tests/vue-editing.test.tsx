@@ -161,8 +161,12 @@ test('Vue datetime switches calendars without changing its bound minute or reusi
     same(selected(), ['1403','12','30','12','30'], 'Jalali');
     calendar.value = 'gregorian'; await nextTick();
     same(selected(), ['2025','3','20','12','30'], 'Gregorian');
+    same(selects[1].selectedOptions[0].textContent, 'مارس', 'Persian is the default locale');
+    check(!host.querySelector('button'), 'Clear button is opt-in');
     await choose(1,'2');
     same(selected().slice(0,3), ['2025','2',''], 'Bounded draft');
+    same(changes, [], 'Bounded draft must not emit');
+    same([...new FormData(host.querySelector('form'))], [['when','2025-03-20T12:30']], 'Draft must preserve committed FormData');
     calendar.value = 'islamic-civil'; await nextTick();
     same(selected(), ['1446','9','20','12','30'], 'Civil Hijri restores the committed model');
     same(changes, [], 'No update on calendar change');
@@ -172,6 +176,41 @@ test('Vue datetime switches calendars without changing its bound minute or reusi
     calendar.value = 'jalali'; await nextTick();
     same(selected(), ['1404','1','1','12','30'], 'Back to Jalali');
     same(changes.length, 1, 'Switching back does not emit');
+    app.unmount();
+  `);
+});
+
+test('Vue datetime localizes English controls and clears a bounded native form without submitting', {skip: !browser && 'Set CHROME_BIN to run'}, async () => {
+  await runInBrowser(`
+    const min = '2025-03-20T09:08', max = '2025-03-20T09:09';
+    const model = ref(min), changes = [];
+    let submits = 0;
+    const app = createApp({setup: () => () => h('form', {onSubmit: event => { event.preventDefault(); submits++; }}, h(BaftDateTimePicker, {
+      calendar: 'gregorian', locale: 'en', clearable: true, min, max, modelValue: model.value, name: 'when',
+      'onUpdate:modelValue': value => { model.value = value; changes.push(value); },
+    }))});
+    app.mount(host);
+    const form = host.querySelector('form'), selects = [...form.querySelectorAll('select')];
+    const submitted = () => [...new FormData(form)];
+    same(selects.map(select => select.labels[0].textContent.replace(select.textContent, '').trim()), ['Year','Month','Day','Hour','Minute'], 'English labels');
+    same(selects.map(select => select.selectedOptions[0].textContent.trim()), ['2025','March','20','09','08'], 'English options at inclusive minimum');
+    same(submitted(), [['when', min]], 'Initial form value');
+    const minute = selects[4];
+    same([...minute.options].map(option => option.value).filter(Boolean), ['8','9'], 'Inclusive minute bounds');
+    minute.value = '9';
+    minute.dispatchEvent(new Event('change', {bubbles: true}));
+    await nextTick();
+    same(changes, [max], 'Inclusive maximum commits');
+    same(submitted(), [['when', max]], 'Form submits the new commit');
+    const clear = form.querySelector('button');
+    same((clear?.getAttribute('aria-label') ?? clear?.textContent)?.trim(), 'Clear date and time', 'Clear button name');
+    same(clear.type, 'button', 'Clear button type');
+    clear.click();
+    await nextTick();
+    same(changes, [max, null], 'Clear emits null once');
+    same([...form.querySelectorAll('select')].map(select => select.value), ['', '', '', '', ''], 'Clear resets every field');
+    same(submits, 0, 'Clear does not submit');
+    same(submitted(), [['when', '']], 'Cleared form value');
     app.unmount();
   `);
 });

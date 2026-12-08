@@ -73,7 +73,7 @@ function createSamples(language: PreviewLanguage) {
       dir={dir} placeholder={english ? 'Write a note…' : undefined} labels={english ? englishEditorLabels : undefined} toolbar={['bold', 'italic', 'link', 'table']}/>,
     BaftDatePicker: <C.BaftDatePicker label={t('Date', 'تاریخ')} calendar={english ? 'gregorian' : undefined}/>,
     BaftTimePicker: <C.BaftTimePicker label={t('Time', 'ساعت')}/>,
-    BaftDateTimePicker: <C.BaftDateTimePicker label={t('Delivery time', 'زمان تحویل')} calendar={english ? 'gregorian' : undefined}/>,
+    BaftDateTimePicker: <C.BaftDateTimePicker label={t('Delivery time', 'زمان تحویل')} locale={english ? 'en' : 'fa'} calendar={english ? 'gregorian' : undefined}/>,
     BaftDateRangePicker: <C.BaftDateRangePicker label={t('Date range', 'بازه')} calendar={english ? 'gregorian' : undefined}/>,
     BaftFileUpload: <Value initial={[] as File[]} render={(v, set) => <C.BaftFileUpload label={t('Attachment', 'پیوست')} value={v} onChange={set}/>}/>,
     BaftMultiSelect: <Value initial={[1] as C.BaftFieldKey[]} render={(v, set) => <C.BaftMultiSelect label={t('Destinations', 'مقصدها')} options={options} value={v} onChange={set}/>}/>,

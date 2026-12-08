@@ -12,7 +12,7 @@ import { readConfiguration, performCompilation, formatDiagnostics } from '@angul
 
 const chrome = [process.env.CHROME_BIN, 'C:/Program Files/Google/Chrome/Application/chrome.exe',
   '/usr/bin/chromium', '/usr/bin/google-chrome', '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'].find(p => p && existsSync(p));
-test('React and Angular pickers fit both directions, edit civil values and switch calendar displays', {skip: !chrome && 'Set CHROME_BIN to run'}, async () => {
+test('React and Angular pickers fit both directions, edit civil values, switch calendars and clear local datetimes', {skip: !chrome && 'Set CHROME_BIN to run'}, async () => {
   const dir = await mkdtemp(join(tmpdir(), 'baft-calendar-'));
   try {
     const { options } = readConfiguration(resolve('angular/tsconfig.json'));
@@ -86,9 +86,11 @@ test('React and Angular pickers fit both directions, edit civil values and switc
           setCalendar('gregorian');
           expect(selected(), ['2025','3','20','12','30']);
           expect(host.querySelectorAll('select')[1].selectedOptions[0].textContent, 'مارس');
+          expect(host.querySelector('button'), null);
           choose(1, '2'); // February 20 is before the minimum; an incomplete draft must not emit.
           expect(selected().slice(0,3), ['2025','2','']);
           expect(changes, []);
+          if (framework === 'React') expect([...new FormData(host)], [['when', initial]]);
           setCalendar('islamic-civil');
           expect(selected(), ['1446','9','20','12','30']);
           expect(host.querySelectorAll('select')[1].selectedOptions[0].textContent, 'رمضان');
@@ -99,6 +101,50 @@ test('React and Angular pickers fit both directions, edit civil values and switc
           setCalendar('jalali');
           expect(selected(), ['1404','1','1','12','30']);
           expect(changes, ['2025-03-21T12:30']);
+        }
+        for (const framework of ['Angular','React']) {
+          const form = document.createElement('form'), host = document.createElement('section');
+          form.append(host); document.querySelector('main').append(form);
+          const changes = [], onChange = value => changes.push(value);
+          const min = '2025-03-20T09:08', max = '2025-03-20T09:09';
+          let submits = 0;
+          form.addEventListener('submit', event => { event.preventDefault(); submits++; });
+          if (framework === 'React') {
+            flushSync(() => createRoot(host).render(<react.BaftDateTimePicker calendar="gregorian" locale="en"
+              clearable min={min} max={max} defaultValue={min} name="when" onChange={onChange} />));
+          } else {
+            const ref = createComponent(ng.BaftDateTimePicker, {environmentInjector: app.injector, hostElement: host});
+            for (const [key, value] of Object.entries({calendar: 'gregorian', locale: 'en', clearable: true, min, max, firstControlId: 'delivery-datetime',
+              error: 'Choose a delivery date and time'})) ref.setInput(key, value);
+            ref.instance.writeValue(min); ref.instance.registerOnChange(onChange); app.attachView(ref.hostView); app.tick();
+          }
+          const selects = [...host.querySelectorAll('select')];
+          const expect = (a, b, message) => {
+            if (JSON.stringify(a) !== JSON.stringify(b)) throw Error(framework + ' ' + message + ': ' + JSON.stringify(a) + ' != ' + JSON.stringify(b));
+          };
+          expect(selects.map(select => select.labels[0].textContent.replace(select.textContent, '').trim()), ['Year','Month','Day','Hour','Minute'], 'English labels');
+          expect(selects.map(select => select.selectedOptions[0].textContent.trim()), ['2025','March','20','09','08'], 'English options at inclusive minimum');
+          if (framework === 'Angular') {
+            expect(selects[0].id, 'delivery-datetime', 'form error focus target');
+            for (const select of selects) {
+              expect(select.getAttribute('aria-invalid'), 'true', 'invalid control');
+              expect(document.getElementById(select.getAttribute('aria-describedby'))?.textContent,
+                'Choose a delivery date and time', 'linked form error');
+            }
+          }
+          const minute = selects[4];
+          expect([...minute.options].map(option => option.value).filter(Boolean), ['8','9'], 'inclusive minute bounds');
+          flushSync(() => { minute.value = '9'; minute.dispatchEvent(new Event('change', {bubbles:true})); }); app.tick();
+          expect(changes, [max], 'inclusive maximum commits');
+          if (framework === 'React') expect([...new FormData(form)], [['when', max]], 'form submits the new commit');
+          const clear = host.querySelector('button');
+          expect((clear?.getAttribute('aria-label') ?? clear?.textContent)?.trim(), 'Clear date and time', 'clear button name');
+          expect(clear.type, 'button', 'clear button type');
+          flushSync(() => clear.click()); app.tick();
+          expect(changes, [max, null], 'clear emits null once');
+          expect([...host.querySelectorAll('select')].map(select => select.value), ['', '', '', '', ''], 'clear resets every field');
+          expect(submits, 0, 'clear does not submit');
+          if (framework === 'React') expect([...new FormData(form)], [['when', '']], 'cleared form value');
         }
         document.querySelector('output').textContent = 'PASSED';
       })().catch(e => document.querySelector('output').textContent = e.message);

@@ -20,6 +20,13 @@ Reference: the local `RrgNgMaterial` development snapshot `a83c359`, including t
 
 Names in the table are the React component names. In Angular, import the corresponding standalone classes from the Angular entry point (for example `BaftTabsComponent` and `BaftAppShellComponent`). For the dispatch scheduling example, see the workbench section «هماهنگی ارسال».
 
+## DateTimePicker locale and clearing
+
+- **Locale:** In React, Angular, and Vue, `BaftDateTimePicker` defaults to Persian (`fa`). Set `locale="en"` on the picker for English built-in labels and option text. Translate any label you supply yourself. Locale is independent of the display `calendar`; neither changes the Gregorian `YYYY-MM-DDTHH:mm` model format.
+- **Clearing:** Set `clearable` (a boolean, default `false`) to offer a localized **Clear date and time** button. Use `clearable` in React and Vue or `[clearable]="true"` in Angular. Clearing both parts sets the model to `null` and does not submit the form.
+- **Form errors:** Use `error` to associate a message with each part and `firstControlId` to link to the picker from an error summary.
+- **Native forms:** In React and Vue, named pickers submit the last valid committed value, not an unfinished edit. Angular uses the value of its bound form control.
+
 ## Optional Angular Material integration
 
 The Baft Angular entry point and reference app do not require Angular Material or CDK. In a host app that already uses Angular Material:

@@ -104,7 +104,8 @@ const time = ref<string | null>('${time}');
                 h('option', {value: 'islamic-civil'}, t('هجری قمری (محاسباتی)')),
               ]}),
             })),
-            h(BaftDateTimePicker, {label: t('تاریخ و ساعت تحویل'), calendar: calendar.value, modelValue: value.value,
+            h(BaftDateTimePicker, {label: t('تاریخ و ساعت تحویل'), calendar: calendar.value,
+              locale: english ? 'en' : undefined, clearable: true, modelValue: value.value,
               'onUpdate:modelValue': next => { value.value = next; }}),
             h('p', {role: 'status'}, [t('مقدار مدل: '), h('bdi', {dir: 'ltr'}, value.value ?? 'null')]),
           ]);
@@ -115,7 +116,7 @@ import {ref} from 'vue';
 import {BaftDateTimePicker, FormField, Select, type BaftCalendar} from '../baft-ui/vue';
 import '../baft-ui/styles/vue.css';
 
-const calendar = ref<BaftCalendar>('jalali');
+const calendar = ref<BaftCalendar>('${startCalendar}');
 const dateTime = ref<string | null>('${dateTime}');
 </script>
 
@@ -128,7 +129,7 @@ const dateTime = ref<string | null>('${dateTime}');
         <option value="islamic-civil">هجری قمری (محاسباتی)</option>
       </Select>
     </FormField>
-    <BaftDateTimePicker v-model="dateTime" :calendar="calendar" label="تاریخ و ساعت تحویل" />
+    <BaftDateTimePicker v-model="dateTime" :calendar="calendar" label="تاریخ و ساعت تحویل"${english ? ' locale="en"' : ''} clearable />
     <p role="status">مقدار مدل: <bdi dir="ltr">{{ dateTime ?? 'null' }}</bdi></p>
   </div>
 </template>`),

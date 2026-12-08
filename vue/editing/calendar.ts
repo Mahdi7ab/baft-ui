@@ -1,13 +1,12 @@
 import {computed, defineComponent, h, shallowRef, watch, type PropType} from 'vue';
 import {useBaftId} from '../ids';
-import type {BaftCalendar, Parts} from '../../shared/calendar';
+import type {BaftCalendar, BaftCalendarLocale, Parts} from '../../shared/calendar';
 import {
-  decode, edit, encode, fields, fieldText, limits, options, pickerTitles, validation,
+  decode, edit, encode, fields, fieldText, limits, options, pickerClearLabel, pickerTitle, validation,
   type BaftDateRange, type CalendarKind, type CalendarValue,
 } from '../../shared/calendar/composition';
 
 function calendarPicker<T extends CalendarValue>(name: string, kind: CalendarKind, valueType: PropType<T | null>) {
-  const segments = fields(kind);
   return defineComponent({
     name,
     props: {
@@ -16,6 +15,8 @@ function calendarPicker<T extends CalendarValue>(name: string, kind: CalendarKin
       name: String,
       label: String,
       calendar: String as PropType<BaftCalendar>,
+      locale: String as PropType<BaftCalendarLocale>,
+      clearable: Boolean,
       min: String as PropType<string | null>,
       max: String as PropType<string | null>,
       disabled: Boolean,
@@ -34,10 +35,9 @@ function calendarPicker<T extends CalendarValue>(name: string, kind: CalendarKin
       const bounds = computed(() => limits(kind, props.min, props.max, props.calendar));
       const invalid = computed(() => validation(kind, model.value, bounds.value));
       const parts = computed(() => draft.value ?? decode(kind, invalid.value ? null : model.value, bounds.value.calendar));
-      const formValue = computed(() => {
-        const value = encode(kind, parts.value, bounds.value.calendar);
-        return validation(kind, value, bounds.value) ? null : value;
-      });
+      const formValue = computed(() => invalid.value ? null : model.value);
+      const canClear = computed(() => (model.value != null && model.value !== '') || parts.value.some(part => part != null));
+      const segments = computed(() => fields(kind, props.locale));
 
       // A new range object with the same civil endpoints is not a model change.
       // Keep the draft in that case, but drop it when the model, bounds or calendar change.
@@ -69,18 +69,19 @@ function calendarPicker<T extends CalendarValue>(name: string, kind: CalendarKin
       return () => h('fieldset', {
         ...anchor, class: 'bf-calendar',
         disabled: props.disabled,
+        lang: props.locale,
         'aria-invalid': Boolean(invalid.value || props.error) || undefined,
         onFocusout(event: FocusEvent) {
           if (!(event.currentTarget as HTMLElement).contains(event.relatedTarget as Node | null)) emit('blur');
         },
       }, [
-        h('legend', props.label ?? pickerTitles[kind]),
-        h('div', {class: 'bf-calendar-parts'}, segments.map((field, index) => {
+        h('legend', props.label ?? pickerTitle(kind, props.locale)),
+        h('div', {class: 'bf-calendar-parts'}, segments.value.map((field, index) => {
           const available = options(kind, parts.value, field, bounds.value);
           const selected = parts.value[index];
-          return h('label', {key: field.label}, [field.label, h('select', {
+          return h('label', {key: index}, [field.label, h('select', {
             id: index === 0 ? props.firstControlId : undefined,
-            'aria-invalid': props.error ? true : undefined,
+            'aria-invalid': Boolean(invalid.value || props.error) || undefined,
             'aria-describedby': props.error ? errorId : undefined,
             disabled: props.disabled || !available.length,
             value: String(selected ?? ''),
@@ -93,9 +94,13 @@ function calendarPicker<T extends CalendarValue>(name: string, kind: CalendarKin
             },
           }, [
             h('option', {value: '', selected: selected == null}, '—'),
-            ...available.map(value => h('option', {key: value, value, selected: selected === value}, fieldText(field, value, bounds.value.calendar))),
+            ...available.map(value => h('option', {key: value, value, selected: selected === value}, fieldText(field, value, bounds.value.calendar, props.locale))),
           ])]);
         })),
+        props.clearable ? h('button', {
+          class: 'bf-calendar-clear', type: 'button', 'aria-disabled': !canClear.value || undefined,
+          onClick() { if (canClear.value) update(0, ''); },
+        }, pickerClearLabel(kind, props.locale)) : null,
         props.error ? h('p', {class: 'bf-calendar-error', id: errorId}, props.error) : null,
         ...(props.name ? (kind === 'range' ? (['from', 'to'] as const).map(endpoint => h('input', {
           key: endpoint, type: 'hidden', name: `${props.name}.${endpoint}`,

@@ -3,4 +3,4 @@ export { BaftTimePicker, BaftTimePicker as BaftTimePickerComponent } from './tim
 export { BaftDateRangePicker, BaftDateRangePicker as BaftDateRangePickerComponent } from './date-range-picker.component';
 export { BaftDateTimePicker, BaftDateTimePicker as BaftDateTimePickerComponent } from './date-time-picker.component';
 export type { BaftDateRange } from '../../shared/calendar/composition';
-export type {BaftCalendar} from '../../shared/calendar';
+export type {BaftCalendar, BaftCalendarLocale} from '../../shared/calendar';

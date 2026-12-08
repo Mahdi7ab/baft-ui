@@ -65,11 +65,13 @@ const guides = {
   },
   'date-time-picker': {
     usage: <>تاریخ و ساعت را با تقویم شمسی، میلادی یا قمری محاسباتی انتخاب کنید. با عوض کردن تقویم، تاریخِ انتخاب‌شده و ساعت ثابت می‌مانند؛ فقط نمایش عوض می‌شود.
-      مقدار مدل همیشه میلادی و در قالب <bdi dir="ltr"><code className="ref-docs-calendar-format">YYYY-MM-DDTHH:mm</code></bdi> است، بدون ثانیه یا منطقهٔ زمانی.</>,
+      مقدار مدل همیشه میلادی و در قالب <bdi dir="ltr"><code className="ref-docs-calendar-format">YYYY-MM-DDTHH:mm</code></bdi> است، بدون ثانیه یا منطقهٔ زمانی. برای پاک کردن تاریخ و ساعت با هم، دکمهٔ پاک‌کردن را امتحان کنید.</>,
     example: example([DateTimePicker, DateTimePickerReact, DateTimePickerAngular], [DateTimePickerEnglish, DateTimePickerEnglishReact, DateTimePickerEnglishAngular]),
     api: [
       {name: 'calendar', values: "'jalali' | 'gregorian' | 'islamic-civil'", description: 'تقویم نمایشی؛ پیش‌فرض شمسی است. تغییر تقویم رویداد تغییر مقدار نمی‌دهد و انتخاب ناقص را کنار می‌گذارد. هر سه حالت بازهٔ سال‌های ۱۲۰۰ تا ۱۵۹۹ شمسی را نمایش می‌دهند. حالت قمری محاسباتی است، نه ام‌القری یا رؤیت هلال.'},
-      {name: 'value / onChange', values: 'string | null / callback', description: 'پس از انتخاب کامل، تاریخ میلادی و ساعت ۲۴ساعته را در یک رشته می‌دهد. انتخاب ناقص مقدار تازه‌ای منتشر نمی‌کند.'},
+      {name: 'locale', values: "'fa' | 'en'", description: 'زبان برچسب‌ها و گزینه‌های داخلی در React، Angular و Vue؛ پیش‌فرض فارسی است. انگلیسی را با locale="en" فعال کنید. زبان، تقویم نمایشی یا قالب مقدار را تغییر نمی‌دهد.'},
+      {name: 'clearable', values: 'boolean (default: false)', description: 'در React، Angular و Vue دکمه‌ای با برچسب محلی برای پاک کردن تاریخ و ساعت فعال می‌کند. این دکمه انتخاب را پاک می‌کند و مقدار null می‌دهد.'},
+      {name: 'value / onChange', values: 'string | null / callback', description: 'پس از انتخاب کامل، تاریخ میلادی و ساعت ۲۴ساعته را در یک رشته می‌دهد. انتخاب ناقص مقدار تازه‌ای منتشر نمی‌کند و ارسال بومی فرم فقط از مقدار ثبت‌شده استفاده می‌کند.'},
       {name: 'min / max', values: 'YYYY-MM-DD | YYYY-MM-DDTHH:mm', description: 'مرز را با تاریخ میلادی یا تاریخ و ساعت محلی مشخص کنید. مرزِ فقط تاریخ، کل آن روز را در بازه نگه می‌دارد.'},
     ],
     accessibility: 'در عنوان گروه، هدف تاریخ و ساعت را مشخص کنید. اگر برنامه برای ثبت زمان به منطقهٔ زمانی نیاز دارد، آن را در راهنمای کنار فیلد بنویسید.',

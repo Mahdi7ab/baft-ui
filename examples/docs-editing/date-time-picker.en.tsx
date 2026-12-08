@@ -19,7 +19,7 @@ export default function DateTimePickerExample() {
           </Select>}
         </FormField>
       </div>
-      <BaftDateTimePicker label="Delivery date and time" calendar={calendar} value={dateTime} onChange={setDateTime} />
+      <BaftDateTimePicker locale="en" clearable label="Delivery date and time" calendar={calendar} value={dateTime} onChange={setDateTime} />
       <p role="status">
         {dateTime === null ? <>No date and time selected (<code dir="ltr">null</code>).</> : (
           <>Model value: <bdi dir="ltr">{dateTime}</bdi></>

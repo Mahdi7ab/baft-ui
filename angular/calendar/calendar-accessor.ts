@@ -1,7 +1,7 @@
 import { booleanAttribute, computed, Directive, input, signal, type OnChanges, type SimpleChanges } from '@angular/core';
 import type { AbstractControl, ControlValueAccessor, Validator } from '@angular/forms';
-import type { BaftCalendar, Parts } from '../../shared/calendar';
-import { decode, edit, encode, fields, fieldText, limits, options, pickerTitles, validation, type CalendarKind, type CalendarValue } from '../../shared/calendar/composition';
+import type { BaftCalendar, BaftCalendarLocale, Parts } from '../../shared/calendar';
+import { decode, edit, encode, fields, fieldText, limits, options, pickerClearLabel, pickerTitle, validation, type CalendarKind, type CalendarValue } from '../../shared/calendar/composition';
 
 @Directive()
 export abstract class CalendarAccessor implements ControlValueAccessor, Validator, OnChanges {
@@ -9,6 +9,12 @@ export abstract class CalendarAccessor implements ControlValueAccessor, Validato
   readonly label = input<string>();
   /** Display calendar for date fields; does not change the committed model. */
   readonly calendar = input<BaftCalendar>('jalali');
+  readonly locale = input<BaftCalendarLocale>();
+  readonly clearable = input(false, { transform: booleanAttribute });
+  readonly firstControlId = input<string>();
+  readonly error = input<string>();
+  private static nextId = 0;
+  readonly errorId = `baft-calendar-error-${CalendarAccessor.nextId++}`;
   readonly min = input<string | null>();
   readonly max = input<string | null>();
   readonly disabled = input(false, { transform: booleanAttribute });
@@ -18,8 +24,10 @@ export abstract class CalendarAccessor implements ControlValueAccessor, Validato
   private readonly draft = signal<Parts | null>(null);
   readonly invalid = computed(() => validation(this.kind, this.model(), this.bounds()));
   readonly parts = computed(() => this.draft() ?? decode(this.kind, this.invalid() ? null : this.model(), this.bounds().calendar));
-  readonly fields = computed(() => fields(this.kind));
-  readonly titles = pickerTitles;
+  readonly fields = computed(() => fields(this.kind, this.locale()));
+  readonly canClear = computed(() => (this.model() != null && this.model() !== '') || this.parts().some(part => part != null));
+  readonly title = computed(() => pickerTitle(this.kind, this.locale()));
+  readonly clearLabel = computed(() => pickerClearLabel(this.kind, this.locale()));
   readonly options = options;
   readonly fieldText = fieldText;
   private change: (value: CalendarValue | null) => void = () => {};
@@ -53,17 +61,23 @@ export abstract class CalendarAccessor implements ControlValueAccessor, Validato
 }
 
 export const template = `
-  <fieldset class="bf-calendar" [disabled]="disabled() || formDisabled()" [attr.aria-invalid]="invalid() ? 'true' : null" (focusout)="leave($event)">
-    <legend>{{ label() ?? titles[kind] }}</legend>
+  <fieldset class="bf-calendar" [disabled]="disabled() || formDisabled()" [attr.lang]="locale()" [attr.aria-invalid]="invalid() || error() ? 'true' : null" (focusout)="leave($event)">
+    <legend>{{ label() ?? title() }}</legend>
     <div class="bf-calendar-parts">
-      @for (field of fields(); track field.label; let i = $index) {
+      @for (field of fields(); track $index; let i = $index) {
         @let available = options(kind, parts(), field, bounds());
-        <label>{{ field.label }}<select #control [disabled]="!available.length" (change)="select(i, control.value)">
+        <label>{{ field.label }}<select #control [attr.id]="i === 0 ? firstControlId() : null"
+          [attr.aria-invalid]="invalid() || error() ? 'true' : null" [attr.aria-describedby]="error() ? errorId : null" [disabled]="!available.length" (change)="select(i, control.value)">
           <option value="" [selected]="parts()[i] == null">—</option>
           @for (n of available; track n) {
-            <option [value]="n" [selected]="parts()[i] === n">{{ fieldText(field, n, bounds().calendar) }}</option>
+            <option [value]="n" [selected]="parts()[i] === n">{{ fieldText(field, n, bounds().calendar, locale()) }}</option>
           }
         </select></label>
       }
     </div>
+    @if (clearable()) {
+      <button class="bf-calendar-clear" type="button" [attr.aria-disabled]="canClear() ? null : 'true'"
+        (click)="canClear() && select(0, '')">{{ clearLabel() }}</button>
+    }
+    @if (error()) { <p class="bf-calendar-error" [id]="errorId">{{ error() }}</p> }
   </fieldset>`;

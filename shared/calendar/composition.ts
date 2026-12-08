@@ -1,20 +1,29 @@
-import { choices, labels, optionText, readValue, selectPart, titles, writeValue, type BaftCalendar, type Parts, type PickerKind } from './index';
+import { choices, labels, optionText, readValue, selectPart, titles, writeValue, type BaftCalendar, type BaftCalendarLocale, type Parts, type PickerKind } from './index';
 
 export type CalendarKind = PickerKind | 'range' | 'datetime';
 export interface BaftDateRange { from: string; to: string }
 export type CalendarValue = string | BaftDateRange;
 export type Bound = string | null | undefined;
 export const pickerTitles = { ...titles, range: 'بازه تاریخ', datetime: 'تاریخ و زمان' };
+const englishTitles = {date: 'Date', time: 'Time', range: 'Date range', datetime: 'Date and time'};
+const englishLabels = {date: ['Year', 'Month', 'Day'], time: ['Hour', 'Minute']};
+const clearLabels = {
+  en: {date: 'Clear date', time: 'Clear time', range: 'Clear date range', datetime: 'Clear date and time'},
+  fa: {date: 'پاک کردن تاریخ', time: 'پاک کردن زمان', range: 'پاک کردن بازه تاریخ', datetime: 'پاک کردن تاریخ و زمان'},
+};
+export const pickerTitle = (kind: CalendarKind, locale?: BaftCalendarLocale) => (locale === 'en' ? englishTitles : pickerTitles)[kind];
+export const pickerClearLabel = (kind: CalendarKind, locale?: BaftCalendarLocale) => clearLabels[locale === 'en' ? 'en' : 'fa'][kind];
 const groups: Record<CalendarKind, readonly PickerKind[]> = {
   date: ['date'], time: ['time'], range: ['date', 'date'], datetime: ['date', 'time'],
 };
-export function fields(kind: CalendarKind) {
-  return groups[kind].flatMap((group, g) => labels[group].map((label, i) => ({
-    group, index: i, offset: g * 3, label: kind === 'range' ? `${label} ${g ? 'پایان' : 'آغاز'}` : label,
+export function fields(kind: CalendarKind, locale?: BaftCalendarLocale) {
+  return groups[kind].flatMap((group, g) => (locale === 'en' ? englishLabels : labels)[group].map((label, i) => ({
+    group, index: i, offset: g * 3, label: kind !== 'range' ? label : locale === 'en'
+      ? `${g ? 'End' : 'Start'} ${label.toLowerCase()}` : `${label} ${g ? 'پایان' : 'آغاز'}`,
   })));
 }
 export type Field = ReturnType<typeof fields>[number];
-export const fieldText = (field: Field, n: number, calendar?: BaftCalendar) => optionText(field.group, field.index, n, calendar);
+export const fieldText = (field: Field, n: number, calendar?: BaftCalendar, locale?: BaftCalendarLocale) => optionText(field.group, field.index, n, calendar, locale);
 
 export function encode(kind: CalendarKind, parts: Parts, calendar: BaftCalendar = 'jalali'): CalendarValue | null {
   if (kind === 'date' || kind === 'time') return writeValue(kind, parts, calendar);
