@@ -3,6 +3,7 @@ import {Dialog as BaftDialog} from '../react/feedback/dialog';
 import {Button, Select} from '../react/primitives';
 import {normalizeDensity, normalizeDirection, normalizeFont, normalizeTextSize, normalizeTheme, type AppearancePreferences} from './appearance';
 import {normalizePalette, palettes} from './palettes';
+import type {AppLanguage} from './workspace-navigation';
 import {RefIcon} from './ref-icon';
 import googleSansLicense from '../styles/fonts/google-sans/OFL.txt?url&no-inline';
 
@@ -10,6 +11,7 @@ export const appearanceTitle = 'تنظیمات ظاهر';
 
 interface AppearancePanelProps {
   english?: boolean;
+  onLanguageChange?: (language: AppLanguage) => void;
   preferences: AppearancePreferences;
   onChange: <K extends keyof AppearancePreferences>(key: K, value: AppearancePreferences[K]) => void;
   onReset: () => void;
@@ -17,7 +19,7 @@ interface AppearancePanelProps {
   paletteRef?: React.Ref<HTMLSelectElement>;
 }
 
-export function AppearancePanel({english = false, preferences: {palette, theme, direction, font, textSize, density}, onChange, onReset, onClose, paletteRef}: AppearancePanelProps) {
+export function AppearancePanel({english = false, onLanguageChange, preferences: {palette, theme, direction, font, textSize, density}, onChange, onReset, onClose, paletteRef}: AppearancePanelProps) {
   const t = (en: string, fa: string) => english ? en : fa;
   return <div className="ref-appearance-panel">
     <p className="ref-appearance-note">{t('Changes apply immediately and are saved in this browser.', 'تغییرات همان لحظه اعمال و در همین مرورگر ذخیره می‌شوند.')}</p>
@@ -41,6 +43,13 @@ export function AppearancePanel({english = false, preferences: {palette, theme, 
       </fieldset>
       <fieldset>
         <legend>{t('Text and layout', 'متن و چیدمان')}</legend>
+        {onLanguageChange && <label>
+          <span className="ref-icon-label"><RefIcon name="chat" />{t('Language', 'زبان')}</span>
+          <Select name="language" value={english ? 'en' : 'fa'} onChange={event => onLanguageChange(event.target.value === 'fa' ? 'fa' : 'en')}>
+            <option value="en" lang="en">English</option>
+            <option value="fa" lang="fa">فارسی</option>
+          </Select>
+        </label>}
         <label>
           <span className="ref-icon-label"><RefIcon name={direction === 'rtl' ? 'textRtl' : 'textLtr'} />{t('Direction', 'جهت چیدمان')}</span>
           <Select name="direction" value={direction} onChange={event => onChange('direction', normalizeDirection(event.target.value))}>

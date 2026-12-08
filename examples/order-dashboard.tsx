@@ -3,6 +3,7 @@ import {StatusBadge, StatCard} from '../react/primitives';
 import {BaftChart} from '../react/chart';
 import {RefIcon} from './ref-icon';
 import {actionRequiredStatus, orderStatuses, type OrderStatus, type SampleOrder} from './demo-data';
+import {orderStatusLabel} from './operational-localization';
 import {orderStatusColumn} from './order-grid';
 import {ordersHref, pageHref} from './routes';
 import {ordersAwaitingShipment, type OrderOperations} from './shipment-scheduling';
@@ -17,11 +18,10 @@ const queueColumns: DataGridColumn<SampleOrder>[] = [
 ];
 
 const statuses = Object.keys(orderStatuses) as OrderStatus[];
-const englishStatuses: Record<OrderStatus, string> = {'needs-scheduling': 'Awaiting shipment', 'ready-to-ship': 'Ready to ship', shipped: 'Shipped'};
 const englishQueueColumns: DataGridColumn<SampleOrder>[] = [
   {...queueColumns[0], header: 'Order', render: order => <bdi>{latinDigits(order.id)}</bdi>},
   {...queueColumns[1], header: 'Recipient', render: order => <bdi lang="fa">{order.recipient}</bdi>},
-  {...queueColumns[2], header: 'Status', render: order => <StatusBadge tone={orderStatuses[order.status].tone} label={englishStatuses[order.status]} />},
+  {...queueColumns[2], header: 'Status', render: order => <StatusBadge tone={orderStatuses[order.status].tone} label={orderStatusLabel(order.status, true)} />},
 ];
 const categories = statuses.map(status => status === actionRequiredStatus ? 'منتظر هماهنگی' : orderStatuses[status].label);
 
@@ -30,7 +30,7 @@ export function OrderDashboard({data, english = false, filter = ''}: {data: Orde
   const format = (count: number) => english ? String(count) : digits.format(count);
   const needsAction = ordersAwaitingShipment(data);
   const query = searchKey(filter);
-  const visibleQueue = query ? needsAction.filter(order => searchKey(`${order.id} ${order.recipient} ${englishStatuses[order.status]}`).includes(query)) : needsAction;
+  const visibleQueue = query ? needsAction.filter(order => searchKey(`${order.id} ${order.recipient} ${orderStatusLabel(order.status, true)}`).includes(query)) : needsAction;
   const counts = new Map<OrderStatus, number>();
   for (const {status} of data.orders) counts.set(status, (counts.get(status) ?? 0) + 1);
   return <div className="ref-order-dashboard">
@@ -42,7 +42,7 @@ export function OrderDashboard({data, english = false, filter = ''}: {data: Orde
       <h2 id="demo-queue-title" className="ref-icon-label"><RefIcon name="delivery" />{t('Shipping queue', 'صف هماهنگی ارسال')}</h2>
       <p className="ref-lead">{t('Orders that still need a delivery time and destination.', 'این سفارش‌ها هنوز زمان و مقصد ارسال ندارند.')}</p>
       {english && <p className="bf-visually-hidden" role="status">{query ? `${visibleQueue.length} matching orders` : ''}</p>}
-      <BaftDataGrid label={t('Shipping queue', 'صف هماهنگی ارسال')} rows={visibleQueue} columns={english ? englishQueueColumns : queueColumns} rowKey={order => order.id}
+      <BaftDataGrid language={english ? 'en' : 'fa'} label={t('Shipping queue', 'صف هماهنگی ارسال')} rows={visibleQueue} columns={english ? englishQueueColumns : queueColumns} rowKey={order => order.id}
         emptyText={query ? 'No matching orders.' : t('No orders are awaiting shipment.', 'هیچ سفارشی در انتظار هماهنگی ارسال نیست.')} />
     </section>
     <section className="ref-demo-overview" aria-labelledby="demo-summary-title">
@@ -59,7 +59,7 @@ export function OrderDashboard({data, english = false, filter = ''}: {data: Orde
     </section>
     <section className="ref-demo-chart" aria-labelledby="demo-chart-title">
       <h2 id="demo-chart-title" className="ref-icon-label"><RefIcon name="chart" />{t('Status report', 'گزارش وضعیت')}</h2>
-      <BaftChart type="bar" label={t('Orders by status', 'سفارش‌ها به تفکیک وضعیت')} description={t('Orders in this demo session', 'تعداد سفارش در همین جلسهٔ دمو')} categories={english ? statuses.map(status => englishStatuses[status]) : categories}
+      <BaftChart type="bar" label={t('Orders by status', 'سفارش‌ها به تفکیک وضعیت')} description={t('Orders in this demo session', 'تعداد سفارش در همین جلسهٔ دمو')} categories={english ? statuses.map(status => orderStatusLabel(status, true)) : categories}
         series={[{label: t('Orders', 'تعداد سفارش'), values: statuses.map(status => counts.get(status) ?? 0)}]} />
     </section>
   </div>;

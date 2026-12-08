@@ -25,7 +25,7 @@ test('appearance uses decorative icons and keeps the header toggle in sync with 
     }));
     assert.deepEqual(await evaluate(`(${names.toString()})()`), [
       {label: 'پالت رنگی', glyph: icons.palette}, {label: 'حالت نمایش', glyph: icons.moon},
-      {label: 'جهت چیدمان', glyph: icons.textRtl}, {label: 'فونت فارسی', glyph: icons.font},
+      {label: 'زبان', glyph: icons.chat}, {label: 'جهت چیدمان', glyph: icons.textRtl}, {label: 'فونت فارسی', glyph: icons.font},
       {label: 'اندازهٔ متن', glyph: icons.font}, {label: 'تراکم محتوا', glyph: icons.list},
     ]);
     const link = await evaluate(`(() => {
@@ -64,6 +64,6 @@ test('appearance uses decorative icons and keeps the header toggle in sync with 
       select.dispatchEvent(new Event('change', {bubbles: true}));
     }`);
     assert.deepEqual(await state(), ['dark', icons.moon, 'dark']);
-    assert.equal((await evaluate(`(${names.toString()})()`))[2].glyph, icons.textLtr);
+    assert.equal((await evaluate(`(${names.toString()})()`))[3].glyph, icons.textLtr);
     assert.equal(await evaluate('document.documentElement.scrollWidth'), 390);
   }));

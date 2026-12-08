@@ -45,9 +45,11 @@ import {OrderDashboard} from './order-dashboard';
 import {useDemoScenario} from './demo-scenario';
 import {DemoDataState, DemoScenarioControls} from './demo-scenario-controls';
 import {scheduleShipment, type OrderOperations, type ShipmentDraft} from './shipment-scheduling';
-import {activePageHref, ordersHref, pageHref, routeFromHash, sectionHref, routeTitle, sidebarForRoute, siteLinks} from './routes';
+import {activePageHref, ordersHref, pageHref, routeFromHash, sectionHref, routeTitle, sidebarForRoute} from './routes';
 
-import {workspaceLanguage, workspaceSidebar} from './workspace-navigation';
+import {localizedSiteLinks, readAppLanguage, saveAppLanguage, workspaceSidebar, type AppLanguage} from './workspace-navigation';
+import {orderStatusLabel} from './operational-localization';
+import {englishEditorLabels} from './editor-labels';
 import {AppLauncher, WorkspaceProfile} from './app-launcher';
 
 const DocsLayout = lazy(() => import('./docs-layout'));
@@ -75,32 +77,38 @@ const readHash = () => window.location.hash;
 type OrderView = {query: BaftGridQuery; marked: boolean};
 const initialOrderView: OrderView = {query: defaultQuery(2), marked: false};
 const initialOperations: OrderOperations = {orders: sampleOrders, shipments: sampleShipments};
-const initialNote = '<p>یادداشت تحویل را اینجا بنویسید.</p>';
+const defaultNote = (english: boolean) => english ? '<p>Write your delivery note here.</p>' : '<p>یادداشت تحویل را اینجا بنویسید.</p>';
 
 function ReferenceApp() {
   const [componentQuery, setComponentQuery] = useState('');
   const [queueQuery, setQueueQuery] = useState('');
   const workspaceSearch = useRef<HTMLInputElement>(null);
-  const [note, setNote] = useState(initialNote);
+  const [note, setNote] = useState<string>();
+  const [language, setLanguage] = useState(() => readAppLanguage(new URLSearchParams(location.search)));
+  const english = language === 'en';
+  function updateLanguage(next: AppLanguage) {
+    saveAppLanguage(next);
+    setLanguage(next);
+  }
   const hash = useSyncExternalStore(subscribeToHash, readHash);
   const route = routeFromHash(hash);
   const {page} = route;
-  const docsSearch = useDocsSearch(hash);
+  const docsSearch = useDocsSearch(hash, english);
   const hasDocsSearch = page === 'docs' || page === 'doc-category' || page === 'doc-component';
   const params = new URLSearchParams(location.search);
   const workspace = (page === 'demo' || page === 'gallery') && !params.has('poster');
-  const english = workspace && workspaceLanguage(params) === 'en';
-  const title = english ? (page === 'gallery' ? 'Component library' : 'Order workspace') : routeTitle(route);
+  const title = routeTitle(route, english);
+  const operationsPage = page === 'demo' || page === 'orders' || page === 'dispatch' || page === 'editor';
   const t = (en: string, fa: string) => english ? en : fa;
   const currentHref = activePageHref(route);
-  const sidebar = workspace && (english || page === 'gallery') ? workspaceSidebar(page === 'gallery', english) : sidebarForRoute(route);
+  const sidebar = workspace && page === 'gallery' ? workspaceSidebar(true, english)
+    : english && operationsPage ? workspaceSidebar(false, true) : sidebarForRoute(route, english);
   const heading = useRef<HTMLHeadingElement>(null);
   const orderSearch = useRef<HTMLInputElement>(null);
   const previous = useRef(hash);
   const [appearanceDialogRoute, setAppearanceDialogRoute] = useState<string | null>(null);
   const appearanceOpen = appearanceDialogRoute === hash;
   useEffect(() => {
-    document.documentElement.lang = english ? 'en' : 'fa';
     document.title = `${title} | ${english ? 'Baft UI' : 'برنامهٔ مرجع بافت'}`;
     if (previous.current !== hash) {
       setAppearanceDialogRoute(null);
@@ -141,7 +149,7 @@ function ReferenceApp() {
   function resetDemo() {
     setOperations(initialOperations);
     setOrderViews({});
-    setNote(initialNote);
+    setNote(undefined);
     setQueueQuery('');
     scenario.reset();
   }
@@ -156,7 +164,11 @@ function ReferenceApp() {
     if (key === 'direction') setDirectionExplicit(true);
   }
   const activeDirection = english && !directionExplicit ? 'ltr' : direction;
-  const appearancePanel = {preferences: {...appearance, direction: activeDirection}, onChange: updateAppearance, onReset: () => {
+  useEffect(() => {
+    document.documentElement.lang = language;
+    document.documentElement.dir = activeDirection;
+  }, [language, activeDirection]);
+  const appearancePanel = {english, onLanguageChange: updateLanguage, preferences: {...appearance, direction: activeDirection}, onChange: updateAppearance, onReset: () => {
     setAppearance(resetAppearance());
     setDirectionExplicit(false);
   }};
@@ -173,9 +185,9 @@ function ReferenceApp() {
           {english ? <span>Baft UI</span> : <span dir="rtl">بافت <bdi lang="en">UI</bdi></span>}
         </strong>}
         toolbar={<>
-          {!workspace && <BaftMenu label="بخش‌های سایت" className="ref-site-nav" orientation="horizontal" links={siteLinks}
+          {!workspace && <BaftMenu label={t('Site sections', 'بخش‌های سایت')} className="ref-site-nav" orientation="horizontal" links={localizedSiteLinks(english)}
             currentHref={currentHref} sectionHref={sectionHref(route)} />}
-          {english && <label className="ref-library-search ref-drive-header-search">
+          {workspace && english && <label className="ref-library-search ref-drive-header-search">
             <RefIcon name="search" /><span className="bf-visually-hidden">{page === 'gallery' ? 'Search components' : 'Search shipping queue'}</span>
             <Input ref={workspaceSearch} type="search" value={page === 'gallery' ? componentQuery : queueQuery}
               placeholder={page === 'gallery' ? 'Search in components' : 'Search shipping queue'}
@@ -195,7 +207,7 @@ function ReferenceApp() {
               event.currentTarget.focus({preventScroll: true});
               setAppearanceDialogRoute(hash);
             }}>
-            <RefIcon name="settings" />{!workspace && appearanceTitle}
+            <RefIcon name="settings" />{!workspace && t('Appearance', appearanceTitle)}
           </Button>
           {workspace && <React.Fragment key={hash}>
             <AppLauncher english={english} currentHref={currentHref} />
@@ -203,25 +215,25 @@ function ReferenceApp() {
           </React.Fragment>}
         </>}>
         <article className="ref-content" data-page={page}>
-          {page === 'home' ? <StudioLanding headingRef={heading} orders={operations.orders} /> : <h1 ref={heading} tabIndex={-1}>{title}</h1>}
-          {page === 'get-started' && <GetStarted />}
-          {page === 'get-started/angular' && <AngularQuickStart />}
-          {page === 'docs' && <DocsIndex search={docsSearch} />}
-          {route.page === 'doc-category' && <DocsCategory category={route.category} search={docsSearch} />}
-          {route.page === 'doc-component' && <DocsComponent component={route.component} search={docsSearch} />}
+          {page === 'home' ? <StudioLanding english={english} headingRef={heading} orders={operations.orders} /> : <h1 ref={heading} tabIndex={-1}>{title}</h1>}
+          {page === 'get-started' && <GetStarted english={english} />}
+          {page === 'get-started/angular' && <div lang="fa" dir="rtl"><AngularQuickStart /></div>}
+          {page === 'docs' && <DocsIndex english={english} search={docsSearch} />}
+          {route.page === 'doc-category' && <DocsCategory category={route.category} english={english} search={docsSearch} />}
+          {route.page === 'doc-component' && <DocsComponent component={route.component} english={english} search={docsSearch} />}
           {page === 'not-found' && <>
-            <p className="ref-lead">این نشانی به صفحه یا کامپوننتی در بافت نمی‌رسد.</p>
-            <p className="ref-docs-resources"><a className="ref-icon-label" href={pageHref('home')}><RefIcon name="home" />بازگشت به خانه</a>
-              <a className="ref-icon-label" href={pageHref('docs')}><RefIcon name="book" />مستندات</a></p>
+            <p className="ref-lead">{t("This address doesn’t match a Baft page or component.", "این نشانی به صفحه یا کامپوننتی در بافت نمی‌رسد.")}</p>
+            <p className="ref-docs-resources"><a className="ref-icon-label" href={pageHref('home')}><RefIcon name="home" />{t('Back to home', 'بازگشت به خانه')}</a>
+              <a className="ref-icon-label" href={pageHref('docs')}><RefIcon name="book" />{t('Documentation', 'مستندات')}</a></p>
           </>}
           <Suspense fallback={<p role="status">{t('Loading page…', 'در حال بارگیری صفحه…')}</p>}>
-            {page === 'get-started/react' && <ReactQuickStart />}
-            {page === 'get-started/vue' && <VueQuickStart />}
-            {page === 'docs/icons' && <DocsMaterialIcons />}
-            {page === 'docs/tokens' && <DocsTokens />}
-            {page === 'docs/layout' && <DocsLayout />}
-            {page === 'gallery' && <Gallery english={english} search={english ? {query: componentQuery, setQuery: setComponentQuery, focus: () => workspaceSearch.current?.focus()} : undefined} />}
-            {page === 'editor' && <TextEditor label="یادداشت سفارش" value={note} onChange={setNote} showCharacterCount />}
+            {page === 'get-started/react' && <div lang="fa" dir="rtl"><ReactQuickStart /></div>}
+            {page === 'get-started/vue' && <div lang="fa" dir="rtl"><VueQuickStart /></div>}
+            {page === 'docs/icons' && <div lang="fa" dir="rtl"><DocsMaterialIcons /></div>}
+            {page === 'docs/tokens' && <div lang="fa" dir="rtl"><DocsTokens /></div>}
+            {page === 'docs/layout' && <div lang="fa" dir="rtl"><DocsLayout /></div>}
+            {page === 'gallery' && <Gallery english={english} search={workspace && english ? {query: componentQuery, setQuery: setComponentQuery, focus: () => workspaceSearch.current?.focus()} : undefined} />}
+            {page === 'editor' && <TextEditor label={t('Order note', 'یادداشت سفارش')} labels={english ? englishEditorLabels : undefined} value={note ?? defaultNote(english)} onChange={setNote} showCharacterCount />}
           </Suspense>
           {isOrderDemo && <p className="ref-demo-announcement bf-visually-hidden" role="status" aria-atomic="true">{english ? scenario.englishAnnouncement : scenario.announcement}</p>}
           {page === 'demo' && <>
@@ -232,45 +244,45 @@ function ReferenceApp() {
           </>}
           {isOrderDemo && state !== 'ready' && <DemoDataState english={english} state={state} onRecover={recoverDemo} />}
           {page === 'settings' && <div className="ref-settings">
-            <WidgetShell title="ظاهر سایت"><AppearancePanel {...appearancePanel} /></WidgetShell>
+            <WidgetShell title={t('Site appearance', 'ظاهر سایت')}><AppearancePanel {...appearancePanel} /></WidgetShell>
           </div>}
           {page === 'orders' && state === 'ready' && <>
-            <WidgetShell title="فیلتر سفارش‌ها">
+            <WidgetShell title={t('Order filters', 'فیلتر سفارش‌ها')}>
               <div className="ref-order-filters">
-                <FormField label="شماره سفارش" hint="با رقم فارسی یا لاتین؛ مثل ۱۰۲۴ یا 1024.">
+                <FormField label={t('Order number', 'شماره سفارش')} hint={t('Use Persian or Latin digits, such as ۱۰۲۴ or 1024.', 'با رقم فارسی یا لاتین؛ مثل ۱۰۲۴ یا 1024.')}>
                   {props => <Input {...props} ref={orderSearch} name="order-number" type="search" inputMode="numeric"
                     dir="ltr" autoComplete="off" controlSize="lg"
                     value={query.filters.id ?? ''} onChange={event => updateOrderView({query: {
                       ...query, page: 0, filters: {...query.filters, id: event.target.value},
                     }})} />}
                 </FormField>
-                <FormField label="وضعیت سفارش">
+                <FormField label={t('Order status', 'وضعیت سفارش')}>
                   {props => <Select {...props} name="order-status" controlSize="lg" value={status ?? ''} onChange={event => {
                     const value = event.target.value as OrderStatus | '';
                     window.location.hash = ordersHref(value || undefined);
                   }}>
-                    <option value="">همهٔ وضعیت‌ها</option>
-                    {Object.entries(orderStatuses).map(([value, {label}]) => <option key={value} value={value}>{label}</option>)}
+                    <option value="">{t('All statuses', 'همهٔ وضعیت‌ها')}</option>
+                    {Object.entries(orderStatuses).map(([value]) => <option key={value} value={value}>{orderStatusLabel(value as OrderStatus, english)}</option>)}
                   </Select>}
                 </FormField>
               </div>
               <div className="ref-order-filter-actions">
                 <label><Choice name="marked-orders" checked={marked} onChange={event => updateOrderView({marked: event.target.checked, query: {...query, page: 0}})} />
-                  فقط سفارش‌های نشان‌شده</label>
-                <Button variant="secondary" disabled={!hasFilters && !marked && !status} onClick={clearOrderFilters}><RefIcon name="reset" />پاک کردن فیلترها</Button>
+                  {t('Marked orders only', 'فقط سفارش‌های نشان‌شده')}</label>
+                <Button variant="secondary" disabled={!hasFilters && !marked && !status} onClick={clearOrderFilters}><RefIcon name="reset" />{t('Clear filters', 'پاک کردن فیلترها')}</Button>
               </div>
             </WidgetShell>
-            <OrderPrintAction />
-            <OrderGrid key={orderView} data={operations} query={query} onQueryChange={next => updateOrderView({query: next})}
+            <OrderPrintAction english={english} />
+            <OrderGrid english={english} key={orderView} data={operations} query={query} onQueryChange={next => updateOrderView({query: next})}
               marked={marked} status={status} />
           </>}
-          {page === 'orders' && state === 'empty' && <OrderPrintAction />}
-          {route.page === 'dispatch' && state === 'ready' && <DispatchControls key={hash} orderId={route.orderId}
+          {page === 'orders' && state === 'empty' && <OrderPrintAction english={english} />}
+          {route.page === 'dispatch' && state === 'ready' && <DispatchControls english={english} key={hash} orderId={route.orderId}
             data={operations} onSchedule={submitShipment} />}
         </article>
-        {appearanceOpen && <AppearanceDialog english={english} {...appearancePanel} onClose={() => setAppearanceDialogRoute(null)} />}
+        {appearanceOpen && <AppearanceDialog {...appearancePanel} onClose={() => setAppearanceDialogRoute(null)} />}
       </BaftAppShell>
-      {page === 'orders' && <OrderPrintReport orders={operations.orders} query={query} marked={marked} status={status} state={state} />}
+      {page === 'orders' && <OrderPrintReport english={english} orders={operations.orders} query={query} marked={marked} status={status} state={state} />}
     </div>
   );
 }

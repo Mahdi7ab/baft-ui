@@ -3,8 +3,10 @@ import {baftMenuIcons as icons} from '../react/navigation/menu';
 import {pageHref, siteLinks} from './routes';
 
 export const workspaceCategories = {forms: 'Forms', editing: 'Editing', data: 'Data', navigation: 'Navigation', display: 'Display', feedback: 'Feedback'} as const;
+export const localizedSiteLinks = (english: boolean) => english ? siteLinks.map((link, index) =>
+  ({...link, label: (['Home', 'Demo', 'Docs'] as const)[index]})) : siteLinks;
 export const workspaceSiteLinks = (english: boolean) => [
-  ...siteLinks.map((link, index) => ({...link, label: english ? (['Home', 'Demo', 'Docs'] as const)[index] : link.label})),
+  ...localizedSiteLinks(english),
   {href: pageHref('gallery'), label: english ? 'Components' : 'کامپوننت‌ها', icon: icons.grid},
 ];
 
@@ -34,9 +36,18 @@ export function workspaceSidebar(library: boolean, english: boolean) {
   return {label: english ? 'Workspace navigation' : (library ? 'منوی کتابخانه' : 'منوی دمو'), groups: english ? [group, destinations] : [group]};
 }
 
-export function workspaceLanguage(params: URLSearchParams): 'en' | 'fa' {
+export type AppLanguage = 'en' | 'fa';
+
+export function readAppLanguage(params: URLSearchParams): AppLanguage {
   const requested = params.get('lang');
   if (requested === 'fa' || requested === 'en') return requested;
   try { return localStorage.getItem('baft.workspace.language') === 'fa' ? 'fa' : 'en'; }
   catch { return 'en'; }
+}
+
+export function saveAppLanguage(language: AppLanguage) {
+  try { localStorage.setItem('baft.workspace.language', language); } catch { /* The URL still preserves the choice. */ }
+  const url = new URL(location.href);
+  url.searchParams.set('lang', language);
+  history.replaceState(history.state, '', url);
 }

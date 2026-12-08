@@ -24,6 +24,16 @@ export const pages = {
 } as const;
 
 type Page = keyof typeof pages;
+const englishPages: Record<Page, string> = {
+  home: 'From code to Persian interfaces', 'get-started': 'Get started',
+  'get-started/react': 'Get started with React', 'get-started/angular': 'Get started with Angular', 'get-started/vue': 'Get started with Vue',
+  demo: 'Order workspace', orders: 'Orders', dispatch: 'Shipping', settings: 'Settings', gallery: 'Component library',
+  editor: 'Text editor', docs: 'Documentation', 'docs/icons': 'Icons', 'docs/tokens': 'Design token reference', 'docs/layout': 'Layout guide',
+};
+export const englishDocCategories: Record<ComponentCategory, string> = {
+  forms: 'Forms and inputs', editing: 'Date, time and editing', data: 'Data and workflows', navigation: 'Navigation and shell',
+  display: 'Information display', feedback: 'Feedback and dialogs',
+};
 
 type BasePage = Exclude<Page, 'orders' | 'dispatch'>;
 type Route = {page: BasePage} |
@@ -142,7 +152,19 @@ const demoSidebar = {label: 'منوی دمو', groups: demoGroups};
 const docsResources: BaftShellGroup = {label: 'منابع', icon: icons.book, links: [link('docs/icons', icons.shapes), link('docs/tokens', icons.list), link('docs/layout', icons.panel)]};
 const docsSidebar = {label: 'منوی مستندات', groups: [docsCategoryGroup, docsResources]};
 
-export function sidebarForRoute(route: Route) {
+const englishDocsSidebar = {label: 'Documentation navigation', groups: [
+  {label: 'Component categories', icon: icons.grid, links: [], groups: catalogSections.map(({id, components}) => ({
+    label: englishDocCategories[id], badge: String(components.length), icon: categoryIcons[id], defaultOpen: false,
+    links: [{label: 'Category overview', href: categoryHref(id), icon: icons.grid},
+      ...components.map(component => ({label: component.nameEn, href: componentHref(component.id), icon: iconForComponent(component)}))],
+  }))},
+  {...docsResources, label: 'Resources', links: [
+    link('docs/icons', icons.shapes, englishPages['docs/icons']), link('docs/tokens', icons.list, englishPages['docs/tokens']),
+    link('docs/layout', icons.panel, englishPages['docs/layout']),
+  ]},
+]} satisfies {label: string; groups: readonly BaftShellGroup[]};
+
+export function sidebarForRoute(route: Route, english = false) {
   switch (route.page) {
     case 'demo':
     case 'orders':
@@ -154,7 +176,7 @@ export function sidebarForRoute(route: Route) {
     case 'docs/icons':
     case 'docs/tokens':
     case 'docs/layout':
-    case 'gallery': return docsSidebar;
+    case 'gallery': return english ? englishDocsSidebar : docsSidebar;
     default: return undefined;
   }
 }
@@ -198,12 +220,12 @@ export function routeFromHash(hash: string): Route {
   return {page: 'not-found'};
 }
 
-export function routeTitle(route: Route): string {
+export function routeTitle(route: Route, english = false): string {
   switch (route.page) {
-    case 'doc-category': return componentCategories[route.category];
-    case 'doc-component': return route.component.nameFa;
-    case 'not-found': return 'صفحه پیدا نشد';
-    default: return pages[route.page];
+    case 'doc-category': return english ? englishDocCategories[route.category] : componentCategories[route.category];
+    case 'doc-component': return english ? route.component.nameEn : route.component.nameFa;
+    case 'not-found': return english ? 'Page not found' : 'صفحه پیدا نشد';
+    default: return english ? englishPages[route.page] : pages[route.page];
   }
 }
 

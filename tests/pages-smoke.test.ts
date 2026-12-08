@@ -56,7 +56,7 @@ test('GitHub Pages build supports direct entry under /baft-ui/', {timeout: 60_00
       });
       for (const {name, suffix, heading, selector, text} of entries) {
         await t.test(name, async () => {
-          const url = base + suffix;
+          const url = base + (suffix === '#/demo' ? '' : '?lang=fa') + suffix;
           try {
             // Leave the app between entries so even a fragment-only difference needs a new document.
             await send('Page.navigate', {url: 'about:blank'});

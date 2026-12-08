@@ -30,6 +30,8 @@ export interface DataGridProps<T extends object> {
   columns: readonly DataGridColumn<T>[];
   rowKey: (row: T) => BaftGridKey;
   label?: string;
+  /** Language of built-in controls; column labels and custom content are supplied by the host. */
+  language?: 'fa' | 'en';
   loading?: boolean;
   loadError?: string | null;
   emptyText?: string;

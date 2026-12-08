@@ -49,7 +49,7 @@ export function Gallery({english = false, search}: {english?: boolean; search?: 
   const matches = (query.trim() ? searchDocs(query) : componentCatalog)
     .filter(component => category === 'all' || component.category === category);
 
-  if (poster) return <section data-poster className="catalog" aria-label="فهرست کامپوننت‌ها">
+  if (poster) return <section data-poster lang="fa" dir="rtl" className="catalog" aria-label="فهرست کامپوننت‌ها">
     <header><strong>بافت · Baft UI</strong><h2>کتابخانهٔ کامپوننت‌ها</h2><p>{number.format(componentCount)} کامپوننت مستقل</p></header>
     <div className="catalog-grid">{componentCatalog.map(({id, reactExport}) =>
       <section key={id} className="specimen"><h3 lang="en" dir="ltr">{reactExport}</h3>{samples[reactExport]}</section>

@@ -834,7 +834,7 @@ test('reference app restores deep links and history and displays consistent demo
         await expectAppearance('dark', 'jade', 'ltr', 'system-ui, sans-serif');
         await openAppearance();
         assert.deepEqual(await evaluate(`Array.from(document.querySelectorAll('.settings select[name]'), select => select.value)`),
-          ['jade', 'dark', 'ltr', 'system', 'standard', 'standard']);
+          ['jade', 'dark', 'fa', 'ltr', 'system', 'standard', 'standard']);
         await selectSetting('theme', 'light');
         await expectAppearance('light', 'jade', 'ltr', 'system-ui, sans-serif');
         await selectSetting('theme', 'dark');

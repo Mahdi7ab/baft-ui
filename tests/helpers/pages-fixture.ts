@@ -15,7 +15,7 @@ export const test = base.extend<{
     }
   }, {scope: 'worker'}],
   docsUrl: async ({pagesBase}, use) => {
-    await use(component => `${pagesBase}#/docs/components/${component}`);
+    await use(component => `${pagesBase}?lang=fa#/docs/components/${component}`);
   },
 });
 

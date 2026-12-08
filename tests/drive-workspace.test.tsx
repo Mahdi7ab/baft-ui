@@ -146,3 +146,36 @@ test('workspace profile opens locally and dismisses by keyboard, pointer, and ro
   await until('gallery ready', `!!document.querySelector('.ref-library-items')`);
   assert.deepEqual(await state(), ['#/gallery', 'false', false, true]);
 }, {workspaceLanguage: 'en'}));
+
+test('application language follows navigation, deep links, and reloads', {
+  skip: !browser && 'Set CHROME_BIN to run', timeout: 45_000,
+}, () => withReferenceBrowser(async ({base, send, evaluate}) => {
+  const until = (label: string, expression: string) => waitFor(label, async () => await evaluate(expression) || undefined);
+  async function expectPage(lang: string, dir: string, heading: string) {
+    await until(heading, `document.documentElement.lang === '${lang}' && document.documentElement.dir === '${dir}' &&
+      document.querySelector('main h1')?.textContent === ${JSON.stringify(heading)}`);
+  }
+  await send('Page.navigate', {url: base + '#/demo'});
+  await expectPage('en', 'ltr', 'Order workspace');
+  await evaluate(`document.querySelector('.ref-drive-shortcuts a[href="#/orders"]').click()`);
+  await expectPage('en', 'ltr', 'Orders');
+  assert.equal(await evaluate(`document.querySelector('.bf-grid-pager button:last-of-type').textContent.trim()`), 'Next page');
+  assert.ok(await evaluate(`!!document.querySelector('main input[name="order-number"]') && document.querySelector('main').textContent.includes('Order filters')`));
+  await evaluate(`document.querySelector('.bf-shell-side a[href="#/dispatch"]').click()`);
+  await expectPage('en', 'ltr', 'Shipping');
+  await evaluate(`document.querySelector('.ref-site-nav a[href="#/docs"]').click()`);
+  await expectPage('en', 'ltr', 'Documentation');
+  await evaluate(`document.querySelector('.ref-appearance-trigger').click()`);
+  await until('language preference', `!!document.querySelector('dialog[open] select[name="language"]')`);
+  await evaluate(`(() => {
+    const select = document.querySelector('dialog[open] select[name="language"]');
+    select.value = 'fa'; select.dispatchEvent(new Event('change', {bubbles: true}));
+  })()`);
+  await expectPage('fa', 'rtl', 'مستندات');
+  assert.equal(await evaluate(`new URL(location.href).searchParams.get('lang')`), 'fa');
+  await send('Page.navigate', {url: base + '?reopen=1#/orders?status=needs-scheduling'});
+  await expectPage('fa', 'rtl', 'پیگیری سفارش‌ها');
+  await send('Page.navigate', {url: base + '?lang=en#/orders?status=needs-scheduling'});
+  await expectPage('en', 'ltr', 'Orders');
+  assert.equal(await evaluate(`document.querySelector('select[name="order-status"]').value`), 'needs-scheduling');
+}, {workspaceLanguage: 'en'}));

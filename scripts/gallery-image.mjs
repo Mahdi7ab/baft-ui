@@ -16,6 +16,7 @@ if (!chrome) throw Error('Set CHROME_BIN to a Chromium executable');
 
 const target = new URL(process.argv[2] ?? 'http://localhost:5173');
 target.searchParams.set('poster', '1');
+target.searchParams.set('lang', 'fa');
 target.hash = '/gallery';
 const countLabel = `${formatCatalogCount(componentCount)} مستقل`;
 const expectedSpecimens = componentCatalog.map(({reactExport}) => reactExport);

@@ -95,7 +95,7 @@ test('appearance dialog keeps route and scroll, applies preferences live, and re
     await waitFor('restored preferences', async () => await evaluate(`performance.getEntriesByType('navigation')[0]?.type === 'reload' &&
       !!document.querySelector('${trigger}')`) || undefined);
     await open();
-    assert.deepEqual(await values(), ['jade', 'light', 'ltr', 'system', 'extra-large', 'compact']);
+    assert.deepEqual(await values(), ['jade', 'light', 'fa', 'ltr', 'system', 'extra-large', 'compact']);
     const fit = () => evaluate(`(() => {
       const panel = document.querySelector('${dialog}');
       const bounds = panel.getBoundingClientRect();
@@ -107,7 +107,7 @@ test('appearance dialog keeps route and scroll, applies preferences live, and re
     })()`);
     assert.deepEqual(await fit(), [true, true, true, true]);
     await click(`${dialog} .ref-appearance-reset`);
-    assert.deepEqual(await values(), ['blue', 'dark', 'rtl', 'vazir', 'standard', 'standard']);
+    assert.deepEqual(await values(), ['blue', 'dark', 'fa', 'rtl', 'vazir', 'standard', 'standard']);
     assert.deepEqual((await fit()).slice(0, 2), [true, true]);
     assert.equal(await evaluate(`Object.keys(localStorage).filter(key => key.startsWith('baft.workbench.')).length`), 0);
     await click(`${dialog} .ref-appearance-close`);
