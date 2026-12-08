@@ -105,7 +105,9 @@ test('keyboard journey: Home → Demo → Docs → copy the Button example', bro
     const demoSide = 'nav[aria-label="منوی دمو"]';
     await reverseTab(`${demoSide} a[href="#/editor"]`, `${demoSide} a[href="#/dispatch"]`,
       `${demoSide} a[href="#/orders"]`, `${demoSide} a[href="#/demo"]`, `${demoSide} summary`,
-      '.bf-shell-header .bf-shell-theme input:checked', '.ref-appearance-trigger', siteLink('#/docs'));
+      '.bf-shell-header .bf-shell-theme input:checked', '.ref-app-launcher-trigger');
+    await press('Enter');
+    await tab(...['#/', '#/demo', '#/docs'].map(href => `.ref-app-launcher-panel a[href="${href}"]`));
     await press('Enter');
     await expectPage('#/docs', 'مستندات');
     await tab(mainLink(forms));

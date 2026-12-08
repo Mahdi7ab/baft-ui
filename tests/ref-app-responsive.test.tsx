@@ -3,6 +3,8 @@ import test from 'node:test';
 import {palettes} from '../examples/palettes';
 import {browser, pressReferenceKey, waitFor, withReferenceBrowser} from './helpers/reference-browser';
 
+const launcherTrigger = '.bf-shell-header .bf-shell-actions button.ref-app-launcher-trigger';
+const launcherLink = (hash: string) => `.ref-app-launcher-panel a[href="${hash}"]`;
 const modes = ['light', 'dark'] as const;
 const directions = ['rtl', 'ltr'] as const;
 const viewports = [
@@ -177,6 +179,51 @@ test('reference app keeps Persian text and LTR code readable across widths, dire
     }));
 
 
+test('demo and gallery launchers fit at narrow and wide widths in Persian and English',
+  {skip: !browser && 'Set CHROME_BIN to run', timeout: 90_000}, () =>
+    withReferenceBrowser(async ({base, send, evaluate}) => {
+      for (const viewport of viewports) {
+        await send('Emulation.setDeviceMetricsOverride', {...viewport, deviceScaleFactor: 1});
+        for (const lang of ['fa', 'en']) {
+          for (const [hash, ready] of [['#/demo', '.ref-order-dashboard'], ['#/gallery', '.ref-library-items']]) {
+            const context = `${hash} · ${viewport.width}px · ${lang}`;
+            const url = `${base}?lang=${lang}${hash}`;
+            const result = await send('Page.navigate', {url});
+            assert.ok(!result.errorText, result.errorText);
+            await waitFor(context, async () => await evaluate(`location.href === ${JSON.stringify(url)} &&
+              document.documentElement.lang === '${lang}' && !!document.querySelector('${ready}') &&
+              document.fonts.status === 'loaded'`) || undefined);
+            assert.deepEqual(await evaluate(`(() => {
+              const trigger = document.querySelector('${launcherTrigger}');
+              const appearance = document.querySelector('.bf-shell-actions .ref-appearance-trigger');
+              const next = appearance?.nextElementSibling;
+              return [!!document.querySelector('.ref-site-nav'), trigger?.checkVisibility(),
+                !!trigger && (next === trigger || next?.contains(trigger)), trigger?.getAttribute('aria-expanded'),
+                [...document.querySelectorAll('.ref-app-launcher-panel a')].some(link => link.checkVisibility())];
+            })()`), [false, true, true, 'false', false], context);
+            await evaluate(`document.querySelector('${launcherTrigger}').click()`);
+            assert.deepEqual(await evaluate(`(() => {
+              const panel = document.querySelector('.ref-app-launcher-panel');
+              const {left, right, top, bottom} = panel.getBoundingClientRect();
+              const {clientWidth, scrollWidth} = document.documentElement;
+              const links = [...panel.querySelectorAll('a')];
+              return {fits: left >= -1 && right <= clientWidth + 1 && top >= -1 && bottom <= innerHeight + 1 &&
+                scrollWidth <= clientWidth + 1,
+                destinations: links.filter(link => link.checkVisibility()).map(link => link.hash),
+                current: panel.querySelector('[aria-current="page"]')?.hash};
+            })()`), {fits: true, destinations: ['#/', '#/demo', '#/docs', '#/gallery'], current: hash}, context);
+          }
+        }
+      }
+
+      const result = await send('Page.navigate', {url: base + '?poster=1#/gallery'});
+      assert.ok(!result.errorText, result.errorText);
+      await waitFor('gallery poster', async () => await evaluate(`!!document.querySelector('.catalog[data-poster]')`) || undefined);
+      assert.deepEqual(await evaluate(`[!!document.querySelector('.ref-site-nav'),
+        !!document.querySelector('.ref-app-launcher-trigger')]`), [true, false]);
+    }));
+
+
 test('reference content and its examples fill the padded main area as navigation changes',
   {skip: !browser && 'Set CHROME_BIN to run', timeout: 90_000}, () =>
     withReferenceBrowser(async ({base, send, evaluate}) => {
@@ -254,7 +301,12 @@ test('home and demo share the selected appearance across navigation',
           accent: style('.ref-brand').color, panel: panel.backgroundColor, panelBorder: panel.borderBlockEndColor};
       })()`);
       async function open(hash: string, ready: string) {
-        await evaluate(`document.querySelector('.bf-shell-header a[href="${hash}"]').click()`);
+        const fromDemo = await evaluate(`location.hash === '#/demo'`);
+        const selector = fromDemo ? launcherLink(hash) : `.ref-site-nav a[href="${hash}"]`;
+        if (fromDemo) {
+          await evaluate(`document.querySelector('${launcherTrigger}').click()`);
+        }
+        await evaluate(`document.querySelector(${JSON.stringify(selector)}).click()`);
         await waitFor(hash, async () => await evaluate(`location.hash === '${hash}' &&
           !!document.querySelector(${JSON.stringify(ready)})`) || undefined);
       }
@@ -396,7 +448,8 @@ test('reference app scrolls the content without moving the header or navigation'
         for (const key of ['headerTop', 'sideTop', 'menuTop', 'documentScroll']) {
           assert.equal(after[key], before[key], `${width}px: ${key} stays fixed while the content scrolls`);
         }
-        await evaluate(`document.querySelector('.ref-site-nav a[href="#/docs"]').click()`);
+        await evaluate(`document.querySelector('${launcherTrigger}').click()`);
+        await evaluate(`document.querySelector('${launcherLink('#/docs')}').click()`);
         await waitFor('new page heading at the top of the content', async () => await evaluate(`
           document.activeElement.matches('main h1') && location.hash === '#/docs' &&
           document.querySelector('${frame} > main').scrollTop === 0`) || undefined);

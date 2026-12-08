@@ -45,3 +45,24 @@ test.describe('narrow RTL', () => {
     await expect(example.getByRole('tabpanel', {name: 'پیش‌نمایش'}).locator('form')).toBeVisible();
   });
 });
+
+test('opens the workspace launcher and follows a destination by keyboard', async ({page, pagesBase, browserName}) => {
+  await page.goto(`${pagesBase}#/demo`);
+  const launcher = page.getByRole('button', {name: 'Baft apps'});
+  const panel = page.getByRole('navigation', {name: 'Baft apps'});
+  await expect(launcher).toHaveAttribute('aria-expanded', 'false');
+  await launcher.click();
+  await expect(panel.getByRole('link', {name: 'Demo'})).toHaveAttribute('aria-current', 'page');
+  const home = panel.getByRole('link', {name: 'Home'});
+  // The headless WebKit keyboard policy can skip links during sequential focus.
+  if (browserName === 'webkit') await home.focus();
+  else await page.keyboard.press('Tab');
+  await expect(home).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(launcher).toBeFocused();
+  await expect(panel).toBeHidden();
+  await launcher.press('Enter');
+  await panel.getByRole('link', {name: 'Components'}).click();
+  await expect(page.getByRole('heading', {name: 'Component library', level: 1})).toBeFocused();
+  await expect(launcher).toHaveAttribute('aria-expanded', 'false');
+});

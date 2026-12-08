@@ -72,8 +72,9 @@ test('GitHub Pages build supports direct entry under /baft-ui/', {timeout: 60_00
             })()`));
             assert.equal(state.heading, heading);
             assert.ok(state.content.includes(text), `${name} should render the sample text ${text}`);
-            assert.equal(await evaluate(`getComputedStyle(document.querySelector('.ref-site-nav')).display`), 'flex',
-              'The built stylesheet must be applied');
+            const headerSelector = suffix === '#/demo' ? '.ref-app-launcher-trigger' : '.ref-site-nav';
+            assert.equal(await evaluate(`getComputedStyle(document.querySelector('${headerSelector}')).display`),
+              suffix === '#/demo' ? 'grid' : 'flex', 'The built stylesheet must be applied');
             await waitFor(`the bundled Vazir font on ${name}`, async () => await evaluate(`
               [...document.fonts].some(font => font.family === 'Baft Vazir' && font.status === 'loaded')`) || undefined);
 

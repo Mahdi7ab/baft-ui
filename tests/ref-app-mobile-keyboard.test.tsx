@@ -7,6 +7,8 @@ const iconToggle = '.bf-shell-mode-mobile';
 const sidebar = '.bf-shell-side nav';
 const sidebarLink = (href: string) => `${sidebar} a[href="${href}"]`;
 const headerLink = (href: string) => `.ref-site-nav a[href="${href}"]`;
+const launcher = 'button.ref-app-launcher-trigger';
+const launcherLink = (href: string) => `.ref-app-launcher-panel a[href="${href}"]`;
 const orderSearch = 'main input[name="order-number"]';
 const demoTitle = 'میز عملیات سفارش';
 const demoMenu = 'منوی دمو';
@@ -23,6 +25,7 @@ function mobileReference(run: (page: {
   open: (suffix: string, heading: string) => Promise<void>;
   expectPage: (suffix: string, heading: string) => Promise<void>;
   expectMenu: (name: string, expanded: boolean) => Promise<void>;
+  expectLauncher: (expanded: boolean) => Promise<void>;
   expectFocus: (selector: string) => Promise<void>;
   tabTo: (selector: string, shift?: boolean) => Promise<void>;
   press: (key: Parameters<typeof pressReferenceKey>[1]) => Promise<void>;
@@ -70,7 +73,17 @@ function mobileReference(run: (page: {
       assert.equal(exposed('navigation').length, Number(expanded), `${name} landmark is exposed only when expanded`);
     }
 
-    await run({open, expectPage, expectMenu, expectFocus, tabTo, press,
+    async function expectLauncher(expanded: boolean) {
+      assert.deepEqual(await evaluate(`(() => {
+        const button = document.querySelector('.bf-shell-header .bf-shell-actions ${launcher}');
+        const panel = document.querySelector('.ref-app-launcher-panel');
+        return [!!document.querySelector('.ref-site-nav'), button?.getAttribute('aria-expanded'),
+          !!panel && document.getElementById(button?.getAttribute('aria-controls')) === panel,
+          !!panel && [...panel.querySelectorAll('a')].some(link => link.checkVisibility())];
+      })()`), [false, String(expanded), true, expanded], 'Site navigation is replaced by the launcher disclosure');
+    }
+
+    await run({open, expectPage, expectMenu, expectLauncher, expectFocus, tabTo, press,
       typeText: async text => { await send('Input.insertText', {text}); }});
   });
 }
@@ -113,8 +126,8 @@ test('reference app mobile sidebar follows tab order, restores focus on Escape, 
     await tabTo('main select[name="demo-scenario"]');
   }));
 
-test('reference app closes the expanded Demo sidebar on header navigation to Docs without stealing heading focus', browserOptions, () =>
-  mobileReference(async ({open, expectPage, expectMenu, expectFocus, tabTo, press}) => {
+test('reference app closes the expanded Demo sidebar on launcher navigation to Docs without stealing heading focus', browserOptions, () =>
+  mobileReference(async ({open, expectPage, expectMenu, expectLauncher, expectFocus, tabTo, press}) => {
     await open('', 'از کد تا رابط فارسی');
     for (const selector of ['.bf-shell-skip', headerLink('#/'), headerLink('#/demo')]) await tabTo(selector);
     await press('Enter');
@@ -126,9 +139,17 @@ test('reference app closes the expanded Demo sidebar on header navigation to Doc
     await press(' ');
     await expectFocus(toggle);
     await expectMenu(demoMenu, true);
-    for (const selector of ['.bf-shell-header .bf-shell-theme input:checked', '.ref-appearance-trigger', headerLink('#/docs')]) {
-      await tabTo(selector, true);
-    }
+    await tabTo('.bf-shell-header .bf-shell-theme input:checked', true);
+    await tabTo(launcher, true);
+    await tabTo('.ref-appearance-trigger', true);
+    await tabTo(launcher);
+    await expectLauncher(false);
+    await tabTo('.bf-shell-header .bf-shell-theme input:checked');
+    await tabTo(launcher, true);
+    await press('Enter');
+    await expectLauncher(true);
+    await expectFocus(launcher);
+    for (const href of ['#/', '#/demo', '#/docs']) await tabTo(launcherLink(href));
     await press('Enter');
     await expectPage('#/docs', 'مستندات');
     await expectFocus('main h1');

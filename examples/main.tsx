@@ -47,7 +47,8 @@ import {DemoDataState, DemoScenarioControls} from './demo-scenario-controls';
 import {scheduleShipment, type OrderOperations, type ShipmentDraft} from './shipment-scheduling';
 import {activePageHref, ordersHref, pageHref, routeFromHash, sectionHref, routeTitle, sidebarForRoute, siteLinks} from './routes';
 
-import {workspaceLanguage, workspaceSidebar, workspaceSiteLinks} from './workspace-navigation';
+import {workspaceLanguage, workspaceSidebar} from './workspace-navigation';
+import {AppLauncher} from './app-launcher';
 
 const DocsLayout = lazy(() => import('./docs-layout'));
 const DocsTokens = lazy(() => import('./docs-tokens'));
@@ -172,8 +173,8 @@ function ReferenceApp() {
           {english ? <span>Baft UI</span> : <span dir="rtl">بافت <bdi lang="en">UI</bdi></span>}
         </strong>}
         toolbar={<>
-          <BaftMenu label={t('Site sections', 'بخش‌های سایت')} className="ref-site-nav" orientation="horizontal" links={workspace && (english || page === 'gallery') ? workspaceSiteLinks(english) : siteLinks}
-            currentHref={currentHref} sectionHref={workspace && page === 'gallery' ? undefined : sectionHref(route)} />
+          {!workspace && <BaftMenu label="بخش‌های سایت" className="ref-site-nav" orientation="horizontal" links={siteLinks}
+            currentHref={currentHref} sectionHref={sectionHref(route)} />}
           {english && <label className="ref-library-search ref-drive-header-search">
             <RefIcon name="search" /><span className="bf-visually-hidden">{page === 'gallery' ? 'Search components' : 'Search shipping queue'}</span>
             <Input ref={workspaceSearch} type="search" value={page === 'gallery' ? componentQuery : queueQuery}
@@ -182,14 +183,17 @@ function ReferenceApp() {
           </label>}
           {hasDocsSearch && docsSearch.field}
         </>}
-        accountActions={<Button variant="ghost" className="ref-appearance-trigger" aria-haspopup="dialog"
-          onClick={event => {
-            // Native dialogs restore to the focused element, even on platforms that don't focus clicked buttons.
-            event.currentTarget.focus({preventScroll: true});
-            setAppearanceDialogRoute(hash);
-          }}>
-          <RefIcon name="settings" />{t('Appearance', appearanceTitle)}
-        </Button>}>
+        accountActions={<>
+          <Button variant="ghost" className="ref-appearance-trigger" aria-haspopup="dialog"
+            onClick={event => {
+              // Native dialogs restore to the focused element, even on platforms that don't focus clicked buttons.
+              event.currentTarget.focus({preventScroll: true});
+              setAppearanceDialogRoute(hash);
+            }}>
+            <RefIcon name="settings" />{t('Appearance', appearanceTitle)}
+          </Button>
+          {workspace && <AppLauncher key={hash} english={english} currentHref={currentHref} />}
+        </>}>
         <article className="ref-content" data-page={page}>
           {page === 'home' ? <StudioLanding headingRef={heading} orders={operations.orders} /> : <h1 ref={heading} tabIndex={-1}>{title}</h1>}
           {page === 'get-started' && <GetStarted />}

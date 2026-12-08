@@ -36,7 +36,11 @@ test('reference app restores deep links and history and displays consistent demo
         }
 
         async function clickHeader(href: string) {
-          await evaluate(`document.querySelector('header a[href="${href}"]').click()`);
+          const launcher = '.ref-app-launcher-trigger';
+          const workspace = await evaluate(`!!document.querySelector('${launcher}')`);
+          if (workspace) await evaluate(`document.querySelector('${launcher}').click()`);
+          const nav = workspace ? '.ref-app-launcher-panel' : '.ref-site-nav';
+          await evaluate(`document.querySelector('${nav} a[href="${href}"]').click()`);
         }
         async function openAppearance() {
           await evaluate(`document.querySelector('.ref-appearance-trigger').click()`);
@@ -662,7 +666,7 @@ test('reference app restores deep links and history and displays consistent demo
         await expectPage('#/demo', 'میز عملیات سفارش', true);
         await expectSidebar('منوی دمو', demoLinks, ['#/demo']);
         assert.deepEqual(await evaluate(`Array.from(document.querySelectorAll('header nav a'), a => a.getAttribute('href'))`),
-          ['#/', '#/demo', '#/docs']);
+          ['#/', '#/demo', '#/docs', '#/gallery']);
         await evaluate(`window.demoHeader = document.querySelector('.bf-shell-header');
           window.demoHeader.querySelector('.bf-shell-theme input[value=light]').click()`);
         await openAppearance();

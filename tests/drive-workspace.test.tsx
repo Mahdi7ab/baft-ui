@@ -65,3 +65,43 @@ test('workspace defaults to English and highlights Drive-style navigation withou
   await send('Page.navigate', {url: base + '?lang=fa#/gallery'});
   await until('Persian language override', `document.documentElement.lang === 'fa' && document.querySelector('.ref-app')?.dir === 'rtl' && !!document.querySelector('.ref-library-items')`);
 }, {workspaceLanguage: 'en'}));
+
+test('app launcher supports keyboard, route changes and narrow RTL layout', {
+  skip: !browser && 'Set CHROME_BIN to run', timeout: 45_000,
+}, () => withReferenceBrowser(async ({base, send, evaluate}) => {
+  const until = (label: string, expression: string) => waitFor(label, async () => await evaluate(expression) || undefined);
+  const trigger = '.ref-app-launcher-trigger', panel = '.ref-app-launcher-panel';
+  const close = `document.querySelector('${panel}').hidden`;
+  await send('Page.navigate', {url: base + '#/demo'});
+  await until('closed launcher', `document.querySelector('${panel}')?.hidden`);
+  await evaluate(`document.querySelector('${trigger}').focus()`);
+  await pressReferenceKey(send, 'Enter');
+  await until('open launcher', `!(${close})`);
+  assert.deepEqual(await evaluate(`[...document.querySelectorAll('${panel} a')].map(a => a.textContent)`), ['Home', 'Demo', 'Docs', 'Components']);
+  assert.equal(await evaluate(`document.querySelector('${panel} [aria-current="page"]').hash`), '#/demo');
+  await pressReferenceKey(send, 'Tab');
+  assert.equal(await evaluate('document.activeElement.hash'), '#/');
+  await pressReferenceKey(send, 'Escape');
+  await until('trigger regains focus', `(${close}) && document.activeElement.matches('${trigger}')`);
+  await pressReferenceKey(send, 'Enter');
+  await until('reopened launcher', `!(${close})`);
+  const point = await evaluate(`(() => { const r = document.querySelector('main h1').getBoundingClientRect(); return {x: r.left + 5, y: r.top + 5}; })()`);
+  await send('Input.dispatchMouseEvent', {type: 'mousePressed', button: 'left', clickCount: 1, ...point});
+  await send('Input.dispatchMouseEvent', {type: 'mouseReleased', button: 'left', clickCount: 1, ...point});
+  await until('outside click closes launcher', close);
+  await evaluate(`document.querySelector('${trigger}').click()`);
+  await until('launcher links available', `!(${close})`);
+  await evaluate(`document.querySelector('${panel} a[href="#/gallery"]').click()`);
+  await until('route change dismisses launcher', `location.hash === '#/gallery' && (${close}) && document.activeElement.matches('main h1')`);
+
+  await send('Emulation.setDeviceMetricsOverride', {width: 320, height: 600, deviceScaleFactor: 1, mobile: false});
+  await send('Page.navigate', {url: base + '?lang=fa#/gallery'});
+  await until('Persian launcher ready', `document.querySelector('${trigger}')?.ariaLabel === 'برنامه‌های بافت'`);
+  await evaluate(`document.querySelector('${trigger}').click()`);
+  await until('RTL launcher stays in view', `(() => {
+    const el = document.querySelector('${panel}');
+    const r = el.getBoundingClientRect();
+    return !el.hidden && getComputedStyle(el).direction === 'rtl' && r.left >= 0 && r.right <= innerWidth && r.bottom <= innerHeight;
+  })()`);
+  assert.equal(await evaluate(`document.querySelector('${panel} [aria-current="page"]').hash`), '#/gallery');
+}, {workspaceLanguage: 'en'}));
