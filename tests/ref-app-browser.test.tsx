@@ -190,7 +190,8 @@ test('reference app restores deep links and history and displays consistent demo
             document.elementFromPoint(bounds.x + 8, bounds.y + 8) === link];
         })()`), [320, true, filteredOrdersHref, true, true]);
         for (const selector of ['select[name="demo-scenario"]', '.ref-demo-scenario button[type="submit"]',
-          '.ref-demo-scenario button[type="button"]', '.ref-demo-filter-link']) {
+          '.ref-demo-scenario button[type="button"]', '.ref-drive-shortcuts a[href="#/orders"]',
+          '.ref-drive-shortcuts a[href="#/dispatch"]', '.ref-demo-filter-link']) {
           await press('Tab');
           assert.equal(await evaluate(`document.activeElement.matches(${JSON.stringify(selector)})`), true);
         }
@@ -839,8 +840,8 @@ test('reference app restores deep links and history and displays consistent demo
           await open(`?direct=${hash}#/${hash}`, heading);
           if (hash === 'overview') await expectSidebar('منوی دمو', demoLinks, ['#/demo']);
           if (hash === 'gallery') {
-            await waitFor('the interactive gallery specimens', async () => await evaluate(
-              'document.querySelectorAll(".catalog:not([data-poster]) .specimen").length === ' + componentCount) || undefined);
+            await waitFor('the interactive gallery rows', async () => await evaluate(
+              'document.querySelectorAll(".ref-library-items > li").length === ' + componentCount) || undefined);
             assert.equal(await evaluate('document.querySelectorAll(".catalog iframe, .catalog dialog[open]").length'), 0);
           }
           if (hash === 'docs/categories/data') await expectSidebar('منوی مستندات', docsSidebarLinks, [dataCategoryHref]);

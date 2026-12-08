@@ -1,5 +1,5 @@
 import {BaftDataGrid, type DataGridColumn} from '../react/data-grid';
-import {ActionCard, StatCard} from '../react/primitives';
+import {StatCard} from '../react/primitives';
 import {BaftChart} from '../react/chart';
 import {RefIcon} from './ref-icon';
 import {actionRequiredStatus, orderStatuses, type OrderStatus, type SampleOrder} from './demo-data';
@@ -22,7 +22,17 @@ export function OrderDashboard({data}: {data: OrderOperations}) {
   const counts = new Map<OrderStatus, number>();
   for (const {status} of data.orders) counts.set(status, (counts.get(status) ?? 0) + 1);
   return <div className="ref-order-dashboard">
-    <section aria-labelledby="demo-summary-title">
+    <nav className="ref-shortcuts ref-drive-shortcuts" aria-label="مسیرهای عملیات سفارش">
+      <a className="ref-drive-primary" href={ordersHref()}><RefIcon name="folder" />همهٔ سفارش‌ها</a>
+      <a href={pageHref('dispatch')}><RefIcon name="delivery" />هماهنگی ارسال</a>
+    </nav>
+    <section className="ref-demo-queue" aria-labelledby="demo-queue-title">
+      <h2 id="demo-queue-title" className="ref-icon-label"><RefIcon name="delivery" />صف هماهنگی ارسال</h2>
+      <p className="ref-lead">این سفارش‌ها هنوز زمان و مقصد ارسال ندارند.</p>
+      <BaftDataGrid label="صف هماهنگی ارسال" rows={needsAction} columns={queueColumns} rowKey={order => order.id}
+        emptyText="هیچ سفارشی در انتظار هماهنگی ارسال نیست." />
+    </section>
+    <section className="ref-demo-overview" aria-labelledby="demo-summary-title">
       <h2 id="demo-summary-title">خلاصهٔ عملیات</h2>
       <div className="ref-demo-stats">
         <div className="ref-demo-priority">
@@ -34,20 +44,10 @@ export function OrderDashboard({data}: {data: OrderOperations}) {
         <StatCard title="ارسال‌های نمونه" value={digits.format(data.shipments.length)} unit="ارسال" />
       </div>
     </section>
-    <section className="ref-demo-queue" aria-labelledby="demo-queue-title">
-      <h2 id="demo-queue-title" className="ref-icon-label"><RefIcon name="delivery" />صف هماهنگی ارسال</h2>
-      <p className="ref-lead">این سفارش‌ها هنوز زمان و مقصد ارسال ندارند.</p>
-      <BaftDataGrid label="صف هماهنگی ارسال" rows={needsAction} columns={queueColumns} rowKey={order => order.id}
-        emptyText="هیچ سفارشی در انتظار هماهنگی ارسال نیست." />
-    </section>
     <section className="ref-demo-chart" aria-labelledby="demo-chart-title">
       <h2 id="demo-chart-title" className="ref-icon-label"><RefIcon name="chart" />گزارش وضعیت</h2>
       <BaftChart type="bar" label="سفارش‌ها به تفکیک وضعیت" description="تعداد سفارش در همین جلسهٔ دمو" categories={categories}
         series={[{label: 'تعداد سفارش', values: statuses.map(status => counts.get(status) ?? 0)}]} />
     </section>
-    <nav className="ref-shortcuts bf-auto-grid" aria-label="مسیرهای عملیات سفارش">
-      <ActionCard href={ordersHref()} title="همهٔ سفارش‌ها" description="جست‌وجو، مشاهدهٔ جزئیات و دریافت خروجی" />
-      <ActionCard href={pageHref('dispatch')} title="هماهنگی ارسال" description="ثبت زمان تحویل و انبار مقصد برای یک سفارش" />
-    </nav>
   </div>;
 }

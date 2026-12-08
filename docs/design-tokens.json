@@ -159,6 +159,28 @@
         "--ui-surface": "#2e211a",
         "--ui-surface-muted": "#3b2b22"
       }
+    },
+    {
+      "selector": "[data-palette=\"drive\"]",
+      "tokens": {
+        "--ui-primary": "#0b57d0",
+        "--ui-primary-hover": "#0842a0",
+        "--ui-on-primary": "#ffffff",
+        "--ui-page": "#f0f4f9",
+        "--ui-surface": "#ffffff",
+        "--ui-surface-muted": "#e8eef6"
+      }
+    },
+    {
+      "selector": "[data-palette=\"drive\"]:is(.dark, [data-theme=\"dark\"])",
+      "tokens": {
+        "--ui-primary": "#a8c7fa",
+        "--ui-primary-hover": "#c2d7ff",
+        "--ui-on-primary": "#062e6f",
+        "--ui-page": "#171b22",
+        "--ui-surface": "#202124",
+        "--ui-surface-muted": "#2b3038"
+      }
     }
   ]
 }

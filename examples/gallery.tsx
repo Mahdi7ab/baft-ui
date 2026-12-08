@@ -2,7 +2,9 @@ import {RefIcon} from './ref-icon';
 import React, {useState,type ReactNode} from 'react';
 import {createPortal} from 'react-dom';
 import * as C from '../react';
-import {componentCatalog, componentCount, type CatalogReactExport} from './component-catalog';
+import {componentCatalog, componentCategories, componentCount, type CatalogReactExport, type ComponentCategory} from './component-catalog';
+import {searchDocs} from './docs-search-index';
+import {categoryIcons, componentHref} from './routes';
 const options=[{key:1,label:'انبار مرکزی'},{key:2,label:'انبار غرب'}];
 const notice={id:'1',title:'آمادهٔ ارسال',message:'سفارش بررسی شد.',isRead:false};
 const fields=[{key:'name',header:'عنوان'}] as const;
@@ -30,11 +32,58 @@ export const samples = {
   BaftDialog:<DialogSample show={close=><C.BaftDialog title="جزئیات" onDismiss={close}>سفارش آماده است.</C.BaftDialog>}/>, BaftMessageBox:<DialogSample show={close=><C.BaftMessageBox title="پیام" message="ثبت انجام شد." onResult={close}/>}/>, ConfirmDialog:<DialogSample show={close=><C.ConfirmDialog data={{title:'ثبت نهایی',message:'سفارش ثبت شود؟'}} onResult={close}/>}/>, NotificationDetailsDialog:<DialogSample show={close=><C.NotificationDetailsDialog item={notice} onDismiss={close}/>}/>, SetupPrerequisiteDialog:<DialogSample show={close=><C.SetupPrerequisiteDialog detail="ابتدا انبار را انتخاب کنید." requiredStep="warehouse" onSetup={close} onDismiss={close}/>}/>, SelectPublicProductDialog:<DialogSample show={close=><C.SelectPublicProductDialog products={[]} onSelect={close} onDismiss={close}/>}/>,
 } satisfies Record<CatalogReactExport, React.ReactElement>;
 
+const categories = Object.entries(componentCategories) as [ComponentCategory, string][];
+const number = new Intl.NumberFormat('fa');
+
 export function Gallery() {
-  return <section data-poster={new URLSearchParams(location.search).has('poster') || undefined} className="catalog" aria-label="فهرست کامپوننت‌ها">
-    <header><strong>بافت · Baft UI</strong><h2>کتابخانهٔ کامپوننت‌ها</h2><p>{componentCount.toLocaleString('fa')} کامپوننت مستقل</p></header>
+  const [query, setQuery] = useState('');
+  const [category, setCategory] = useState<ComponentCategory | 'all'>('all');
+  const [view, setView] = useState<'list' | 'grid'>('list');
+  const poster = new URLSearchParams(location.search).has('poster');
+  const matches = (query.trim() ? searchDocs(query) : componentCatalog)
+    .filter(component => category === 'all' || component.category === category);
+
+  if (poster) return <section data-poster className="catalog" aria-label="فهرست کامپوننت‌ها">
+    <header><strong>بافت · Baft UI</strong><h2>کتابخانهٔ کامپوننت‌ها</h2><p>{number.format(componentCount)} کامپوننت مستقل</p></header>
     <div className="catalog-grid">{componentCatalog.map(({id, reactExport}) =>
       <section key={id} className="specimen"><h3 lang="en" dir="ltr">{reactExport}</h3>{samples[reactExport]}</section>
     )}</div>
+  </section>;
+
+  return <section className="catalog ref-library" aria-label="فهرست کامپوننت‌ها">
+    <div className="ref-library-toolbar">
+      <label className="ref-library-search">
+        <RefIcon name="search" /><span className="bf-visually-hidden">جست‌وجوی کامپوننت‌ها</span>
+        <C.Input type="search" value={query} onChange={event => setQuery(event.target.value)} placeholder="جست‌وجو در کامپوننت‌ها" />
+      </label>
+      <div className="ref-library-view" role="group" aria-label="نمای کامپوننت‌ها">
+        <C.Button type="button" variant="ghost" aria-pressed={view === 'list'} onClick={() => setView('list')}><RefIcon name="list" />فهرست</C.Button>
+        <C.Button type="button" variant="ghost" aria-pressed={view === 'grid'} onClick={() => setView('grid')}><RefIcon name="grid" />شبکه</C.Button>
+      </div>
+    </div>
+    <div className="ref-library-filters" role="group" aria-label="دسته‌بندی کامپوننت‌ها">
+      <C.Button type="button" variant="ghost" aria-pressed={category === 'all'} onClick={() => setCategory('all')}>همه</C.Button>
+      {categories.map(([id, label]) => <C.Button key={id} type="button" variant="ghost" aria-pressed={category === id}
+        onClick={() => setCategory(id)}><RefIcon path={categoryIcons[id]} />{label}</C.Button>)}
+    </div>
+    <p className="ref-library-count" role="status">{number.format(matches.length)} کامپوننت</p>
+    {matches.length === 0 ? <div className="ref-library-empty">
+      <p>کامپوننتی پیدا نشد.</p>
+      <C.Button variant="ghost" onClick={event => {
+        event.currentTarget.closest('.ref-library')?.querySelector('input')?.focus();
+        setQuery(''); setCategory('all');
+      }}>پاک کردن فیلترها</C.Button>
+    </div> : <ul className="ref-library-items" data-view={view}>
+      {matches.map(({id, category, nameFa, reactExport}) => <li key={id}>
+        <div className="ref-library-item">
+          <a className="ref-library-name" href={componentHref(id)}><RefIcon path={categoryIcons[category]} /><span>{nameFa}</span></a>
+          <small>{componentCategories[category]}</small><bdi lang="en">{reactExport}</bdi>
+        </div>
+        <details open={view === 'grid' ? true : undefined} key={view}>
+          <summary aria-label={'پیش‌نمایش ' + nameFa}>پیش‌نمایش</summary>
+          <div className="ref-library-sample">{samples[reactExport]}</div>
+        </details>
+      </li>)}
+    </ul>}
   </section>;
 }

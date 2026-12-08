@@ -191,15 +191,20 @@ test('reference content and its examples fill the padded main area as navigation
           const {paddingLeft, paddingRight} = getComputedStyle(main);
           const left = main.getBoundingClientRect().left + main.clientLeft;
           const innerLeft = left + parseFloat(paddingLeft), innerRight = left + main.clientWidth - parseFloat(paddingRight);
-          const edges = ['.ref-content', ${JSON.stringify(content)}].map(selector => {
-            const box = main.querySelector(selector).getBoundingClientRect();
-            return [Math.abs(box.left - innerLeft), Math.abs(box.right - innerRight)];
-          });
+          const article = main.querySelector('.ref-content');
+          const box = article.getBoundingClientRect();
+          const example = main.querySelector(${JSON.stringify(content)}).getBoundingClientRect();
+          const {paddingLeft: articleLeft, paddingRight: articleRight} = getComputedStyle(article);
+          const edges = [
+            [Math.abs(box.left - innerLeft), Math.abs(box.right - innerRight)],
+            [Math.abs(example.left - box.left - parseFloat(articleLeft)),
+              Math.abs(example.right - box.right + parseFloat(articleRight))],
+          ];
           const {scrollWidth: scroll, clientWidth: client} = document.documentElement;
           return {contentWidth: innerRight - innerLeft, edges, scroll, client};
         })()`);
         assert.ok(edges.every((pair: number[]) => pair.every(edge => edge <= 1)),
-          `${context}: article and ${content} must reach both padded edges of main (${JSON.stringify(edges)})`);
+          `${context}: article and ${content} must reach both padded edges of their containers (${JSON.stringify(edges)})`);
         assert.ok(scroll <= client + 1, `${context}: the page must not scroll horizontally`);
         return contentWidth;
       }
@@ -272,7 +277,9 @@ test('home and demo share the selected appearance across navigation',
         await open('#/', homePanel);
         const home = await colors(homePanel);
         await open('#/demo', demoPanel);
-        assert.deepEqual(await colors(demoPanel), home, `${theme} · ${palette}`);
+        assert.deepEqual(await colors(demoPanel), {
+          ...home, header: home.page, border: 'rgba(0, 0, 0, 0)',
+        }, `${theme} · ${palette}`);
         await open('#/', homePanel);
         assert.deepEqual(await colors(homePanel), home, `${theme} · ${palette} · return home`);
         appearances.add(home.page);

@@ -70,7 +70,7 @@ test('appearance dialog keeps route and scroll, applies preferences live, and re
     await waitFor('system dark theme', async () => (await surface()).theme === 'dark' || undefined);
     assert.equal((await surface()).mode, 'system');
     assert.equal(await evaluate(`getComputedStyle(document.querySelector('${dialog}')).backgroundColor ===
-      getComputedStyle(document.querySelector('.bf-shell-header')).backgroundColor`), true);
+      getComputedStyle(document.querySelector('.ref-content[data-page="demo"]')).backgroundColor`), true);
     await select('palette', 'jade');
     await select('direction', 'ltr');
     await select('font', 'system');
