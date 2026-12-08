@@ -1,4 +1,4 @@
-import type {BaftTextEditorLabels} from '../react/editor';
+import type {BaftTextEditorLabels} from '../shared/editor/toolbar';
 
 export const englishEditorLabels: BaftTextEditorLabels = {
   toolbar: 'Text editing tools', required: 'Required', characters: 'characters', loading: 'Preparing editor…', loadError: 'The editor could not load.',
