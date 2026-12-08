@@ -163,7 +163,7 @@ test('application language follows navigation, deep links, and reloads', {
   assert.ok(await evaluate(`!!document.querySelector('main input[name="order-number"]') && document.querySelector('main').textContent.includes('Order filters')`));
   await evaluate(`document.querySelector('.bf-shell-side a[href="#/dispatch"]').click()`);
   await expectPage('en', 'ltr', 'Shipping');
-  await evaluate(`document.querySelector('.ref-site-nav a[href="#/docs"]').click()`);
+  await evaluate(`document.querySelector('.bf-shell-header .ref-workspace-help').click()`);
   await expectPage('en', 'ltr', 'Documentation');
   await evaluate(`document.querySelector('.ref-appearance-trigger').click()`);
   await until('language preference', `!!document.querySelector('dialog[open] select[name="language"]')`);

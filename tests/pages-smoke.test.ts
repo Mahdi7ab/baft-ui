@@ -16,6 +16,8 @@ const entries = [
     selector: '#vue-order-form[data-v-app]', text: 'شمارهٔ سفارش'},
   {name: 'demo', suffix: '#/demo', heading: 'Order workspace',
     selector: '.ref-order-dashboard table[aria-label="Shipping queue"] tbody tr', text: '1024'},
+  {name: 'Orders', suffix: '#/orders', heading: 'پیگیری سفارش‌ها',
+    selector: '.ref-order-filters', text: 'شماره سفارش'},
   {name: 'Docs / Data Grid', suffix: '#/docs/components/data-grid', heading: 'گرید داده',
     selector: '.ref-docs-data-example table[aria-label="مرسوله‌های نمونه"] tbody', text: 'تهران'},
   {name: 'Docs / Chart', suffix: '#/docs/components/chart', heading: 'نمودار داده',
@@ -72,9 +74,21 @@ test('GitHub Pages build supports direct entry under /baft-ui/', {timeout: 60_00
             })()`));
             assert.equal(state.heading, heading);
             assert.ok(state.content.includes(text), `${name} should render the sample text ${text}`);
-            const headerSelector = suffix === '#/demo' ? '.ref-app-launcher-trigger' : '.ref-site-nav';
-            assert.equal(await evaluate(`getComputedStyle(document.querySelector('${headerSelector}')).display`),
-              suffix === '#/demo' ? 'grid' : 'flex', 'The built stylesheet must be applied');
+            assert.deepEqual(await evaluate(`(() => {
+              const layout = document.querySelector('.ref-app > .bf-shell > .bf-shell-layout');
+              const header = layout.querySelector(':scope > header');
+              const sidebar = layout.querySelector(':scope > aside');
+              const main = layout.querySelector(':scope > main');
+              const launcher = header.querySelector('.ref-app-launcher-trigger');
+              const pageColor = getComputedStyle(layout.parentElement).backgroundColor;
+              return {
+                launcherDisplay: launcher && getComputedStyle(launcher).display,
+                pageSurface: [header, sidebar, main].every(element => getComputedStyle(element).backgroundColor === pageColor),
+                desktopModeInSidebar: !!sidebar.querySelector('.bf-shell-mode-desktop'),
+                legacyNav: !!header.querySelector('.ref-site-nav'),
+              };
+            })()`), {launcherDisplay: 'grid', pageSurface: true, desktopModeInSidebar: true, legacyNav: false},
+            'The built stylesheet and shared shell must be applied');
             await waitFor(`the bundled Vazir font on ${name}`, async () => await evaluate(`
               [...document.fonts].some(font => font.family === 'Baft Vazir' && font.status === 'loaded')`) || undefined);
 

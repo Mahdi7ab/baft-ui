@@ -22,6 +22,18 @@ test('reference app restores deep links and history and displays consistent demo
               ? true : undefined;
           });
           assert.equal(await evaluate(`document.querySelector('.bf-shell-header .ref-appearance-trigger').getAttribute('aria-haspopup')`), 'dialog');
+          const parsed = new URL(url);
+          if (parsed.hash !== '#/gallery' || !parsed.searchParams.has('poster')) {
+            assert.deepEqual(await evaluate(`(() => {
+              const header = document.querySelector('.bf-shell-header');
+              const actions = header.querySelectorAll('.bf-shell-actions :is(.ref-workspace-help, .ref-appearance-trigger, ' +
+                '.ref-app-launcher-trigger, .ref-workspace-profile-trigger)');
+              return [Array.from(actions, action => [action.getAttribute('aria-label'), action.checkVisibility()]),
+                !!header.querySelector('.ref-site-nav'), header.querySelector('.bf-shell-theme').checkVisibility(),
+                !!header.querySelector('.bf-shell-mode-desktop'), !!document.querySelector('.bf-shell-side > .bf-shell-mode-desktop')];
+            })()`), [[['راهنما', true], ['تنظیمات', true], ['برنامه‌های بافت', true], ['نمایه', true]],
+              false, false, false, true], 'Workbench pages share the Drive header and sidebar disclosure');
+          }
         }
         const keyCodes = {Tab: 9, Enter: 13, Escape: 27, ' ': 32, End: 35, Home: 36, ArrowLeft: 37, ArrowRight: 39};
         async function press(key: keyof typeof keyCodes) {
@@ -37,10 +49,8 @@ test('reference app restores deep links and history and displays consistent demo
 
         async function clickHeader(href: string) {
           const launcher = '.ref-app-launcher-trigger';
-          const workspace = await evaluate(`!!document.querySelector('${launcher}')`);
-          if (workspace) await evaluate(`document.querySelector('${launcher}').click()`);
-          const nav = workspace ? '.ref-app-launcher-panel' : '.ref-site-nav';
-          await evaluate(`document.querySelector('${nav} a[href="${href}"]').click()`);
+          await evaluate(`document.querySelector('${launcher}').click()`);
+          await evaluate(`document.querySelector('.ref-app-launcher-panel:not([hidden]) a[href="${href}"]').click()`);
         }
         async function openAppearance() {
           await evaluate(`document.querySelector('.ref-appearance-trigger').click()`);
@@ -120,6 +130,7 @@ test('reference app restores deep links and history and displays consistent demo
         await send('Emulation.setDeviceMetricsOverride', {width: 1280, height: 800, deviceScaleFactor: 1, mobile: false});
 
         await open('', 'از کد تا رابط فارسی');
+        await expectSidebar('منوی فضای کار', ['#/', '#/demo', '#/docs', '#/gallery'], ['#/']);
         await expectAppearance('dark', 'blue', 'rtl', "'Baft Vazir', Tahoma, sans-serif");
         const landingActions = '.ref-landing-actions a';
         assert.equal(await evaluate(`document.querySelector('.ref-landing-count').textContent`),
@@ -208,6 +219,7 @@ test('reference app restores deep links and history and displays consistent demo
         assert.equal(await evaluate(`${orderStatusSelect}.value`), actionRequiredStatus);
         assert.deepEqual(await evaluate(visibleOrderIds), needsAction.map(order => order.id));
         await expectSidebar('منوی دمو', demoLinks, ['#/orders']);
+        assert.equal(await evaluate(`document.querySelector('.ref-app-launcher-panel a[data-menu-section]:not([aria-current])')?.hash`), '#/demo');
         await evaluate('history.back()');
         await expectPage('#/demo', 'میز عملیات سفارش', true);
         await evaluate('history.forward()');
@@ -667,7 +679,6 @@ test('reference app restores deep links and history and displays consistent demo
         await expectPage('#/demo', 'میز عملیات سفارش', true);
         await expectSidebar('منوی دمو', demoLinks, ['#/demo']);
         await evaluate(`window.demoHeader = document.querySelector('.bf-shell-header'); void 0`);
-        assert.equal(await evaluate(`window.demoHeader.querySelector('.bf-shell-theme').checkVisibility()`), false);
         await openAppearance();
         await selectSetting('theme', 'light');
         assert.deepEqual(await evaluate(`[
@@ -695,7 +706,7 @@ test('reference app restores deep links and history and displays consistent demo
         assert.deepEqual(await evaluate(`[
           document.querySelector('.bf-shell-header') === window.demoHeader,
           window.demoHeader.querySelector('.bf-shell-theme').checkVisibility(),
-        ]`), [true, true]);
+        ]`), [true, false]);
         await expectAppearance('dark', 'jade', 'ltr', 'system-ui, sans-serif');
         const searchField = '.bf-shell-header input[name="docs-search"]';
         const searchResults = '.ref-docs-search-results';
@@ -729,7 +740,7 @@ test('reference app restores deep links and history and displays consistent demo
         await press('Enter');
         await expectPage(dataGridHref, 'گرید داده', true);
         await expectSidebar('منوی مستندات', componentSidebarLinks, [dataGridHref]);
-        assert.equal(await evaluate(`document.querySelector('.ref-site-nav a[data-menu-section]:not([aria-current])')?.hash`), '#/docs');
+        assert.equal(await evaluate(`document.querySelector('.ref-app-launcher-panel a[data-menu-section]:not([aria-current])')?.hash`), '#/docs');
         assert.equal(await evaluate(`document.querySelector('${searchField}').value`), '');
         await typeDocsQuery('rrg-ng-grid');
         await expectDocsResults([dataGridHref]);
@@ -2120,6 +2131,8 @@ test('reference app restores deep links and history and displays consistent demo
         assert.equal(await evaluate(`getComputedStyle(document.querySelector('.bf-editor-tools')).display`), 'flex');
 
         await open('?poster=1#/gallery', 'کتابخانهٔ کامپوننت‌ها');
+        assert.equal(await evaluate(`document.querySelector('.bf-shell-header .ref-app-launcher-trigger') === null`), true,
+          'The poster does not use the Drive launcher');
         const poster = await waitFor('the lazy gallery poster', async () => await evaluate(`(() => {
           const gallery = document.querySelector('.catalog[data-poster]');
           if (!gallery) return undefined;

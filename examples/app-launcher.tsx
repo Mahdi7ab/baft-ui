@@ -2,7 +2,7 @@ import React, {useEffect, useId, useRef, useState} from 'react';
 import {RefIcon} from './ref-icon';
 import {workspaceSiteLinks} from './workspace-navigation';
 
-export function AppLauncher({english, currentHref}: {english: boolean; currentHref?: string}) {
+export function AppLauncher({english, currentHref, sectionHref}: {english: boolean; currentHref?: string; sectionHref?: string}) {
   const [open, setOpen] = useState(false);
   const root = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
@@ -44,7 +44,8 @@ export function AppLauncher({english, currentHref}: {english: boolean; currentHr
     <nav id={panelId} className="ref-app-launcher-panel ref-workspace-popover" aria-label={label} hidden={!open}>
       <ul>
         {workspaceSiteLinks(english).map(({href, icon, label}) => <li key={href}>
-          <a href={href} aria-current={href === currentHref ? 'page' : undefined} onClick={dismissAndFocus}>
+          <a href={href} aria-current={href === currentHref ? 'page' : undefined}
+            data-menu-section={href !== currentHref && href === sectionHref ? true : undefined} onClick={dismissAndFocus}>
             <span className="ref-app-launcher-icon">{icon && <RefIcon path={icon} />}</span>
             <span>{label}</span>
           </a>

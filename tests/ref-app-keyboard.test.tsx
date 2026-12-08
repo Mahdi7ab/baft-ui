@@ -7,7 +7,12 @@ const browserTest = {skip: !browser && 'Set CHROME_BIN to run', timeout: 60_000}
 type AXNode = {nodeId: string; ignored: boolean; role: {value: string}; name?: {value: string}; childIds?: string[];
   properties?: {name: string; value: {value: string}}[]};
 const mainHeading = 'main h1';
-const siteLink = (hash: string) => `nav[aria-label="بخش‌های سایت"] a[href="${hash}"]`;
+const help = '.ref-workspace-help';
+const settings = '.ref-appearance-trigger';
+const launcher = '.ref-app-launcher-trigger';
+const profile = '.ref-workspace-profile-trigger';
+const launcherLink = (hash: string) => `.ref-app-launcher-panel a[href="${hash}"]`;
+const desktopControl = '.bf-shell-side .bf-shell-mode-desktop';
 const mainLink = (hash: string) => `main a[href="${hash}"]`;
 
 function keyboardJourney({base, send, evaluate}: Parameters<Parameters<typeof withReferenceBrowser>[0]>[0]) {
@@ -66,7 +71,7 @@ function keyboardJourney({base, send, evaluate}: Parameters<Parameters<typeof wi
   return {press, expectFocus, tab, reverseTab, expectPage, openHome};
 }
 
-test('keyboard journey: skip the site navigation and open Get Started from Home', browserTest, () =>
+test('keyboard journey: skip the workspace navigation and open Get Started from Home', browserTest, () =>
   withReferenceBrowser(async session => {
     const {openHome, press, tab, reverseTab, expectPage} = keyboardJourney(session);
     await openHome('#/');
@@ -79,7 +84,7 @@ test('keyboard journey: skip the site navigation and open Get Started from Home'
     await expectPage('#/get-started', 'شروع کار');
     await tab(mainLink('#/demo'));
     // The heading is a programmatic stop only; reverse Tab must not land on it.
-    await reverseTab('.bf-shell-header .bf-shell-theme input:checked');
+    await reverseTab(desktopControl);
     const ax: {nodes: AXNode[]} = await session.send('Accessibility.getFullAXTree');
     assert.ok(ax.nodes.some(({ignored, role, name}) =>
       !ignored && role.value === 'heading' && name?.value === 'شروع کار'));
@@ -99,14 +104,15 @@ test('keyboard journey: Home → Demo → Docs → copy the Button example', bro
     })()`);
 
     const forms = '#/docs/categories/forms', button = '#/docs/components/button';
-    await tab('.bf-shell-skip', siteLink('#/'), siteLink('#/demo'));
+    await tab('.bf-shell-skip', help, settings, launcher);
+    await press('Enter');
+    await tab(launcherLink('#/'), launcherLink('#/demo'));
     await press('Enter');
     await expectPage('#/demo', 'میز عملیات سفارش');
     const demoSide = 'nav[aria-label="منوی دمو"]';
-    await reverseTab('.bf-shell-side .bf-shell-mode-desktop', `${demoSide} a[href="#/editor"]`,
+    await reverseTab(desktopControl, `${demoSide} a[href="#/editor"]`,
       `${demoSide} a[href="#/dispatch"]`, `${demoSide} a[href="#/orders"]`, `${demoSide} a[href="#/demo"]`,
-      `${demoSide} summary`, '.ref-workspace-profile-trigger', '.ref-app-launcher-trigger',
-      '.ref-appearance-trigger', '.ref-workspace-help');
+      `${demoSide} summary`, profile, launcher, settings, help);
     await press('Enter');
     await expectPage('#/docs', 'مستندات');
     await tab(mainLink(forms));
@@ -195,31 +201,33 @@ test('keyboard journey: open, compact and closed sidebar modes keep navigation u
   withReferenceBrowser(async session => {
     const {send, evaluate, base} = session;
     const {tab, reverseTab, press, expectFocus} = keyboardJourney(session);
-    const control = '.bf-shell-mode-desktop';
     const sidebar = '.bf-shell-side';
     const search = '.ref-header-search input';
     await send('Emulation.setDeviceMetricsOverride', {width: 1280, height: 900, deviceScaleFactor: 1, mobile: false});
     await send('Page.navigate', {url: base + '#/docs/components/button'});
     await waitFor('the documentation sidebar', async () => await evaluate("document.querySelector('.bf-shell-side')?.dataset.mode === 'open'") || undefined);
-    const header = [siteLink('#/'), siteLink('#/demo'), siteLink('#/docs'), search,
-      '.ref-appearance-trigger', '.bf-shell-header .bf-shell-theme input:checked'];
-    await tab('.bf-shell-skip', control);
+    const header = [search, help, settings, launcher, profile];
+    await tab('.bf-shell-skip', ...header, sidebar + ' summary');
+    await reverseTab(...header.toReversed(), '.bf-shell-skip');
+    await press('Enter');
+    await reverseTab(desktopControl);
     const mode = () => evaluate("document.querySelector('.bf-shell-side').dataset.mode");
     assert.equal(await mode(), 'open');
     await press('Enter');
     assert.equal(await mode(), 'icons');
-    const category = sidebar + ' details:has(> ul a[href="#/docs/categories/forms"]) > summary';
-    await tab(...header, sidebar + ' summary', category, sidebar + ' a[href="#/docs/categories/forms"]');
+    const layoutLink = sidebar + ' a[href="#/docs/layout"]';
+    await reverseTab(layoutLink);
     const {nodes}: {nodes: AXNode[]} = await send('Accessibility.getFullAXTree');
-    assert.ok(nodes.some(node => !node.ignored && node.role.value === 'link' && node.name?.value.includes('فرم و ورود اطلاعات')));
+    assert.ok(nodes.some(node => !node.ignored && node.role.value === 'link' && node.name?.value.includes('چیدمان')));
     assert.equal(await evaluate("getComputedStyle(document.activeElement.querySelector('.bf-menu-label')).clipPath"), 'none');
-    await reverseTab(category, sidebar + ' summary', ...header.toReversed(), control);
+    await tab(desktopControl);
     await press(' ');
     assert.equal(await mode(), 'closed');
-    await expectFocus(control + '[aria-expanded="false"]');
-    await tab(...header, mainLink('#/docs'));
-    await reverseTab(...header.toReversed(), control);
+    await expectFocus(desktopControl + '[aria-expanded="false"]');
+    await tab(mainLink('#/docs'));
+    await reverseTab(desktopControl, ...header.toReversed(), '.bf-shell-skip');
+    await tab(...header, desktopControl);
     await press('Enter');
     assert.equal(await mode(), 'open');
-    await tab(...header, sidebar + ' summary');
+    await reverseTab(layoutLink);
   }));

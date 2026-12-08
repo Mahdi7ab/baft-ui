@@ -579,15 +579,15 @@ body { margin: 0; font-size: 1rem; line-height: 1.65; }
 .ref-token-pairs dd { min-inline-size: 0; margin: 0; }
 .ref-token-pairs small { display: block; inline-size: fit-content; max-inline-size: 100%; color: var(--ui-text-muted); overflow-wrap: anywhere; }
 .ref-token-pairs code { display: inline-block; max-inline-size: 100%; }
-/* A quiet navigation rail and one work surface, shared by the demo and library. */
-.ref-app:is([data-page='demo'], [data-page='gallery']):not([data-poster]) > .bf-shell > .bf-shell-layout > :is(.bf-shell-header, .bf-shell-side) {
+/* A quiet navigation rail and one work surface, shared by the workbench pages. */
+.ref-app:not([data-poster]) > .bf-shell > .bf-shell-layout > :is(.bf-shell-header, .bf-shell-side) {
   background: var(--ui-page);
   border-color: transparent;
 }
-.ref-app:is([data-page='demo'], [data-page='gallery']):not([data-poster]) > .bf-shell > .bf-shell-layout > .bf-shell-main {
+.ref-app:not([data-poster]) > .bf-shell > .bf-shell-layout > .bf-shell-main {
   background: var(--ui-page);
 }
-.ref-app:not([data-poster]) .ref-content:is([data-page='demo'], [data-page='gallery']) {
+.ref-app:not([data-poster]) > .bf-shell > .bf-shell-layout > .bf-shell-main > .ref-content {
   max-inline-size: 88rem;
   margin-inline: auto;
   padding: var(--ui-space-6);
@@ -654,7 +654,7 @@ body { margin: 0; font-size: 1rem; line-height: 1.65; }
   .ref-library-items[data-view='list'] .ref-library-item { grid-template-columns: minmax(0, 1fr); gap: 0; }
 }
 @media (width <= 32rem) {
-  .ref-app:not([data-poster]) .ref-content:is([data-page='demo'], [data-page='gallery']) { padding: var(--ui-space-3); }
+  .ref-app:not([data-poster]) > .bf-shell > .bf-shell-layout > .bf-shell-main > .ref-content { padding: var(--ui-space-3); }
   .ref-library-search .bf-input { font-size: max(1rem, var(--ui-font-md)); }
 }
 
@@ -665,15 +665,15 @@ body { margin: 0; font-size: 1rem; line-height: 1.65; }
 .ref-app > .bf-shell > .bf-shell-layout :is(.ref-site-nav, .bf-shell-side > .bf-menu) :is(.bf-menu-link, .bf-menu-summary) {
   border-radius: 2rem;
 }
-.ref-app:not([data-poster]):is([data-page='demo'], [data-page='gallery']) > .bf-shell > .bf-shell-layout > .bf-shell-side .bf-menu[data-mode='open'] :is(.bf-menu-link, .bf-menu-summary) {
+.ref-app:not([data-poster]) > .bf-shell > .bf-shell-layout > .bf-shell-side .bf-menu[data-mode='open'] :is(.bf-menu-link, .bf-menu-summary) {
   gap: var(--ui-space-3);
   padding-inline: var(--ui-space-3);
 }
-.ref-app:not([data-poster]):is([data-page='demo'], [data-page='gallery']) > .bf-shell > .bf-shell-layout > .bf-shell-side .bf-menu[data-mode='open'] > .bf-menu-group > .bf-menu-list {
+.ref-app:not([data-poster]) > .bf-shell > .bf-shell-layout > .bf-shell-side .bf-menu[data-mode='open'] > .bf-menu-group > .bf-menu-list {
   padding-inline-start: 0;
 }
 @media (width > 48rem) {
-  .ref-app:not([data-poster]):is([data-page='demo'], [data-page='gallery']) > .bf-shell > .bf-shell-layout > .bf-shell-side[data-mode='open'] { inline-size: min(16rem, 27vw); }
+  .ref-app:not([data-poster]) > .bf-shell > .bf-shell-layout > .bf-shell-side[data-mode='open'] { inline-size: min(16rem, 27vw); }
 }
 
 @font-face {
@@ -686,8 +686,14 @@ body { margin: 0; font-size: 1rem; line-height: 1.65; }
 }
 .ref-app[lang='en'] { font-family: 'Google Sans', var(--ui-font-fa); }
 .ref-app[lang='en'] .ref-content > h1 { font-size: clamp(1.375rem, 1.05rem + 1vw, 1.75rem); font-weight: 500; }
-.ref-app[lang='en'] > .bf-shell > .bf-shell-layout > .bf-shell-header > .ref-drive-header-search { flex: 1 1 15rem; max-inline-size: 45rem; }
-.ref-drive-header-search .bf-input { min-block-size: 3rem; padding-inline-start: 2.75rem; border-color: transparent; }
+.ref-app:not([data-poster]) > .bf-shell > .bf-shell-layout > .bf-shell-header > :is(.ref-drive-header-search, .ref-header-search) { flex: 1 1 15rem; max-inline-size: 45rem; }
+.ref-drive-header-search .bf-input,
+.ref-app:not([data-poster]) .ref-header-search .bf-input {
+  min-block-size: var(--ui-control-touch);
+  border-color: transparent;
+  border-radius: 2rem;
+  background: var(--ui-surface-muted);
+}
 .ref-app[lang='en'] .ref-library-toolbar { justify-content: flex-end; }
 .ref-app[lang='en'] .ref-library-view { gap: 0; }
 .ref-app[lang='en'] .ref-library-view .bf-button { border: 1px solid var(--ui-control-border); border-radius: 0; }
@@ -695,11 +701,11 @@ body { margin: 0; font-size: 1rem; line-height: 1.65; }
 .ref-app[lang='en'] .ref-library-view .bf-button:last-child { border-start-end-radius: 2rem; border-end-end-radius: 2rem; margin-inline-start: -1px; }
 .ref-app[lang='en'] .ref-library-view .bf-button:is([aria-pressed='true'], :focus-visible) { z-index: 1; }
 @media (width <= 62rem) {
-  .ref-app[lang='en'] > .bf-shell > .bf-shell-layout > .bf-shell-header > .ref-drive-header-search { order: 2; flex-basis: 100%; max-inline-size: none; }
+  .ref-app:not([data-poster]) > .bf-shell > .bf-shell-layout > .bf-shell-header > :is(.ref-drive-header-search, .ref-header-search) { order: 2; flex-basis: 100%; max-inline-size: none; }
 }
 
 /* The workspace launcher belongs to the reference header, not the shared shell. */
-.ref-app:not([data-poster]):is([data-page='demo'], [data-page='gallery']) > .bf-shell > .bf-shell-layout > .bf-shell-header > .bf-shell-actions {
+.ref-app:not([data-poster]) > .bf-shell > .bf-shell-layout > .bf-shell-header > .bf-shell-actions {
   position: relative;
 }
 .ref-app-launcher-trigger {
@@ -763,15 +769,15 @@ body { margin: 0; font-size: 1rem; line-height: 1.65; }
 }
 .ref-app-launcher-panel li:nth-child(2) .ref-app-launcher-icon { background: var(--ui-success-surface); color: var(--ui-success); }
 .ref-app-launcher-panel li:nth-child(3) .ref-app-launcher-icon { background: var(--ui-warning-surface); color: var(--ui-warning); }
-.ref-app-launcher-panel a[aria-current='page'] { background: var(--ui-info-surface); color: var(--ui-info); }
+.ref-app-launcher-panel a:is([aria-current='page'], [data-menu-section]) { background: var(--ui-info-surface); color: var(--ui-info); }
 .ref-app-launcher-panel a:hover { background: var(--ui-surface-muted); color: var(--ui-text); }
 
 /* Workspace header: service at the start; Help, Settings, Apps and Profile at the end. */
-.ref-app:not([data-poster]):is([data-page='demo'], [data-page='gallery']) > .bf-shell > .bf-shell-layout > .bf-shell-header > .bf-shell-actions {
+.ref-app:not([data-poster]) > .bf-shell > .bf-shell-layout > .bf-shell-header > .bf-shell-actions {
   gap: var(--ui-space-1);
   flex-wrap: nowrap;
 }
-.ref-app:not([data-poster]):is([data-page='demo'], [data-page='gallery']) > .bf-shell > .bf-shell-layout > .bf-shell-header .bf-shell-theme {
+.ref-app:not([data-poster]) > .bf-shell > .bf-shell-layout > .bf-shell-header .bf-shell-theme {
   display: none;
 }
 .ref-app > .bf-shell > .bf-shell-layout .bf-shell-actions .ref-workspace-action {
@@ -798,7 +804,7 @@ body { margin: 0; font-size: 1rem; line-height: 1.65; }
 .ref-workspace-action .ref-icon { inline-size: 1.375rem; block-size: 1.375rem; }
 .ref-workspace-profile-panel p { margin: var(--ui-space-1) 0 0; color: var(--ui-text-muted); }
 @media (width <= 32rem) {
-  .ref-app:not([data-poster]):is([data-page='demo'], [data-page='gallery']) > .bf-shell > .bf-shell-layout > .bf-shell-header {
+  .ref-app:not([data-poster]) > .bf-shell > .bf-shell-layout > .bf-shell-header {
     column-gap: var(--ui-space-2);
     padding-inline: var(--ui-space-3);
   }

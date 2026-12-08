@@ -47,7 +47,7 @@ import {DemoDataState, DemoScenarioControls} from './demo-scenario-controls';
 import {scheduleShipment, type OrderOperations, type ShipmentDraft} from './shipment-scheduling';
 import {activePageHref, ordersHref, pageHref, routeFromHash, sectionHref, routeTitle, sidebarForRoute} from './routes';
 
-import {localizedSiteLinks, readAppLanguage, saveAppLanguage, workspaceSidebar, type AppLanguage} from './workspace-navigation';
+import {localizedSiteLinks, readAppLanguage, saveAppLanguage, workspaceSidebar, workspaceSiteLinks, type AppLanguage} from './workspace-navigation';
 import {orderStatusLabel} from './operational-localization';
 import {englishEditorLabels} from './editor-labels';
 import {AppLauncher, WorkspaceProfile} from './app-launcher';
@@ -96,13 +96,16 @@ function ReferenceApp() {
   const docsSearch = useDocsSearch(hash, english);
   const hasDocsSearch = page === 'docs' || page === 'doc-category' || page === 'doc-component';
   const params = new URLSearchParams(location.search);
-  const workspace = (page === 'demo' || page === 'gallery') && !params.has('poster');
+  const poster = page === 'gallery' && params.has('poster');
+  const workspace = !poster;
+  const showWorkspaceSearch = workspace && english && (page === 'demo' || page === 'gallery');
   const title = routeTitle(route, english);
   const operationsPage = page === 'demo' || page === 'orders' || page === 'dispatch' || page === 'editor';
   const t = (en: string, fa: string) => english ? en : fa;
   const currentHref = activePageHref(route);
   const sidebar = workspace && page === 'gallery' ? workspaceSidebar(true, english)
-    : english && operationsPage ? workspaceSidebar(false, true) : sidebarForRoute(route, english);
+    : english && operationsPage ? workspaceSidebar(false, true) : sidebarForRoute(route, english) ??
+      {label: english ? 'Workspace navigation' : 'منوی فضای کار', groups: [{label: english ? 'Baft UI' : 'بافت', links: workspaceSiteLinks(english)}]};
   const heading = useRef<HTMLHeadingElement>(null);
   const orderSearch = useRef<HTMLInputElement>(null);
   const previous = useRef(hash);
@@ -173,7 +176,7 @@ function ReferenceApp() {
     setDirectionExplicit(false);
   }};
   return (
-    <div className="ref-app" data-text-size={textSize} data-density={density} data-page={page} data-poster={page === 'gallery' && new URLSearchParams(location.search).has('poster') || undefined}
+    <div className="ref-app" data-text-size={textSize} data-density={density} data-page={page} data-poster={poster || undefined}
       lang={english ? 'en' : 'fa'} dir={activeDirection} style={font === 'system' ? {"--ui-font-fa": "system-ui, sans-serif"} as React.CSSProperties : undefined}>
       <BaftAppShell collapsibleNavigation desktopNavigationControl={workspace ? 'sidebar' : 'header'} groups={sidebar?.groups} currentRoute={currentHref} navigationLabel={sidebar?.label} palette={palette}
         skipLabel={english ? 'Skip to content' : undefined} themeLabel={english ? 'Display mode' : undefined}
@@ -187,7 +190,7 @@ function ReferenceApp() {
         toolbar={<>
           {!workspace && <BaftMenu label={t('Site sections', 'بخش‌های سایت')} className="ref-site-nav" orientation="horizontal" links={localizedSiteLinks(english)}
             currentHref={currentHref} sectionHref={sectionHref(route)} />}
-          {workspace && english && <label className="ref-library-search ref-drive-header-search">
+          {showWorkspaceSearch && <label className="ref-library-search ref-drive-header-search">
             <RefIcon name="search" /><span className="bf-visually-hidden">{page === 'gallery' ? 'Search components' : 'Search shipping queue'}</span>
             <Input ref={workspaceSearch} type="search" value={page === 'gallery' ? componentQuery : queueQuery}
               placeholder={page === 'gallery' ? 'Search in components' : 'Search shipping queue'}
@@ -210,7 +213,7 @@ function ReferenceApp() {
             <RefIcon name="settings" />{!workspace && t('Appearance', appearanceTitle)}
           </Button>
           {workspace && <React.Fragment key={hash}>
-            <AppLauncher english={english} currentHref={currentHref} />
+            <AppLauncher english={english} currentHref={currentHref} sectionHref={sectionHref(route)} />
             <WorkspaceProfile english={english} />
           </React.Fragment>}
         </>}>
@@ -232,7 +235,7 @@ function ReferenceApp() {
             {page === 'docs/icons' && <div lang="fa" dir="rtl"><DocsMaterialIcons /></div>}
             {page === 'docs/tokens' && <div lang="fa" dir="rtl"><DocsTokens /></div>}
             {page === 'docs/layout' && <div lang="fa" dir="rtl"><DocsLayout /></div>}
-            {page === 'gallery' && <Gallery english={english} search={workspace && english ? {query: componentQuery, setQuery: setComponentQuery, focus: () => workspaceSearch.current?.focus()} : undefined} />}
+            {page === 'gallery' && <Gallery english={english} search={showWorkspaceSearch ? {query: componentQuery, setQuery: setComponentQuery, focus: () => workspaceSearch.current?.focus()} : undefined} />}
             {page === 'editor' && <TextEditor label={t('Order note', 'یادداشت سفارش')} labels={english ? englishEditorLabels : undefined} value={note ?? defaultNote(english)} onChange={setNote} showCharacterCount />}
           </Suspense>
           {isOrderDemo && <p className="ref-demo-announcement bf-visually-hidden" role="status" aria-atomic="true">{english ? scenario.englishAnnouncement : scenario.announcement}</p>}

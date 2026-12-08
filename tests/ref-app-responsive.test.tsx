@@ -142,7 +142,7 @@ test('reference app keeps Persian text and LTR code readable across widths, dire
                 label: wordmark.textContent, scheme: getComputedStyle(mark).colorScheme,
                 markFirst: getComputedStyle(brand).direction === 'rtl' ? markBox.left > wordBox.right : markBox.right < wordBox.left};
             })()`)), {decorative: true, label: 'بافت UI', scheme: theme, markFirst: true}, context);
-            if (viewport.mobile && hash !== '#/') {
+            if (viewport.mobile) {
               await evaluate(`document.querySelector('.ref-app > .bf-shell .bf-shell-toggle').click()`);
               await waitFor('mobile menu', async () => await evaluate(`
                 document.querySelector('.ref-app > .bf-shell .bf-shell-toggle').getAttribute('aria-expanded') === 'true'`) || undefined);
@@ -179,19 +179,29 @@ test('reference app keeps Persian text and LTR code readable across widths, dire
     }));
 
 
-test('demo and gallery launchers fit at narrow and wide widths in Persian and English',
+test('shared workspace header and contextual navigation fit in Persian and English',
   {skip: !browser && 'Set CHROME_BIN to run', timeout: 90_000}, () =>
     withReferenceBrowser(async ({base, send, evaluate}) => {
+      const pages = [
+        {hash: '#/', ready: '.ref-landing-preview', sidebar: '#/gallery', current: '#/'},
+        {hash: '#/docs', ready: '.ref-docs-directory', sidebar: '#/docs/layout', current: '#/docs', docsSearch: true},
+        {hash: '#/docs/layout', ready: 'select[name="layout-pattern"]', sidebar: '#/docs/tokens', section: '#/docs'},
+        {hash: '#/docs/categories/forms', ready: '.ref-docs-directory', sidebar: '#/docs/categories/forms', section: '#/docs', docsSearch: true},
+        {hash: '#/docs/components/button', ready: '.ref-docs-example', sidebar: '#/docs/components/button', section: '#/docs', docsSearch: true},
+        {hash: '#/orders', ready: 'input[name="order-number"]', sidebar: '#/dispatch', section: '#/demo'},
+        {hash: '#/demo', ready: '.ref-order-dashboard', sidebar: '#/orders', current: '#/demo', workspaceSearch: true},
+        {hash: '#/gallery', ready: '.ref-library-items', sidebar: '#/docs/layout', current: '#/gallery', section: '#/docs', workspaceSearch: true},
+      ];
       for (const viewport of viewports) {
         await send('Emulation.setDeviceMetricsOverride', {...viewport, deviceScaleFactor: 1});
         for (const lang of ['fa', 'en']) {
-          for (const [hash, ready] of [['#/demo', '.ref-order-dashboard'], ['#/gallery', '.ref-library-items']]) {
+          for (const {hash, ready, sidebar, current, section, docsSearch, workspaceSearch} of pages) {
             const context = `${hash} · ${viewport.width}px · ${lang}`;
             const url = `${base}?lang=${lang}${hash}`;
             const result = await send('Page.navigate', {url});
             assert.ok(!result.errorText, result.errorText);
             await waitFor(context, async () => await evaluate(`location.href === ${JSON.stringify(url)} &&
-              document.documentElement.lang === '${lang}' && !!document.querySelector('${ready}') &&
+              document.documentElement.lang === '${lang}' && !!document.querySelector(${JSON.stringify(`main ${ready}`)}) &&
               document.fonts.status === 'loaded'`) || undefined);
             assert.deepEqual(await evaluate(`(() => {
               const header = document.querySelector('.bf-shell-header');
@@ -202,6 +212,10 @@ test('demo and gallery launchers fit at narrow and wide widths in Persian and En
                 order: controls.map(control => selectors.find(selector => control.matches(selector))),
                 visible: controls.map(control => control.checkVisibility()),
                 tags: controls.map(control => control.localName),
+                labels: controls.map(control => control.getAttribute('aria-label')),
+                docsSearch: !!header.querySelector('input[name="docs-search"]')?.checkVisibility(),
+                workspaceSearch: !!header.querySelector('.ref-drive-header-search input')?.checkVisibility(),
+                sidebarLink: !!document.querySelector('.bf-shell-side a[href="${sidebar}"]'),
                 help: header.querySelector('.ref-workspace-help')?.getAttribute('href'),
                 siteNav: !!header.querySelector('.ref-site-nav'),
                 theme: header.querySelector('.bf-shell-theme')?.checkVisibility(),
@@ -212,6 +226,8 @@ test('demo and gallery launchers fit at narrow and wide widths in Persian and En
             })()`), {
               order: ['.ref-workspace-help', '.ref-appearance-trigger', '.ref-app-launcher-trigger', '.ref-workspace-profile-trigger'],
               visible: [true, true, true, true], tags: ['a', 'button', 'button', 'button'], help: '#/docs',
+              labels: lang === 'en' ? ['Help', 'Settings', 'Baft apps', 'Profile'] : ['راهنما', 'تنظیمات', 'برنامه‌های بافت', 'نمایه'],
+              docsSearch: !!docsSearch, workspaceSearch: !!workspaceSearch && lang === 'en', sidebarLink: true,
               siteNav: false, theme: false, desktopModeVisible: !viewport.mobile, launcherExpanded: 'false', launcherLinksVisible: false,
             }, context);
             await evaluate(`document.querySelector('${launcherTrigger}').click()`);
@@ -223,8 +239,10 @@ test('demo and gallery launchers fit at narrow and wide widths in Persian and En
               return {fits: left >= -1 && right <= clientWidth + 1 && top >= -1 && bottom <= innerHeight + 1 &&
                 scrollWidth <= clientWidth + 1,
                 destinations: links.filter(link => link.checkVisibility()).map(link => link.hash),
-                current: panel.querySelector('[aria-current="page"]')?.hash};
-            })()`), {fits: true, destinations: ['#/', '#/demo', '#/docs', '#/gallery'], current: hash}, context);
+                current: panel.querySelector('[aria-current="page"]')?.hash ?? null,
+                section: panel.querySelector('[data-menu-section]')?.hash ?? null};
+            })()`), {fits: true, destinations: ['#/', '#/demo', '#/docs', '#/gallery'],
+              current: current ?? null, section: section ?? null}, context);
           }
         }
       }
@@ -232,8 +250,20 @@ test('demo and gallery launchers fit at narrow and wide widths in Persian and En
       const result = await send('Page.navigate', {url: base + '?poster=1#/gallery'});
       assert.ok(!result.errorText, result.errorText);
       await waitFor('gallery poster', async () => await evaluate(`!!document.querySelector('.catalog[data-poster]')`) || undefined);
-      assert.deepEqual(await evaluate(`[!!document.querySelector('.ref-site-nav'),
-        !!document.querySelector('.ref-app-launcher-trigger')]`), [true, false]);
+      assert.deepEqual(await evaluate(`(() => {
+        const layout = document.querySelector('.ref-app[data-poster] > .bf-shell > .bf-shell-layout');
+        const header = layout.querySelector(':scope > header');
+        return {
+          siteNav: header.querySelector('.ref-site-nav')?.checkVisibility(),
+          theme: header.querySelector('.bf-shell-theme')?.checkVisibility(),
+          appearance: !!header.querySelector('.ref-appearance-trigger')?.textContent.trim(),
+          workspaceControls: header.querySelectorAll('.ref-workspace-help, .ref-app-launcher-trigger, .ref-workspace-profile-trigger').length,
+          desktopMode: header.querySelector('.bf-shell-mode-desktop')?.checkVisibility(),
+          mainOverflow: getComputedStyle(layout.querySelector(':scope > main')).overflowY,
+          documentScrolls: document.documentElement.scrollHeight > innerHeight,
+        };
+      })()`), {siteNav: true, theme: true, appearance: true, workspaceControls: 0, desktopMode: true,
+        mainOverflow: 'visible', documentScrolls: true});
     }));
 
 
@@ -314,12 +344,8 @@ test('home and demo share the selected appearance across navigation',
           accent: style('.ref-brand').color, panel: panel.backgroundColor, panelBorder: panel.borderBlockEndColor};
       })()`);
       async function open(hash: string, ready: string) {
-        const fromDemo = await evaluate(`location.hash === '#/demo'`);
-        const selector = fromDemo ? launcherLink(hash) : `.ref-site-nav a[href="${hash}"]`;
-        if (fromDemo) {
-          await evaluate(`document.querySelector('${launcherTrigger}').click()`);
-        }
-        await evaluate(`document.querySelector(${JSON.stringify(selector)}).click()`);
+        await evaluate(`document.querySelector('${launcherTrigger}').click()`);
+        await evaluate(`document.querySelector('${launcherLink(hash)}').click()`);
         await waitFor(hash, async () => await evaluate(`location.hash === '${hash}' &&
           !!document.querySelector(${JSON.stringify(ready)})`) || undefined);
       }
@@ -342,9 +368,9 @@ test('home and demo share the selected appearance across navigation',
         await open('#/', homePanel);
         const home = await colors(homePanel);
         await open('#/demo', demoPanel);
-        assert.deepEqual(await colors(demoPanel), {
-          ...home, header: home.page, border: 'rgba(0, 0, 0, 0)',
-        }, `${theme} · ${palette}`);
+        assert.equal(home.header, home.page, `${theme} · ${palette} · header uses the page surface`);
+        assert.equal(home.border, 'rgba(0, 0, 0, 0)', `${theme} · ${palette} · header border is transparent`);
+        assert.deepEqual(await colors(demoPanel), home, `${theme} · ${palette}`);
         await open('#/', homePanel);
         assert.deepEqual(await colors(homePanel), home, `${theme} · ${palette} · return home`);
         appearances.add(home.page);

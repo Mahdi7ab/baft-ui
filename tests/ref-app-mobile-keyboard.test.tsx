@@ -6,9 +6,12 @@ const toggle = '.bf-shell-toggle';
 const iconToggle = '.bf-shell-mode-mobile';
 const sidebar = '.bf-shell-side nav';
 const sidebarLink = (href: string) => `${sidebar} a[href="${href}"]`;
-const headerLink = (href: string) => `.ref-site-nav a[href="${href}"]`;
 const launcher = 'button.ref-app-launcher-trigger';
 const launcherLink = (href: string) => `.ref-app-launcher-panel a[href="${href}"]`;
+const help = '.ref-workspace-help';
+const settings = '.ref-appearance-trigger';
+const profile = '.ref-workspace-profile-trigger';
+const headerActions = [help, settings, launcher, profile];
 const orderSearch = 'main input[name="order-number"]';
 const demoTitle = 'میز عملیات سفارش';
 const demoMenu = 'منوی دمو';
@@ -92,8 +95,7 @@ test('reference app mobile sidebar follows tab order, restores focus on Escape, 
   mobileReference(async ({open, expectPage, expectMenu, expectFocus, tabTo, press}) => {
     await open('#/orders', 'پیگیری سفارش‌ها');
     await expectMenu(demoMenu, false);
-    for (const selector of ['.bf-shell-skip', headerLink('#/'), headerLink('#/demo'), headerLink('#/docs'),
-      '.ref-appearance-trigger', '.bf-shell-header .bf-shell-theme input:checked', toggle, orderSearch]) {
+    for (const selector of ['.bf-shell-skip', ...headerActions, toggle, orderSearch]) {
       await tabTo(selector);
     }
 
@@ -129,7 +131,12 @@ test('reference app mobile sidebar follows tab order, restores focus on Escape, 
 test('reference app closes the expanded Demo sidebar on launcher navigation to Docs without stealing heading focus', browserOptions, () =>
   mobileReference(async ({open, expectPage, expectMenu, expectLauncher, expectFocus, tabTo, press}) => {
     await open('', 'از کد تا رابط فارسی');
-    for (const selector of ['.bf-shell-skip', headerLink('#/'), headerLink('#/demo')]) await tabTo(selector);
+    await expectMenu('منوی فضای کار', false);
+    for (const selector of ['.bf-shell-skip', help, settings, launcher]) await tabTo(selector);
+    await expectLauncher(false);
+    await press('Enter');
+    await expectLauncher(true);
+    for (const href of ['#/', '#/demo']) await tabTo(launcherLink(href));
     await press('Enter');
     await expectPage('#/demo', demoTitle);
     await expectFocus('main h1');
@@ -139,12 +146,11 @@ test('reference app closes the expanded Demo sidebar on launcher navigation to D
     await press(' ');
     await expectFocus(toggle);
     await expectMenu(demoMenu, true);
-    const profile = '.ref-workspace-profile-trigger';
     await tabTo(profile, true);
     await tabTo(launcher, true);
-    await tabTo('.ref-appearance-trigger', true);
-    await tabTo('.ref-workspace-help', true);
-    await tabTo('.ref-appearance-trigger');
+    await tabTo(settings, true);
+    await tabTo(help, true);
+    await tabTo(settings);
     await tabTo(launcher);
     await expectLauncher(false);
     await tabTo(profile);
@@ -165,9 +171,8 @@ test('mobile keyboard users can reach component search in the header and open a 
   mobileReference(async ({open, expectPage, expectMenu, expectFocus, tabTo, press, typeText}) => {
     const search = '.bf-shell-header input[name="docs-search"]';
     await open('#/docs/components/button', 'دکمه');
-    for (const selector of ['.bf-shell-skip', headerLink('#/'), headerLink('#/demo'), headerLink('#/docs'), search]) {
-      await tabTo(selector);
-    }
+    await tabTo('.bf-shell-skip');
+    await tabTo(search);
     await typeText('گرید داده');
     await tabTo('.ref-header-search button');
     await press('Enter');
