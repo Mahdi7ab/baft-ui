@@ -51,3 +51,48 @@ test('Angular native selects work in the Select demo and through CRUD Wizard sub
   await wizard.getByRole('button', {name: 'Save', exact: true}).click();
   await expect(wizard.locator('pre')).toContainText('"shippingMethod": "post"');
 });
+
+for (const {lang, load, reset, message} of [
+  {lang: 'fa', load: 'بارگذاری نمونهٔ نامعتبر', reset: 'بازنشانی بازه', message: /تاریخ آغاز نباید بعد از تاریخ پایان باشد/},
+  {lang: 'en', load: 'Load invalid example', reset: 'Reset range', message: /start date must be on or before the end date/},
+]) {
+  test(`Angular date range explains reversed saved dates and clears the error on reset (${lang})`, async ({page, docsUrl}) => {
+    await page.setViewportSize({width: 320, height: 720});
+    await page.goto(docsUrl('date-range-picker').replace('lang=fa', `lang=${lang}`));
+    const preview = page.locator('[data-angular-component="date-range-picker"]');
+    const picker = preview.locator('baft-date-range-picker');
+    const fields = picker.getByRole('combobox');
+    const error = picker.locator('.bf-calendar-error');
+    const loadExample = preview.getByRole('button', {name: load, exact: true});
+    await expect(fields).toHaveCount(6);
+    await expect(error).toHaveCount(0);
+    await expect(preview.getByRole('status')).toContainText('2025-03-21');
+    await loadExample.focus();
+    await page.keyboard.press('Enter');
+    await expect(error).toBeVisible();
+    await expect(error).toHaveText(message);
+    for (const field of await fields.all()) {
+      await expect(field).toHaveAttribute('aria-invalid', 'true');
+      await expect(field).toHaveAccessibleDescription(message);
+    }
+    await expect(fields.first()).toBeEnabled();
+    const resetExample = preview.getByRole('button', {name: reset, exact: true});
+    await page.keyboard.press('Tab');
+    await expect(resetExample).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(error).toHaveCount(0);
+    await expect(picker.locator('[aria-invalid], [aria-describedby]')).toHaveCount(0);
+    await expect(preview.getByRole('status')).toContainText('null');
+    await expect(resetExample).toBeFocused();
+    await fields.nth(0).selectOption('1404');
+    await fields.nth(1).selectOption('1');
+    await fields.nth(2).selectOption('1');
+    await expect(preview.getByRole('status')).toContainText('null');
+    await fields.nth(3).selectOption('1404');
+    await fields.nth(4).selectOption('1');
+    await expect(fields.nth(5).locator('option[value="2"]')).toHaveCount(1);
+    await fields.nth(5).selectOption('2');
+    await expect(preview.getByRole('status')).toContainText('2025-03-22');
+    await expect(error).toHaveCount(0);
+  });
+}
