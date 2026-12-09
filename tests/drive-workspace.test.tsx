@@ -63,7 +63,7 @@ test('workspace defaults to English and highlights Drive-style navigation withou
   await send('Emulation.setDeviceMetricsOverride', {width: 390, height: 844, deviceScaleFactor: 1, mobile: false});
   assert.ok(await evaluate("document.documentElement.scrollWidth <= document.documentElement.clientWidth"));
   await send('Page.navigate', {url: base + '?lang=fa#/gallery'});
-  await until('Persian language override', `document.documentElement.lang === 'fa' && document.querySelector('.ref-app')?.dir === 'rtl' && !!document.querySelector('.ref-library-items')`);
+  await until('Persian language override', `document.documentElement?.lang === 'fa' && document.querySelector('.ref-app')?.dir === 'rtl' && !!document.querySelector('.ref-library-items')`);
 }, {workspaceLanguage: 'en'}));
 
 test('app launcher supports keyboard, route changes and narrow RTL layout', {
@@ -152,7 +152,7 @@ test('application language follows navigation, deep links, and reloads', {
 }, () => withReferenceBrowser(async ({base, send, evaluate}) => {
   const until = (label: string, expression: string) => waitFor(label, async () => await evaluate(expression) || undefined);
   async function expectPage(lang: string, dir: string, heading: string) {
-    await until(heading, `document.documentElement.lang === '${lang}' && document.documentElement.dir === '${dir}' &&
+    await until(heading, `document.documentElement?.lang === '${lang}' && document.documentElement.dir === '${dir}' &&
       document.querySelector('main h1')?.textContent === ${JSON.stringify(heading)}`);
   }
   await send('Page.navigate', {url: base + '#/demo'});
