@@ -1,0 +1,66 @@
+<section class="validation-desk" [attr.dir]="english() ? 'ltr' : 'rtl'" [attr.lang]="english() ? 'en' : 'fa'"
+  [attr.aria-labelledby]="id + '-title'">
+  <header>
+    <h2 [id]="id + '-title'">{{ text('Iran validation desk', 'میز اعتبارسنجی ایران') }}</h2>
+    <p>{{ text('Use synthetic data only. This demo checks formats locally; it does not verify identities or bank details.',
+      'فقط دادهٔ آزمایشی وارد کنید. این نمونه قالب داده‌ها را در همین صفحه بررسی می‌کند و هویت یا اطلاعات بانکی را تأیید نمی‌کند.') }}</p>
+  </header>
+  <form [formGroup]="form" (ngSubmit)="check()" novalidate autocomplete="off">
+    @for (group of groups; track group.title) {
+      <fieldset class="validation-group">
+        <legend>{{ text(group.title[0], group.title[1]) }}</legend>
+        <div class="validation-fields">
+          @for (field of group.fields; track field.kind) {
+            @let fieldId = id + '-' + field.kind;
+            @let format = text(field.format[0], field.format[1]);
+            @let issue = error(field.kind, format);
+            <app-form-field [label]="text(field.label[0], field.label[1])" [controlId]="fieldId" [hint]="issue === format ? '' : format"
+              [error]="issue" [required]="!field.optional">
+              <input app-input [id]="fieldId" [formControlName]="field.kind" [attr.inputmode]="field.mode"
+                dir="ltr" spellcheck="false" [required]="!field.optional" [attr.aria-invalid]="issue ? 'true' : null"
+                [attr.aria-describedby]="issue === format ? fieldId + '-error' : issue ? fieldId + '-error ' + fieldId + '-hint' : fieldId + '-hint'" />
+            </app-form-field>
+          }
+        </div>
+      </fieldset>
+    }
+    <fieldset class="validation-group">
+      <legend>{{ text('Amount and date', 'مبلغ و تاریخ') }}</legend>
+      <div class="validation-fields">
+        @let amountId = id + '-amount';
+        @let amountFormat = text('Enter a nonnegative amount in whole rials.', 'مبلغ را به ریال، بدون اعشار و علامت منفی وارد کنید.');
+        @let amountIssue = error('amount', amountFormat);
+        <app-form-field [label]="text('Amount (IRR)', 'مبلغ (ریال)')" [controlId]="amountId" [hint]="amountIssue === amountFormat ? '' : amountFormat"
+          [error]="amountIssue" required>
+          <input app-input [id]="amountId" formControlName="amount" [appExactAmount]="amountPolicy" dir="ltr" required
+            [attr.aria-invalid]="amountIssue ? 'true' : null"
+            [attr.aria-describedby]="amountIssue === amountFormat ? amountId + '-error' : amountIssue ? amountId + '-error ' + amountId + '-hint' : amountId + '-hint'" />
+        </app-form-field>
+        <baft-date-picker calendar="jalali" [locale]="english() ? 'en' : 'fa'" formControlName="date" clearable
+          [firstControlId]="id + '-date'" [label]="text('Date (required)', 'تاریخ (الزامی)')"
+          [error]="error('date', text('Choose a valid date.', 'تاریخ معتبری انتخاب کنید.'))" />
+      </div>
+    </fieldset>
+    <fieldset class="validation-group">
+      <legend>{{ text('Read-only and disabled examples', 'نمونه‌های فقط خواندنی و غیرفعال') }}</legend>
+      <div class="validation-fields">
+        <app-form-field [label]="text('Read-only account', 'حساب فقط خواندنی')" [controlId]="id + '-readonly'"
+          [hint]="text('This sample stays in the form and can be copied.', 'این نمونه در فرم می‌ماند و قابل کپی است.')">
+          <input app-input [id]="id + '-readonly'" dir="ltr" formControlName="readOnlyAccount" readonly
+            [attr.aria-describedby]="id + '-readonly-hint'" />
+        </app-form-field>
+        <app-form-field [label]="text('Disabled account', 'حساب غیرفعال')" [controlId]="id + '-disabled'"
+          [hint]="text('Disabled fields are excluded from validation.', 'فیلدهای غیرفعال اعتبارسنجی نمی‌شوند.')">
+          <input app-input [id]="id + '-disabled'" dir="ltr" formControlName="disabledAccount"
+            [attr.aria-describedby]="id + '-disabled-hint'" />
+        </app-form-field>
+      </div>
+    </fieldset>
+    <div class="validation-actions">
+      <button app-button type="submit">{{ text('Check fields', 'بررسی فیلدها') }}</button>
+      <button app-button variant="secondary" type="button" (click)="reset()">{{ text('Clear form', 'پاک کردن فرم') }}</button>
+    </div>
+    <p class="validation-result" role="status">{{ checked() ? text('All fields passed the local checks. Nothing was sent or saved.',
+      'همهٔ فیلدها بررسی شدند و خطایی نداشتند. چیزی ارسال یا ذخیره نشد.') : '' }}</p>
+  </form>
+</section>

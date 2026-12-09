@@ -1,0 +1,12 @@
+:host { display: block; min-inline-size: 0; }
+.validation-desk, form { display: grid; gap: var(--ui-space-6); }
+.validation-desk h2, .validation-desk p { margin: 0; }
+.validation-desk header p { margin-block-start: var(--ui-space-2); max-inline-size: 66ch; color: var(--ui-text-muted); }
+.validation-group { margin: 0; min-inline-size: 0; border: 0; padding: 0; }
+.validation-group + .validation-group { border-block-start: 1px solid var(--ui-border); }
+.validation-group legend { float: inline-start; inline-size: 100%; padding: 0; margin-block-end: var(--ui-space-3); font-weight: 600; }
+.validation-group + .validation-group legend { margin-block-start: var(--ui-space-4); }
+.validation-fields { clear: both; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: var(--ui-space-4); }
+.validation-fields input { inline-size: 100%; min-inline-size: 0; }
+.validation-actions { display: flex; flex-wrap: wrap; gap: var(--ui-space-2); }
+.validation-result:empty { margin-block-start: calc(-1 * var(--ui-space-6)); }
