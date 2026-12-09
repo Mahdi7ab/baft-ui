@@ -31,8 +31,8 @@ test('BaftAdmin is discoverable, navigates all nine sections, and reloads a Page
   await expect(page.getByRole('banner').getByText('Simulation only', {exact: true})).toBeVisible();
   await expect(page.getByRole('main').getByText('Simulation only', {exact: true})).toBeVisible();
   await expect(page.getByText('Recorded amount', {exact: true})).toBeVisible();
-  await expect(page.getByText('Daily transaction count', {exact: true})).toBeVisible();
-  await expect(page.getByText('Daily transfer value', {exact: true})).toBeVisible();
+  await expect(page.getByRole('figure', {name: 'Daily transaction count', exact: true})).toBeVisible();
+  await expect(page.getByRole('figure', {name: /^Daily transfer value\b/})).toBeVisible();
   await expect(page.getByRole('link', {name: 'DEMO-1008', exact: true})).toBeVisible();
   await expect(page.getByRole('heading', {name: 'Reconciliation queue', exact: true})).toBeVisible();
   for (const [route, name, heading] of sections) {
@@ -120,7 +120,7 @@ test('a destination can be added and renamed; its full number is not shown in th
 test('the validation desk distinguishes local format checks from verification and can clear all results', async ({page, pagesBase}) => {
   await page.goto(adminUrl(pagesBase, 'validation'));
   const desk = page.getByRole('region', {name: 'Iran validation desk', exact: true});
-  const field = (name: string) => desk.getByRole('textbox', {name, exact: true});
+  const field = (name: string | RegExp) => desk.getByRole('textbox', {name, exact: true});
   const check = desk.getByRole('button', {name: 'Check fields', exact: true});
   await expect(desk).toContainText('it does not verify identities or bank details');
   await check.click();
@@ -131,7 +131,7 @@ test('the validation desk distinguishes local format checks from verification an
   // Deliberately artificial strings exercising leading zeros, localized digits, and local checksums only.
   for (const [label, value] of [
     ['National ID', '0000000001'], ['Mobile number', inquiryFixtures.verified.mobile],
-    ['Landline number', '01000000000'], ['Postal code', '0000000000'],
+    ['Postal code', '0000000000'],
     ['Card number', '0000000000000018'], ['Account number', '000001'], ['Amount (IRR)', '9007199254740993'],
   ]) await field(label).fill(persianDigits(value));
   await field('IBAN (Sheba)').fill('IR49' + '0'.repeat(22));
@@ -144,7 +144,17 @@ test('the validation desk distinguishes local format checks from verification an
   await expect(date.getByRole('button', {name: 'Esfand 30, 1403', exact: true})).toHaveAttribute('aria-expanded', 'false');
   await check.click();
   const status = desk.getByRole('status');
-  await expect(status).toHaveText('All fields passed the local checks. Nothing was sent or saved.');
+  const localSuccess = 'All fields passed the local checks. Nothing was sent or saved.';
+  await expect(status).toHaveText(localSuccess);
+  const landline = field(/^Landline number(?: \(optional\))?$/i);
+  await expect(landline).toHaveValue('');
+  await landline.fill('123');
+  await check.click();
+  await expect(landline).toBeFocused();
+  await expect(landline).toHaveAttribute('aria-invalid', 'true');
+  await landline.fill(persianDigits('01000000000'));
+  await check.click();
+  await expect(status).toHaveText(localSuccess);
   await field('IBAN (Sheba)').fill('IR48' + '0'.repeat(22));
   await check.click();
   await expect(status).toBeEmpty();
