@@ -55,12 +55,12 @@
                 [attr.aria-invalid]="amountError ? 'true' : null" [attr.aria-describedby]="amountError ? 'admin-transfer-amount-error' : null">
             </label>
           </div>
+          <button app-button type="submit" data-testid="transfer-review-button">{{ t('Review transfer', 'مرور انتقال') }}</button>
           @if (attempted() && (form.controls.customer.invalid || form.controls.destination.invalid)) {
             <p class="ledger-error" role="alert">{{ t('Choose a verified customer and a destination.', 'یک مشتری احراز‌شده و یک مقصد انتخاب کنید.') }}</p>
           }
           @if (amountError) { <p class="ledger-error" id="admin-transfer-amount-error">{{ amountError }}</p> }
           @if (failure()) { <p class="ledger-error" role="alert">{{ t('The demo transfer could not be recorded. Check that the selected customer is verified and the destination is available, then review again.', 'انتقال آزمایشی ثبت نشد. احراز مشتری و در دسترس بودن مقصد را بررسی و دوباره مرور کنید.') }}</p> }
-          <button app-button type="submit" data-testid="transfer-review-button">{{ t('Review transfer', 'مرور انتقال') }}</button>
         </form>
       }
     }

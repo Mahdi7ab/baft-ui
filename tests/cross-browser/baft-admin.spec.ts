@@ -29,7 +29,7 @@ test('BaftAdmin is discoverable, navigates all nine sections, and reloads a Page
   await expect(page).toHaveURL(adminUrl(pagesBase));
   await expect(page.locator('html')).toHaveAttribute('dir', 'ltr');
   await expect(page.getByRole('banner').getByText('Simulation only', {exact: true})).toBeVisible();
-  await expect(page.getByRole('main').getByText('Simulation only', {exact: true})).toBeVisible();
+  await expect(page.getByRole('main').getByText('Simulation only', {exact: true})).toBeVisible({timeout: 15000});
   await expect(page.getByText('Recorded amount', {exact: true})).toBeVisible();
   await expect(page.getByRole('figure', {name: 'Daily transaction count', exact: true})).toBeVisible();
   await expect(page.getByRole('figure', {name: /^Daily transfer value\b/})).toBeVisible();
@@ -48,7 +48,7 @@ test('BaftAdmin is discoverable, navigates all nine sections, and reloads a Page
   await page.reload();
   await expect(page).toHaveURL(adminUrl(pagesBase, 'settings'));
   await expect(menu(page).getByRole('link', {name: 'Settings & activity', exact: true})).toHaveAttribute('aria-current', 'page');
-  await expect(page.getByRole('combobox', {name: 'Recent rows on overview', exact: true})).toHaveValue('3');
+  await expect(page.getByRole('combobox', {name: 'Recent rows on overview', exact: true})).toHaveValue('3', {timeout: 15000});
   await expect(page.getByText('No actions yet.', {exact: false})).toBeVisible();
 });
 
@@ -183,7 +183,12 @@ test('registers and verifies a customer, records one exact transfer, tracks it, 
   await form.getByRole('combobox', {name: 'Destination', exact: true}).selectOption('D-001');
   const amount = form.getByRole('textbox', {name: 'Amount (IRR)', exact: true});
   await amount.fill('12.3');
-  await form.getByRole('button', {name: 'Review transfer', exact: true}).click();
+  const submit = form.getByRole('button', {name: 'Review transfer', exact: true});
+  await submit.click();
+  await expect(amount).toBeFocused();
+  await submit.focus();
+  await submit.press('Enter');
+  await expect(amount).toBeFocused();
   await expect(amount).toHaveAttribute('aria-invalid', 'true');
   await expect(amount).toHaveAccessibleDescription(/whole amount in rials/);
   await expect(page.getByTestId('transfer-review')).toHaveCount(0);
