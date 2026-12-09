@@ -92,7 +92,7 @@ jobs:
           artifact-ids: ${{ needs.validate.outputs.rehearsal-id }}
           merge-multiple: true
           path: dist/demo
-      - name: Smoke-test Pages and the standalone order workflow
+      - name: Smoke-test Pages, order workflows, and the Angular transfer host
         env:
           BAFT_REQUIRE_PAGES_REVISION: '1'
           BAFT_PAGES_BUILD_ATTEMPT: ${{ needs.validate.outputs.rehearsal-attempt }}
