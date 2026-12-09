@@ -37,7 +37,7 @@ import {appearanceTitle, AppearanceDialog, AppearancePanel} from './appearance-p
 import {RefIcon} from './ref-icon';
 import {GetStarted} from './get-started';
 import {DocsCategory, DocsComponent, DocsIndex, useDocsSearch} from './docs';
-import {DocsFrameworkProvider} from './docs-framework';
+import {DocsFrameworkProvider, DocsFrameworkSelect} from './docs-framework';
 import {AngularQuickStart} from './angular-quick-start';
 import {StudioLanding} from './studio-landing';
 import {orderStatuses, sampleOrders, sampleShipments, type OrderStatus} from './demo-data';
@@ -203,6 +203,7 @@ function ReferenceApp() {
             aria-label={t('Help', 'راهنما')} title={t('Help', 'راهنما')}>
             <RefIcon path="M12 3a9 9 0 1 0 .01 0z M9 9a3 3 0 0 1 6 0c0 2-3 2-3 4m0 3h.01" />
           </a>}
+          {workspace && <DocsFrameworkSelect english={english} />}
           <Button variant="ghost" className={workspace ? 'ref-appearance-trigger ref-workspace-action' : 'ref-appearance-trigger'} aria-haspopup="dialog"
             aria-label={workspace ? t('Settings', 'تنظیمات') : undefined} title={workspace ? t('Settings', 'تنظیمات') : undefined}
             onClick={event => {

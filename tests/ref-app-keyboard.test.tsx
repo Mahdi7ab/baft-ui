@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import test from 'node:test';
-import {browser, pressReferenceKey, waitFor, withReferenceBrowser} from './helpers/reference-browser';
+import {browser, chooseDocsFramework, docsFrameworkSelector, pressReferenceKey, waitFor, withReferenceBrowser} from './helpers/reference-browser';
 
 const browserTest = {skip: !browser && 'Set CHROME_BIN to run', timeout: 60_000};
 type AXNode = {nodeId: string; ignored: boolean; role: {value: string}; name?: {value: string}; childIds?: string[];
@@ -104,7 +104,7 @@ test('keyboard journey: Home → Demo → Docs → copy the Button example', bro
     })()`);
 
     const forms = '#/docs/categories/forms', button = '#/docs/components/button';
-    await tab('.bf-shell-skip', help, settings, launcher);
+    await tab('.bf-shell-skip', help, docsFrameworkSelector, settings, launcher);
     await press('Enter');
     await tab(launcherLink('#/'), launcherLink('#/demo'));
     await press('Enter');
@@ -112,7 +112,7 @@ test('keyboard journey: Home → Demo → Docs → copy the Button example', bro
     const demoSide = 'nav[aria-label="منوی دمو"]';
     await reverseTab(desktopControl, `${demoSide} a[href="#/editor"]`,
       `${demoSide} a[href="#/dispatch"]`, `${demoSide} a[href="#/orders"]`, `${demoSide} a[href="#/demo"]`,
-      `${demoSide} summary`, profile, launcher, settings, help);
+      `${demoSide} summary`, profile, launcher, settings, docsFrameworkSelector, help);
     await press('Enter');
     await expectPage('#/docs', 'مستندات');
     await tab(mainLink(forms));
@@ -124,6 +124,7 @@ test('keyboard journey: Home → Demo → Docs → copy the Button example', bro
     await waitFor('Button example preview tab', async () =>
       await evaluate(`!!document.querySelector('.ref-docs-example [role="tab"][aria-selected="true"]')`) || undefined);
 
+    await chooseDocsFramework(evaluate, 'React');
     const activeTab = '.ref-docs-example [role="tab"][aria-selected="true"]';
     await tab(mainLink('#/docs'), mainLink(forms), 'main select[name="variant"]', 'main select[name="size"]',
       'main input[name="disabled"]', 'main input[name="loading"]', 'main input[name="fullWidth"]',
@@ -135,8 +136,7 @@ test('keyboard journey: Home → Demo → Docs → copy the Button example', bro
 
     const snippet = '.ref-docs-snippet[data-framework="React"]';
     const copy = `${snippet} button`;
-    const frameworkSelect = 'main select[name="docs-framework"]';
-    await tab('.ref-docs-example [role="tabpanel"]:not([hidden])', frameworkSelect, copy);
+    await tab('.ref-docs-example [role="tabpanel"]:not([hidden])', copy);
     await press(' ');
     const status = `${snippet} .ref-docs-copy-status`;
     await waitFor('copy announcement', async () =>
@@ -164,7 +164,7 @@ test('keyboard journey: Home → Demo → Docs → copy the Button example', bro
     await evaluate(`navigator.clipboard.writeText = () => new Promise(resolve => { window.finishKeyboardCopy = resolve; })`);
     await press('Enter');
     assert.equal(await evaluate(`document.activeElement.getAttribute('aria-disabled')`), 'true');
-    await reverseTab(frameworkSelect, '.ref-docs-example [role="tabpanel"]:not([hidden])', activeTab);
+    await reverseTab('.ref-docs-example [role="tabpanel"]:not([hidden])', activeTab);
     await press('ArrowLeft');
     await expectFocus(activeTab);
     assert.equal(await evaluate(`document.activeElement.textContent`), 'پیش‌نمایش');
@@ -179,7 +179,7 @@ test('keyboard journey: Home → Demo → Docs → copy the Button example', bro
     // When the clipboard is unavailable, select the exact source with the keyboard.
     await evaluate(`Object.defineProperty(navigator, 'clipboard', {configurable: true, value: undefined})`);
     await press('ArrowLeft');
-    await tab('.ref-docs-example [role="tabpanel"]:not([hidden])', frameworkSelect, copy);
+    await tab('.ref-docs-example [role="tabpanel"]:not([hidden])', copy);
     await press('Enter');
     await expectFocus(copy);
     const failureMessage = 'React: کپی خودکار انجام نشد. متن کد را در کادر زیر انتخاب و دستی کپی کنید.';
@@ -206,7 +206,7 @@ test('keyboard journey: open, compact and closed sidebar modes keep navigation u
     await send('Emulation.setDeviceMetricsOverride', {width: 1280, height: 900, deviceScaleFactor: 1, mobile: false});
     await send('Page.navigate', {url: base + '#/docs/components/button'});
     await waitFor('the documentation sidebar', async () => await evaluate("document.querySelector('.bf-shell-side')?.dataset.mode === 'open'") || undefined);
-    const header = [search, help, settings, launcher, profile];
+    const header = [search, help, docsFrameworkSelector, settings, launcher, profile];
     await tab('.bf-shell-skip', ...header, sidebar + ' summary');
     await reverseTab(...header.toReversed(), '.bf-shell-skip');
     await press('Enter');

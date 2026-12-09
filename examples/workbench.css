@@ -158,37 +158,9 @@ body { margin: 0; font-size: 1rem; line-height: 1.65; }
 .ref-docs-example [role='tab'] { min-block-size: var(--ui-control-touch); }
 .ref-docs-example [role='tab'][aria-selected='true'] { font-weight: 600; }
 .ref-docs-example [role='tabpanel']:focus-visible { outline-offset: calc(-1 * var(--ui-focus-offset, 2px)); border-radius: 0 0 var(--ui-radius-md) var(--ui-radius-md); }
-.ref-docs-vue { margin-block: var(--ui-space-6); }
-.ref-docs-vue > summary {
-  cursor: pointer;
-  min-block-size: var(--ui-control-touch);
-  padding: var(--ui-space-3) var(--ui-space-4);
-  font-weight: 600;
-  color: var(--ui-primary);
-  border: 1px solid var(--ui-border);
-  border-radius: var(--ui-radius-md);
-}
 .ref-docs-vue-example { margin-block-start: var(--ui-space-3); }
 .ref-docs-vue-preview { min-inline-size: 0; padding: var(--ui-space-4); overflow-wrap: anywhere; }
 .ref-docs-vue-preview .bf-shell-layout { min-block-size: 12rem; }
-.ref-docs-code-toolbar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--ui-space-1) var(--ui-space-3);
-  padding: var(--ui-space-2) var(--ui-space-4);
-  border-block-end: 1px solid var(--ui-border);
-}
-.ref-docs-code-toolbar p { margin: 0; color: var(--ui-text-muted); font-size: var(--ui-font-sm); unicode-bidi: plaintext; }
-.ref-docs-framework-select {
-  display: inline-flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--ui-space-1) var(--ui-space-3);
-  font-size: var(--ui-font-sm);
-  font-weight: 600;
-}
-.ref-docs-framework-select select { inline-size: 8rem; max-inline-size: 100%; }
 .ref-docs-code-message { margin: 0; padding: var(--ui-space-4); color: var(--ui-text-muted); }
 .ref-docs-snippet-header {
   display: flex;
@@ -808,4 +780,22 @@ body { margin: 0; font-size: 1rem; line-height: 1.65; }
     column-gap: var(--ui-space-2);
     padding-inline: var(--ui-space-3);
   }
+}
+/* Native picker: one compact value beside Settings; options appear on demand. */
+.bf-shell-actions .ref-header-framework {
+  inline-size: auto;
+  flex: none;
+  min-block-size: var(--ui-control-touch);
+  border-color: transparent;
+  border-radius: 2rem;
+  background-color: var(--ui-surface-muted);
+  color: var(--ui-text);
+  cursor: pointer;
+}
+.ref-docs-angular-preview { padding: var(--ui-space-4); min-inline-size: 0; }
+.ref-docs-angular-preview .ref-docs-calendar-setting { margin-block-end: var(--ui-space-3); }
+@media (width <= 24rem) {
+  .ref-app:not([data-poster]) .bf-shell-header .ref-brand { gap: var(--ui-space-1); }
+  .ref-app:not([data-poster]) .bf-shell-actions .ref-workspace-action { inline-size: 2rem; }
+  .bf-shell-actions .ref-header-framework { padding-inline: var(--ui-space-1); }
 }

@@ -42,14 +42,19 @@ test('workflow API and snippets follow the same framework preference, including 
     await send('Page.navigate', {url: base + `#/docs/components/${workflows[0].id}`});
     for (const [index, {id, component, selector}] of workflows.entries()) {
       if (index) await evaluate(`location.hash = '#/docs/components/${id}'`);
-      await waitFor(`${id} React preview`, async () => await evaluate(`document.querySelector('[data-example="${id}"]')?.checkVisibility()`) || undefined);
+      await waitFor(`${id} guide ready`, async () => await evaluate(`location.hash === '#/docs/components/${id}' &&
+        document.querySelector('${previewTab}')?.getAttribute('aria-selected') === 'true'`) || undefined);
       const initial = await evaluate(read);
-      assert.equal(initial.heading, index ? 'Vue' : 'React', `${id}: retain the framework when navigating`);
+      assert.equal(initial.heading, index ? 'Vue' : 'Angular', `${id}: retain the framework when navigating`);
       assert.equal(initial.selectorCount, 1);
       assert.deepEqual(initial.sourceFrameworks, [], `${id}: defer code on Preview`);
-      assert.equal(await evaluate(`!!document.querySelector('.ref-vue-mount')`), false);
+      assert.equal(await evaluate(`!!document.querySelector('[data-vue-component="${id}"]')`), index > 0);
 
       // Change preference while Preview is still active; the API must not depend on mounting Code.
+      if (!index) {
+        await chooseDocsFramework(evaluate, 'React');
+        await waitFor(`${id} React API on Preview`, async () => (await evaluate(read)).heading === 'React' || undefined);
+      }
       await chooseDocsFramework(evaluate, 'Angular');
       await waitFor(`${id} Angular API on Preview`, async () => (await evaluate(read)).heading === 'Angular' || undefined);
       assert.equal(await evaluate(`document.querySelector('${previewTab}').getAttribute('aria-selected')`), 'true');
@@ -104,14 +109,25 @@ test('workflow API and snippets follow the same framework preference, including 
     assert.deepEqual(reloaded.sourceFrameworks, []);
 
     await evaluate(`location.hash = '#/docs/components/setup-prerequisite-dialog'`);
-    const legacy = await waitFor('legacy guide stays React-only outside Code', async () => {
+    await waitFor('legacy guide displays the saved Vue preview', async () => await evaluate(`
+      !!document.querySelector('[data-vue-component="setup-prerequisite-dialog"]')`) || undefined);
+    const legacy = await evaluate(read);
+    assert.equal(legacy.selectorCount, 1);
+    assert.equal(legacy.selected, 'Vue');
+    assert.equal(legacy.api, null, 'Do not show React-only API rows under Vue');
+    assert.deepEqual(legacy.sourceFrameworks, []);
+    await chooseDocsFramework(evaluate, 'Angular');
+    await waitFor('legacy Angular Preview without React API rows', async () => await evaluate(`
+      !!document.querySelector('[data-angular-component="setup-prerequisite-dialog"]') && !document.querySelector('main .ref-docs-api')`) || undefined);
+    await chooseDocsFramework(evaluate, 'React');
+    await waitFor('legacy React API on Preview', async () => {
       const state = await evaluate(read);
-      return state.heading === 'React' && state.api?.['onDismiss / onSetup'] ? state : undefined;
+      return state.heading === 'React' && state.api?.['onDismiss / onSetup'] || undefined;
     });
-    assert.equal(legacy.selectorCount, 0);
+    await chooseDocsFramework(evaluate, 'Vue');
     await evaluate(`document.querySelector('${codeTab}').click()`);
-    await waitFor('legacy code still uses saved Vue preference', async () => {
+    await waitFor('legacy Vue code without React API rows', async () => {
       const state = await evaluate(read);
-      return state.heading === 'React' && state.selected === 'Vue' && state.sourceFrameworks[0] === 'Vue' || undefined;
+      return state.api === null && state.selected === 'Vue' && state.sourceFrameworks[0] === 'Vue' || undefined;
     });
   }));

@@ -15,13 +15,18 @@ test('Record Details previews and copied code follow the app language without ch
       return sample?.closest('[lang]').lang === '${language}' &&
         getComputedStyle(sample).direction === '${direction}' && sample.textContent.includes('${text}');
     })()`);
-    const react = '.ref-docs-example';
-    const vue = '.ref-docs-vue';
+    const guide = '.ref-docs-example';
+    const react = `${guide} > [role="tabpanel"]:not([hidden])`;
+    const angular = '[data-angular-component="record-details"]';
+    const vue = '[data-vue-component="record-details"]';
+    const selectTab = (name: string) => evaluate(`Array.from(document.querySelectorAll('${guide} > [role="tablist"] > [role="tab"]'))
+      .find(tab => tab.textContent === ${JSON.stringify(name)}).click()`);
+    await preview(angular, 'en', 'ltr', 'Delivery receipt number');
+    await chooseDocsFramework(evaluate, 'React');
     await preview(react, 'en', 'ltr', 'Delivery receipt number');
-    await evaluate(`document.querySelector('${vue} summary').click()`);
+    await chooseDocsFramework(evaluate, 'Vue');
     await preview(vue, 'en', 'ltr', 'Tracking number');
-    await evaluate(`Array.from(document.querySelectorAll('${react} [role="tab"]')).find(tab => tab.textContent === 'Code').click()`);
-    await wait('framework selector', `!!document.querySelector('select[name="docs-framework"]')`);
+    await selectTab('Code');
     await evaluate(`Object.defineProperty(navigator, 'clipboard', {value: {writeText: async text => { window.copiedExample = text; }}})`);
 
     for (const framework of ['React', 'Angular', 'Vue']) {
@@ -45,9 +50,12 @@ test('Record Details previews and copied code follow the app language without ch
     assert.equal(await evaluate('location.hash'), route);
     assert.equal(await evaluate(`document.querySelector('select[name="docs-framework"]').value`), 'Vue');
     await wait('Persian Vue source', `document.querySelector('.ref-docs-snippet[data-framework="Vue"] code')?.textContent.includes('شمارهٔ پیگیری')`);
+    await selectTab('پیش‌نمایش');
     await preview(vue, 'fa', 'rtl', 'شمارهٔ پیگیری');
-    await evaluate(`Array.from(document.querySelectorAll('${react} [role="tab"]')).find(tab => tab.textContent === 'پیش‌نمایش').click()`);
+    await chooseDocsFramework(evaluate, 'React');
     await preview(react, 'fa', 'rtl', 'شمارهٔ رسید تحویل');
+    await chooseDocsFramework(evaluate, 'Angular');
+    await preview(angular, 'fa', 'rtl', 'شمارهٔ رسید تحویل');
   }, {workspaceLanguage: 'en'}));
 
 

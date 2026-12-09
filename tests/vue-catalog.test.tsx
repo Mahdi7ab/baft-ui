@@ -55,12 +55,10 @@ test('the public Vue entry bundles without React or Angular sources or runtimes'
   assert.deepEqual(frameworkImports, []);
 });
 
-test('component docs copy Vue code without mounting the live preview; the disclosure mounts and unmounts it',
+test('component docs copy Vue code without mounting the live preview; the Preview tab mounts and unmounts it',
   {skip: !browser && 'Set CHROME_BIN to run', timeout: 45_000}, () => withReferenceBrowser(async ({base, send, evaluate}) => {
     await send('Page.navigate', {url: base + '#/docs/components/button'});
-    const details = '.ref-docs-vue', host = `${details} .ref-vue-mount`;
-    await waitFor('the Vue disclosure', async () => await evaluate(`!!document.querySelector('${details} > summary')`) || undefined);
-    assert.equal(await evaluate(`Boolean(document.querySelector('${host}'))`), false);
+    const details = '[data-vue-component="button"]', host = `${details} .ref-vue-mount`;
     await waitFor('component guide', async () => await evaluate(`!!document.querySelector('.ref-docs-example > .bf-tabs')`) || undefined);
     await evaluate(`document.querySelector('.ref-docs-example > .bf-tabs [role="tab"]:last-child').click()`);
     await chooseDocsFramework(evaluate, 'Vue');
@@ -69,20 +67,22 @@ test('component docs copy Vue code without mounting the live preview; the disclo
     assert.equal(await evaluate(`Boolean(document.querySelector('${host}'))`), false);
     await evaluate(`Object.defineProperty(navigator, 'clipboard', {configurable: true, value: {writeText: async text => {window.vueCopy = text}}});
       document.querySelector('${snippet} button').click();`);
-    const original = await evaluate('window.vueCopy');
-    assert.match(original, /<Button @click=/);
-    await evaluate(`(() => {
-      const select = document.querySelector('main select[name="size"]');
-      select.value = 'lg'; select.dispatchEvent(new Event('change', {bubbles: true}));
-    })()`);
-    assert.match(await evaluate(`document.querySelector('${snippet} pre code').textContent`), /<Button variant="primary" size="lg"/);
-    await evaluate(`document.querySelector('.ref-docs-example-controls button').click()`);
-    assert.equal(await evaluate(`document.querySelector('${snippet} pre code').textContent`), original);
-    await evaluate(`document.querySelector('${details} > summary').click()`);
+    const source = await evaluate(`document.querySelector('${snippet} pre code').textContent`);
+    assert.match(source, /<Button @click=/);
+    assert.equal(await evaluate('window.vueCopy'), source);
+    assert.equal(await evaluate(`!!document.querySelector('.ref-docs-example-controls')`), false,
+      'React playground controls do not customize the standalone Vue example');
+
+    await evaluate(`document.querySelector('.ref-docs-example > .bf-tabs [role="tab"]:first-child').click()`);
     await waitFor('a mounted Vue Button', async () => await evaluate(`Boolean(document.querySelector('${host}[data-v-app] .bf-button'))`) || undefined);
     assert.equal(await evaluate(`document.querySelector('${details} pre code')`), null, 'The live preview does not repeat the code');
     await evaluate(`document.querySelector('${host} button').click()`);
     assert.match(await evaluate(`document.querySelector('${host} [role="status"]').textContent`), /1/);
-    await evaluate(`document.querySelector('${details} > summary').click()`);
-    await waitFor('the Vue subtree unmounting', async () => await evaluate(`!document.querySelector('${host}')`) || undefined);
+    await evaluate(`document.querySelector('.ref-docs-example > .bf-tabs [role="tab"]:last-child').click()`);
+    await waitFor('the Vue subtree unmounting on Code', async () => await evaluate(`!document.querySelector('${details}')`) || undefined);
+    await evaluate(`document.querySelector('.ref-docs-example > .bf-tabs [role="tab"]:first-child').click()`);
+    await waitFor('Vue Button remounts on Preview', async () => await evaluate(`!!document.querySelector('${host}[data-v-app] .bf-button')`) || undefined);
+    await chooseDocsFramework(evaluate, 'React');
+    await waitFor('React preview replaces Vue', async () => await evaluate(`!document.querySelector('${details}') &&
+      !!document.querySelector('.ref-docs-example > [role="tabpanel"]:not([hidden]) .bf-button')`) || undefined);
   }));

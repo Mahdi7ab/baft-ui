@@ -2,7 +2,7 @@ import {useState, type FormEvent, type Ref} from 'react';
 import {normalizeText} from '../grid/core';
 import {Button, FormField, Input, StatusBadge} from '../react/primitives';
 import {RefIcon} from './ref-icon';
-import {useDocsFramework, type DocsFramework} from './docs-framework';
+import {useDocsFramework} from './docs-framework';
 import {componentCount, type CatalogComponent} from './component-catalog';
 import {featuredOrder, orderStatuses, type SampleOrder} from './demo-data';
 import {componentHref, landingHeading, pageHref} from './routes';
@@ -41,7 +41,6 @@ import { Button, Input } from '../vue';
 </template>`},
 } as const;
 
-const frameworks = Object.keys(examples) as DocsFramework[];
 const highlights = [
   {id: 'data-grid', title: ['Data grid', 'گرید داده'], description: ['Sort, filter, and select rows', 'مرتب‌سازی، فیلتر و انتخاب ردیف']},
   {id: 'date-picker', title: ['Jalali calendar', 'تقویم جلالی'], description: ['Pick a Jalali date in a form', 'انتخاب تاریخ شمسی در فرم']},
@@ -52,34 +51,10 @@ const englishStatuses: Record<SampleOrder['status'], string> = {
   'needs-scheduling': 'Awaiting shipment', 'ready-to-ship': 'Ready to ship', shipped: 'Shipped',
 };
 
-// React geometry: reactjs/react.dev, src/components/Logo.tsx (MIT).
-// Angular geometry: angular/angular, adev/shared-docs/pipeline/shared/marked/test/docs-card/angular.svg (MIT).
-function FrameworkIcon({framework}: {framework: DocsFramework}) {
-  if (framework === 'Vue') return (
-    <svg className="studio-logo studio-logo-vue" viewBox="0 0 24 24" aria-hidden="true">
-      <path fill="currentColor" d="M0 2h5l7 12 7-12h5L12 22Z" />
-      <path fill="var(--ui-text)" d="M5 2h4l3 5 3-5h4l-7 12Z" />
-    </svg>
-  );
-  return framework === 'React' ? (
-    <svg className="studio-logo studio-logo-react" viewBox="-10.7 -9.7 21.4 19.4" aria-hidden="true">
-      <circle r="2" fill="currentColor" />
-      <g stroke="currentColor" fill="none">
-        <ellipse rx="10" ry="4.5" /><ellipse rx="10" ry="4.5" transform="rotate(60)" />
-        <ellipse rx="10" ry="4.5" transform="rotate(120)" />
-      </g>
-    </svg>
-  ) : (
-    <svg className="studio-logo studio-logo-angular" viewBox="0 0 223 236" aria-hidden="true">
-      <path fill="currentColor" d="m222.077 39.192-8.019 125.923L137.387 0l84.69 39.192Zm-53.105 162.825-57.933 33.056-57.934-33.056 11.783-28.556h92.301l11.783 28.556ZM111.039 62.675l30.357 73.803H80.681l30.358-73.803ZM7.937 165.115 0 39.192 84.69 0 7.937 165.115Z" />
-    </svg>
-  );
-}
-
 function StudioWorkbench({orders, english}: {orders: readonly SampleOrder[]; english: boolean}) {
   const t = (en: string, fa: string) => english ? en : fa;
   const searchLabel = t('Search orders', 'جست‌وجوی سفارش');
-  const {framework, selectFramework} = useDocsFramework();
+  const {framework} = useDocsFramework();
   const [result, setResult] = useState<SampleOrder | 'missing' | null>(null);
   const {file, code, guide} = examples[framework];
   const lines = code.split('\n');
@@ -92,12 +67,7 @@ function StudioWorkbench({orders, english}: {orders: readonly SampleOrder[]; eng
 
   return <section className="ref-landing-preview" aria-label={t('Code sample and form preview', 'نمونه‌کد و پیش‌نمایش فرم')}>
     <div className="studio-toolbar">
-      <div className="studio-frameworks" role="group" aria-label={t('Code sample framework', 'فریم‌ورک نمونه‌کد')}>
-        {frameworks.map(choice => <Button key={choice} className="studio-framework" variant="ghost" size="lg"
-          aria-pressed={choice === framework} onClick={() => selectFramework(choice)}>
-          <FrameworkIcon framework={choice} /><bdi lang="en">{choice}</bdi>
-        </Button>)}
-      </div>
+      <bdi lang="en">{framework}</bdi>
       <a className="studio-guide-link" href={pageHref(guide)}>
         {english ? <><bdi lang="en">{framework}</bdi> guide</> : <>راهنمای <bdi lang="en">{framework}</bdi></>} <RefIcon name="next" directional />
       </a>

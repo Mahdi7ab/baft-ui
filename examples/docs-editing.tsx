@@ -1,6 +1,6 @@
 import type {ComponentType} from 'react';
 import type {CatalogComponent} from './component-catalog';
-import {DocsComponentGuide, type ComponentGuide} from './docs-component-guide';
+import {DocsComponentGuide, type ComponentGuide, type DocsApiRows, type DocsFrameworkApi} from './docs-component-guide';
 import DatePicker from './docs-editing/date-picker';
 import DatePickerReact from './docs-editing/date-picker.tsx?raw';
 import DatePickerAngular from './docs-editing/date-picker.component.ts?raw';
@@ -89,6 +89,26 @@ const guides = {
   },
 } satisfies Record<PickerGuideId, ComponentGuide>;
 
+const pickerNames = {
+  'date-picker': 'BaftDatePicker',
+  'time-picker': 'BaftTimePicker',
+  'date-time-picker': 'BaftDateTimePicker',
+  'date-range-picker': 'BaftDateRangePicker',
+} satisfies Record<PickerGuideId, string>;
+
+function pickerApi(id: PickerGuideId, api: DocsApiRows): DocsFrameworkApi {
+  const component = pickerNames[id];
+  const binding = id === 'date-range-picker' ? 'BaftDateRange | null' : 'string | null';
+  return {
+    React: {component, members: api},
+    Angular: {component, selector: `baft-${id}`, members: api.map(row => row.name === 'value / onChange'
+      ? {...row, name: '[formControl]', values: `FormControl<${binding}>`} : row)},
+    Vue: {component, members: api.map(row => row.name === 'value / onChange'
+      ? {...row, name: 'v-model', values: binding} : row)},
+  };
+}
+
 export default function PickerGuide({id}: {id: PickerGuideId}) {
-  return <DocsComponentGuide guide={guides[id]} />;
+  const {api, ...guide} = guides[id];
+  return <DocsComponentGuide guide={{...guide, frameworkApi: pickerApi(id, api)}} />;
 }

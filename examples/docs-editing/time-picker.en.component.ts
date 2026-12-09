@@ -10,7 +10,7 @@ import {BaftTimePicker} from '../../angular';
   template: `
     <div lang="en" dir="ltr">
       <p>Choose the delivery hour and minute in 24-hour format. To clear the time, select the blank option in either list.</p>
-      <baft-time-picker label="Delivery time" [formControl]="time" />
+      <baft-time-picker locale="en" label="Delivery time" [formControl]="time" />
       <p role="status">
         @if (time.value; as value) {
           Model value: <bdi dir="ltr">{{ value }}</bdi>

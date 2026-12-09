@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {browser, pressReferenceKey, waitFor, withReferenceBrowser} from './helpers/reference-browser';
+import {browser, docsFrameworkSelector, pressReferenceKey, waitFor, withReferenceBrowser} from './helpers/reference-browser';
 
 const toggle = '.bf-shell-toggle';
 const iconToggle = '.bf-shell-mode-mobile';
@@ -11,7 +11,7 @@ const launcherLink = (href: string) => `.ref-app-launcher-panel a[href="${href}"
 const help = '.ref-workspace-help';
 const settings = '.ref-appearance-trigger';
 const profile = '.ref-workspace-profile-trigger';
-const headerActions = [help, settings, launcher, profile];
+const headerActions = [help, docsFrameworkSelector, settings, launcher, profile];
 const orderSearch = 'main input[name="order-number"]';
 const demoTitle = 'میز عملیات سفارش';
 const demoMenu = 'منوی دمو';
@@ -132,7 +132,7 @@ test('reference app closes the expanded Demo sidebar on launcher navigation to D
   mobileReference(async ({open, expectPage, expectMenu, expectLauncher, expectFocus, tabTo, press}) => {
     await open('', 'از کد تا رابط فارسی');
     await expectMenu('منوی فضای کار', false);
-    for (const selector of ['.bf-shell-skip', help, settings, launcher]) await tabTo(selector);
+    for (const selector of ['.bf-shell-skip', help, docsFrameworkSelector, settings, launcher]) await tabTo(selector);
     await expectLauncher(false);
     await press('Enter');
     await expectLauncher(true);
@@ -149,7 +149,9 @@ test('reference app closes the expanded Demo sidebar on launcher navigation to D
     await tabTo(profile, true);
     await tabTo(launcher, true);
     await tabTo(settings, true);
+    await tabTo(docsFrameworkSelector, true);
     await tabTo(help, true);
+    await tabTo(docsFrameworkSelector);
     await tabTo(settings);
     await tabTo(launcher);
     await expectLauncher(false);

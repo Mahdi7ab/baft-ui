@@ -1,16 +1,25 @@
-import {Component} from '@angular/core';
+import {Component, signal} from '@angular/core';
 import {FormControl, ReactiveFormsModule} from '@angular/forms';
-import {BaftDatePicker} from '../../angular';
+import {BaftDatePicker, UiSelectDirective, type BaftCalendar} from '../../angular';
 
-// Load styles/tokens.css and styles/calendar.css globally in the host application.
+// Load styles/tokens.css, styles/angular-controls.css and styles/calendar.css globally in the host application.
 @Component({
   selector: 'app-date-picker-example',
   standalone: true,
-  imports: [BaftDatePicker, ReactiveFormsModule],
+  imports: [BaftDatePicker, ReactiveFormsModule, UiSelectDirective],
   template: `
     <div lang="fa" dir="rtl">
-      <p>تاریخ تحویل را به شمسی انتخاب کنید. مدل، تاریخ کامل را به میلادی نگه می‌دارد. برای پاک‌کردن تاریخ، گزینهٔ خالی یکی از فهرست‌ها را انتخاب کنید.</p>
-      <baft-date-picker label="تاریخ تحویل" [formControl]="date" />
+      <p>تاریخ تحویل را انتخاب کنید. تغییر تقویم نمایشی، تاریخ میلادی ثبت‌شده را عوض نمی‌کند.</p>
+      <div class="ref-docs-calendar-setting">
+        <label>تقویم نمایشی
+          <select app-select #display [value]="calendar()" (change)="setCalendar(display.value)">
+            <option value="jalali">هجری شمسی</option>
+            <option value="gregorian">میلادی</option>
+            <option value="islamic-civil">هجری قمری (محاسباتی)</option>
+          </select>
+        </label>
+      </div>
+      <baft-date-picker label="تاریخ تحویل" clearable [calendar]="calendar()" [formControl]="date" />
       <p role="status">
         @if (date.value; as value) {
           مقدار مدل: <bdi dir="ltr">{{ value }}</bdi>
@@ -22,5 +31,11 @@ import {BaftDatePicker} from '../../angular';
   `,
 })
 export class DatePickerExampleComponent {
+  readonly calendar = signal<BaftCalendar>('jalali');
+
+  setCalendar(value: string) {
+    if (value === 'jalali' || value === 'gregorian' || value === 'islamic-civil') this.calendar.set(value);
+  }
+
   readonly date = new FormControl<string | null>('2025-03-21');
 }

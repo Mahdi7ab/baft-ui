@@ -7,7 +7,7 @@ import {
   type CatalogComponent, type ComponentCategory,
 } from './component-catalog';
 import {DocsExampleLanguageContext} from './docs-example-language';
-import {DocsVueComponentContext, DocsVueDemo} from './docs-vue-demo';
+import {DocsVueComponentContext} from './docs-vue-demo';
 import {searchDocs} from './docs-search-index';
 import {categoryHref, categoryIcons, componentHref, iconForComponent, pageHref, pages} from './routes';
 import {workspaceCategories} from './workspace-navigation';
@@ -162,7 +162,6 @@ export function DocsComponent({component, search, english = false}: DocsProps & 
       </Suspense> : english ?
         <p>This component guide is not ready yet. <a href={pageHref('gallery')}>See examples in the gallery.</a></p> :
         <p>راهنمای این کامپوننت در حال آماده‌سازی است. <a href={pageHref('gallery')}>نمونه‌ها را در گالری ببینید.</a></p>}
-      <DocsVueDemo component={component} />
     </DocsSearchContent>
   </div></DocsExampleLanguageContext.Provider>;
 }

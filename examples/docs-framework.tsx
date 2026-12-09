@@ -2,16 +2,16 @@ import {createContext, useContext, useState, type ReactNode} from 'react';
 import {useDocsExampleEnglish} from './docs-example-language';
 import {Select} from '../react/primitives';
 
-const frameworks = ['React', 'Angular', 'Vue'] as const;
+const frameworks = ['Angular', 'React', 'Vue'] as const;
 export type DocsFramework = (typeof frameworks)[number];
 const storageKey = 'baft.docs.framework';
 
 export function readDocsFramework(storage?: Pick<Storage, 'getItem'>): DocsFramework {
   try {
     const value = (storage ?? window.localStorage).getItem(storageKey);
-    return frameworks.find(framework => framework === value) ?? 'React';
+    return frameworks.find(framework => framework === value) ?? 'Angular';
   } catch {
-    return 'React';
+    return 'Angular';
   }
 }
 
@@ -42,16 +42,13 @@ export function useDocsFramework() {
   return preference;
 }
 
-export function DocsFrameworkSelect({label}: {label?: string} = {}) {
-  const english = useDocsExampleEnglish();
+export function DocsFrameworkSelect({english}: {english: boolean}) {
   const {framework, selectFramework} = useDocsFramework();
-  return <label className="ref-docs-framework-select">
-    <span>{label ?? (english ? 'Code framework' : 'فریم‌ورک کد')}</span>
-    <Select name="docs-framework" controlSize="lg" dir="ltr" value={framework} onChange={event => {
+  return <Select className="ref-header-framework" name="docs-framework" aria-label={english ? 'Framework' : 'فریم‌ورک'}
+    lang="en" dir="ltr" value={framework} onChange={event => {
       const next = frameworks.find(value => value === event.currentTarget.value);
       if (next) selectFramework(next);
     }}>
-      {frameworks.map(value => <option key={value} value={value} lang="en">{value}</option>)}
-    </Select>
-  </label>;
+    {frameworks.map(value => <option key={value} value={value}>{value}</option>)}
+  </Select>;
 }

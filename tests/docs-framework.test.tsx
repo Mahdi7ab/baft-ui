@@ -9,15 +9,15 @@ test('docs framework storage validates values and tolerates unavailable storage'
     getItem(key: string) { assert.equal(key, 'baft.docs.framework'); return value; },
     setItem(key: string, next: string) { assert.equal(key, 'baft.docs.framework'); value = next; },
   };
-  assert.equal(readDocsFramework(storage), 'React');
+  assert.equal(readDocsFramework(storage), 'Angular');
   for (const framework of ['React', 'Angular', 'Vue'] as const) {
     saveDocsFramework(framework, storage);
     assert.equal(readDocsFramework(storage), framework);
   }
   value = 'unrecognized';
-  assert.equal(readDocsFramework(storage), 'React');
+  assert.equal(readDocsFramework(storage), 'Angular');
   const denied = () => { throw new Error('Storage access denied'); };
-  assert.equal(readDocsFramework({getItem: denied}), 'React');
+  assert.equal(readDocsFramework({getItem: denied}), 'Angular');
   assert.doesNotThrow(() => saveDocsFramework('Angular', {setItem: denied}));
 });
 
@@ -53,14 +53,13 @@ test('docs framework follows navigation, survives reload and only shows the sele
     await send('Page.navigate', {url: base + setup});
     await ready(setup);
     await openCode();
-    await expectOnly('React', /<SetupPrerequisiteDialog/);
-    // Tab from the code tab to its panel and then to the native picker.
-    await evaluate(`document.querySelector('${codeTab}').focus()`);
-    await pressReferenceKey(send, 'Tab');
-    await pressReferenceKey(send, 'Tab');
-    assert.equal(await evaluate(`document.activeElement.matches('${docsFrameworkSelector}')`), true);
-    await pressReferenceKey(send, 'ArrowDown');
     await expectOnly('Angular', /<.*setup-prerequisite-dialog/);
+    assert.equal(await evaluate(`document.querySelectorAll('select[name="docs-framework"]').length`), 1);
+    assert.equal(await evaluate(`document.querySelector('${docsFrameworkSelector}').nextElementSibling.matches('.ref-appearance-trigger')`), true);
+    await evaluate(`document.querySelector('${docsFrameworkSelector}').focus()`);
+    await pressReferenceKey(send, 'ArrowDown');
+    await expectOnly('React', /<SetupPrerequisiteDialog/);
+    await chooseDocsFramework(evaluate, 'Angular');
     assert.equal(await evaluate(`localStorage.getItem('baft.docs.framework')`), 'Angular');
 
     await evaluate(`location.hash = '${button}'`);
@@ -88,8 +87,9 @@ test('docs framework follows navigation, survives reload and only shows the sele
 
     await evaluate(`location.hash = '#/'`);
     await waitFor('landing page follows the preference', async () => await evaluate(`
-      document.querySelector('.studio-frameworks [aria-pressed="true"]')?.textContent === 'Vue'`) || undefined);
-    await evaluate(`document.querySelector('.studio-frameworks button:nth-child(2)').click(); location.hash = '${setup}';`);
+      document.querySelector('.studio-toolbar > bdi')?.textContent === 'Vue'`) || undefined);
+    await chooseDocsFramework(evaluate, 'Angular');
+    await evaluate(`location.hash = '${setup}';`);
     await ready(setup);
     await openCode();
     await expectOnly('Angular', /<app-setup-prerequisite-dialog/);

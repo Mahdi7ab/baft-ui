@@ -2,7 +2,7 @@ import {useCallback, useEffect, useId, useState, type ReactNode} from 'react';
 import {Button, Textarea} from '../react/primitives';
 import {useDocsExampleEnglish} from './docs-example-language';
 import {RefIcon} from './ref-icon';
-import {DocsFrameworkSelect, useDocsFramework, type DocsFramework} from './docs-framework';
+import {useDocsFramework, type DocsFramework} from './docs-framework';
 
 export interface DocsSnippet {
   framework: DocsFramework;
@@ -23,30 +23,19 @@ export function useDocsCopyAnnouncement() {
   return {announce, liveRegion};
 }
 
-export function DocsExampleCode({snippets, onCopyResult, vueSource, showFrameworkSelect = true}: {
+export function DocsExampleCode({snippets, onCopyResult, vueSource}: {
   snippets: readonly DocsSnippet[];
   onCopyResult: AnnounceCopyResult;
   vueSource?: ReactNode;
-  showFrameworkSelect?: boolean;
 }) {
   const english = useDocsExampleEnglish();
   const {framework} = useDocsFramework();
   const snippet = snippets.find(item => item.framework === framework);
   return <>
-    {showFrameworkSelect && <DocsCodeFrameworkToolbar />}
     {snippet ? <DocsCodeSnippet key={snippet.framework} {...snippet} onCopyResult={onCopyResult} /> :
       framework === 'Vue' && vueSource ? vueSource :
         <p className="ref-docs-code-message" role="status">{english ? 'No code example is available for this framework.' : 'برای این فریم‌ورک نمونه‌کدی وجود ندارد.'}</p>}
   </>;
-}
-
-export function DocsCodeFrameworkToolbar({includesApi = false}: {includesApi?: boolean} = {}) {
-  const english = useDocsExampleEnglish();
-  return <div className="ref-docs-code-toolbar" lang={english ? 'en' : 'fa'} dir={english ? 'ltr' : 'rtl'}>
-    <DocsFrameworkSelect label={includesApi ? (english ? 'Code and API framework' : 'فریم‌ورک کد و API') : undefined} />
-    <p>{english ? (includesApi ? 'Changes the code and API across component guides.' : 'Your choice applies to other code examples.') : includesApi ? 'کد و API با این انتخاب تغییر می‌کنند. انتخاب شما برای صفحات دیگر هم ذخیره می‌شود.' :
-      'انتخاب شما برای بقیهٔ نمونه‌کدها هم ذخیره می‌شود.'}</p>
-  </div>;
 }
 
 const messages = {

@@ -37,7 +37,7 @@ test('reference app uses consistent action icons across landing, documentation a
     assert.equal(await evaluate('document.documentElement.scrollWidth'), 320);
 
     await show('#/docs/icons', '.ref-icon-snippets button');
-    const copy = '.ref-icon-snippets [data-framework="React"] button';
+    const copy = '.ref-icon-snippets [data-framework="Angular"] button';
     await expectGlyph(copy, 'copy');
     await expectGlyph('.ref-icon-pagination button:first-child', 'previous');
     await expectGlyph('.ref-icon-pagination button:last-child', 'next');
@@ -46,7 +46,7 @@ test('reference app uses consistent action icons across landing, documentation a
     await pressReferenceKey(send, 'Enter');
     await waitFor('the copy confirmation glyph', async () =>
       await evaluate(`document.querySelector(${JSON.stringify(copy + ' path')}).getAttribute('d') === ${JSON.stringify(icons.checkmark)}`) || undefined);
-    assert.equal(await evaluate(`document.activeElement.getAttribute('aria-label')`), 'کپی کد React');
+    assert.equal(await evaluate(`document.activeElement.getAttribute('aria-label')`), 'کپی کد Angular');
 
     await show('#/demo', '.ref-demo-scenario button');
     await expectGlyph('.ref-demo-scenario button[type="submit"]', 'play');

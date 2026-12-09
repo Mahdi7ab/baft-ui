@@ -3,7 +3,10 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "ngc -p angular/tsconfig.json && ngc -p examples/tsconfig.angular.json && tsc -p react/tsconfig.json && tsc -p vue/tsconfig.json && tsc -p examples/tsconfig.json && vite build examples --base=./ --outDir ../dist/demo --emptyOutDir",
+    "build": "ngc -p angular/tsconfig.json && npm run build:docs-angular && tsc -p react/tsconfig.json && tsc -p vue/tsconfig.json && tsc -p examples/tsconfig.json && vite build examples --base=./ --outDir ../dist/demo --emptyOutDir",
+    "build:docs-angular": "ngc -p examples/tsconfig.angular.json",
+    "predev": "npm run build:docs-angular",
+    "pretest": "npm run build:docs-angular",
     "dev": "vite examples",
     "test": "tsx --test --test-concurrency=2 tests/*.test.tsx",
     "tokens:export": "node scripts/export-design-tokens.mjs",

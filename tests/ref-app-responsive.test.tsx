@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {palettes} from '../examples/palettes';
-import {browser, pressReferenceKey, waitFor, withReferenceBrowser} from './helpers/reference-browser';
+import {browser, chooseDocsFramework, pressReferenceKey, waitFor, withReferenceBrowser} from './helpers/reference-browser';
 
 const launcherTrigger = '.bf-shell-header .bf-shell-actions button.ref-app-launcher-trigger';
 const launcherLink = (hash: string) => `.ref-app-launcher-panel a[href="${hash}"]`;
@@ -114,6 +114,7 @@ test('reference app keeps Persian text and LTR code readable across widths, dire
         await send('Emulation.setDeviceMetricsOverride', {...viewport, deviceScaleFactor: 1});
         for (const direction of directions) for (const theme of modes) {
           await open('#/settings', 'select[name="direction"]', 'تنظیمات');
+          await chooseDocsFramework(evaluate, 'React');
           await evaluate(`for (const [name, value] of ${JSON.stringify([['direction', direction], ['theme', theme]])}) {
             const select = document.querySelector('select[name="' + name + '"]');
             select.value = value;
@@ -205,7 +206,7 @@ test('shared workspace header and contextual navigation fit in Persian and Engli
               document.fonts.status === 'loaded'`) || undefined);
             assert.deepEqual(await evaluate(`(() => {
               const header = document.querySelector('.bf-shell-header');
-              const selectors = ['.ref-workspace-help', '.ref-appearance-trigger', '.ref-app-launcher-trigger',
+              const selectors = ['.ref-workspace-help', '.ref-header-framework', '.ref-appearance-trigger', '.ref-app-launcher-trigger',
                 '.ref-workspace-profile-trigger'];
               const controls = [...header.querySelectorAll(selectors.join(','))];
               return {
@@ -224,9 +225,9 @@ test('shared workspace header and contextual navigation fit in Persian and Engli
                 launcherLinksVisible: [...header.querySelectorAll('.ref-app-launcher-panel a')].some(link => link.checkVisibility()),
               };
             })()`), {
-              order: ['.ref-workspace-help', '.ref-appearance-trigger', '.ref-app-launcher-trigger', '.ref-workspace-profile-trigger'],
-              visible: [true, true, true, true], tags: ['a', 'button', 'button', 'button'], help: '#/docs',
-              labels: lang === 'en' ? ['Help', 'Settings', 'Baft apps', 'Profile'] : ['راهنما', 'تنظیمات', 'برنامه‌های بافت', 'نمایه'],
+              order: ['.ref-workspace-help', '.ref-header-framework', '.ref-appearance-trigger', '.ref-app-launcher-trigger', '.ref-workspace-profile-trigger'],
+              visible: [true, true, true, true, true], tags: ['a', 'select', 'button', 'button', 'button'], help: '#/docs',
+              labels: lang === 'en' ? ['Help', 'Framework', 'Settings', 'Baft apps', 'Profile'] : ['راهنما', 'فریم‌ورک', 'تنظیمات', 'برنامه‌های بافت', 'نمایه'],
               docsSearch: !!docsSearch, workspaceSearch: !!workspaceSearch && lang === 'en', sidebarLink: true,
               siteNav: false, theme: false, desktopModeVisible: !viewport.mobile, launcherExpanded: 'false', launcherLinksVisible: false,
             }, context);

@@ -129,7 +129,7 @@ for (const forced of [false, true]) {
       assert.ok(field.description?.value.includes(message), `${name}: associated error description`);
       await expectAX(session, 'button', message);
       const errorText = await evaluate(`(() => {
-        const error = document.querySelector(${JSON.stringify(selector)}).closest('.bf-field').querySelector('[data-field-error]');
+        const error = document.querySelector(${JSON.stringify(selector)}).closest('.demo-error-field').querySelector('[data-field-error]');
         return error?.checkVisibility({visibilityProperty: true, opacityProperty: true}) ? error.innerText : null;
       })()`);
       assert.equal(errorText, message, `${name}: visible inline error`);

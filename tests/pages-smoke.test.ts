@@ -19,7 +19,7 @@ const entries = [
   {name: 'Orders', suffix: '#/orders', heading: 'پیگیری سفارش‌ها',
     selector: '.ref-order-filters', text: 'شماره سفارش'},
   {name: 'Docs / Data Grid', suffix: '#/docs/components/data-grid', heading: 'گرید داده',
-    selector: '.ref-docs-data-example table[aria-label="مرسوله‌های نمونه"] tbody', text: 'تهران'},
+    selector: '[data-angular-component="data-grid"] table[aria-label="مرسوله‌های نمونه"] tbody', text: 'تهران'},
   {name: 'Docs / Chart', suffix: '#/docs/components/chart', heading: 'نمودار داده',
     selector: '.ref-docs-chart-example .bf-chart', text: 'سفارش‌های نیمهٔ اول سال'},
   {name: 'Docs / Navigation Menu', suffix: '#/docs/components/menu', heading: 'منوی ناوبری',
@@ -66,6 +66,9 @@ test('GitHub Pages build supports direct entry under /baft-ui/', {timeout: 60_00
             assert.equal(errorText, undefined, `Could not open ${url}`);
             assert.ok(loaderId, `Expected a full document load for ${url}`);
 
+            if (['#/docs/components/chart', '#/docs/components/menu', '#/docs/components/theme-toggle'].includes(suffix)) {
+              await chooseDocsFramework(evaluate, 'React');
+            }
             const state = await waitFor(`the visible ${name} content at ${url}`, () => evaluate(`(() => {
               const h1 = document.querySelector('main h1');
               const content = document.querySelector(${JSON.stringify(`main ${selector}`)});
@@ -99,11 +102,11 @@ test('GitHub Pages build supports direct entry under /baft-ui/', {timeout: 60_00
                 document.querySelector('.ref-docs-example [data-framework="Vue"] pre code')?.textContent`));
               assert.match(vueSource, /<BaftDataGrid/);
               assert.equal(await evaluate(`!!document.querySelector('.ref-vue-mount')`), false);
-              await evaluate(`document.querySelector('.ref-docs-vue > summary').click()`);
+              await evaluate(`document.querySelector('.ref-docs-example > .bf-tabs [role="tab"]:first-child').click()`);
               await waitFor('Vue Data Grid in its lazy Pages chunk', async () => await evaluate(`
-                document.querySelector('.ref-docs-vue .ui-data-grid')?.checkVisibility()`) || undefined);
-              await evaluate(`document.querySelector('.ref-docs-vue .bf-grid-pager button:nth-of-type(2)').click()`);
-              assert.match(await evaluate(`document.querySelector('.ref-docs-vue .ui-data-grid tbody').textContent`), /شیراز/);
+                document.querySelector('[data-vue-component] .ui-data-grid')?.checkVisibility()`) || undefined);
+              await evaluate(`document.querySelector('[data-vue-component] .bf-grid-pager button:nth-of-type(2)').click()`);
+              assert.match(await evaluate(`document.querySelector('[data-vue-component] .ui-data-grid tbody').textContent`), /شیراز/);
             }
             if (suffix === '#/docs/components/chart') {
               const select = 'main .ref-docs-chart-example select';

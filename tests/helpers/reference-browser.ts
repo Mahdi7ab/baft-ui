@@ -67,9 +67,11 @@ function cdp(socket: WebSocket) {
   });
 }
 
-export const docsFrameworkSelector = 'main select[name="docs-framework"]';
+export const docsFrameworkSelector = 'header select[name="docs-framework"]';
 
 export async function chooseDocsFramework(evaluate: BrowserSession['evaluate'], framework: string) {
+  await waitFor('framework selector', async () => await evaluate(
+    `Boolean(document.querySelector(${JSON.stringify(docsFrameworkSelector)}))`) || undefined);
   await evaluate(`(() => {
     const select = document.querySelector(${JSON.stringify(docsFrameworkSelector)});
     select.value = ${JSON.stringify(framework)};

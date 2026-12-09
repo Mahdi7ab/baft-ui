@@ -1,5 +1,6 @@
 import {useId, useState} from 'react';
 import {Button, Choice, FormField, Select} from '../react/primitives';
+import {useDocsFramework} from './docs-framework';
 import {RefIcon} from './ref-icon';
 import {ButtonExample, defaultButtonExampleOptions, type ButtonExampleOptions} from './docs-button-example';
 import reactSource from './docs-button-example.tsx?raw';
@@ -67,7 +68,7 @@ function angularOptions({variant, size, disabled, loading, fullWidth}: ButtonExa
     `      [loading]="${loading}"`, `      [fullWidth]="${fullWidth}"`];
 }
 
-// Customize only the defaults block; the rest is the checked-in, compilable example.
+// Customize only the React defaults block; the rest is the checked-in example.
 function withOptions(source: string, format: (options: ButtonExampleOptions) => string[], options: ButtonExampleOptions) {
   const newline = source.includes('\r\n') ? '\r\n' : '\n';
   return source.replace(format(defaultButtonExampleOptions).join(newline), format(options).join(newline));
@@ -75,6 +76,7 @@ function withOptions(source: string, format: (options: ButtonExampleOptions) => 
 
 export function ButtonGuide() {
   const id = useId();
+  const {framework} = useDocsFramework();
   const [options, setOptions] = useState(defaultButtonExampleOptions);
   const [resetVersion, setResetVersion] = useState(0);
 
@@ -91,7 +93,7 @@ export function ButtonGuide() {
     const copy = english ? labels.english : labels.persian;
     const Preview = english ? ButtonEnglishExample : ButtonExample;
     return {
-      controls: <div className="ref-docs-example-controls" role="group" aria-labelledby={id}
+      controls: framework === 'React' && <div className="ref-docs-example-controls" role="group" aria-labelledby={id}
         lang={english ? 'en' : 'fa'} dir={english ? 'ltr' : 'rtl'}>
         <h3 id={id}>{copy.title}</h3>
         <p className="ref-lead">{copy.description}</p>
@@ -112,7 +114,7 @@ export function ButtonGuide() {
       preview: <div className="ref-docs-button-example"><Preview key={resetVersion} options={options} /></div>,
       snippets: [
         {framework: 'React', code: withOptions(english ? englishReactSource : reactSource, reactOptions, options)},
-        {framework: 'Angular', code: withOptions(english ? englishAngularSource : angularSource, angularOptions, options)},
+        {framework: 'Angular', code: english ? englishAngularSource : angularSource},
       ],
     };
   }
@@ -120,7 +122,5 @@ export function ButtonGuide() {
   return <DocsComponentGuide guide={{...buttonGuide, example: {
     ...example(false),
     english: example(true),
-    formatVueCode: code => options === defaultButtonExampleOptions ? code : code.replace('<Button @click=', () =>
-      `<Button variant="${options.variant}" size="${options.size}" :disabled="${options.disabled}" :loading="${options.loading}" :full-width="${options.fullWidth}" @click=`),
   }}} />;
 }

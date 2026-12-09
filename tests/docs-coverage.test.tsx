@@ -86,15 +86,20 @@ test('every public component has a browsable guide, a rendered preview and code 
               }
               return false;
             }
-            // App Shell mounts its example in a local frame so its main landmark is isolated.
-            return hasExample(panel) || [...panel.querySelectorAll('iframe')].some(frame =>
+            // Loading and unavailable notices are not live examples.
+            const angular = panel.querySelector('[data-angular-component="${component.id}"]');
+            if (!angular || angular.querySelector(':scope > [role="status"]')) return false;
+            // App Shell can use a local frame to isolate its main landmark.
+            return hasExample(angular) || [...angular.querySelectorAll('iframe')].some(frame =>
               isVisible(frame) && hasSize(frame) && frame.contentDocument?.body && hasExample(frame.contentDocument.body));
           })()`) || undefined);
 
           if (component.id === 'date-time-picker') {
-            const switcher = 'main .ref-docs-calendar-setting select';
-            const submittedModel = 'main .ref-docs-editing-example [role="status"] bdi';
+            const preview = '[data-angular-component="date-time-picker"]';
+            const switcher = `${preview} .ref-docs-calendar-setting select`;
+            const submittedModel = `${preview} [role="status"] bdi`;
             const original = await evaluate(`document.querySelector(${JSON.stringify(submittedModel)}).textContent`);
+            assert.equal(original, '2025-03-21T09:30');
             for (const [calendar, year] of [['gregorian', '2025'], ['islamic-civil', '1446'], ['jalali', '1404']]) {
               await evaluate(`(() => {
                 const select = document.querySelector(${JSON.stringify(switcher)});
@@ -102,7 +107,7 @@ test('every public component has a browsable guide, a rendered preview and code 
                 select.dispatchEvent(new Event('change', {bubbles: true}));
               })()`);
               await waitFor(`calendar demo displays ${calendar}`, async () => await evaluate(`
-                document.querySelector('main .bf-calendar select').value === ${JSON.stringify(year)}
+                document.querySelector('${preview} .bf-calendar select')?.value === ${JSON.stringify(year)}
               `) || undefined);
               assert.equal(await evaluate(`document.querySelector(${JSON.stringify(submittedModel)}).textContent`), original);
             }

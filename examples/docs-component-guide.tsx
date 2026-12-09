@@ -1,9 +1,10 @@
-import {useId, useState, type ReactNode} from 'react';
+import {useContext, useId, useState, type ReactNode} from 'react';
 import {BaftTabs} from '../react/presentation/tabs';
-import {DocsCodeFrameworkToolbar, DocsExampleCode, useDocsCopyAnnouncement, type DocsSnippet} from './docs-code-snippet';
+import {DocsExampleCode, useDocsCopyAnnouncement, type DocsSnippet} from './docs-code-snippet';
 import {useDocsFramework, type DocsFramework} from './docs-framework';
 import {useDocsExampleEnglish} from './docs-example-language';
-import {DocsVueCode} from './docs-vue-demo';
+import {DocsAngularPreview} from './docs-angular-preview';
+import {DocsVueCode, DocsVueComponentContext, DocsVuePreview} from './docs-vue-demo';
 
 export type DocsApiRows = readonly {name: string; values: string; description: ReactNode}[];
 export type DocsFrameworkApi = Readonly<Record<DocsFramework, {
@@ -22,7 +23,6 @@ interface ComponentGuideContent {
   usage: ReactNode;
   example: ExampleVariant & {
     english: ExampleVariant;
-    formatVueCode?: (code: string) => string;
   };
   accessibility: ReactNode;
 }
@@ -39,8 +39,11 @@ export function DocsComponentGuide({guide}: {guide: ComponentGuide}) {
   const id = useId();
   const {framework} = useDocsFramework();
   const frameworkApi = guide.frameworkApi?.[framework];
-  const apiFramework = frameworkApi ? framework : 'React';
-  const apiRows = guide.frameworkApi ? guide.frameworkApi[framework].members : guide.api;
+  const component = useContext(DocsVueComponentContext);
+  const preview = framework === 'React' ? example.preview : component && (framework === 'Angular'
+    ? <DocsAngularPreview key={component.id + lang} component={component} english={english} />
+    : <div data-vue-component={component.id}><DocsVuePreview key={component.id + lang} component={component} /></div>);
+  const apiRows = frameworkApi?.members ?? (framework === 'React' ? guide.api : undefined);
   const [view, setView] = useState(0);
   const [codeVisited, setCodeVisited] = useState(false);
   const {announce, liveRegion} = useDocsCopyAnnouncement();
@@ -49,27 +52,25 @@ export function DocsComponentGuide({guide}: {guide: ComponentGuide}) {
 
     <section aria-labelledby={`${id}-example`} lang={lang} dir={dir}>
       <h2 id={`${id}-example`}>{english ? 'Example and code' : 'نمونه و کد'}</h2>
-      <p className="ref-lead">{english ? 'Live preview powered by React.' : <>پیش‌نمایش زنده با <bdi lang="en">React</bdi> اجرا می‌شود.</>}</p>
+      <p className="ref-lead">{english ? `Live preview powered by ${framework}.` : <>پیش‌نمایش زنده با <bdi lang="en">{framework}</bdi> اجرا می‌شود.</>}</p>
       <div className="ref-docs-example">
-        {frameworkApi && <DocsCodeFrameworkToolbar includesApi />}
         {example.controls}
         <BaftTabs idPrefix={`${id}-view`} label={english ? 'Example view' : 'نمایش نمونه'} selectedIndex={view} onSelectedIndexChange={next => {
           setView(next);
           if (next === 1) setCodeVisited(true);
         }} tabs={[
-          {label: english ? 'Preview' : 'پیش‌نمایش', content: example.preview},
+          {label: english ? 'Preview' : 'پیش‌نمایش', content: framework === 'React' || view === 0 ? preview : null},
           // Defer hidden code (and the Vue loader) until first use, then keep copy state when switching tabs.
           {label: english ? 'Code' : 'کد', content: codeVisited && <DocsExampleCode snippets={example.snippets} onCopyResult={announce}
-            showFrameworkSelect={!frameworkApi}
-            vueSource={<DocsVueCode onCopyResult={announce} formatCode={guide.example.formatVueCode} />} />},
+            vueSource={<DocsVueCode onCopyResult={announce} />} />},
         ]} />
         {/* A copy can settle after the user leaves the Code tab. */}
         {liveRegion}
       </div>
     </section>
 
-    <section aria-labelledby={`${id}-api`}>
-      <h2 id={`${id}-api`}>ویژگی‌های اصلی <bdi lang="en">{apiFramework}</bdi></h2>
+    {apiRows && <section aria-labelledby={`${id}-api`}>
+      <h2 id={`${id}-api`}>ویژگی‌های اصلی <bdi lang="en">{framework}</bdi></h2>
       {frameworkApi && <p className="ref-docs-usage">
         <code dir="ltr" lang="en">{frameworkApi.component}</code>
         {frameworkApi.selector && <> — انتخابگر: <code dir="ltr" lang="en">{frameworkApi.selector}</code></>}
@@ -83,7 +84,7 @@ export function DocsComponentGuide({guide}: {guide: ComponentGuide}) {
           </dd>
         </div>)}
       </dl>
-    </section>
+    </section>}
 
     <section aria-labelledby={`${id}-accessibility`}>
       <h2 id={`${id}-accessibility`}>دسترس‌پذیری</h2>

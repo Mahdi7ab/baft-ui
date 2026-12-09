@@ -47,7 +47,7 @@ for (const {name, result} of decisions) {
 test('RTL Vue confirm dialog exposes the action message as its accessible description', async ({page, docsUrl}) => {
   await page.goto(docsUrl('confirm-dialog'));
   const preview = page.locator('[data-vue-component="confirm-dialog"]');
-  await preview.locator('summary').press('Enter');
+  await page.locator('header select[name="docs-framework"]').selectOption('Vue');
   const opener = preview.getByRole('button', {name: 'بررسی حذف پیش‌نویس'});
   await opener.press('Enter');
   const dialog = preview.getByRole('dialog', {name: 'حذف پیش‌نویس'});
