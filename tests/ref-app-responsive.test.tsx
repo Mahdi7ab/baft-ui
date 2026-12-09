@@ -201,7 +201,7 @@ test('shared workspace header and contextual navigation fit in Persian and Engli
             const result = await send('Page.navigate', {url});
             assert.ok(!result.errorText, result.errorText);
             await waitFor(context, async () => await evaluate(`location.href === ${JSON.stringify(url)} &&
-              document.documentElement.lang === '${lang}' && !!document.querySelector(${JSON.stringify(`main ${ready}`)}) &&
+              document.documentElement?.lang === '${lang}' && !!document.querySelector(${JSON.stringify(`main ${ready}`)}) &&
               document.fonts.status === 'loaded'`) || undefined);
             assert.deepEqual(await evaluate(`(() => {
               const header = document.querySelector('.bf-shell-header');
