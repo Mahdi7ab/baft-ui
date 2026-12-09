@@ -1,0 +1,148 @@
+@let prefix = id + '-';
+<section class="people" [attr.lang]="english() ? 'en' : 'fa'" [attr.dir]="english() ? 'ltr' : 'rtl'">
+  @if (view() === 'customers') {
+    <div class="panel">
+      <h2>{{text('Customers', 'مشتریان')}}</h2>
+      <p>{{text('Create a fictional customer and check their verification status.', 'یک مشتری آزمایشی بسازید و وضعیت احراز هویت او را بررسی کنید.')}}</p>
+      <form novalidate (ngSubmit)="createCustomer()" data-testid="customer-create-form">
+        @let aliasHelp = text('Use a fictional name without digits.', 'از یک نام ساختگی بدون رقم استفاده کنید.');
+        @let aliasError = errors().has('alias') ? text('Enter a fictional name using letters and spaces.', 'یک نام ساختگی با حروف و فاصله وارد کنید.') : '';
+        <app-form-field [controlId]="prefix + 'alias'" [label]="text('Customer alias', 'نام مستعار مشتری')" [hint]="aliasHelp" [error]="aliasError" required>
+          <input app-input [id]="prefix + 'alias'" autocomplete="off" maxlength="60" required
+            [value]="alias()" (input)="alias.set(inputValue($event)); clearError('alias')" [invalid]="!!aliasError"
+            [attr.aria-describedby]="description(prefix + 'alias', aliasError, aliasHelp)" data-testid="customer-alias">
+        </app-form-field>
+        <div class="actions"><button app-button type="submit" data-testid="customer-create">{{text('Create customer', 'ایجاد مشتری')}}</button></div>
+      </form>
+      @if (store.customers().length) {
+        <app-form-field [controlId]="prefix + 'search'" [label]="text('Search customers', 'جست‌وجوی مشتریان')">
+          <input app-input type="search" [id]="prefix + 'search'" autocomplete="off" [value]="search()"
+            (input)="search.set(inputValue($event))" data-testid="customer-search">
+        </app-form-field>
+        <p role="status">{{visibleCustomers().length ? '' : text('No customers match this search.', 'مشتری‌ای با این جست‌وجو پیدا نشد.')}}</p>
+        <ul class="rows" role="list" data-testid="customer-list">
+          @for (row of visibleCustomers(); track row.id) {
+            <li>
+              <div><strong><bdi>{{row.label}}</bdi></strong><p [class.verified]="row.verified">{{row.verified ? text('Demo match confirmed.', 'تطابق نمایشی تأیید شد.') : text('Not verified', 'تأیید نشده')}}</p></div>
+              <button app-button variant="secondary" type="button" [attr.aria-pressed]="customerId() === row.id"
+                [attr.aria-label]="text('Open profile: ', 'باز کردن پرونده: ') + row.label"
+                (click)="openProfile(row.id)">{{text('Open profile', 'باز کردن پرونده')}}</button>
+            </li>
+          }
+        </ul>
+      } @else {
+        <p>{{text('No customers yet.', 'هنوز مشتری ثبت نشده است.')}}</p>
+      }
+    </div>
+    @if (customer(); as profile) {
+      <div class="panel" data-testid="customer-profile">
+        <h2 tabindex="-1" data-testid="customer-profile-title">{{text('Customer profile:', 'پرونده مشتری:')}} <bdi>{{profile.label}}</bdi></h2>
+        @let status = inquiry().status;
+        <p role="status" class="inquiry-status" [class.verified]="profile.verified" data-testid="inquiry-status" [attr.data-state]="profile.verified ? 'verified' : status">
+          @if (profile.verified) { {{text('Demo match confirmed.', 'تطابق نمایشی تأیید شد.')}} }
+          @else if (status === 'pending') { {{text('Checking the customer details…', 'در حال بررسی اطلاعات مشتری…')}} }
+          @else if (status === 'unavailable') { {{text('The demo inquiry is temporarily unavailable. Try again.', 'استعلام آزمایشی موقتاً در دسترس نیست. دوباره تلاش کنید.')}} }
+          @else if (status === 'not-found') { {{text('No match. Check the national ID and mobile number, then submit again.', 'تطابقی پیدا نشد. کد ملی و شماره همراه را بررسی و دوباره ارسال کنید.')}} }
+          @else { {{text('Not verified. Use synthetic data only.', 'تأیید نشده است. فقط از اطلاعات ساختگی استفاده کنید.')}} }
+        </p>
+        @if (!profile.verified) {
+          <form novalidate (ngSubmit)="submitInquiry()" data-testid="customer-inquiry-form">
+            @let nationalError = errors().has('national') ? text('Enter a valid national ID.', 'کد ملی معتبر وارد کنید.') : '';
+            @let mobileError = errors().has('mobile') ? text('Enter a valid Iranian mobile number.', 'شماره همراه معتبر ایرانی وارد کنید.') : '';
+            <div class="fields">
+              <app-form-field [controlId]="prefix + 'national'" [label]="text('National ID', 'کد ملی')" [error]="nationalError" required>
+                <input app-input [id]="prefix + 'national'" dir="ltr" inputmode="numeric" autocomplete="off" required
+                  [value]="national()" (input)="editInquiry('national', inputValue($event))"
+                  [invalid]="!!nationalError" [attr.aria-describedby]="description(prefix + 'national', nationalError)"
+                  data-testid="customer-national">
+              </app-form-field>
+              <app-form-field [controlId]="prefix + 'mobile'" [label]="text('Mobile number', 'شماره همراه')" [error]="mobileError" required>
+                <input app-input [id]="prefix + 'mobile'" dir="ltr" inputmode="tel" autocomplete="off" required
+                  [value]="mobile()" (input)="editInquiry('mobile', inputValue($event))"
+                  [invalid]="!!mobileError" [attr.aria-describedby]="description(prefix + 'mobile', mobileError)"
+                  data-testid="customer-mobile">
+              </app-form-field>
+            </div>
+            <div class="actions">
+              <button app-button type="submit" data-testid="customer-inquire" [attr.aria-disabled]="status === 'pending' || status === 'not-found' ? 'true' : null">
+                {{status === 'unavailable' ? text('Retry inquiry', 'تلاش دوباره برای استعلام') : text('Check identity', 'استعلام هویت')}}
+              </button>
+            </div>
+          </form>
+          <details>
+            <summary>{{text('Load demo inputs', 'بارگذاری داده آزمایشی')}}</summary>
+            <div class="actions">
+              <button app-button variant="secondary" type="button" (click)="loadFixture('verified')">{{text('Match', 'تطابق')}}</button>
+              <button app-button variant="secondary" type="button" (click)="loadFixture('retry')">{{text('Temporary failure', 'خطای موقت')}}</button>
+              <button app-button variant="secondary" type="button" (click)="loadFixture('notFound')">{{text('No match', 'بدون تطابق')}}</button>
+            </div>
+          </details>
+        }
+      </div>
+    }
+  } @else {
+    <div class="panel">
+      <h2>{{text('Source account', 'حساب مبدأ')}}</h2>
+      <dl class="source" data-testid="source-account">
+        <dt>{{text('Account alias', 'نام مستعار حساب')}}</dt>
+        <dd>{{text('Demo operating account', 'حساب عملیاتی آزمایشی')}}</dd>
+        <dt>{{text('Account number', 'شماره حساب')}}</dt>
+        <dd><bdi dir="ltr">•••• 0001</bdi></dd>
+      </dl>
+      <p>{{text('Transfers in this simulation use this fixed source.', 'در انتقال‌های آزمایشی از این حساب ثابت استفاده می‌شود.')}}</p>
+    </div>
+    <div class="panel">
+      <h2>{{text('Transfer destinations', 'مقصدهای انتقال')}}</h2>
+      <p>{{text('Only the alias and the last four digits are kept in this demo.', 'در این نمونه فقط نام مستعار و چهار رقم آخر نگه داشته می‌شود.')}}</p>
+      <a app-button variant="secondary" href="#/baft-admin/transfer" data-testid="people-transfer-link">{{text('Go to transfer', 'رفتن به انتقال وجه')}}</a>
+      @if (store.destinations().length) {
+        <ul class="rows" role="list" data-testid="destination-list">
+          @for (row of store.destinations(); track row.id) {
+            <li>
+              <div><strong><bdi>{{row.label}}</bdi></strong><p><bdi dir="ltr" data-testid="destination-masked">{{row.masked}}</bdi></p></div>
+              <button app-button variant="secondary" type="button" (click)="openDestination(row)"
+                [attr.aria-label]="text('Edit destination: ', 'ویرایش مقصد: ') + row.label" [attr.data-testid]="'edit-destination-' + row.id">{{text('Edit', 'ویرایش')}}</button>
+            </li>
+          }
+        </ul>
+      } @else {
+        <p>{{text('No destinations yet. Add one using the form.', 'هنوز مقصدی ثبت نشده است. از فرم برای افزودن مقصد استفاده کنید.')}}</p>
+      }
+    </div>
+    <div class="panel">
+      @let edit = editing();
+      <h2>{{edit ? text('Edit destination', 'ویرایش مقصد') : text('Add destination', 'افزودن مقصد')}}</h2>
+      <p role="status" class="save-status" data-testid="destination-status">{{destinationSaved() ? text('Destination saved.', 'مقصد ذخیره شد.') : ''}}</p>
+      <form novalidate (ngSubmit)="saveDestination()" data-testid="destination-form">
+        @let labelHelp = text('Use a fictional name without digits.', 'از یک نام ساختگی بدون رقم استفاده کنید.');
+        @let labelError = errors().has('destinationLabel') ? text('Enter a fictional name using letters and spaces.', 'یک نام ساختگی با حروف و فاصله وارد کنید.') : '';
+        @let numberHelp = edit ? text('Leave blank to keep the current number.', 'برای حفظ شماره فعلی، این فیلد را خالی بگذارید.') : '';
+        @let numberError = errors().has('destinationNumber') ? text('Enter a valid number for the selected type.', 'شماره معتبر متناسب با نوع انتخاب‌شده وارد کنید.') : '';
+        <app-form-field [controlId]="prefix + 'destination-label'" [label]="text('Destination alias', 'نام مستعار مقصد')" [hint]="labelHelp" [error]="labelError" required>
+          <input app-input [id]="prefix + 'destination-label'" autocomplete="off" maxlength="60" required
+            [value]="destinationLabel()" (input)="destinationLabel.set(inputValue($event)); clearError('destinationLabel'); destinationSaved.set(false)"
+            [invalid]="!!labelError" [attr.aria-describedby]="description(prefix + 'destination-label', labelError, labelHelp)"
+            data-testid="destination-label">
+        </app-form-field>
+        <div class="fields">
+          <app-form-field [controlId]="prefix + 'destination-kind'" [label]="text('Number type', 'نوع شماره')">
+            <select #typeInput app-select [id]="prefix + 'destination-kind'" [value]="destinationKind()" (change)="changeDestinationKind(typeInput.value)" data-testid="destination-kind">
+              <option value="iban">{{text('IBAN', 'شماره شبا')}}</option>
+              <option value="account">{{text('Account number', 'شماره حساب')}}</option>
+              <option value="card">{{text('Card number', 'شماره کارت')}}</option>
+            </select>
+          </app-form-field>
+          <app-form-field [controlId]="prefix + 'destination-number'" [label]="text('Destination number', 'شماره مقصد')" [hint]="numberHelp" [error]="numberError" [required]="!edit">
+            <input app-input [id]="prefix + 'destination-number'" dir="ltr" autocomplete="off" [attr.inputmode]="destinationKind() === 'iban' ? 'text' : 'numeric'" [required]="!edit"
+              [value]="destinationNumber()" (input)="destinationNumber.set(inputValue($event)); clearError('destinationNumber'); destinationSaved.set(false)"
+              [invalid]="!!numberError" [attr.aria-describedby]="description(prefix + 'destination-number', numberError, numberHelp)" data-testid="destination-number">
+          </app-form-field>
+        </div>
+        <div class="actions">
+          <button app-button type="submit" data-testid="destination-save">{{text('Save destination', 'ذخیره مقصد')}}</button>
+          @if (edit) { <button app-button variant="secondary" type="button" (click)="cancelDestinationEdit()">{{text('Cancel edit', 'لغو ویرایش')}}</button> }
+        </div>
+      </form>
+    </div>
+  }
+</section>
