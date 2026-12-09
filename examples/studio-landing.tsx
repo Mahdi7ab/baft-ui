@@ -126,5 +126,6 @@ export function StudioLanding({headingRef, orders, english = false}: {
         <a href={componentHref(id)}><span><strong>{t(title[0], title[1])}</strong><span>{t(description[0], description[1])}</span></span><RefIcon name="next" directional /></a>
       </li>)}</ul>
     </section>
+    <p><a className="bf-button" data-variant="secondary" href="#/baft-admin">{t('Open BaftAdmin', 'ورود به BaftAdmin')}</a></p>
   </>;
 }

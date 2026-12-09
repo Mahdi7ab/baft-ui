@@ -5,6 +5,8 @@
   "scripts": {
     "build": "ngc -p angular/tsconfig.json && npm run build:docs-angular && tsc -p react/tsconfig.json && tsc -p vue/tsconfig.json && tsc -p examples/tsconfig.json && vite build examples --base=./ --outDir ../dist/demo --emptyOutDir",
     "build:docs-angular": "ngc -p examples/tsconfig.angular.json",
+    "dev:baft-admin": "npm run build:docs-angular && vite examples/baft-admin/host",
+    "build:baft-admin": "npm run build:docs-angular && vite build examples/baft-admin/host --base=./ --outDir ../../../dist/baft-admin --emptyOutDir",
     "predev": "npm run build:docs-angular",
     "pretest": "npm run build:docs-angular",
     "dev": "vite examples",

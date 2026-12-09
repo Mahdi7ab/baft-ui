@@ -1,0 +1,33 @@
+<div class="admin-banner">
+  <div><strong lang="en">BaftAdmin</strong> <span>{{ t('Simulation only','محیط آزمایشی') }}</span><p>{{ t('Use fictional values only. Nothing here moves money or verifies a real person.', 'فقط دادهٔ ساختگی وارد کنید. اینجا پولی جابه‌جا نمی‌شود و هویت واقعی بررسی نمی‌شود.') }}</p></div>
+  <button app-button type="button" variant="secondary" (click)="reset()">{{t('Reset demo','بازنشانی دمو')}}</button>
+</div>
+<p role="status" class="admin-status">@if(notice()){ {{t('Sample data restored.','داده‌های نمونه بازنشانی شدند.')}} }</p>
+@for(epoch of [store.epoch()];track epoch){
+  @let page = view();
+  @if(page==='overview'){
+    <h2>{{t('Operations overview','مرور عملیات')}}</h2>
+    <div class="admin-stats">
+      <app-stat-card [title]="t('Recorded amount','مبلغ ثبت‌شده')" [value]="money(total())" [unit]="t('IRR','ریال')" />
+      <app-stat-card [title]="t('Transactions','تراکنش‌ها')" [value]="store.transactions().length" />
+      <app-stat-card [title]="t('Awaiting reconciliation','در انتظار رسیدگی')" [value]="pending().length" />
+    </div>
+    <nav class="admin-actions" [attr.aria-label]="t('Start a workflow','شروع گردش‌کار')">
+      <a class="bf-button" data-variant="primary" [href]="href('customers')">{{t('Register a sample customer','ثبت مشتری نمونه')}}</a>
+      <a class="bf-button" data-variant="secondary" [href]="href('transfer')">{{t('New transfer','ثبت حواله')}}</a>
+    </nav>
+    <div class="admin-panels">
+      <section><baft-chart [label]="t('Daily transaction count','تعداد تراکنش روزانه')" [categories]="labels()" [series]="counts()" [locale]="english()?'en':'fa'" [dir]="english()?'ltr':'rtl'"/></section>
+      <section><baft-chart [label]="t('Daily transfer value','مبلغ حواله‌های روزانه')" [description]="t('Relative to the largest day shown. Exact IRR totals below.', 'نسبت به روز با بیشترین مبلغ؛ مبالغ دقیق ریالی در زیر.')" [categories]="labels()" [series]="amounts()" [locale]="english()?'en':'fa'" [dir]="english()?'ltr':'rtl'"/>
+        <details><summary>{{t('Exact daily amounts (IRR)','مبالغ دقیق روزانه (ریال)')}}</summary><ul>@for(day of days();track day[0]){<li><bdi>{{day[0]}}</bdi> · {{money(day[1].sum)}}</li>}</ul></details>
+      </section>
+    </div>
+    <div class="admin-panels"><section><h2>{{t('Recent transactions','تراکنش‌های اخیر')}}</h2><ul class="admin-list">@for(row of store.transactions().slice(0,recentLimit());track row.id){<li><a [href]="href('transactions')" (click)="track(row.id)"><bdi>{{row.id}}</bdi></a><span>{{money(row.minorUnits)}} {{t('IRR','ریال')}}</span></li>}</ul></section>
+      <section><h2>{{t('Reconciliation queue','صف مغایرت‌گیری')}}</h2><ul class="admin-list">@for(row of pending().slice(0,recentLimit());track row.id){<li><bdi>{{row.id}}</bdi><span>{{money(row.discrepancy)}} {{t('IRR difference','ریال اختلاف')}}</span></li>}@empty{<li>{{t('No differences awaiting review.','مغایرتی در انتظار رسیدگی نیست.')}}</li>}</ul><a [href]="href('settlement')">{{t('Review queue','رسیدگی به صف')}}</a></section></div>
+  } @else if(page==='settings'){
+    <label>{{t('Recent rows on overview','تعداد ردیف‌های اخیر در مرور عملیات')}} <select #limit [value]="recentLimit()" (change)="recentLimit.set(+limit.value)"><option value="3">3</option><option value="5">5</option></select></label>
+    <h2>{{t('Activity this session','رویدادهای این نشست')}}</h2><ul class="admin-list">@for(event of store.activity();track event){<li>{{eventLabel(event.kind)}} <time [attr.datetime]="event.at">{{event.at.slice(11,19)}} UTC</time></li>}@empty{<li>{{t('No actions yet. Register a customer or simulate a transfer to start.', 'هنوز رویدادی نیست. یک مشتری ثبت کنید یا یک حوالهٔ نمایشی بسازید.')}}</li>}</ul>
+  } @else if(page==='validation'){<admin-validation [english]="english()"/>}
+  @else if(page==='customers' || page==='accounts'){<admin-people [view]="page" [english]="english()"/>}
+  @else {<admin-ledger [view]="page" [english]="english()"/>}
+}

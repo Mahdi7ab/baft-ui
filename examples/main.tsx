@@ -54,6 +54,7 @@ import {AppLauncher, WorkspaceProfile} from './app-launcher';
 
 import {driveHref} from './drive-model';
 
+const AdminWorkspace = lazy(() => import('./admin-workspace'));
 const DriveWorkspace = lazy(() => import('./drive-workspace'));
 const DocsLayout = lazy(() => import('./docs-layout'));
 const DocsTokens = lazy(() => import('./docs-tokens'));
@@ -189,7 +190,7 @@ function ReferenceApp() {
         theme={theme} onThemeChange={value => updateAppearance('theme', value)}
         brand={<strong className="ref-brand">
           <img className="ref-brand-mark" src={baftMark} alt="" width={32} height={32} />
-          {english ? <span>Baft UI</span> : <span dir="rtl">بافت <bdi lang="en">UI</bdi></span>}
+          {page === 'baft-admin' ? <span lang="en">BaftAdmin</span> : english ? <span>Baft UI</span> : <span dir="rtl">بافت <bdi lang="en">UI</bdi></span>}
         </strong>}
         toolbar={<>
           {!workspace && <BaftMenu label={t('Site sections', 'بخش‌های سایت')} className="ref-site-nav" orientation="horizontal" links={localizedSiteLinks(english)}
@@ -205,6 +206,7 @@ function ReferenceApp() {
             <Input type="search" value={driveQuery} placeholder={t('Search in Drive', 'جست‌وجو در درایو')}
               onChange={event => setDriveQuery(event.target.value)} />
           </label>}
+          {page === 'baft-admin' && <strong>{t('Simulation only', 'محیط آزمایشی')}</strong>}
           {hasDocsSearch && docsSearch.field}
         </>}
         accountActions={<>
@@ -245,6 +247,7 @@ function ReferenceApp() {
             {page === 'docs/icons' && <div lang="fa" dir="rtl"><DocsMaterialIcons /></div>}
             {page === 'docs/tokens' && <div lang="fa" dir="rtl"><DocsTokens /></div>}
             {page === 'docs/layout' && <div lang="fa" dir="rtl"><DocsLayout /></div>}
+            {route.page === 'baft-admin' && <AdminWorkspace view={route.view} english={english} />}
             {route.page === 'drive' && <DriveWorkspace view={route.view} folder={route.folder} english={english} search={driveQuery} onReset={() => setDriveQuery('')} />}
             {page === 'gallery' && <Gallery english={english} search={showWorkspaceSearch ? {query: componentQuery, setQuery: setComponentQuery, focus: () => workspaceSearch.current?.focus()} : undefined} />}
             {page === 'editor' && <TextEditor label={t('Order note', 'یادداشت سفارش')} labels={english ? englishEditorLabels : undefined} value={note ?? defaultNote(english)} onChange={setNote} showCharacterCount />}
@@ -256,6 +259,7 @@ function ReferenceApp() {
             <DemoScenarioControls english={english} outcome={scenario.outcome} wasReset={scenario.wasReset} onOutcomeChange={scenario.setOutcome}
               onStart={scenario.start} onReset={resetDemo} />
             {state === 'ready' && <OrderDashboard english={english} filter={english ? queueQuery : undefined} data={operations} />}
+            <p><a className="bf-button" data-variant="secondary" href="#/baft-admin">{t('Open BaftAdmin', 'ورود به BaftAdmin')}</a></p>
           </>}
           {isOrderDemo && state !== 'ready' && <DemoDataState english={english} state={state} onRecover={recoverDemo} />}
           {page === 'settings' && <div className="ref-settings">
