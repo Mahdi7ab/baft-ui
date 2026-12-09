@@ -73,6 +73,47 @@ if (!browser) {
               document.querySelector('${status}').textContent.trim() === ${JSON.stringify(result)}`) &&
             await focused(opener) || undefined);
         }
+        if (name === 'Angular') {
+          const amount = '#fixture-amount';
+          const section = '[data-host-exact-amount]';
+          const receipt = section + ' > [role=status]';
+          const replaceAmount = async (text: string) => {
+            await evaluate(`document.querySelector('${amount}').focus(); document.querySelector('${amount}').select()`);
+            await send('Input.insertText', {text});
+          };
+          const submitAmount = () => evaluate(`document.querySelector('${section} button[type=submit]').click()`);
+          const invalid = () => evaluate(`document.querySelector('${amount}').getAttribute('aria-invalid')`);
+          const receiptText = () => evaluate(`document.querySelector('${receipt}').textContent.trim()`);
+          for (const raw of ['12.', '-250', '12.3.4', '0.001']) {
+            await replaceAmount(raw);
+            await submitAmount();
+            await waitFor(`Angular amount rejects ${raw}`, async () => await invalid() === 'true' || undefined);
+            assert.equal(await receiptText(), '');
+            assert.equal(await evaluate(`document.querySelector('${amount}').value`), raw,
+              'Invalid drafts must remain visible for correction');
+          }
+          assert.match(await evaluate(`document.getElementById('fixture-amount-error').textContent`), /nonnegative amount/);
+          for (const [raw, expected] of [['۱۲۳٬۴۵۶٫۷۵', '12345675'], ['9007199254740993.01', '900719925474099301']]) {
+            await replaceAmount(raw);
+            await submitAmount();
+            await waitFor(`Angular exact amount ${expected}`, async () =>
+              await receiptText() === 'Reviewed minor units: ' + expected || undefined);
+            assert.equal(await invalid(), null);
+          }
+          await replaceAmount('12.');
+          await pressReferenceKey(send, 'Tab');
+          await pressReferenceKey(send, 'Enter');
+          await waitFor('Angular rejects a partial edit after a valid review', async () =>
+            await invalid() === 'true' && await receiptText() === '' || undefined);
+          const {nodes} = await send('Accessibility.getFullAXTree');
+          const amountNode = nodes.find((node: {ignored: boolean; role?: {value: string}; name?: {value: string}}) =>
+            !node.ignored && node.role?.value === 'textbox' && node.name?.value === 'Amount (USD)');
+          assert.match(amountNode?.description?.value ?? '', /Enter a valid nonnegative amount/,
+            'Angular exposes the visible error in the amount field description');
+          await evaluate(`document.querySelector('${section} button[type=button]').click()`);
+          assert.equal(await evaluate(`document.querySelector('${amount}').value`), '');
+          assert.equal(await receiptText(), '');
+        }
       });
       console.log(`${name} production browser smoke passed (invalid → valid save; Escape → confirm dialog).`);
     } finally {

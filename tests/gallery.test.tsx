@@ -55,6 +55,7 @@ test('README gallery heading and poster alt text use the catalog count', async (
 });
 
 const angularCatalogExceptions = {
+  ExactAmountDirective: 'Opt-in Reactive Forms behavior for a native input; documented in the Angular exact amount guide.',
   BaftFilePreviewComponent: 'Decorative file-upload subcomponent; the React preview is private.',
   UiGridColumnDirective: 'Data-grid column template slot.',
   UiGridDetailRowDirective: 'Data-grid detail-row template slot.',

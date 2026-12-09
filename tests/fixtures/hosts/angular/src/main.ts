@@ -1,10 +1,11 @@
 import {afterNextRender, Component, enableProdMode, inject, Injector, signal} from '@angular/core';
+import {FixtureExactAmount} from './exact-amount';
 import {bootstrapApplication} from '@angular/platform-browser';
 import {ConfirmDialogComponent, CrudSimpleFormComponent, type ConfirmDialogData, type CrudField, type CrudValues} from '../baft/angular';
 
 @Component({
   selector: 'fixture-app',
-  imports: [CrudSimpleFormComponent, ConfirmDialogComponent],
+  imports: [CrudSimpleFormComponent, ConfirmDialogComponent, FixtureExactAmount],
   template: `
     <main>
       <h1>Edit order</h1>
@@ -23,6 +24,7 @@ import {ConfirmDialogComponent, CrudSimpleFormComponent, type ConfirmDialogData,
           <app-confirm-dialog [data]="confirmation" (result)="finishConfirmation($event, deleteDraft)" />
         }
       </section>
+      <fixture-exact-amount />
     </main>
   `,
 })

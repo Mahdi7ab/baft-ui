@@ -82,6 +82,10 @@ Open the local URL printed by Vite. Switch between light/dark, change text direc
 
 کامپوننت‌های بافت به کتابخانهٔ رابط کاربری دیگری نیاز ندارند. آداپتور Angular بدون `@angular/material` و `@angular/cdk` ساخته می‌شود؛ React، Angular و Vue فریم‌ورک میزبان‌اند. انتخابگرهای تاریخ و ساعت هم از کنترل‌های بومی و منطق مشترک بافت استفاده می‌کنند. [سازگاری اختیاری با Angular Material](docs/material-components.md#optional-angular-material-integration).
 
+### Exact amounts in Angular · مبلغ دقیق در Angular
+
+برای ثبت مبلغ بدون گردکردن، از `ExactAmountDirective` در Reactive Forms استفاده کنید. مدل، رشتهٔ صحیح در کوچک‌ترین واحد (`minorUnits`) را همراه با `unit` و `scale` صریح نگه می‌دارد. این دایرکتیو اختیاری است و قرارداد قبلی `PriceInputDirective` را تغییر نمی‌دهد. [راهنمای مصرف و اعتبارسنجی](docs/angular-exact-amount.md) · [شواهد FIN-01 و محدودهٔ آزمون](docs/angular-fintech-readiness.fa.md#fin-01-نتیجه)
+
 ### Charts · نمودارها
 
 BaftChart renders six chart types with native SVG and no charting dependency: column, horizontal bar, line, area, pie, and donut. The same data model works in React, Angular, and Vue 3. [Usage and examples / راهنمای نمودار](docs/chart.md).
