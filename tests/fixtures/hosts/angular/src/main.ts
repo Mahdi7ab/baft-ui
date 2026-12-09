@@ -1,12 +1,13 @@
 import {afterNextRender, Component, enableProdMode, inject, Injector, signal} from '@angular/core';
 import {FixtureCalendarForms} from './calendar-forms';
 import {FixtureExactAmount} from './exact-amount';
+import {FixtureTransferReview} from './transfer-review';
 import {bootstrapApplication} from '@angular/platform-browser';
 import {ConfirmDialogComponent, CrudSimpleFormComponent, type ConfirmDialogData, type CrudField, type CrudValues} from '../baft/angular';
 
 @Component({
   selector: 'fixture-app',
-  imports: [CrudSimpleFormComponent, ConfirmDialogComponent, FixtureExactAmount, FixtureCalendarForms],
+  imports: [CrudSimpleFormComponent, ConfirmDialogComponent, FixtureExactAmount, FixtureCalendarForms, FixtureTransferReview],
   template: `
     <main>
       <h1>Edit order</h1>
@@ -27,6 +28,7 @@ import {ConfirmDialogComponent, CrudSimpleFormComponent, type ConfirmDialogData,
       </section>
       <fixture-exact-amount />
       <fixture-calendar-forms />
+      <fixture-transfer-review />
     </main>
   `,
 })

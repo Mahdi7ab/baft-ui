@@ -3,6 +3,7 @@ import {resolve} from 'node:path';
 import {preview} from 'vite';
 import {browser, pressReferenceKey, waitFor, withChromiumBrowser} from '../../helpers/reference-browser';
 import {exerciseAngularCalendarForms} from './angular-calendar-smoke';
+import {exerciseAngularTransferReview} from './angular-transfer-smoke';
 
 const args = process.argv.slice(2);
 const expectedNames = new Set(['React', 'Angular', 'Vue']);
@@ -115,6 +116,7 @@ if (!browser) {
           assert.equal(await evaluate(`document.querySelector('${amount}').value`), '');
           assert.equal(await receiptText(), '');
           await exerciseAngularCalendarForms({send, evaluate});
+          await exerciseAngularTransferReview({send, evaluate});
         }
       });
       console.log(`${name} production browser smoke passed (invalid → valid save; Escape → confirm dialog).`);
