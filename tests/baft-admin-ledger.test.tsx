@@ -3,7 +3,7 @@ import {resolve} from 'node:path';
 import test from 'node:test';
 import {formatDiagnostics, performCompilation, readConfiguration} from '@angular/compiler-cli';
 import {AdminStore} from '../examples/baft-admin/store';
-import {emptyLedgerFilters, filterLedger, ledgerCsv, receiptMask} from '../examples/baft-admin/ledger/ledger-model';
+import {compareDiscrepancy, emptyLedgerFilters, filterLedger, ledgerCsv, receiptMask} from '../examples/baft-admin/ledger/ledger-model';
 import {parseExactAmount} from '../shared/money/exact-amount';
 
 const sampleId = 'DEMO-1007';
@@ -58,4 +58,16 @@ test('receipt displays a conforming mask and does not fall back to a raw destina
   assert.equal(receiptMask(store.destinations()[0]?.masked), '•••• 0042');
   assert.equal(receiptMask('123456780042'), '—');
   assert.equal(receiptMask(undefined), '—');
+});
+
+test('settlement compares exact expected, recorded and signed difference in whole IRR', () => {
+  const recorded = '90071992547409930000000000000000';
+  assert.deepEqual(compareDiscrepancy({minorUnits: recorded, discrepancy: '1'}), {
+    expected: '90071992547409930000000000000001', recorded, difference: '1',
+  });
+  assert.deepEqual(compareDiscrepancy({minorUnits: recorded, discrepancy: '-1'}), {
+    expected: '90071992547409929999999999999999', recorded, difference: '-1',
+  });
+  assert.equal(compareDiscrepancy({minorUnits: '1000.20', discrepancy: '1'}), null);
+  assert.equal(compareDiscrepancy({minorUnits: '1', discrepancy: '-2'}), null);
 });

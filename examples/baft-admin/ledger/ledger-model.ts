@@ -12,6 +12,13 @@ export function filterLedger(rows: readonly AdminTransaction[], filters: LedgerF
     && (!tracking || row.id.toUpperCase().includes(tracking)));
 }
 
+/** In the demo, the signed discrepancy is expected minus recorded, in whole IRR. */
+export function compareDiscrepancy({minorUnits, discrepancy}: Pick<AdminTransaction, 'minorUnits' | 'discrepancy'>) {
+  if (!/^(?:0|[1-9][0-9]*)$/.test(minorUnits) || !/^(?:0|-?[1-9][0-9]*)$/.test(discrepancy)) return null;
+  const expected = BigInt(minorUnits) + BigInt(discrepancy);
+  return expected < 0n ? null : {expected: expected.toString(), recorded: minorUnits, difference: discrepancy};
+}
+
 /** Only the store's masked display value may cross the receipt boundary. */
 export function receiptMask(masked: string | undefined) {
   return masked && /^•••• [0-9]{1,4}$/.test(masked) ? masked : '—';

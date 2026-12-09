@@ -1,10 +1,10 @@
 import {DOCUMENT, NgTemplateOutlet} from '@angular/common';
 import {afterNextRender, ChangeDetectionStrategy, Component, computed, ElementRef, inject, Injector, input, linkedSignal, signal, viewChild, type OnChanges, type SimpleChanges} from '@angular/core';
 import {FormControl, FormGroup, ReactiveFormsModule, Validators} from '@angular/forms';
-import {BaftDataGridComponent, ExactAmountDirective, UiButtonComponent, UiGridColumnDirective, UiInputComponent, UiSelectDirective, defaultQuery, type BaftGridQuery, type ExactAmount, type ExactAmountPolicy} from '../../../angular';
+import {BaftDataGridComponent, ExactAmountDirective, UiButtonComponent, UiGridColumnDirective, UiGridDetailRowDirective, UiInputComponent, UiSelectDirective, defaultQuery, type BaftGridQuery, type ExactAmount, type ExactAmountPolicy} from '../../../angular';
 import {AdminStore, type AdminTransaction} from '../store';
 import {adminHref} from '../navigation';
-import {emptyLedgerFilters, filterLedger, ledgerCsv, receiptMask, type LedgerFilters} from './ledger-model';
+import {compareDiscrepancy, emptyLedgerFilters, filterLedger, ledgerCsv, receiptMask, type LedgerFilters} from './ledger-model';
 
 type Transfer = {customerId: string; destinationId: string; minorUnits: string};
 type TransferStep = {kind: 'input'} | {kind: 'review'; transfer: Transfer} | {kind: 'result'; id: string};
@@ -12,7 +12,7 @@ type TransferStep = {kind: 'input'} | {kind: 'review'; transfer: Transfer} | {ki
 @Component({
   selector: 'admin-ledger', standalone: true, changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [BaftDataGridComponent, ExactAmountDirective, NgTemplateOutlet, ReactiveFormsModule,
-    UiButtonComponent, UiGridColumnDirective, UiInputComponent, UiSelectDirective],
+    UiButtonComponent, UiGridColumnDirective, UiGridDetailRowDirective, UiInputComponent, UiSelectDirective],
   templateUrl: './ledger.component.html', styleUrl: './ledger.component.css',
 })
 export class AdminLedgerComponent implements OnChanges {
@@ -36,6 +36,7 @@ export class AdminLedgerComponent implements OnChanges {
     status: this.view() === 'settlement' ? 'review' : this.filters().status,
     tracking: this.tracking(),
   }));
+  protected readonly compareDiscrepancy = compareDiscrepancy;
   protected readonly rowKey = (row: AdminTransaction) => row.id;
   protected readonly receiptId = linkedSignal({source: () => ({query: this.query(), rows: this.rows()}), computation: (): string | null => null});
   protected readonly receipt = computed(() => this.rows().find(row => row.id === this.receiptId()));

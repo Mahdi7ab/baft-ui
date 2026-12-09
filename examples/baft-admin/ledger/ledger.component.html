@@ -114,6 +114,24 @@
       <ng-template uiGridColumn="status" [header]="t('Status', 'وضعیت')" [width]="142" let-row>{{ statusLabel(row.status) }}</ng-template>
       <ng-template uiGridColumn="discrepancy" [header]="t('Discrepancy (IRR)', 'مغایرت (ریال)')" [width]="168" let-row><bdi dir="ltr">{{ row.discrepancy }}</bdi></ng-template>
       <ng-template uiGridColumn="action" [header]="t('Action', 'عملیات')" [width]="146" let-row><ng-container [ngTemplateOutlet]="actions" [ngTemplateOutletContext]="{$implicit: row}" /></ng-template>
+      @if (view() === 'settlement') {
+        <ng-template uiGridDetailRow let-row>
+          <section class="ledger-discrepancy" aria-labelledby="admin-settlement-detail-heading" data-testid="settlement-details" [attr.data-tracking-id]="row.id">
+            <h2 id="admin-settlement-detail-heading">{{ t('Discrepancy details', 'جزئیات مغایرت') }}</h2>
+            @let comparison = compareDiscrepancy(row);
+            <dl class="ledger-details">
+              <dt>{{ t('Tracking ID', 'شناسه پیگیری') }}</dt><dd><bdi dir="ltr">{{ row.id }}</bdi></dd>
+              <dt>{{ t('Masked destination', 'مقصد پوشیده') }}</dt><dd><bdi dir="ltr">{{ mask(row.destinationId) }}</bdi></dd>
+              @if (comparison) {
+                <dt>{{ t('Expected (IRR)', 'مبلغ مورد انتظار (ریال)') }}</dt><dd><bdi dir="ltr">{{ comparison.expected }}</bdi></dd>
+                <dt>{{ t('Recorded (IRR)', 'مبلغ ثبت‌شده (ریال)') }}</dt><dd><bdi dir="ltr">{{ comparison.recorded }}</bdi></dd>
+                <dt>{{ t('Expected minus recorded (IRR)', 'اختلاف مورد انتظار و ثبت‌شده (ریال)') }}</dt><dd><bdi dir="ltr">{{ comparison.difference }}</bdi></dd>
+              }
+            </dl>
+            @if (!comparison) { <p class="ledger-error">{{ t('The saved amounts cannot be compared.', 'مبالغ ذخیره‌شده قابل مقایسه نیستند.') }}</p> }
+          </section>
+        </ng-template>
+      }
     </baft-data-grid>
     @if (receipt(); as row) {
       <section class="ledger-panel" aria-labelledby="admin-ledger-receipt-heading" data-testid="ledger-receipt-panel">

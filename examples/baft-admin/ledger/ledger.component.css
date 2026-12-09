@@ -28,3 +28,6 @@
 .ledger-details dt { color: var(--ui-text-muted); }
 .ledger-details dd { margin: 0; overflow-wrap: anywhere; }
 .ledger-error { color: var(--ui-danger); }
+.ledger-discrepancy { max-inline-size: min(36rem, 70vw); white-space: normal; }
+.ledger-discrepancy h2 { margin-block: 0 var(--ui-space-3); font-size: 1rem; }
+.ledger-discrepancy .ledger-details { margin-block: 0; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
