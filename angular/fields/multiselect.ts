@@ -1,20 +1,23 @@
 import {Component, computed, forwardRef, input, signal} from '@angular/core';
 import {NG_VALUE_ACCESSOR} from '@angular/forms';
+import {optionFieldMessages, type BaftOptionFieldLocale} from './option-field-messages';
 import {BaftFieldAccessor} from './accessor';
 import {groupOptions, setSelected, type BaftFieldKey, type BaftFieldOption} from '../../shared/fields/options';
 
 @Component({ selector: 'baft-multi-select', standalone: true,
   providers: [{provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => BaftMultiSelectComponent), multi: true}],
   template: `<fieldset class="bf-option-field" [disabled]="inactive()"><legend>{{label()}}</legend>
-    <label>جستجو <input type="search" #query (input)="search.set(query.value)"></label>
-    <button type="button" [disabled]="!enabled().length" (click)="select(enabled(), !all())">{{all() ? 'لغو انتخاب نتایج' : 'انتخاب نتایج'}}</button>
-    @for (g of groups(); track g.name) { <fieldset><legend>{{g.name || 'بدون گروه'}}</legend>
+    <label>{{messages().search}} <input type="search" #query (input)="search.set(query.value)"></label>
+    <button type="button" [disabled]="!enabled().length" (click)="select(enabled(), !all())">{{all() ? messages().deselectResults : messages().selectResults}}</button>
+    @for (g of groups(); track g.name) { <fieldset><legend>{{g.name || messages().ungrouped}}</legend>
       @for (o of g.items; track o.key) { <label><input type="checkbox" #box [disabled]="o.disabled ?? false" [checked]="value().includes(o.key)" (change)="select([o], box.checked)"> {{o.label}}</label> }
-    </fieldset> } @empty { <span role="status">نتیجه‌ای یافت نشد</span> }
+    </fieldset> } @empty { <span role="status">{{messages().empty}}</span> }
   </fieldset>` })
 export class BaftMultiSelectComponent extends BaftFieldAccessor<readonly BaftFieldKey[]> {
   protected readonly empty = [];
   readonly label = input.required<string>();
+  readonly locale = input<BaftOptionFieldLocale>('fa');
+  readonly messages = computed(() => optionFieldMessages[this.locale()]);
   readonly options = input.required<readonly BaftFieldOption[]>();
   readonly search = signal('');
   readonly groups = computed(() => groupOptions(this.options(), this.search()));

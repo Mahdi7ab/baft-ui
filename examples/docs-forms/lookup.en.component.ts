@@ -14,7 +14,7 @@ interface Destination extends BaftFieldOption {
   template: `
     <div dir="ltr" lang="en">
       <p>Search for a city, then select it from the list.</p>
-      <baft-lookup
+      <baft-lookup locale="en"
         label="Find a destination"
         [options]="destinations"
         [formControl]="destinationKey"

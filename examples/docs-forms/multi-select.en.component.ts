@@ -10,7 +10,7 @@ import {BaftMultiSelectComponent, type BaftFieldKey, type BaftFieldOption} from 
   template: `
     <div dir="ltr" lang="en">
       <p>Search by city or region. Qom cannot be selected in this example.</p>
-      <baft-multi-select label="Shipping destinations" [options]="destinations" [formControl]="destinationKeys" />
+      <baft-multi-select locale="en" label="Shipping destinations" [options]="destinations" [formControl]="destinationKeys" />
       <p role="status">
         Selected destinations: {{ destinationKeys.value.length.toLocaleString('en-US') }}. Keys:
         @if (destinationKeys.value.length) {
