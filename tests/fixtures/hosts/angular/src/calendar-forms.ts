@@ -1,5 +1,5 @@
 import {Component, signal} from '@angular/core';
-import {toSignal} from '@angular/core/rxjs-interop';
+import {takeUntilDestroyed, toSignal} from '@angular/core/rxjs-interop';
 import {map} from 'rxjs';
 import {FormControl, ReactiveFormsModule} from '@angular/forms';
 import {BaftDateTimePicker, BaftTimePicker, UiButtonComponent} from '../baft/angular';
@@ -30,6 +30,8 @@ import {BaftDateTimePicker, BaftTimePicker, UiButtonComponent} from '../baft/ang
           <button app-button type="button" data-action="min" (click)="example.tightened.set(!example.tightened())">
             {{ example.tightened() ? 'Restore minimum' : 'Raise minimum' }}
           </button>
+          <button app-button type="button" data-action="reject" [attr.aria-pressed]="example.rejectNext()"
+            (click)="example.rejectNext.set(!example.rejectNext())">Reject next edit</button>
           <output [attr.data-touched]="state.touched" [attr.data-pristine]="state.pristine" [attr.data-status]="state.status">
             {{ state.value ?? 'No value' }}
           </output>
@@ -45,10 +47,17 @@ export class FixtureCalendarForms {
       tightMin: '2025-03-20T09:31', max: '2025-03-20T10:00'},
   ].map(example => {
     const {control} = example;
+    const initial = control.value;
+    const rejectNext = signal(false);
+    control.valueChanges.pipe(takeUntilDestroyed()).subscribe(() => {
+      if (!rejectNext()) return;
+      rejectNext.set(false);
+      control.reset(initial);
+    });
     const read = () => ({value: control.value, status: control.status, touched: control.touched,
       pristine: control.pristine, belowMinimum: control.hasError('min')});
     // Validator callbacks can run during the child view's render. Observe Forms events
     // so the zoneless host updates even when no further user event occurs.
-    return {...example, tightened: signal(false), state: toSignal(control.events.pipe(map(read)), {initialValue: read()})};
+    return {...example, rejectNext, tightened: signal(false), state: toSignal(control.events.pipe(map(read)), {initialValue: read()})};
   });
 }

@@ -73,6 +73,19 @@ export async function exerciseAngularCalendarForms({send, evaluate}: Session) {
     await expectState('reset also discards a draft with no committed value', empty);
     for (const [index, value] of selections.entries()) await choose(index, value);
     await expectState('complete input commits through Angular Forms', {value: initial, status: 'VALID', pristine: 'false', selections});
+
+    const minute = selections.length - 1;
+    await click('reject');
+    const rejectButton = `document.querySelector(${JSON.stringify(action('reject'))})`;
+    assert.equal(await evaluate(`${rejectButton}.getAttribute('aria-pressed')`), 'true');
+    await choose(minute, '31');
+    await waitFor(`${kind}: host observes the edit and resets immediately`, async () =>
+      await evaluate(`${rejectButton}.getAttribute('aria-pressed')`) === 'false' || undefined);
+    await expectState('synchronous host reset restores the native selection as well as the model',
+      {value: initial, status: 'VALID', pristine: 'true', touched: 'false', selections});
+    await choose(minute, '31');
+    await expectState('the next accepted edit still commits', {value: initial.slice(0, -2) + '31',
+      status: 'VALID', pristine: 'false', selections: [...selections.slice(0, minute), '31']});
   }
   console.log('Angular calendar Reactive Forms smoke passed (Time and DateTime).');
 }

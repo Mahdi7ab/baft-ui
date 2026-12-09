@@ -55,6 +55,13 @@ export abstract class CalendarAccessor implements ControlValueAccessor, Validato
     this.writeValue(result);
     this.change(result);
   }
+  selectNative(index: number, control: HTMLSelectElement) {
+    this.select(index, control.value);
+    // Forms can synchronously write the previous model back. Its option bindings
+    // then look unchanged to Angular, even though the browser changed this select.
+    const value = String(this.parts()[index] ?? '');
+    if (control.value !== value) control.value = value;
+  }
   leave(event: FocusEvent) {
     if (!(event.currentTarget as HTMLElement).contains(event.relatedTarget as Node | null)) this.touched();
   }
@@ -67,7 +74,7 @@ export const template = `
       @for (field of fields(); track $index; let i = $index) {
         @let available = options(kind, parts(), field, bounds());
         <label>{{ field.label }}<select #control [attr.id]="i === 0 ? firstControlId() : null"
-          [attr.aria-invalid]="invalid() || error() ? 'true' : null" [attr.aria-describedby]="error() ? errorId : null" [disabled]="!available.length" (change)="select(i, control.value)">
+          [attr.aria-invalid]="invalid() || error() ? 'true' : null" [attr.aria-describedby]="error() ? errorId : null" [disabled]="!available.length" (change)="selectNative(i, control)">
           <option value="" [selected]="parts()[i] == null">—</option>
           @for (n of available; track n) {
             <option [value]="n" [selected]="parts()[i] === n">{{ fieldText(field, n, bounds().calendar, locale()) }}</option>
