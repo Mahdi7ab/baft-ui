@@ -1,0 +1,3324 @@
+import{r,j as e,B as d,o as E,n as w,m as k,l as z,k as T,I as S,h as L,M as P}from"./index-DVKW4oFm.js";import{D as H}from"./docs-component-guide-Ds2Fkkv6.js";import{p as V}from"./docs-workflow-api-BCOejMxR.js";import"./toolbar-DfyMbQAm.js";import{B as M,b as O,c as $,C as q,N as I,a as F,S as A}from"./busy-DyoA_D35.js";import{T as U}from"./toast-DfAWz19t.js";/* empty css                   */import"./tabs-Dum7pRLE.js";const K=`
+  [data-demo="splash"] .bf-shell-splash { min-block-size: 7rem; }
+  [data-demo="splash"] [data-panel] {
+    min-inline-size: 0; margin-block: var(--ui-space-3); overflow-wrap: anywhere;
+    border: 1px solid var(--ui-border-strong); border-radius: var(--ui-radius-md);
+    background: var(--ui-surface); text-align: center;
+  }
+  [data-demo="splash"] .workspace {
+    box-sizing: border-box; min-block-size: 7rem; display: grid; place-content: center;
+    padding: var(--ui-space-3) var(--ui-space-4);
+  }
+`;function _(){const[t,a]=r.useState(!1);return e.jsxs("div",{lang:"fa",dir:"rtl","data-example":"splash","data-demo":"splash","data-state":t?"loading":"ready",children:[e.jsx("style",{children:K}),e.jsx(d,{variant:"secondary",size:"lg","data-action":t?"hide":"show",onClick:()=>a(i=>!i),children:t?"پایان راه‌اندازی نمونه":"نمایش صفحهٔ آغازین"}),e.jsx("div",{"data-panel":!0,children:t?e.jsxs(E,{children:[e.jsx("strong",{children:"میز ارسال بافت"}),e.jsx("span",{children:"در حال خواندن تنظیمات انبار…"})]}):e.jsxs("div",{className:"workspace",children:[e.jsx("strong",{children:"میز ارسال بافت"}),e.jsx("span",{children:"انبار تهران · نوبت بعدازظهر"})]})}),e.jsx("p",{className:"bf-support",role:"status",children:t?"راه‌اندازی میز ارسال آغاز شد.":"میز ارسال آماده است."})]})}const Q=`import {useState} from 'react';\r
+import {BaftSplash, Button} from '../../react';\r
+import '../../styles/tokens.css';\r
+import '../../styles/react.css';\r
+import '../../styles/shell.css';\r
+\r
+const exampleStyles = \`\r
+  [data-demo="splash"] .bf-shell-splash { min-block-size: 7rem; }\r
+  [data-demo="splash"] [data-panel] {\r
+    min-inline-size: 0; margin-block: var(--ui-space-3); overflow-wrap: anywhere;\r
+    border: 1px solid var(--ui-border-strong); border-radius: var(--ui-radius-md);\r
+    background: var(--ui-surface); text-align: center;\r
+  }\r
+  [data-demo="splash"] .workspace {\r
+    box-sizing: border-box; min-block-size: 7rem; display: grid; place-content: center;\r
+    padding: var(--ui-space-3) var(--ui-space-4);\r
+  }\r
+\`;\r
+\r
+export function SplashDemo() {\r
+  const [loading, setLoading] = useState(false);\r
+\r
+  return (\r
+    <div lang="fa" dir="rtl" data-example="splash" data-demo="splash" data-state={loading ? 'loading' : 'ready'}>\r
+      <style>{exampleStyles}</style>\r
+      <Button variant="secondary" size="lg" data-action={loading ? 'hide' : 'show'}\r
+        onClick={() => setLoading(value => !value)}>\r
+        {loading ? 'پایان راه‌اندازی نمونه' : 'نمایش صفحهٔ آغازین'}\r
+      </Button>\r
+      <div data-panel>\r
+        {loading ? (\r
+          // The library splash defaults to viewport height. Only this preview uses a shorter frame.\r
+          <BaftSplash><strong>میز ارسال بافت</strong><span>در حال خواندن تنظیمات انبار…</span></BaftSplash>\r
+        ) : (\r
+          <div className="workspace">\r
+            <strong>میز ارسال بافت</strong>\r
+            <span>انبار تهران · نوبت بعدازظهر</span>\r
+          </div>\r
+        )}\r
+      </div>\r
+      <p className="bf-support" role="status">{loading ? 'راه‌اندازی میز ارسال آغاز شد.' : 'میز ارسال آماده است.'}</p>\r
+    </div>\r
+  );\r
+}\r
+`,G=`import {Component, signal, ViewEncapsulation} from '@angular/core';\r
+import {BaftSplash, UiButtonComponent} from '../../angular';\r
+\r
+// Load styles/tokens.css and styles/shell.css globally in the host application.\r
+@Component({\r
+  selector: 'app-docs-splash-demo',\r
+  standalone: true,\r
+  imports: [BaftSplash, UiButtonComponent],\r
+  // The public splash defaults to viewport height. Only this preview uses a shorter frame.\r
+  encapsulation: ViewEncapsulation.None,\r
+  styles: \`\r
+    [data-demo="splash"] .bf-shell-splash { min-block-size: 7rem; }\r
+    [data-demo="splash"] [data-panel] {\r
+      min-inline-size: 0; margin-block: var(--ui-space-3); overflow-wrap: anywhere;\r
+      border: 1px solid var(--ui-border-strong); border-radius: var(--ui-radius-md);\r
+      background: var(--ui-surface); text-align: center;\r
+    }\r
+    [data-demo="splash"] .workspace {\r
+      box-sizing: border-box; min-block-size: 7rem; display: grid; place-content: center;\r
+      padding: var(--ui-space-3) var(--ui-space-4);\r
+    }\r
+    [data-demo="splash"] .startup-status { margin: 0; color: var(--ui-text-muted); font-size: 0.875rem; }\r
+  \`,\r
+  template: \`\r
+    <div lang="fa" dir="rtl" data-example="splash" data-demo="splash" [attr.data-state]="loading() ? 'loading' : 'ready'">\r
+      <button app-button variant="secondary" size="lg" [attr.data-action]="loading() ? 'hide' : 'show'"\r
+        (click)="toggle()">\r
+        {{ loading() ? 'پایان راه‌اندازی نمونه' : 'نمایش صفحهٔ آغازین' }}\r
+      </button>\r
+      <div data-panel>\r
+        @if (loading()) {\r
+          <baft-splash><strong>میز ارسال بافت</strong><span>در حال خواندن تنظیمات انبار…</span></baft-splash>\r
+        } @else {\r
+          <div class="workspace">\r
+            <strong>میز ارسال بافت</strong>\r
+            <span>انبار تهران · نوبت بعدازظهر</span>\r
+          </div>\r
+        }\r
+      </div>\r
+      <p class="startup-status" role="status">{{ loading() ? 'راه‌اندازی میز ارسال آغاز شد.' : 'میز ارسال آماده است.' }}</p>\r
+    </div>\r
+  \`,\r
+})\r
+export class SplashDemoComponent {\r
+  readonly loading = signal(false);\r
+\r
+  toggle() {\r
+    this.loading.update(value => !value);\r
+  }\r
+}\r
+`,Y=`
+  [data-demo="splash"] .bf-shell-splash { min-block-size: 7rem; }
+  [data-demo="splash"] [data-panel] {
+    min-inline-size: 0; margin-block: var(--ui-space-3); overflow-wrap: anywhere;
+    border: 1px solid var(--ui-border-strong); border-radius: var(--ui-radius-md);
+    background: var(--ui-surface); text-align: center;
+  }
+  [data-demo="splash"] .workspace {
+    box-sizing: border-box; min-block-size: 7rem; display: grid; place-content: center;
+    padding: var(--ui-space-3) var(--ui-space-4);
+  }
+`;function J(){const[t,a]=r.useState(!1);return e.jsxs("div",{lang:"en",dir:"ltr","data-example":"splash","data-demo":"splash","data-state":t?"loading":"ready",children:[e.jsx("style",{children:Y}),e.jsx(d,{variant:"secondary",size:"lg","data-action":t?"hide":"show",onClick:()=>a(i=>!i),children:t?"Finish sample startup":"Show splash screen"}),e.jsx("div",{"data-panel":!0,children:t?e.jsxs(E,{children:[e.jsx("strong",{children:"Baft Shipping Desk"}),e.jsx("span",{children:"Loading warehouse settings…"})]}):e.jsxs("div",{className:"workspace",children:[e.jsx("strong",{children:"Baft Shipping Desk"}),e.jsx("span",{children:"Tehran warehouse · Afternoon shift"})]})}),e.jsx("p",{className:"bf-support",role:"status",children:t?"The shipping desk is starting.":"The shipping desk is ready."})]})}const W=`import {useState} from 'react';
+import {BaftSplash, Button} from '../../react';
+import '../../styles/tokens.css';
+import '../../styles/react.css';
+import '../../styles/shell.css';
+
+const exampleStyles = \`
+  [data-demo="splash"] .bf-shell-splash { min-block-size: 7rem; }
+  [data-demo="splash"] [data-panel] {
+    min-inline-size: 0; margin-block: var(--ui-space-3); overflow-wrap: anywhere;
+    border: 1px solid var(--ui-border-strong); border-radius: var(--ui-radius-md);
+    background: var(--ui-surface); text-align: center;
+  }
+  [data-demo="splash"] .workspace {
+    box-sizing: border-box; min-block-size: 7rem; display: grid; place-content: center;
+    padding: var(--ui-space-3) var(--ui-space-4);
+  }
+\`;
+
+export function SplashDemo() {
+  const [loading, setLoading] = useState(false);
+
+  return (
+    <div lang="en" dir="ltr" data-example="splash" data-demo="splash" data-state={loading ? 'loading' : 'ready'}>
+      <style>{exampleStyles}</style>
+      <Button variant="secondary" size="lg" data-action={loading ? 'hide' : 'show'}
+        onClick={() => setLoading(value => !value)}>
+        {loading ? 'Finish sample startup' : 'Show splash screen'}
+      </Button>
+      <div data-panel>
+        {loading ? (
+          // The library splash defaults to viewport height. Only this preview uses a shorter frame.
+          <BaftSplash><strong>Baft Shipping Desk</strong><span>Loading warehouse settings…</span></BaftSplash>
+        ) : (
+          <div className="workspace">
+            <strong>Baft Shipping Desk</strong>
+            <span>Tehran warehouse · Afternoon shift</span>
+          </div>
+        )}
+      </div>
+      <p className="bf-support" role="status">{loading ? 'The shipping desk is starting.' : 'The shipping desk is ready.'}</p>
+    </div>
+  );
+}
+`,X=`import {Component, signal, ViewEncapsulation} from '@angular/core';
+import {BaftSplash, UiButtonComponent} from '../../angular';
+
+// Load styles/tokens.css and styles/shell.css globally in the host application.
+@Component({
+  selector: 'app-docs-splash-demo',
+  standalone: true,
+  imports: [BaftSplash, UiButtonComponent],
+  // The public splash defaults to viewport height. Only this preview uses a shorter frame.
+  encapsulation: ViewEncapsulation.None,
+  styles: \`
+    [data-demo="splash"] .bf-shell-splash { min-block-size: 7rem; }
+    [data-demo="splash"] [data-panel] {
+      min-inline-size: 0; margin-block: var(--ui-space-3); overflow-wrap: anywhere;
+      border: 1px solid var(--ui-border-strong); border-radius: var(--ui-radius-md);
+      background: var(--ui-surface); text-align: center;
+    }
+    [data-demo="splash"] .workspace {
+      box-sizing: border-box; min-block-size: 7rem; display: grid; place-content: center;
+      padding: var(--ui-space-3) var(--ui-space-4);
+    }
+    [data-demo="splash"] .startup-status { margin: 0; color: var(--ui-text-muted); font-size: 0.875rem; }
+  \`,
+  template: \`
+    <div lang="en" dir="ltr" data-example="splash" data-demo="splash" [attr.data-state]="loading() ? 'loading' : 'ready'">
+      <button app-button variant="secondary" size="lg" [attr.data-action]="loading() ? 'hide' : 'show'"
+        (click)="toggle()">
+        {{ loading() ? 'Finish sample startup' : 'Show splash screen' }}
+      </button>
+      <div data-panel>
+        @if (loading()) {
+          <baft-splash><strong>Baft Shipping Desk</strong><span>Loading warehouse settings…</span></baft-splash>
+        } @else {
+          <div class="workspace">
+            <strong>Baft Shipping Desk</strong>
+            <span>Tehran warehouse · Afternoon shift</span>
+          </div>
+        }
+      </div>
+      <p class="startup-status" role="status">{{ loading() ? 'The shipping desk is starting.' : 'The shipping desk is ready.' }}</p>
+    </div>
+  \`,
+})
+export class SplashDemoComponent {
+  readonly loading = signal(false);
+
+  toggle() {
+    this.loading.update(value => !value);
+  }
+}
+`,Z=`
+  [data-demo="loading-bar"] [data-panel] {
+    min-inline-size: 0; margin-block: var(--ui-space-3); overflow-wrap: anywhere;
+    border: 1px solid var(--ui-border-strong); border-radius: var(--ui-radius-md);
+    background: var(--ui-surface);
+  }
+  [data-demo="loading-bar"] fieldset[data-panel] {
+    display: grid; gap: var(--ui-space-3); padding: var(--ui-space-4); margin-inline: 0;
+  }
+  [data-demo="loading-bar"] fieldset[data-panel] legend { padding-inline: var(--ui-space-2); }
+  [data-demo="loading-bar"] fieldset[data-panel] button { justify-self: start; max-inline-size: 100%; }
+  [data-demo="loading-bar"] .shipment-label, [data-demo="loading-bar"] .shipment-row {
+    display: block; margin: 0; padding: var(--ui-space-2) var(--ui-space-3);
+  }
+  [data-demo="loading-bar"] .progress-slot {
+    min-block-size: .25rem; background: var(--ui-surface-muted);
+  }
+`;function ee(){const[t,a]=r.useState(!1),[i,o]=r.useState(null),s=3,n="در حال تازه‌سازی فهرست مرسوله‌ها";return e.jsxs("div",{lang:"fa",dir:"rtl","data-example":"loading-bar","data-demo":"loading-bar","data-state":t?"loading":"idle",children:[e.jsx("style",{children:Z}),e.jsx(d,{variant:"secondary",size:"lg","data-action":"toggle",onClick:()=>a(l=>!l),children:t?"پایان تازه‌سازی نمونه":"تازه‌سازی فهرست نمونه"}),e.jsxs("div",{"data-panel":!0,children:[e.jsx("strong",{className:"shipment-label",children:"مرسوله‌های نوبت بعدازظهر"}),e.jsx("div",{className:"progress-slot",children:t&&e.jsx(w,{label:n})}),e.jsxs("p",{className:"shipment-row","aria-busy":t,children:["سفارش ",e.jsx("bdi",{children:"۱۰۴۲"})," · سه بسته آمادهٔ ارسال"]})]}),e.jsx("p",{className:"bf-support",role:"status",children:t?`${n}…`:"فهرست مرسوله‌ها آماده است."}),e.jsxs("fieldset",{"data-panel":!0,children:[e.jsx("legend",{children:"ثبت سه مرسوله با تعداد مشخص"}),e.jsx(d,{variant:"secondary","data-action":"advance",onClick:()=>o(l=>l===null||l===s?0:l+1),children:i===null?"شروع ثبت مرسوله‌ها":i===s?"شروع دوبارهٔ ثبت":"ثبت یک مرسوله"}),e.jsx("div",{className:"progress-slot",children:i!==null&&e.jsx(w,{label:"پیشرفت ثبت مرسوله‌ها",value:i,max:s})}),e.jsx("p",{className:"bf-support",role:"status",children:i===null?"ثبت هنوز شروع نشده است.":`${i.toLocaleString("fa")} از ${s.toLocaleString("fa")} مرسوله ثبت شد.`})]})]})}const te=`import {useState} from 'react';\r
+import {BaftLoadingBar, Button} from '../../react';\r
+import '../../styles/tokens.css';\r
+import '../../styles/react.css';\r
+import '../../styles/shell.css';\r
+\r
+const exampleStyles = \`\r
+  [data-demo="loading-bar"] [data-panel] {\r
+    min-inline-size: 0; margin-block: var(--ui-space-3); overflow-wrap: anywhere;\r
+    border: 1px solid var(--ui-border-strong); border-radius: var(--ui-radius-md);\r
+    background: var(--ui-surface);\r
+  }\r
+  [data-demo="loading-bar"] fieldset[data-panel] {\r
+    display: grid; gap: var(--ui-space-3); padding: var(--ui-space-4); margin-inline: 0;\r
+  }\r
+  [data-demo="loading-bar"] fieldset[data-panel] legend { padding-inline: var(--ui-space-2); }\r
+  [data-demo="loading-bar"] fieldset[data-panel] button { justify-self: start; max-inline-size: 100%; }\r
+  [data-demo="loading-bar"] .shipment-label, [data-demo="loading-bar"] .shipment-row {\r
+    display: block; margin: 0; padding: var(--ui-space-2) var(--ui-space-3);\r
+  }\r
+  [data-demo="loading-bar"] .progress-slot {\r
+    min-block-size: .25rem; background: var(--ui-surface-muted);\r
+  }\r
+\`;\r
+\r
+export function LoadingBarDemo() {\r
+  const [loading, setLoading] = useState(false);\r
+  const [completed, setCompleted] = useState<number | null>(null);\r
+  const total = 3;\r
+  const label = 'در حال تازه‌سازی فهرست مرسوله‌ها';\r
+\r
+  return (\r
+    <div lang="fa" dir="rtl" data-example="loading-bar" data-demo="loading-bar" data-state={loading ? 'loading' : 'idle'}>\r
+      <style>{exampleStyles}</style>\r
+      <Button variant="secondary" size="lg" data-action="toggle" onClick={() => setLoading(value => !value)}>\r
+        {loading ? 'پایان تازه‌سازی نمونه' : 'تازه‌سازی فهرست نمونه'}\r
+      </Button>\r
+      <div data-panel>\r
+        <strong className="shipment-label">مرسوله‌های نوبت بعدازظهر</strong>\r
+        <div className="progress-slot">{loading && <BaftLoadingBar label={label} />}</div>\r
+        <p className="shipment-row" aria-busy={loading}>سفارش <bdi>۱۰۴۲</bdi> · سه بسته آمادهٔ ارسال</p>\r
+      </div>\r
+      <p className="bf-support" role="status">{loading ? \`\${label}…\` : 'فهرست مرسوله‌ها آماده است.'}</p>\r
+      <fieldset data-panel>\r
+        <legend>ثبت سه مرسوله با تعداد مشخص</legend>\r
+        <Button variant="secondary" data-action="advance" onClick={() => setCompleted(count => count === null || count === total ? 0 : count + 1)}>\r
+          {completed === null ? 'شروع ثبت مرسوله‌ها' : completed === total ? 'شروع دوبارهٔ ثبت' : 'ثبت یک مرسوله'}\r
+        </Button>\r
+        <div className="progress-slot">{completed !== null && <BaftLoadingBar label="پیشرفت ثبت مرسوله‌ها" value={completed} max={total} />}</div>\r
+        <p className="bf-support" role="status">{completed === null ? 'ثبت هنوز شروع نشده است.' :\r
+          \`\${completed.toLocaleString('fa')} از \${total.toLocaleString('fa')} مرسوله ثبت شد.\`}</p>\r
+      </fieldset>\r
+    </div>\r
+  );\r
+}\r
+`,ae=`import {Component, signal} from '@angular/core';\r
+import {BaftLoadingBar, UiButtonComponent} from '../../angular';\r
+\r
+// Load styles/tokens.css and styles/shell.css globally in the host application.\r
+@Component({\r
+  selector: 'app-docs-loading-bar-demo',\r
+  standalone: true,\r
+  imports: [BaftLoadingBar, UiButtonComponent],\r
+  styles: \`\r
+    [data-panel] {\r
+      min-inline-size: 0; margin-block: var(--ui-space-3); overflow-wrap: anywhere;\r
+      border: 1px solid var(--ui-border-strong); border-radius: var(--ui-radius-md);\r
+      background: var(--ui-surface);\r
+    }\r
+    fieldset[data-panel] {\r
+      display: grid; gap: var(--ui-space-3); padding: var(--ui-space-4); margin-inline: 0;\r
+    }\r
+    fieldset[data-panel] legend { padding-inline: var(--ui-space-2); }\r
+    fieldset[data-panel] button { justify-self: start; max-inline-size: 100%; }\r
+    .shipment-label, .shipment-row { display: block; margin: 0; padding: var(--ui-space-2) var(--ui-space-3); }\r
+    .progress-slot { min-block-size: .25rem; background: var(--ui-surface-muted); }\r
+    .loading-status { margin: 0; color: var(--ui-text-muted); font-size: 0.875rem; }\r
+  \`,\r
+  template: \`\r
+    <div lang="fa" dir="rtl" data-example="loading-bar" data-demo="loading-bar" [attr.data-state]="loading() ? 'loading' : 'idle'">\r
+      <button app-button variant="secondary" size="lg" data-action="toggle" (click)="toggle()">\r
+        {{ loading() ? 'پایان تازه‌سازی نمونه' : 'تازه‌سازی فهرست نمونه' }}\r
+      </button>\r
+      <div data-panel>\r
+        <strong class="shipment-label">مرسوله‌های نوبت بعدازظهر</strong>\r
+        <div class="progress-slot">@if (loading()) { <baft-loading-bar [label]="label" /> }</div>\r
+        <p class="shipment-row" [attr.aria-busy]="loading()">سفارش <bdi>۱۰۴۲</bdi> · سه بسته آمادهٔ ارسال</p>\r
+      </div>\r
+      <p class="loading-status" role="status">{{ loading() ? label + '…' : 'فهرست مرسوله‌ها آماده است.' }}</p>\r
+      <fieldset data-panel>\r
+        <legend>ثبت سه مرسوله با تعداد مشخص</legend>\r
+        <button type="button" app-button variant="secondary" data-action="advance" (click)="advance()">\r
+          {{ completed() === null ? 'شروع ثبت مرسوله‌ها' : completed() === total ? 'شروع دوبارهٔ ثبت' : 'ثبت یک مرسوله' }}\r
+        </button>\r
+        <div class="progress-slot">@if (completed() !== null) {\r
+          <baft-loading-bar label="پیشرفت ثبت مرسوله‌ها" [value]="completed()" [max]="total" />\r
+        }</div>\r
+        <p class="loading-status" role="status">@if (completed() === null) {ثبت هنوز شروع نشده است.} @else {\r
+          {{ completed()?.toLocaleString('fa') }} از {{ total.toLocaleString('fa') }} مرسوله ثبت شد.\r
+        }</p>\r
+      </fieldset>\r
+    </div>\r
+  \`,\r
+})\r
+export class LoadingBarDemoComponent {\r
+  readonly loading = signal(false);\r
+  readonly label = 'در حال تازه‌سازی فهرست مرسوله‌ها';\r
+\r
+  readonly completed = signal<number | null>(null);\r
+  readonly total = 3;\r
+\r
+  advance() {\r
+    this.completed.update(count => count === null || count === this.total ? 0 : count + 1);\r
+  }\r
+\r
+  toggle() {\r
+    this.loading.update(value => !value);\r
+  }\r
+}\r
+`,re=`
+  [data-demo="loading-bar"] [data-panel] {
+    min-inline-size: 0; margin-block: var(--ui-space-3); overflow-wrap: anywhere;
+    border: 1px solid var(--ui-border-strong); border-radius: var(--ui-radius-md);
+    background: var(--ui-surface);
+  }
+  [data-demo="loading-bar"] fieldset[data-panel] {
+    display: grid; gap: var(--ui-space-3); padding: var(--ui-space-4); margin-inline: 0;
+  }
+  [data-demo="loading-bar"] fieldset[data-panel] legend { padding-inline: var(--ui-space-2); }
+  [data-demo="loading-bar"] fieldset[data-panel] button { justify-self: start; max-inline-size: 100%; }
+  [data-demo="loading-bar"] .shipment-label, [data-demo="loading-bar"] .shipment-row {
+    display: block; margin: 0; padding: var(--ui-space-2) var(--ui-space-3);
+  }
+  [data-demo="loading-bar"] .progress-slot {
+    min-block-size: .25rem; background: var(--ui-surface-muted);
+  }
+`;function ie(){const[t,a]=r.useState(!1),[i,o]=r.useState(null),s=3,n="Refreshing shipments";return e.jsxs("div",{lang:"en",dir:"ltr","data-example":"loading-bar","data-demo":"loading-bar","data-state":t?"loading":"idle",children:[e.jsx("style",{children:re}),e.jsx(d,{variant:"secondary",size:"lg","data-action":"toggle",onClick:()=>a(l=>!l),children:t?"Finish sample refresh":"Refresh sample list"}),e.jsxs("div",{"data-panel":!0,children:[e.jsx("strong",{className:"shipment-label",children:"Afternoon shipments"}),e.jsx("div",{className:"progress-slot",children:t&&e.jsx(w,{label:n})}),e.jsxs("p",{className:"shipment-row","aria-busy":t,children:["Order ",e.jsx("bdi",{children:"1042"})," · three packages ready to ship"]})]}),e.jsx("p",{className:"bf-support",role:"status",children:t?`${n}…`:"The shipment list is ready."}),e.jsxs("fieldset",{"data-panel":!0,children:[e.jsx("legend",{children:"Register three shipments and track progress"}),e.jsx(d,{variant:"secondary","data-action":"advance",onClick:()=>o(l=>l===null||l===s?0:l+1),children:i===null?"Start registering shipments":i===s?"Restart registration":"Register one shipment"}),e.jsx("div",{className:"progress-slot",children:i!==null&&e.jsx(w,{label:"Shipment registration progress",value:i,max:s})}),e.jsx("p",{className:"bf-support",role:"status",children:i===null?"Registration has not started yet.":`${i.toLocaleString("en")} of ${s.toLocaleString("en")} shipments registered.`})]})]})}const oe=`import {useState} from 'react';
+import {BaftLoadingBar, Button} from '../../react';
+import '../../styles/tokens.css';
+import '../../styles/react.css';
+import '../../styles/shell.css';
+
+const exampleStyles = \`
+  [data-demo="loading-bar"] [data-panel] {
+    min-inline-size: 0; margin-block: var(--ui-space-3); overflow-wrap: anywhere;
+    border: 1px solid var(--ui-border-strong); border-radius: var(--ui-radius-md);
+    background: var(--ui-surface);
+  }
+  [data-demo="loading-bar"] fieldset[data-panel] {
+    display: grid; gap: var(--ui-space-3); padding: var(--ui-space-4); margin-inline: 0;
+  }
+  [data-demo="loading-bar"] fieldset[data-panel] legend { padding-inline: var(--ui-space-2); }
+  [data-demo="loading-bar"] fieldset[data-panel] button { justify-self: start; max-inline-size: 100%; }
+  [data-demo="loading-bar"] .shipment-label, [data-demo="loading-bar"] .shipment-row {
+    display: block; margin: 0; padding: var(--ui-space-2) var(--ui-space-3);
+  }
+  [data-demo="loading-bar"] .progress-slot {
+    min-block-size: .25rem; background: var(--ui-surface-muted);
+  }
+\`;
+
+export function LoadingBarDemo() {
+  const [loading, setLoading] = useState(false);
+  const [completed, setCompleted] = useState<number | null>(null);
+  const total = 3;
+  const label = 'Refreshing shipments';
+
+  return (
+    <div lang="en" dir="ltr" data-example="loading-bar" data-demo="loading-bar" data-state={loading ? 'loading' : 'idle'}>
+      <style>{exampleStyles}</style>
+      <Button variant="secondary" size="lg" data-action="toggle" onClick={() => setLoading(value => !value)}>
+        {loading ? 'Finish sample refresh' : 'Refresh sample list'}
+      </Button>
+      <div data-panel>
+        <strong className="shipment-label">Afternoon shipments</strong>
+        <div className="progress-slot">{loading && <BaftLoadingBar label={label} />}</div>
+        <p className="shipment-row" aria-busy={loading}>Order <bdi>1042</bdi> · three packages ready to ship</p>
+      </div>
+      <p className="bf-support" role="status">{loading ? \`\${label}…\` : 'The shipment list is ready.'}</p>
+      <fieldset data-panel>
+        <legend>Register three shipments and track progress</legend>
+        <Button variant="secondary" data-action="advance" onClick={() => setCompleted(count => count === null || count === total ? 0 : count + 1)}>
+          {completed === null ? 'Start registering shipments' : completed === total ? 'Restart registration' : 'Register one shipment'}
+        </Button>
+        <div className="progress-slot">{completed !== null && <BaftLoadingBar label="Shipment registration progress" value={completed} max={total} />}</div>
+        <p className="bf-support" role="status">{completed === null ? 'Registration has not started yet.' :
+          \`\${completed.toLocaleString('en')} of \${total.toLocaleString('en')} shipments registered.\`}</p>
+      </fieldset>
+    </div>
+  );
+}
+`,se=`import {Component, signal} from '@angular/core';
+import {BaftLoadingBar, UiButtonComponent} from '../../angular';
+
+// Load styles/tokens.css and styles/shell.css globally in the host application.
+@Component({
+  selector: 'app-docs-loading-bar-demo',
+  standalone: true,
+  imports: [BaftLoadingBar, UiButtonComponent],
+  styles: \`
+    [data-panel] {
+      min-inline-size: 0; margin-block: var(--ui-space-3); overflow-wrap: anywhere;
+      border: 1px solid var(--ui-border-strong); border-radius: var(--ui-radius-md);
+      background: var(--ui-surface);
+    }
+    fieldset[data-panel] {
+      display: grid; gap: var(--ui-space-3); padding: var(--ui-space-4); margin-inline: 0;
+    }
+    fieldset[data-panel] legend { padding-inline: var(--ui-space-2); }
+    fieldset[data-panel] button { justify-self: start; max-inline-size: 100%; }
+    .shipment-label, .shipment-row { display: block; margin: 0; padding: var(--ui-space-2) var(--ui-space-3); }
+    .progress-slot { min-block-size: .25rem; background: var(--ui-surface-muted); }
+    .loading-status { margin: 0; color: var(--ui-text-muted); font-size: 0.875rem; }
+  \`,
+  template: \`
+    <div lang="en" dir="ltr" data-example="loading-bar" data-demo="loading-bar" [attr.data-state]="loading() ? 'loading' : 'idle'">
+      <button app-button variant="secondary" size="lg" data-action="toggle" (click)="toggle()">
+        {{ loading() ? 'Finish sample refresh' : 'Refresh sample list' }}
+      </button>
+      <div data-panel>
+        <strong class="shipment-label">Afternoon shipments</strong>
+        <div class="progress-slot">@if (loading()) { <baft-loading-bar [label]="label" /> }</div>
+        <p class="shipment-row" [attr.aria-busy]="loading()">Order <bdi>1042</bdi> · three packages ready to ship</p>
+      </div>
+      <p class="loading-status" role="status">{{ loading() ? label + '…' : 'The shipment list is ready.' }}</p>
+      <fieldset data-panel>
+        <legend>Register three shipments and track progress</legend>
+        <button type="button" app-button variant="secondary" data-action="advance" (click)="advance()">
+          {{ completed() === null ? 'Start registering shipments' : completed() === total ? 'Restart registration' : 'Register one shipment' }}
+        </button>
+        <div class="progress-slot">@if (completed() !== null) {
+          <baft-loading-bar label="Shipment registration progress" [value]="completed()" [max]="total" />
+        }</div>
+        <p class="loading-status" role="status">@if (completed() === null) {Registration has not started yet.} @else {
+          {{ completed()?.toLocaleString('en') }} of {{ total.toLocaleString('en') }} shipments registered.
+        }</p>
+      </fieldset>
+    </div>
+  \`,
+})
+export class LoadingBarDemoComponent {
+  readonly loading = signal(false);
+  readonly label = 'Refreshing shipments';
+
+  readonly completed = signal<number | null>(null);
+  readonly total = 3;
+
+  advance() {
+    this.completed.update(count => count === null || count === this.total ? 0 : count + 1);
+  }
+
+  toggle() {
+    this.loading.update(value => !value);
+  }
+}
+`,ne=`
+  [data-demo="skeleton"] [data-panel] {
+    min-inline-size: 0; margin-block: var(--ui-space-3); padding: var(--ui-space-3);
+    border: 1px solid var(--ui-border-strong); border-radius: var(--ui-radius-md);
+    background: var(--ui-surface); overflow-wrap: anywhere;
+  }
+  [data-demo="skeleton"] .shipment-content { display: grid; gap: var(--ui-space-3); margin-block-start: var(--ui-space-2); }
+  [data-demo="skeleton"] .shipment-summary { display: grid; grid-template-columns: min(100%, var(--ui-control-main, 2.5rem)) minmax(0, 1fr); align-items: start; gap: var(--ui-space-2); min-block-size: 5rem; }
+  [data-demo="skeleton"] .shipment-avatar { display: grid; place-items: center; inline-size: min(100%, var(--ui-control-main, 2.5rem)); aspect-ratio: 1; border-radius: 50%; background: var(--ui-surface-muted); }
+  [data-demo="skeleton"] .shipment-media { inline-size: min(100%, 16rem); }
+  [data-demo="skeleton"] .shipment-label { display: grid; place-content: center; text-align: center; aspect-ratio: 16 / 9; background: var(--ui-surface-muted); border-radius: var(--ui-radius-md); }
+  [data-demo="skeleton"] dl { margin: 0; }
+  [data-demo="skeleton"] dl > div { display: flex; flex-wrap: wrap; gap: 0 var(--ui-space-2); }
+  [data-demo="skeleton"] dd { margin: 0; font-weight: 600; }
+`;function le(){const[t,a]=r.useState(!0);return e.jsxs("div",{lang:"fa",dir:"rtl","data-example":"skeleton","data-demo":"skeleton","data-state":t?"loading":"ready",children:[e.jsx("style",{children:ne}),e.jsx(d,{variant:"secondary",size:"lg","data-action":"toggle",onClick:()=>a(i=>!i),children:t?"نمایش اطلاعات دریافت‌شده":"بارگیری دوبارهٔ نمونه"}),e.jsxs("div",{"data-panel":!0,children:[e.jsxs("strong",{children:["اطلاعات ارسال سفارش ",e.jsx("bdi",{children:"۱۰۴۲"})]}),e.jsxs("div",{className:"shipment-content","aria-busy":t,children:[e.jsxs("div",{className:"shipment-summary",children:[t?e.jsx(k,{variant:"avatar"}):e.jsx("span",{className:"shipment-avatar",role:"img","aria-label":"گروه ارسال تهران",children:"ت"}),t?e.jsx(k,{variant:"text",lines:3}):e.jsxs("dl",{children:[e.jsxs("div",{children:[e.jsx("dt",{children:"مبدأ:"}),e.jsx("dd",{children:"انبار تهران"})]}),e.jsxs("div",{children:[e.jsx("dt",{children:"بسته‌ها:"}),e.jsx("dd",{children:"۳ بسته کاغذ"})]}),e.jsxs("div",{children:[e.jsx("dt",{children:"زمان تحویل:"}),e.jsx("dd",{children:"۱۴ تا ۱۶"})]})]})]}),e.jsx("div",{className:"shipment-media",children:t?e.jsx(k,{variant:"media"}):e.jsxs("div",{className:"shipment-label",children:[e.jsx("span",{children:"برچسب مقصد"}),e.jsx("strong",{children:"تهران، ونک"})]})})]})]}),e.jsx("p",{className:"bf-support",role:"status",children:t?"در حال دریافت اطلاعات ارسال…":"اطلاعات ارسال آماده است."})]})}const de=`import {useState} from 'react';\r
+import {BaftSkeleton, Button} from '../../react';\r
+import '../../styles/tokens.css';\r
+import '../../styles/react.css';\r
+import '../../styles/skeleton.css';\r
+\r
+const exampleStyles = \`\r
+  [data-demo="skeleton"] [data-panel] {\r
+    min-inline-size: 0; margin-block: var(--ui-space-3); padding: var(--ui-space-3);\r
+    border: 1px solid var(--ui-border-strong); border-radius: var(--ui-radius-md);\r
+    background: var(--ui-surface); overflow-wrap: anywhere;\r
+  }\r
+  [data-demo="skeleton"] .shipment-content { display: grid; gap: var(--ui-space-3); margin-block-start: var(--ui-space-2); }\r
+  [data-demo="skeleton"] .shipment-summary { display: grid; grid-template-columns: min(100%, var(--ui-control-main, 2.5rem)) minmax(0, 1fr); align-items: start; gap: var(--ui-space-2); min-block-size: 5rem; }\r
+  [data-demo="skeleton"] .shipment-avatar { display: grid; place-items: center; inline-size: min(100%, var(--ui-control-main, 2.5rem)); aspect-ratio: 1; border-radius: 50%; background: var(--ui-surface-muted); }\r
+  [data-demo="skeleton"] .shipment-media { inline-size: min(100%, 16rem); }\r
+  [data-demo="skeleton"] .shipment-label { display: grid; place-content: center; text-align: center; aspect-ratio: 16 / 9; background: var(--ui-surface-muted); border-radius: var(--ui-radius-md); }\r
+  [data-demo="skeleton"] dl { margin: 0; }\r
+  [data-demo="skeleton"] dl > div { display: flex; flex-wrap: wrap; gap: 0 var(--ui-space-2); }\r
+  [data-demo="skeleton"] dd { margin: 0; font-weight: 600; }\r
+\`;\r
+\r
+export function SkeletonDemo() {\r
+  const [loading, setLoading] = useState(true);\r
+\r
+  return (\r
+    <div lang="fa" dir="rtl" data-example="skeleton" data-demo="skeleton" data-state={loading ? 'loading' : 'ready'}>\r
+      <style>{exampleStyles}</style>\r
+      <Button variant="secondary" size="lg" data-action="toggle" onClick={() => setLoading(value => !value)}>\r
+        {loading ? 'نمایش اطلاعات دریافت‌شده' : 'بارگیری دوبارهٔ نمونه'}\r
+      </Button>\r
+      <div data-panel>\r
+        <strong>اطلاعات ارسال سفارش <bdi>۱۰۴۲</bdi></strong>\r
+        <div className="shipment-content" aria-busy={loading}>\r
+          <div className="shipment-summary">\r
+            {loading ? <BaftSkeleton variant="avatar" /> : <span className="shipment-avatar" role="img" aria-label="گروه ارسال تهران">ت</span>}\r
+            {loading ? <BaftSkeleton variant="text" lines={3} /> : (\r
+              <dl>\r
+                <div><dt>مبدأ:</dt><dd>انبار تهران</dd></div>\r
+                <div><dt>بسته‌ها:</dt><dd>۳ بسته کاغذ</dd></div>\r
+                <div><dt>زمان تحویل:</dt><dd>۱۴ تا ۱۶</dd></div>\r
+              </dl>\r
+            )}\r
+          </div>\r
+          <div className="shipment-media">\r
+            {loading ? <BaftSkeleton variant="media" /> : (\r
+              <div className="shipment-label"><span>برچسب مقصد</span><strong>تهران، ونک</strong></div>\r
+            )}\r
+          </div>\r
+        </div>\r
+      </div>\r
+      <p className="bf-support" role="status">{loading ? 'در حال دریافت اطلاعات ارسال…' : 'اطلاعات ارسال آماده است.'}</p>\r
+    </div>\r
+  );\r
+}\r
+`,ce=`import {Component, signal} from '@angular/core';\r
+import {BaftSkeletonComponent, UiButtonComponent} from '../../angular';\r
+\r
+// Load styles/tokens.css and styles/skeleton.css globally in the host application.\r
+@Component({\r
+  selector: 'app-docs-skeleton-demo',\r
+  standalone: true,\r
+  imports: [BaftSkeletonComponent, UiButtonComponent],\r
+  styles: \`\r
+    [data-panel] {\r
+      min-inline-size: 0; margin-block: var(--ui-space-3); padding: var(--ui-space-3);\r
+      border: 1px solid var(--ui-border-strong); border-radius: var(--ui-radius-md);\r
+      background: var(--ui-surface); overflow-wrap: anywhere;\r
+    }\r
+    .shipment-content { display: grid; gap: var(--ui-space-3); margin-block-start: var(--ui-space-2); }\r
+    .shipment-summary { display: grid; grid-template-columns: min(100%, var(--ui-control-main, 2.5rem)) minmax(0, 1fr); align-items: start; gap: var(--ui-space-2); min-block-size: 5rem; }\r
+    .shipment-avatar { display: grid; place-items: center; inline-size: min(100%, var(--ui-control-main, 2.5rem)); aspect-ratio: 1; border-radius: 50%; background: var(--ui-surface-muted); }\r
+    .shipment-media { inline-size: min(100%, 16rem); }\r
+    .shipment-label { display: grid; place-content: center; text-align: center; aspect-ratio: 16 / 9; background: var(--ui-surface-muted); border-radius: var(--ui-radius-md); }\r
+    dl { margin: 0; }\r
+    dl > div { display: flex; flex-wrap: wrap; gap: 0 var(--ui-space-2); }\r
+    dd { margin: 0; font-weight: 600; }\r
+    .loading-status { margin: 0; color: var(--ui-text-muted); font-size: 0.875rem; }\r
+  \`,\r
+  template: \`\r
+    <div lang="fa" dir="rtl" data-example="skeleton" data-demo="skeleton" [attr.data-state]="loading() ? 'loading' : 'ready'">\r
+      <button app-button variant="secondary" size="lg" data-action="toggle" (click)="toggle()">\r
+        {{ loading() ? 'نمایش اطلاعات دریافت‌شده' : 'بارگیری دوبارهٔ نمونه' }}\r
+      </button>\r
+      <div data-panel>\r
+        <strong>اطلاعات ارسال سفارش <bdi>۱۰۴۲</bdi></strong>\r
+        <div class="shipment-content" [attr.aria-busy]="loading()">\r
+          <div class="shipment-summary">\r
+            @if (loading()) {\r
+              <baft-skeleton variant="avatar" />\r
+              <baft-skeleton variant="text" [lines]="3" />\r
+            } @else {\r
+              <span class="shipment-avatar" role="img" aria-label="گروه ارسال تهران">ت</span>\r
+              <dl>\r
+                <div><dt>مبدأ:</dt><dd>انبار تهران</dd></div>\r
+                <div><dt>بسته‌ها:</dt><dd>۳ بسته کاغذ</dd></div>\r
+                <div><dt>زمان تحویل:</dt><dd>۱۴ تا ۱۶</dd></div>\r
+              </dl>\r
+            }\r
+          </div>\r
+          <div class="shipment-media">\r
+            @if (loading()) {\r
+              <baft-skeleton variant="media" />\r
+            } @else {\r
+              <div class="shipment-label"><span>برچسب مقصد</span><strong>تهران، ونک</strong></div>\r
+            }\r
+          </div>\r
+        </div>\r
+      </div>\r
+      <p class="loading-status" role="status">{{ loading() ? 'در حال دریافت اطلاعات ارسال…' : 'اطلاعات ارسال آماده است.' }}</p>\r
+    </div>\r
+  \`,\r
+})\r
+export class SkeletonDemoComponent {\r
+  readonly loading = signal(true);\r
+\r
+  toggle() {\r
+    this.loading.update(value => !value);\r
+  }\r
+}\r
+`,ue=`
+  [data-demo="skeleton"] [data-panel] {
+    min-inline-size: 0; margin-block: var(--ui-space-3); padding: var(--ui-space-3);
+    border: 1px solid var(--ui-border-strong); border-radius: var(--ui-radius-md);
+    background: var(--ui-surface); overflow-wrap: anywhere;
+  }
+  [data-demo="skeleton"] .shipment-content { display: grid; gap: var(--ui-space-3); margin-block-start: var(--ui-space-2); }
+  [data-demo="skeleton"] .shipment-summary { display: grid; grid-template-columns: min(100%, var(--ui-control-main, 2.5rem)) minmax(0, 1fr); align-items: start; gap: var(--ui-space-2); min-block-size: 5rem; }
+  [data-demo="skeleton"] .shipment-avatar { display: grid; place-items: center; inline-size: min(100%, var(--ui-control-main, 2.5rem)); aspect-ratio: 1; border-radius: 50%; background: var(--ui-surface-muted); }
+  [data-demo="skeleton"] .shipment-media { inline-size: min(100%, 16rem); }
+  [data-demo="skeleton"] .shipment-label { display: grid; place-content: center; text-align: center; aspect-ratio: 16 / 9; background: var(--ui-surface-muted); border-radius: var(--ui-radius-md); }
+  [data-demo="skeleton"] dl { margin: 0; }
+  [data-demo="skeleton"] dl > div { display: flex; flex-wrap: wrap; gap: 0 var(--ui-space-2); }
+  [data-demo="skeleton"] dd { margin: 0; font-weight: 600; }
+`;function pe(){const[t,a]=r.useState(!0);return e.jsxs("div",{lang:"en",dir:"ltr","data-example":"skeleton","data-demo":"skeleton","data-state":t?"loading":"ready",children:[e.jsx("style",{children:ue}),e.jsx(d,{variant:"secondary",size:"lg","data-action":"toggle",onClick:()=>a(i=>!i),children:t?"Show loaded information":"Reload sample"}),e.jsxs("div",{"data-panel":!0,children:[e.jsxs("strong",{children:["Shipping information for order ",e.jsx("bdi",{children:"1042"})]}),e.jsxs("div",{className:"shipment-content","aria-busy":t,children:[e.jsxs("div",{className:"shipment-summary",children:[t?e.jsx(k,{variant:"avatar"}):e.jsx("span",{className:"shipment-avatar",role:"img","aria-label":"Tehran shipping team",children:"T"}),t?e.jsx(k,{variant:"text",lines:3}):e.jsxs("dl",{children:[e.jsxs("div",{children:[e.jsx("dt",{children:"Origin:"}),e.jsx("dd",{children:"Tehran warehouse"})]}),e.jsxs("div",{children:[e.jsx("dt",{children:"Packages:"}),e.jsx("dd",{children:"3 packs of paper"})]}),e.jsxs("div",{children:[e.jsx("dt",{children:"Delivery window:"}),e.jsx("dd",{children:"14:00–16:00"})]})]})]}),e.jsx("div",{className:"shipment-media",children:t?e.jsx(k,{variant:"media"}):e.jsxs("div",{className:"shipment-label",children:[e.jsx("span",{children:"Destination label"}),e.jsx("strong",{children:"Vanak, Tehran"})]})})]})]}),e.jsx("p",{className:"bf-support",role:"status",children:t?"Loading shipping information…":"Shipping information is ready."})]})}const me=`import {useState} from 'react';
+import {BaftSkeleton, Button} from '../../react';
+import '../../styles/tokens.css';
+import '../../styles/react.css';
+import '../../styles/skeleton.css';
+
+const exampleStyles = \`
+  [data-demo="skeleton"] [data-panel] {
+    min-inline-size: 0; margin-block: var(--ui-space-3); padding: var(--ui-space-3);
+    border: 1px solid var(--ui-border-strong); border-radius: var(--ui-radius-md);
+    background: var(--ui-surface); overflow-wrap: anywhere;
+  }
+  [data-demo="skeleton"] .shipment-content { display: grid; gap: var(--ui-space-3); margin-block-start: var(--ui-space-2); }
+  [data-demo="skeleton"] .shipment-summary { display: grid; grid-template-columns: min(100%, var(--ui-control-main, 2.5rem)) minmax(0, 1fr); align-items: start; gap: var(--ui-space-2); min-block-size: 5rem; }
+  [data-demo="skeleton"] .shipment-avatar { display: grid; place-items: center; inline-size: min(100%, var(--ui-control-main, 2.5rem)); aspect-ratio: 1; border-radius: 50%; background: var(--ui-surface-muted); }
+  [data-demo="skeleton"] .shipment-media { inline-size: min(100%, 16rem); }
+  [data-demo="skeleton"] .shipment-label { display: grid; place-content: center; text-align: center; aspect-ratio: 16 / 9; background: var(--ui-surface-muted); border-radius: var(--ui-radius-md); }
+  [data-demo="skeleton"] dl { margin: 0; }
+  [data-demo="skeleton"] dl > div { display: flex; flex-wrap: wrap; gap: 0 var(--ui-space-2); }
+  [data-demo="skeleton"] dd { margin: 0; font-weight: 600; }
+\`;
+
+export function SkeletonDemo() {
+  const [loading, setLoading] = useState(true);
+
+  return (
+    <div lang="en" dir="ltr" data-example="skeleton" data-demo="skeleton" data-state={loading ? 'loading' : 'ready'}>
+      <style>{exampleStyles}</style>
+      <Button variant="secondary" size="lg" data-action="toggle" onClick={() => setLoading(value => !value)}>
+        {loading ? 'Show loaded information' : 'Reload sample'}
+      </Button>
+      <div data-panel>
+        <strong>Shipping information for order <bdi>1042</bdi></strong>
+        <div className="shipment-content" aria-busy={loading}>
+          <div className="shipment-summary">
+            {loading ? <BaftSkeleton variant="avatar" /> : <span className="shipment-avatar" role="img" aria-label="Tehran shipping team">T</span>}
+            {loading ? <BaftSkeleton variant="text" lines={3} /> : (
+              <dl>
+                <div><dt>Origin:</dt><dd>Tehran warehouse</dd></div>
+                <div><dt>Packages:</dt><dd>3 packs of paper</dd></div>
+                <div><dt>Delivery window:</dt><dd>14:00–16:00</dd></div>
+              </dl>
+            )}
+          </div>
+          <div className="shipment-media">
+            {loading ? <BaftSkeleton variant="media" /> : (
+              <div className="shipment-label"><span>Destination label</span><strong>Vanak, Tehran</strong></div>
+            )}
+          </div>
+        </div>
+      </div>
+      <p className="bf-support" role="status">{loading ? 'Loading shipping information…' : 'Shipping information is ready.'}</p>
+    </div>
+  );
+}
+`,fe=`import {Component, signal} from '@angular/core';
+import {BaftSkeletonComponent, UiButtonComponent} from '../../angular';
+
+// Load styles/tokens.css and styles/skeleton.css globally in the host application.
+@Component({
+  selector: 'app-docs-skeleton-demo',
+  standalone: true,
+  imports: [BaftSkeletonComponent, UiButtonComponent],
+  styles: \`
+    [data-panel] {
+      min-inline-size: 0; margin-block: var(--ui-space-3); padding: var(--ui-space-3);
+      border: 1px solid var(--ui-border-strong); border-radius: var(--ui-radius-md);
+      background: var(--ui-surface); overflow-wrap: anywhere;
+    }
+    .shipment-content { display: grid; gap: var(--ui-space-3); margin-block-start: var(--ui-space-2); }
+    .shipment-summary { display: grid; grid-template-columns: min(100%, var(--ui-control-main, 2.5rem)) minmax(0, 1fr); align-items: start; gap: var(--ui-space-2); min-block-size: 5rem; }
+    .shipment-avatar { display: grid; place-items: center; inline-size: min(100%, var(--ui-control-main, 2.5rem)); aspect-ratio: 1; border-radius: 50%; background: var(--ui-surface-muted); }
+    .shipment-media { inline-size: min(100%, 16rem); }
+    .shipment-label { display: grid; place-content: center; text-align: center; aspect-ratio: 16 / 9; background: var(--ui-surface-muted); border-radius: var(--ui-radius-md); }
+    dl { margin: 0; }
+    dl > div { display: flex; flex-wrap: wrap; gap: 0 var(--ui-space-2); }
+    dd { margin: 0; font-weight: 600; }
+    .loading-status { margin: 0; color: var(--ui-text-muted); font-size: 0.875rem; }
+  \`,
+  template: \`
+    <div lang="en" dir="ltr" data-example="skeleton" data-demo="skeleton" [attr.data-state]="loading() ? 'loading' : 'ready'">
+      <button app-button variant="secondary" size="lg" data-action="toggle" (click)="toggle()">
+        {{ loading() ? 'Show loaded information' : 'Reload sample' }}
+      </button>
+      <div data-panel>
+        <strong>Shipping information for order <bdi>1042</bdi></strong>
+        <div class="shipment-content" [attr.aria-busy]="loading()">
+          <div class="shipment-summary">
+            @if (loading()) {
+              <baft-skeleton variant="avatar" />
+              <baft-skeleton variant="text" [lines]="3" />
+            } @else {
+              <span class="shipment-avatar" role="img" aria-label="Tehran shipping team">T</span>
+              <dl>
+                <div><dt>Origin:</dt><dd>Tehran warehouse</dd></div>
+                <div><dt>Packages:</dt><dd>3 packs of paper</dd></div>
+                <div><dt>Delivery window:</dt><dd>14:00–16:00</dd></div>
+              </dl>
+            }
+          </div>
+          <div class="shipment-media">
+            @if (loading()) {
+              <baft-skeleton variant="media" />
+            } @else {
+              <div class="shipment-label"><span>Destination label</span><strong>Vanak, Tehran</strong></div>
+            }
+          </div>
+        </div>
+      </div>
+      <p class="loading-status" role="status">{{ loading() ? 'Loading shipping information…' : 'Shipping information is ready.' }}</p>
+    </div>
+  \`,
+})
+export class SkeletonDemoComponent {
+  readonly loading = signal(true);
+
+  toggle() {
+    this.loading.update(value => !value);
+  }
+}
+`,ge=`
+  [data-demo="busy-indicator"] [data-panel] {
+    min-inline-size: 0; margin-block: var(--ui-space-3); overflow-wrap: anywhere;
+    border: 1px solid var(--ui-border-strong); border-radius: var(--ui-radius-md);
+    background: var(--ui-surface);
+  }
+  [data-demo="busy-indicator"] .shipment-actions { padding: var(--ui-space-3) var(--ui-space-4); }
+  [data-demo="busy-indicator"] .shipment-actions p { margin: 0 0 var(--ui-space-2); }
+`;function ve(){const[t,a]=r.useState(!1),[i,o]=r.useState(!1);return e.jsxs("div",{lang:"fa",dir:"rtl","data-example":"busy-indicator","data-demo":"busy-indicator","data-state":t?"busy":"idle",children:[e.jsx("style",{children:ge}),e.jsx(d,{variant:"secondary",size:"lg","data-action":"toggle",onClick:s=>{s.currentTarget.focus(),a(n=>!n)},children:t?"پایان پردازش نمونه":"شروع پردازش نمونه"}),e.jsx("div",{"data-panel":!0,children:e.jsx(M,{busy:t,label:"در حال آماده‌سازی برچسب‌ها…",children:e.jsxs("div",{className:"shipment-actions",children:[e.jsxs("p",{children:["بسته‌های سفارش ",e.jsx("bdi",{children:"۱۰۴۲"})]}),e.jsx(d,{variant:"secondary",size:"lg","data-action":"check",onClick:()=>o(!0),children:"بررسی بسته‌ها"})]})})}),e.jsx("p",{className:"bf-support",role:"status",children:i?"هر سه بسته آمادهٔ تحویل به پیک‌اند.":"این بررسی فقط روی سفارش نمونه انجام می‌شود."})]})}const he=`import {useState} from 'react';\r
+import {BaftBusyIndicator, Button} from '../../react';\r
+import '../../styles/tokens.css';\r
+import '../../styles/react.css';\r
+import '../../styles/feedback.css';\r
+\r
+const exampleStyles = \`\r
+  [data-demo="busy-indicator"] [data-panel] {\r
+    min-inline-size: 0; margin-block: var(--ui-space-3); overflow-wrap: anywhere;\r
+    border: 1px solid var(--ui-border-strong); border-radius: var(--ui-radius-md);\r
+    background: var(--ui-surface);\r
+  }\r
+  [data-demo="busy-indicator"] .shipment-actions { padding: var(--ui-space-3) var(--ui-space-4); }\r
+  [data-demo="busy-indicator"] .shipment-actions p { margin: 0 0 var(--ui-space-2); }\r
+\`;\r
+\r
+export function BusyIndicatorDemo() {\r
+  const [busy, setBusy] = useState(false);\r
+  const [checked, setChecked] = useState(false);\r
+\r
+  return (\r
+    <div lang="fa" dir="rtl" data-example="busy-indicator" data-demo="busy-indicator" data-state={busy ? 'busy' : 'idle'}>\r
+      <style>{exampleStyles}</style>\r
+      <Button variant="secondary" size="lg" data-action="toggle" onClick={event => {\r
+        // Keep focus outside the region before it becomes inert.\r
+        event.currentTarget.focus();\r
+        setBusy(value => !value);\r
+      }}>\r
+        {busy ? 'پایان پردازش نمونه' : 'شروع پردازش نمونه'}\r
+      </Button>\r
+      <div data-panel>\r
+        <BaftBusyIndicator busy={busy} label="در حال آماده‌سازی برچسب‌ها…">\r
+          <div className="shipment-actions">\r
+            <p>بسته‌های سفارش <bdi>۱۰۴۲</bdi></p>\r
+            <Button variant="secondary" size="lg" data-action="check" onClick={() => setChecked(true)}>\r
+              بررسی بسته‌ها\r
+            </Button>\r
+          </div>\r
+        </BaftBusyIndicator>\r
+      </div>\r
+      <p className="bf-support" role="status">\r
+        {checked ? 'هر سه بسته آمادهٔ تحویل به پیک‌اند.' : 'این بررسی فقط روی سفارش نمونه انجام می‌شود.'}\r
+      </p>\r
+    </div>\r
+  );\r
+}\r
+`,be=`import {Component, signal} from '@angular/core';\r
+import {BaftBusyIndicatorComponent, UiButtonComponent} from '../../angular';\r
+\r
+// Load styles/tokens.css and styles/feedback.css globally in the host application.\r
+@Component({\r
+  selector: 'app-docs-busy-indicator-demo',\r
+  standalone: true,\r
+  imports: [BaftBusyIndicatorComponent, UiButtonComponent],\r
+  styles: \`\r
+    [data-panel] {\r
+      min-inline-size: 0; margin-block: var(--ui-space-3); overflow-wrap: anywhere;\r
+      border: 1px solid var(--ui-border-strong); border-radius: var(--ui-radius-md);\r
+      background: var(--ui-surface);\r
+    }\r
+    .shipment-actions { padding: var(--ui-space-3) var(--ui-space-4); }\r
+    .shipment-actions p { margin: 0 0 var(--ui-space-2); }\r
+    .review-result { margin: 0; color: var(--ui-text-muted); font-size: 0.875rem; }\r
+  \`,\r
+  template: \`\r
+    <div lang="fa" dir="rtl" data-example="busy-indicator" data-demo="busy-indicator" [attr.data-state]="busy() ? 'busy' : 'idle'">\r
+      <button app-button variant="secondary" size="lg" data-action="toggle" (click)="toggle($event)">\r
+        {{ busy() ? 'پایان پردازش نمونه' : 'شروع پردازش نمونه' }}\r
+      </button>\r
+      <div data-panel>\r
+        <baft-busy-indicator [busy]="busy()" label="در حال آماده‌سازی برچسب‌ها…">\r
+          <div class="shipment-actions">\r
+            <p>بسته‌های سفارش <bdi>۱۰۴۲</bdi></p>\r
+            <button app-button variant="secondary" size="lg" data-action="check" (click)="checked.set(true)">\r
+              بررسی بسته‌ها\r
+            </button>\r
+          </div>\r
+        </baft-busy-indicator>\r
+      </div>\r
+      <p class="review-result" role="status">\r
+        {{ checked() ? 'هر سه بسته آمادهٔ تحویل به پیک‌اند.' : 'این بررسی فقط روی سفارش نمونه انجام می‌شود.' }}\r
+      </p>\r
+    </div>\r
+  \`,\r
+})\r
+export class BusyIndicatorDemoComponent {\r
+  readonly busy = signal(false);\r
+  readonly checked = signal(false);\r
+\r
+  toggle(event: MouseEvent) {\r
+    // Keep focus outside the region before it becomes inert.\r
+    if (event.currentTarget instanceof HTMLButtonElement) event.currentTarget.focus();\r
+    this.busy.update(value => !value);\r
+  }\r
+}\r
+`,ye=`
+  [data-demo="busy-indicator"] [data-panel] {
+    min-inline-size: 0; margin-block: var(--ui-space-3); overflow-wrap: anywhere;
+    border: 1px solid var(--ui-border-strong); border-radius: var(--ui-radius-md);
+    background: var(--ui-surface);
+  }
+  [data-demo="busy-indicator"] .shipment-actions { padding: var(--ui-space-3) var(--ui-space-4); }
+  [data-demo="busy-indicator"] .shipment-actions p { margin: 0 0 var(--ui-space-2); }
+`;function xe(){const[t,a]=r.useState(!1),[i,o]=r.useState(!1);return e.jsxs("div",{lang:"en",dir:"ltr","data-example":"busy-indicator","data-demo":"busy-indicator","data-state":t?"busy":"idle",children:[e.jsx("style",{children:ye}),e.jsx(d,{variant:"secondary",size:"lg","data-action":"toggle",onClick:s=>{s.currentTarget.focus(),a(n=>!n)},children:t?"Finish sample processing":"Start sample processing"}),e.jsx("div",{"data-panel":!0,children:e.jsx(M,{busy:t,label:"Preparing labels…",children:e.jsxs("div",{className:"shipment-actions",children:[e.jsxs("p",{children:["Packages for order ",e.jsx("bdi",{children:"1042"})]}),e.jsx(d,{variant:"secondary",size:"lg","data-action":"check",onClick:()=>o(!0),children:"Check packages"})]})})}),e.jsx("p",{className:"bf-support",role:"status",children:i?"All three packages are ready for courier pickup.":"This check only runs on the sample order."})]})}const ke=`import {useState} from 'react';
+import {BaftBusyIndicator, Button} from '../../react';
+import '../../styles/tokens.css';
+import '../../styles/react.css';
+import '../../styles/feedback.css';
+
+const exampleStyles = \`
+  [data-demo="busy-indicator"] [data-panel] {
+    min-inline-size: 0; margin-block: var(--ui-space-3); overflow-wrap: anywhere;
+    border: 1px solid var(--ui-border-strong); border-radius: var(--ui-radius-md);
+    background: var(--ui-surface);
+  }
+  [data-demo="busy-indicator"] .shipment-actions { padding: var(--ui-space-3) var(--ui-space-4); }
+  [data-demo="busy-indicator"] .shipment-actions p { margin: 0 0 var(--ui-space-2); }
+\`;
+
+export function BusyIndicatorDemo() {
+  const [busy, setBusy] = useState(false);
+  const [checked, setChecked] = useState(false);
+
+  return (
+    <div lang="en" dir="ltr" data-example="busy-indicator" data-demo="busy-indicator" data-state={busy ? 'busy' : 'idle'}>
+      <style>{exampleStyles}</style>
+      <Button variant="secondary" size="lg" data-action="toggle" onClick={event => {
+        // Keep focus outside the region before it becomes inert.
+        event.currentTarget.focus();
+        setBusy(value => !value);
+      }}>
+        {busy ? 'Finish sample processing' : 'Start sample processing'}
+      </Button>
+      <div data-panel>
+        <BaftBusyIndicator busy={busy} label="Preparing labels…">
+          <div className="shipment-actions">
+            <p>Packages for order <bdi>1042</bdi></p>
+            <Button variant="secondary" size="lg" data-action="check" onClick={() => setChecked(true)}>
+              Check packages
+            </Button>
+          </div>
+        </BaftBusyIndicator>
+      </div>
+      <p className="bf-support" role="status">
+        {checked ? 'All three packages are ready for courier pickup.' : 'This check only runs on the sample order.'}
+      </p>
+    </div>
+  );
+}
+`,we=`import {Component, signal} from '@angular/core';
+import {BaftBusyIndicatorComponent, UiButtonComponent} from '../../angular';
+
+// Load styles/tokens.css and styles/feedback.css globally in the host application.
+@Component({
+  selector: 'app-docs-busy-indicator-demo',
+  standalone: true,
+  imports: [BaftBusyIndicatorComponent, UiButtonComponent],
+  styles: \`
+    [data-panel] {
+      min-inline-size: 0; margin-block: var(--ui-space-3); overflow-wrap: anywhere;
+      border: 1px solid var(--ui-border-strong); border-radius: var(--ui-radius-md);
+      background: var(--ui-surface);
+    }
+    .shipment-actions { padding: var(--ui-space-3) var(--ui-space-4); }
+    .shipment-actions p { margin: 0 0 var(--ui-space-2); }
+    .review-result { margin: 0; color: var(--ui-text-muted); font-size: 0.875rem; }
+  \`,
+  template: \`
+    <div lang="en" dir="ltr" data-example="busy-indicator" data-demo="busy-indicator" [attr.data-state]="busy() ? 'busy' : 'idle'">
+      <button app-button variant="secondary" size="lg" data-action="toggle" (click)="toggle($event)">
+        {{ busy() ? 'Finish sample processing' : 'Start sample processing' }}
+      </button>
+      <div data-panel>
+        <baft-busy-indicator [busy]="busy()" label="Preparing labels…">
+          <div class="shipment-actions">
+            <p>Packages for order <bdi>1042</bdi></p>
+            <button app-button variant="secondary" size="lg" data-action="check" (click)="checked.set(true)">
+              Check packages
+            </button>
+          </div>
+        </baft-busy-indicator>
+      </div>
+      <p class="review-result" role="status">
+        {{ checked() ? 'All three packages are ready for courier pickup.' : 'This check only runs on the sample order.' }}
+      </p>
+    </div>
+  \`,
+})
+export class BusyIndicatorDemoComponent {
+  readonly busy = signal(false);
+  readonly checked = signal(false);
+
+  toggle(event: MouseEvent) {
+    // Keep focus outside the region before it becomes inert.
+    if (event.currentTarget instanceof HTMLButtonElement) event.currentTarget.focus();
+    this.busy.update(value => !value);
+  }
+}
+`,Se=[{value:"ready",label:"آماده"},{value:"loading",label:"در حال دریافت"},{value:"empty",label:"بدون نتیجه"},{value:"error",label:"خطا"}],C={loading:{title:"در حال دریافت گزارش ارسال",description:"زمان تحویل و تعداد بسته‌ها از انبار دریافت می‌شود."},empty:{title:"مرسوله‌ای برای این نوبت ثبت نشده است",description:"در گزارش اصلی می‌توانید روز یا نوبت دیگری را بررسی کنید."},error:{title:"گزارش ارسال در دسترس نیست",description:"ارتباط با انبار قطع شده است. برای دریافت دوباره، تلاش مجدد را انتخاب کنید."}},Be=`
+  [data-demo="data-state"] .state-options { display: flex; flex-wrap: wrap; gap: var(--ui-space-2); }
+  [data-demo="data-state"] [data-panel] { min-inline-size: 0; margin-block: var(--ui-space-3); overflow-wrap: anywhere; }
+  [data-demo="data-state"] ul {
+    list-style: none; margin: 0; padding: 0;
+  }
+  [data-demo="data-state"] li { padding-block: var(--ui-space-2); text-wrap: pretty; }
+  [data-demo="data-state"] li + li { border-block-start: 1px solid var(--ui-border); }
+`;function je(){const[t,a]=r.useState("ready"),i=r.useRef(null),o=r.useRef(!1);r.useEffect(()=>{t!=="ready"||!o.current||(o.current=!1,i.current?.focus())},[t]);function s(){o.current=!0,a("ready")}return e.jsxs("div",{lang:"fa",dir:"rtl","data-example":"data-state","data-demo":"data-state","data-state":t,children:[e.jsx("style",{children:Be}),e.jsx("div",{className:"state-options",role:"group","aria-label":"وضعیت گزارش نمونه",children:Se.map(({value:n,label:l})=>e.jsx(d,{ref:n==="ready"?i:void 0,variant:t===n?"primary":"secondary",size:"lg","aria-pressed":t===n,"data-action":n,onClick:()=>a(n),children:l},n))}),e.jsx("div",{"data-panel":!0,children:t==="ready"?e.jsxs("ul",{role:"list","aria-label":"مرسوله‌های نوبت بعدازظهر",children:[e.jsxs("li",{children:["سفارش ",e.jsx("bdi",{children:"۱۰۴۲"})," · ۳ بسته، تحویل ۱۴ تا ۱۶"]}),e.jsxs("li",{children:["سفارش ",e.jsx("bdi",{children:"۱۰۴۳"})," · ۱ بسته، در انتظار تأیید نشانی"]})]}):e.jsx(z,{state:t,stateTitle:C[t].title,description:C[t].description,onRetry:t==="error"?s:void 0})}),e.jsx("p",{className:"bf-support",role:"status",children:t==="ready"?"گزارش نمونه آماده است.":t==="loading"?"درخواست گزارش نمونه در جریان است.":""})]})}const Re=`import {useEffect, useRef, useState} from 'react';\r
+import {Button, DataState} from '../../react';\r
+import '../../styles/tokens.css';\r
+import '../../styles/react.css';\r
+\r
+type State = 'ready' | 'loading' | 'empty' | 'error';\r
+\r
+const states = [\r
+  {value: 'ready', label: 'آماده'},\r
+  {value: 'loading', label: 'در حال دریافت'},\r
+  {value: 'empty', label: 'بدون نتیجه'},\r
+  {value: 'error', label: 'خطا'},\r
+] as const;\r
+const messages = {\r
+  loading: {title: 'در حال دریافت گزارش ارسال', description: 'زمان تحویل و تعداد بسته‌ها از انبار دریافت می‌شود.'},\r
+  empty: {title: 'مرسوله‌ای برای این نوبت ثبت نشده است', description: 'در گزارش اصلی می‌توانید روز یا نوبت دیگری را بررسی کنید.'},\r
+  error: {title: 'گزارش ارسال در دسترس نیست', description: 'ارتباط با انبار قطع شده است. برای دریافت دوباره، تلاش مجدد را انتخاب کنید.'},\r
+};\r
+\r
+const exampleStyles = \`\r
+  [data-demo="data-state"] .state-options { display: flex; flex-wrap: wrap; gap: var(--ui-space-2); }\r
+  [data-demo="data-state"] [data-panel] { min-inline-size: 0; margin-block: var(--ui-space-3); overflow-wrap: anywhere; }\r
+  [data-demo="data-state"] ul {\r
+    list-style: none; margin: 0; padding: 0;\r
+  }\r
+  [data-demo="data-state"] li { padding-block: var(--ui-space-2); text-wrap: pretty; }\r
+  [data-demo="data-state"] li + li { border-block-start: 1px solid var(--ui-border); }\r
+\`;\r
+\r
+export function DataStateDemo() {\r
+  const [state, setState] = useState<State>('ready');\r
+  const readyButton = useRef<HTMLButtonElement>(null);\r
+  const restoringFromRetry = useRef(false);\r
+\r
+  useEffect(() => {\r
+    if (state !== 'ready' || !restoringFromRetry.current) return;\r
+    restoringFromRetry.current = false;\r
+    readyButton.current?.focus();\r
+  }, [state]);\r
+\r
+  function retry() {\r
+    // Simulate a successful retry; move focus because the retry button no longer exists.\r
+    restoringFromRetry.current = true;\r
+    setState('ready');\r
+  }\r
+\r
+  return (\r
+    <div lang="fa" dir="rtl" data-example="data-state" data-demo="data-state" data-state={state}>\r
+      <style>{exampleStyles}</style>\r
+      <div className="state-options" role="group" aria-label="وضعیت گزارش نمونه">\r
+        {states.map(({value, label}) => (\r
+          <Button key={value} ref={value === 'ready' ? readyButton : undefined}\r
+            variant={state === value ? 'primary' : 'secondary'} size="lg" aria-pressed={state === value}\r
+            data-action={value} onClick={() => setState(value)}>{label}</Button>\r
+        ))}\r
+      </div>\r
+      <div data-panel>\r
+        {state === 'ready' ? (\r
+          <ul role="list" aria-label="مرسوله‌های نوبت بعدازظهر">\r
+            <li>سفارش <bdi>۱۰۴۲</bdi> · ۳ بسته، تحویل ۱۴ تا ۱۶</li>\r
+            <li>سفارش <bdi>۱۰۴۳</bdi> · ۱ بسته، در انتظار تأیید نشانی</li>\r
+          </ul>\r
+        ) : (\r
+          <DataState state={state} stateTitle={messages[state].title} description={messages[state].description}\r
+            onRetry={state === 'error' ? retry : undefined} />\r
+        )}\r
+      </div>\r
+      <p className="bf-support" role="status">{state === 'ready' ? 'گزارش نمونه آماده است.' :\r
+        state === 'loading' ? 'درخواست گزارش نمونه در جریان است.' : ''}</p>\r
+    </div>\r
+  );\r
+}\r
+`,Ce=`import {afterNextRender, Component, inject, Injector, signal, ViewEncapsulation} from '@angular/core';\r
+import {UiButtonComponent, UiDataStateComponent, type UiDataState} from '../../angular';\r
+\r
+// Load styles/tokens.css globally in the host application. This example does not need an icon font.\r
+@Component({\r
+  selector: 'app-docs-data-state-demo',\r
+  standalone: true,\r
+  imports: [UiButtonComponent, UiDataStateComponent],\r
+  encapsulation: ViewEncapsulation.None,\r
+  styles: \`\r
+    [data-demo="data-state"] .state-options { display: flex; flex-wrap: wrap; gap: var(--ui-space-2); }\r
+    [data-demo="data-state"] [data-panel] { min-inline-size: 0; margin-block: var(--ui-space-3); overflow-wrap: anywhere; }\r
+    [data-demo="data-state"] ul {\r
+      list-style: none; margin: 0; padding: 0;\r
+    }\r
+    [data-demo="data-state"] li { padding-block: var(--ui-space-2); text-wrap: pretty; }\r
+    [data-demo="data-state"] li + li { border-block-start: 1px solid var(--ui-border); }\r
+    /* The public component's icon is decorative; keep this standalone example text-only. */\r
+    [data-demo="data-state"] app-data-state .material-icons { display: none; }\r
+    [data-demo="data-state"] .report-status { margin: 0; color: var(--ui-text-muted); font-size: 0.875rem; }\r
+  \`,\r
+  template: \`\r
+    <div lang="fa" dir="rtl" data-example="data-state" data-demo="data-state" [attr.data-state]="state()">\r
+      <div #options class="state-options" role="group" aria-label="وضعیت گزارش نمونه">\r
+        @for (option of states; track option.value) {\r
+          <button app-button size="lg" [variant]="state() === option.value ? 'primary' : 'secondary'"\r
+            [attr.aria-pressed]="state() === option.value" [attr.data-action]="option.value" (click)="state.set(option.value)">\r
+            {{ option.label }}\r
+          </button>\r
+        }\r
+      </div>\r
+      <div data-panel>\r
+        @let active = state();\r
+        @if (active === 'ready') {\r
+          <ul role="list" aria-label="مرسوله‌های نوبت بعدازظهر">\r
+            <li>سفارش <bdi>۱۰۴۲</bdi> · ۳ بسته، تحویل ۱۴ تا ۱۶</li>\r
+            <li>سفارش <bdi>۱۰۴۳</bdi> · ۱ بسته، در انتظار تأیید نشانی</li>\r
+          </ul>\r
+        } @else {\r
+          <app-data-state [state]="active" [title]="messages[active].title" [description]="messages[active].description"\r
+            [retryable]="active === 'error'" (retry)="retry(options)" />\r
+        }\r
+      </div>\r
+      <p class="report-status" role="status">{{ state() === 'ready' ? 'گزارش نمونه آماده است.' :\r
+        state() === 'loading' ? 'درخواست گزارش نمونه در جریان است.' : '' }}</p>\r
+    </div>\r
+  \`,\r
+})\r
+export class DataStateDemoComponent {\r
+  private readonly injector = inject(Injector);\r
+  readonly state = signal<UiDataState>('ready');\r
+  readonly states = [\r
+    {value: 'ready', label: 'آماده'},\r
+    {value: 'loading', label: 'در حال دریافت'},\r
+    {value: 'empty', label: 'بدون نتیجه'},\r
+    {value: 'error', label: 'خطا'},\r
+  ] as const;\r
+  readonly messages = {\r
+    loading: {title: 'در حال دریافت گزارش ارسال', description: 'زمان تحویل و تعداد بسته‌ها از انبار دریافت می‌شود.'},\r
+    empty: {title: 'مرسوله‌ای برای این نوبت ثبت نشده است', description: 'در گزارش اصلی می‌توانید روز یا نوبت دیگری را بررسی کنید.'},\r
+    error: {title: 'گزارش ارسال در دسترس نیست', description: 'ارتباط با انبار قطع شده است. برای دریافت دوباره، تلاش مجدد را انتخاب کنید.'},\r
+  };\r
+\r
+  retry(options: HTMLElement) {\r
+    // Simulate a successful retry; move focus because the retry button no longer exists.\r
+    this.state.set('ready');\r
+    afterNextRender(() => options.querySelector<HTMLButtonElement>('[data-action="ready"]')?.focus(), {injector: this.injector});\r
+  }\r
+}\r
+`,De=[{value:"ready",label:"Ready"},{value:"loading",label:"Loading"},{value:"empty",label:"No results"},{value:"error",label:"Error"}],D={loading:{title:"Loading shipment report",description:"Getting delivery times and package counts from the warehouse."},empty:{title:"No shipments are scheduled for this shift",description:"Check another day or shift in the full report."},error:{title:"Shipment report unavailable",description:"The warehouse connection was lost. Select Retry to load the report again."}},Ne=`
+  [data-demo="data-state"] .state-options { display: flex; flex-wrap: wrap; gap: var(--ui-space-2); }
+  [data-demo="data-state"] [data-panel] { min-inline-size: 0; margin-block: var(--ui-space-3); overflow-wrap: anywhere; }
+  [data-demo="data-state"] ul {
+    list-style: none; margin: 0; padding: 0;
+  }
+  [data-demo="data-state"] li { padding-block: var(--ui-space-2); text-wrap: pretty; }
+  [data-demo="data-state"] li + li { border-block-start: 1px solid var(--ui-border); }
+`;function Ee(){const[t,a]=r.useState("ready"),i=r.useRef(null),o=r.useRef(!1);r.useEffect(()=>{t!=="ready"||!o.current||(o.current=!1,i.current?.focus())},[t]);function s(){o.current=!0,a("ready")}return e.jsxs("div",{lang:"en",dir:"ltr","data-example":"data-state","data-demo":"data-state","data-state":t,children:[e.jsx("style",{children:Ne}),e.jsx("div",{className:"state-options",role:"group","aria-label":"Sample report state",children:De.map(({value:n,label:l})=>e.jsx(d,{ref:n==="ready"?i:void 0,variant:t===n?"primary":"secondary",size:"lg","aria-pressed":t===n,"data-action":n,onClick:()=>a(n),children:l},n))}),e.jsx("div",{"data-panel":!0,children:t==="ready"?e.jsxs("ul",{role:"list","aria-label":"Afternoon shipments",children:[e.jsxs("li",{children:["Order ",e.jsx("bdi",{children:"1042"})," · 3 packages, delivery 14:00–16:00"]}),e.jsxs("li",{children:["Order ",e.jsx("bdi",{children:"1043"})," · 1 package, awaiting address confirmation"]})]}):e.jsx(z,{state:t,stateTitle:D[t].title,description:D[t].description,retryLabel:"Retry",onRetry:t==="error"?s:void 0})}),e.jsx("p",{className:"bf-support",role:"status",children:t==="ready"?"The sample report is ready.":t==="loading"?"The sample report is loading.":""})]})}const ze=`import {useEffect, useRef, useState} from 'react';
+import {Button, DataState} from '../../react';
+import '../../styles/tokens.css';
+import '../../styles/react.css';
+
+type State = 'ready' | 'loading' | 'empty' | 'error';
+
+const states = [
+  {value: 'ready', label: 'Ready'},
+  {value: 'loading', label: 'Loading'},
+  {value: 'empty', label: 'No results'},
+  {value: 'error', label: 'Error'},
+] as const;
+const messages = {
+  loading: {title: 'Loading shipment report', description: 'Getting delivery times and package counts from the warehouse.'},
+  empty: {title: 'No shipments are scheduled for this shift', description: 'Check another day or shift in the full report.'},
+  error: {title: 'Shipment report unavailable', description: 'The warehouse connection was lost. Select Retry to load the report again.'},
+};
+
+const exampleStyles = \`
+  [data-demo="data-state"] .state-options { display: flex; flex-wrap: wrap; gap: var(--ui-space-2); }
+  [data-demo="data-state"] [data-panel] { min-inline-size: 0; margin-block: var(--ui-space-3); overflow-wrap: anywhere; }
+  [data-demo="data-state"] ul {
+    list-style: none; margin: 0; padding: 0;
+  }
+  [data-demo="data-state"] li { padding-block: var(--ui-space-2); text-wrap: pretty; }
+  [data-demo="data-state"] li + li { border-block-start: 1px solid var(--ui-border); }
+\`;
+
+export function DataStateDemo() {
+  const [state, setState] = useState<State>('ready');
+  const readyButton = useRef<HTMLButtonElement>(null);
+  const restoringFromRetry = useRef(false);
+
+  useEffect(() => {
+    if (state !== 'ready' || !restoringFromRetry.current) return;
+    restoringFromRetry.current = false;
+    readyButton.current?.focus();
+  }, [state]);
+
+  function retry() {
+    // Simulate a successful retry; move focus because the retry button no longer exists.
+    restoringFromRetry.current = true;
+    setState('ready');
+  }
+
+  return (
+    <div lang="en" dir="ltr" data-example="data-state" data-demo="data-state" data-state={state}>
+      <style>{exampleStyles}</style>
+      <div className="state-options" role="group" aria-label="Sample report state">
+        {states.map(({value, label}) => (
+          <Button key={value} ref={value === 'ready' ? readyButton : undefined}
+            variant={state === value ? 'primary' : 'secondary'} size="lg" aria-pressed={state === value}
+            data-action={value} onClick={() => setState(value)}>{label}</Button>
+        ))}
+      </div>
+      <div data-panel>
+        {state === 'ready' ? (
+          <ul role="list" aria-label="Afternoon shipments">
+            <li>Order <bdi>1042</bdi> · 3 packages, delivery 14:00–16:00</li>
+            <li>Order <bdi>1043</bdi> · 1 package, awaiting address confirmation</li>
+          </ul>
+        ) : (
+          <DataState state={state} stateTitle={messages[state].title} description={messages[state].description}
+            retryLabel="Retry" onRetry={state === 'error' ? retry : undefined} />
+        )}
+      </div>
+      <p className="bf-support" role="status">{state === 'ready' ? 'The sample report is ready.' :
+        state === 'loading' ? 'The sample report is loading.' : ''}</p>
+    </div>
+  );
+}
+`,Te=`import {afterNextRender, Component, inject, Injector, signal, ViewEncapsulation} from '@angular/core';
+import {UiButtonComponent, UiDataStateComponent, type UiDataState} from '../../angular';
+
+// Load styles/tokens.css globally in the host application. This example does not need an icon font.
+@Component({
+  selector: 'app-docs-data-state-demo',
+  standalone: true,
+  imports: [UiButtonComponent, UiDataStateComponent],
+  encapsulation: ViewEncapsulation.None,
+  styles: \`
+    [data-demo="data-state"] .state-options { display: flex; flex-wrap: wrap; gap: var(--ui-space-2); }
+    [data-demo="data-state"] [data-panel] { min-inline-size: 0; margin-block: var(--ui-space-3); overflow-wrap: anywhere; }
+    [data-demo="data-state"] ul {
+      list-style: none; margin: 0; padding: 0;
+    }
+    [data-demo="data-state"] li { padding-block: var(--ui-space-2); text-wrap: pretty; }
+    [data-demo="data-state"] li + li { border-block-start: 1px solid var(--ui-border); }
+    /* The public component's icon is decorative; keep this standalone example text-only. */
+    [data-demo="data-state"] app-data-state .material-icons { display: none; }
+    [data-demo="data-state"] .report-status { margin: 0; color: var(--ui-text-muted); font-size: 0.875rem; }
+  \`,
+  template: \`
+    <div lang="en" dir="ltr" data-example="data-state" data-demo="data-state" [attr.data-state]="state()">
+      <div #options class="state-options" role="group" aria-label="Sample report state">
+        @for (option of states; track option.value) {
+          <button app-button size="lg" [variant]="state() === option.value ? 'primary' : 'secondary'"
+            [attr.aria-pressed]="state() === option.value" [attr.data-action]="option.value" (click)="state.set(option.value)">
+            {{ option.label }}
+          </button>
+        }
+      </div>
+      <div data-panel>
+        @let active = state();
+        @if (active === 'ready') {
+          <ul role="list" aria-label="Afternoon shipments">
+            <li>Order <bdi>1042</bdi> · 3 packages, delivery 14:00–16:00</li>
+            <li>Order <bdi>1043</bdi> · 1 package, awaiting address confirmation</li>
+          </ul>
+        } @else {
+          <app-data-state [state]="active" [title]="messages[active].title" [description]="messages[active].description" />
+          @if (active === 'error') {
+            <button app-button variant="secondary" (click)="retry(options)">Retry</button>
+          }
+        }
+      </div>
+      <p class="report-status" role="status">{{ state() === 'ready' ? 'The sample report is ready.' :
+        state() === 'loading' ? 'The sample report is loading.' : '' }}</p>
+    </div>
+  \`,
+})
+export class DataStateDemoComponent {
+  private readonly injector = inject(Injector);
+  readonly state = signal<UiDataState>('ready');
+  readonly states = [
+    {value: 'ready', label: 'Ready'},
+    {value: 'loading', label: 'Loading'},
+    {value: 'empty', label: 'No results'},
+    {value: 'error', label: 'Error'},
+  ] as const;
+  readonly messages = {
+    loading: {title: 'Loading shipment report', description: 'Getting delivery times and package counts from the warehouse.'},
+    empty: {title: 'No shipments are scheduled for this shift', description: 'Check another day or shift in the full report.'},
+    error: {title: 'Shipment report unavailable', description: 'The warehouse connection was lost. Select Retry to load the report again.'},
+  };
+
+  retry(options: HTMLElement) {
+    // Simulate a successful retry; move focus because the retry button no longer exists.
+    this.state.set('ready');
+    afterNextRender(() => options.querySelector<HTMLButtonElement>('[data-action="ready"]')?.focus(), {injector: this.injector});
+  }
+}
+`,Le=["phone","address"];function j(t,a){const i=a.trim();if(t==="address")return i?"":"نشانی تحویل را وارد کنید.";if(!i)return"شمارهٔ همراه را وارد کنید.";const o=i.replace(/[۰-۹٠-٩]/g,s=>String(s.charCodeAt(0)-(s>="۰"?1776:1632)));return/^09[0-9]{9}$/.test(o)?"":"شمارهٔ همراه باید ۱۱ رقم باشد و با ۰۹ شروع شود."}const Pe=`
+  [data-example="error-summary"] {
+    display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--ui-space-3);
+    max-inline-size: 34rem; overflow-wrap: anywhere;
+  }
+  [data-example="error-summary"] :is(p, .bf-error-summary) { margin: 0; }
+  [data-example="error-summary"] .bf-error-summary__action { min-block-size: var(--ui-control-touch); }
+  [data-example="error-summary"] .demo-error-field p { color: var(--ui-text-muted); font-size: 0.875rem; }
+  [data-example="error-summary"] label { font-weight: 600; }
+  [data-example="error-summary"] .demo-error-field [data-field-error] { color: var(--ui-danger); }
+  [data-example="error-summary"] [data-error-result] { color: var(--ui-text-muted); }
+  [data-example="error-summary"] [data-error-result]:empty { margin-block-start: calc(-1 * var(--ui-space-3)); }
+  [data-example="error-summary"] [data-error-submit] { justify-self: start; }
+`;function Me(){const t=r.useId(),a={phone:`${t}-phone`,address:`${t}-address`},i=r.useRef(null),[o,s]=r.useState({phone:"",address:""}),[n,l]=r.useState(0),[p,v]=r.useState(!1),f=Le.flatMap(c=>o[c]?[{fieldId:a[c],message:o[c]}]:[]);r.useEffect(()=>{n&&i.current?.querySelector(".bf-error-summary")?.focus()},[n]);function u(c){c.preventDefault();const b=new FormData(c.currentTarget),g={phone:j("phone",String(b.get("phone")??"")),address:j("address",String(b.get("address")??""))},y=!g.phone&&!g.address;s(g),v(y),y||l(B=>B+1)}function h(c,b){v(!1);const g=j(c,b);o[c]&&o[c]!==g&&s(y=>({...y,[c]:g}))}return e.jsxs("form",{ref:i,lang:"fa",dir:"rtl","data-example":"error-summary",noValidate:!0,onSubmit:u,children:[e.jsx("style",{children:Pe}),e.jsx("p",{children:"برای ثبت نشانی ارسال، هر دو فیلد را پر کنید."}),e.jsx(T,{errors:f}),e.jsxs("div",{className:"bf-field demo-error-field",children:[e.jsx("label",{htmlFor:a.phone,children:"شمارهٔ همراه گیرنده"}),e.jsx(S,{id:a.phone,"data-error-field":"phone",name:"phone",type:"tel",dir:"ltr",required:!0,controlSize:"lg","aria-invalid":o.phone?!0:void 0,"aria-describedby":o.phone?`${a.phone}-error ${a.phone}-hint`:`${a.phone}-hint`,onChange:c=>h("phone",c.currentTarget.value)}),o.phone&&e.jsx("p",{id:`${a.phone}-error`,"data-field-error":!0,children:o.phone}),e.jsx("p",{id:`${a.phone}-hint`,children:"مثلاً ۰۹۱۲۳۴۵۶۷۸۹"})]}),e.jsxs("div",{className:"bf-field demo-error-field",children:[e.jsx("label",{htmlFor:a.address,children:"نشانی تحویل"}),e.jsx(S,{id:a.address,"data-error-field":"address",name:"address",type:"text",dir:"auto",required:!0,controlSize:"lg","aria-invalid":o.address?!0:void 0,"aria-describedby":o.address?`${a.address}-error`:void 0,onChange:c=>h("address",c.currentTarget.value)}),o.address&&e.jsx("p",{id:`${a.address}-error`,"data-field-error":!0,children:o.address})]}),e.jsx(d,{type:"submit",size:"lg","data-error-submit":!0,children:"ثبت نشانی ارسال"}),e.jsx("p",{role:"status","data-error-result":!0,children:p?"نشانی ارسال در این نمونه ثبت شد.":""})]})}const Oe=`import {useEffect, useId, useRef, useState, type FormEvent} from 'react';\r
+import {BaftErrorSummary, Button, Input, type BaftErrorSummaryItem} from '../../react';\r
+import '../../styles/tokens.css';\r
+import '../../styles/react.css';\r
+import '../../styles/error-summary.css';\r
+\r
+type Field = 'phone' | 'address';\r
+const fields = ['phone', 'address'] as const;\r
+\r
+function validate(field: Field, value: string) {\r
+  const text = value.trim();\r
+  if (field === 'address') return text ? '' : 'نشانی تحویل را وارد کنید.';\r
+  if (!text) return 'شمارهٔ همراه را وارد کنید.';\r
+  // Normalize Persian and Arabic-Indic digits without changing the user's input.\r
+  const digits = text.replace(/[۰-۹٠-٩]/g, digit => String(digit.charCodeAt(0) - (digit >= '۰' ? 0x06f0 : 0x0660)));\r
+  return /^09[0-9]{9}$/.test(digits) ? '' : 'شمارهٔ همراه باید ۱۱ رقم باشد و با ۰۹ شروع شود.';\r
+}\r
+\r
+const exampleStyles = \`\r
+  [data-example="error-summary"] {\r
+    display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--ui-space-3);\r
+    max-inline-size: 34rem; overflow-wrap: anywhere;\r
+  }\r
+  [data-example="error-summary"] :is(p, .bf-error-summary) { margin: 0; }\r
+  [data-example="error-summary"] .bf-error-summary__action { min-block-size: var(--ui-control-touch); }\r
+  [data-example="error-summary"] .demo-error-field p { color: var(--ui-text-muted); font-size: 0.875rem; }\r
+  [data-example="error-summary"] label { font-weight: 600; }\r
+  [data-example="error-summary"] .demo-error-field [data-field-error] { color: var(--ui-danger); }\r
+  [data-example="error-summary"] [data-error-result] { color: var(--ui-text-muted); }\r
+  [data-example="error-summary"] [data-error-result]:empty { margin-block-start: calc(-1 * var(--ui-space-3)); }\r
+  [data-example="error-summary"] [data-error-submit] { justify-self: start; }\r
+\`;\r
+\r
+export function ErrorSummaryDemo() {\r
+  const id = useId();\r
+  const ids = {phone: \`\${id}-phone\`, address: \`\${id}-address\`};\r
+  const form = useRef<HTMLFormElement>(null);\r
+  const [errors, setErrors] = useState<Record<Field, string>>({phone: '', address: ''});\r
+  const [invalidSubmissions, setInvalidSubmissions] = useState(0);\r
+  const [saved, setSaved] = useState(false);\r
+  const items: BaftErrorSummaryItem[] = fields.flatMap(field =>\r
+    errors[field] ? [{fieldId: ids[field], message: errors[field]}] : []);\r
+\r
+  useEffect(() => {\r
+    // Move focus on every failed submit, even if the same summary is already visible.\r
+    if (invalidSubmissions) form.current?.querySelector<HTMLElement>('.bf-error-summary')?.focus();\r
+  }, [invalidSubmissions]);\r
+\r
+  function submit(event: FormEvent<HTMLFormElement>) {\r
+    event.preventDefault();\r
+    const data = new FormData(event.currentTarget);\r
+    const next = {phone: validate('phone', String(data.get('phone') ?? '')),\r
+      address: validate('address', String(data.get('address') ?? ''))};\r
+    const valid = !next.phone && !next.address;\r
+    setErrors(next);\r
+    setSaved(valid);\r
+    if (!valid) setInvalidSubmissions(count => count + 1);\r
+  }\r
+\r
+  function updateField(field: Field, value: string) {\r
+    setSaved(false);\r
+    const message = validate(field, value);\r
+    if (errors[field] && errors[field] !== message) setErrors(previous => ({...previous, [field]: message}));\r
+  }\r
+\r
+  return (\r
+    <form ref={form} lang="fa" dir="rtl" data-example="error-summary" noValidate onSubmit={submit}>\r
+      <style>{exampleStyles}</style>\r
+      <p>برای ثبت نشانی ارسال، هر دو فیلد را پر کنید.</p>\r
+      <BaftErrorSummary errors={items} />\r
+      <div className="bf-field demo-error-field">\r
+        <label htmlFor={ids.phone}>شمارهٔ همراه گیرنده</label>\r
+        <Input id={ids.phone} data-error-field="phone" name="phone" type="tel" dir="ltr" required controlSize="lg"\r
+          aria-invalid={errors.phone ? true : undefined}\r
+          aria-describedby={errors.phone ? \`\${ids.phone}-error \${ids.phone}-hint\` : \`\${ids.phone}-hint\`}\r
+          onChange={event => updateField('phone', event.currentTarget.value)} />\r
+        {errors.phone && <p id={\`\${ids.phone}-error\`} data-field-error>{errors.phone}</p>}\r
+        <p id={\`\${ids.phone}-hint\`}>مثلاً ۰۹۱۲۳۴۵۶۷۸۹</p>\r
+      </div>\r
+      <div className="bf-field demo-error-field">\r
+        <label htmlFor={ids.address}>نشانی تحویل</label>\r
+        <Input id={ids.address} data-error-field="address" name="address" type="text" dir="auto" required controlSize="lg"\r
+          aria-invalid={errors.address ? true : undefined}\r
+          aria-describedby={errors.address ? \`\${ids.address}-error\` : undefined}\r
+          onChange={event => updateField('address', event.currentTarget.value)} />\r
+        {errors.address && <p id={\`\${ids.address}-error\`} data-field-error>{errors.address}</p>}\r
+      </div>\r
+      <Button type="submit" size="lg" data-error-submit>ثبت نشانی ارسال</Button>\r
+      <p role="status" data-error-result>{saved ? 'نشانی ارسال در این نمونه ثبت شد.' : ''}</p>\r
+    </form>\r
+  );\r
+}\r
+`,$e=`import {afterNextRender, Component, computed, inject, Injector, signal, ViewEncapsulation} from '@angular/core';\r
+import {BaftErrorSummaryComponent, UiButtonComponent, UiInputComponent, type BaftErrorSummaryItem} from '../../angular';\r
+\r
+type Field = 'phone' | 'address';\r
+const fields = ['phone', 'address'] as const;\r
+let nextId = 0;\r
+\r
+function validate(field: Field, value: string) {\r
+  const text = value.trim();\r
+  if (field === 'address') return text ? '' : 'نشانی تحویل را وارد کنید.';\r
+  if (!text) return 'شمارهٔ همراه را وارد کنید.';\r
+  // Normalize Persian and Arabic-Indic digits without changing the user's input.\r
+  const digits = text.replace(/[۰-۹٠-٩]/g, digit => String(digit.charCodeAt(0) - (digit >= '۰' ? 0x06f0 : 0x0660)));\r
+  return /^09[0-9]{9}$/.test(digits) ? '' : 'شمارهٔ همراه باید ۱۱ رقم باشد و با ۰۹ شروع شود.';\r
+}\r
+\r
+// Load styles/tokens.css and styles/error-summary.css globally in the host application.\r
+@Component({\r
+  selector: 'app-docs-error-summary-demo',\r
+  standalone: true,\r
+  imports: [BaftErrorSummaryComponent, UiButtonComponent, UiInputComponent],\r
+  encapsulation: ViewEncapsulation.None,\r
+  styles: \`\r
+    [data-example="error-summary"] {\r
+      display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--ui-space-3);\r
+      max-inline-size: 34rem; overflow-wrap: anywhere;\r
+    }\r
+    [data-example="error-summary"] :is(p, .bf-error-summary) { margin: 0; }\r
+    [data-example="error-summary"] .bf-error-summary__action { min-block-size: var(--ui-control-touch); }\r
+    [data-example="error-summary"] .demo-error-field { display: grid; gap: var(--ui-space-2); min-inline-size: 0; }\r
+    [data-example="error-summary"] .demo-error-field p { color: var(--ui-text-muted); font-size: 0.875rem; }\r
+    [data-example="error-summary"] label { font-weight: 600; }\r
+    [data-example="error-summary"] .demo-error-field [data-field-error] { color: var(--ui-danger); }\r
+    [data-example="error-summary"] input { box-sizing: border-box; }\r
+    [data-example="error-summary"] [data-error-result] { color: var(--ui-text-muted); }\r
+    [data-example="error-summary"] [data-error-result]:empty { margin-block-start: calc(-1 * var(--ui-space-3)); }\r
+    [data-example="error-summary"] [data-error-submit] { justify-self: start; }\r
+  \`,\r
+  template: \`\r
+    <form #form lang="fa" dir="rtl" data-example="error-summary" novalidate (submit)="submit($event, form)">\r
+      <p>برای ثبت نشانی ارسال، هر دو فیلد را پر کنید.</p>\r
+      <baft-error-summary [errors]="items()" />\r
+      <div class="demo-error-field">\r
+        <label [for]="ids.phone">شمارهٔ همراه گیرنده</label>\r
+        <input app-input [id]="ids.phone" data-error-field="phone" name="phone" type="tel" dir="ltr" required\r
+          controlSize="lg" [invalid]="!!errors().phone" [attr.aria-describedby]="phoneDescription()"\r
+          (input)="updateField('phone', $event)" />\r
+        @if (errors().phone; as error) { <p [id]="ids.phone + '-error'" data-field-error>{{ error }}</p> }\r
+        <p [id]="ids.phone + '-hint'">مثلاً ۰۹۱۲۳۴۵۶۷۸۹</p>\r
+      </div>\r
+      <div class="demo-error-field">\r
+        <label [for]="ids.address">نشانی تحویل</label>\r
+        <input app-input [id]="ids.address" data-error-field="address" name="address" type="text" dir="auto" required\r
+          controlSize="lg" [invalid]="!!errors().address" [attr.aria-describedby]="errors().address ? ids.address + '-error' : null"\r
+          (input)="updateField('address', $event)" />\r
+        @if (errors().address; as error) { <p [id]="ids.address + '-error'" data-field-error>{{ error }}</p> }\r
+      </div>\r
+      <button app-button type="submit" size="lg" data-error-submit>ثبت نشانی ارسال</button>\r
+      <p role="status" data-error-result>{{ saved() ? 'نشانی ارسال در این نمونه ثبت شد.' : '' }}</p>\r
+    </form>\r
+  \`,\r
+})\r
+export class ErrorSummaryDemo {\r
+  private readonly injector = inject(Injector);\r
+  private readonly id = \`docs-angular-delivery-\${++nextId}\`;\r
+  readonly ids = {phone: \`\${this.id}-phone\`, address: \`\${this.id}-address\`};\r
+  readonly errors = signal<Record<Field, string>>({phone: '', address: ''});\r
+  readonly saved = signal(false);\r
+  readonly items = computed<BaftErrorSummaryItem[]>(() => fields.flatMap(field => {\r
+    const message = this.errors()[field];\r
+    return message ? [{fieldId: this.ids[field], message}] : [];\r
+  }));\r
+  readonly phoneDescription = computed(() => this.errors().phone\r
+    ? \`\${this.ids.phone}-error \${this.ids.phone}-hint\` : \`\${this.ids.phone}-hint\`);\r
+\r
+  submit(event: Event, form: HTMLFormElement) {\r
+    event.preventDefault();\r
+    const data = new FormData(form);\r
+    const next = {phone: validate('phone', String(data.get('phone') ?? '')),\r
+      address: validate('address', String(data.get('address') ?? ''))};\r
+    const valid = !next.phone && !next.address;\r
+    this.errors.set(next);\r
+    this.saved.set(valid);\r
+    // Move focus on every failed submit, even if the same summary is already visible.\r
+    if (!valid) afterNextRender({write: () => form.querySelector<HTMLElement>('.bf-error-summary')?.focus()}, {injector: this.injector});\r
+  }\r
+\r
+  updateField(field: Field, event: Event) {\r
+    if (!(event.currentTarget instanceof HTMLInputElement)) return;\r
+    this.saved.set(false);\r
+    const message = validate(field, event.currentTarget.value);\r
+    const current = this.errors()[field];\r
+    if (current && current !== message) this.errors.update(previous => ({...previous, [field]: message}));\r
+  }\r
+}\r
+`,qe=["phone","address"];function R(t,a){const i=a.trim();if(t==="address")return i?"":"Enter the delivery address.";if(!i)return"Enter a mobile number.";const o=i.replace(/[۰-۹٠-٩]/g,s=>String(s.charCodeAt(0)-(s>="۰"?1776:1632)));return/^09[0-9]{9}$/.test(o)?"":"The mobile number must have 11 digits and start with 09."}const Ie=`
+  [data-example="error-summary"] {
+    display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--ui-space-3);
+    max-inline-size: 34rem; overflow-wrap: anywhere;
+  }
+  [data-example="error-summary"] :is(p, .bf-error-summary) { margin: 0; }
+  [data-example="error-summary"] .bf-error-summary__action { min-block-size: var(--ui-control-touch); }
+  [data-example="error-summary"] .demo-error-field p { color: var(--ui-text-muted); font-size: 0.875rem; }
+  [data-example="error-summary"] label { font-weight: 600; }
+  [data-example="error-summary"] .demo-error-field [data-field-error] { color: var(--ui-danger); }
+  [data-example="error-summary"] [data-error-result] { color: var(--ui-text-muted); }
+  [data-example="error-summary"] [data-error-result]:empty { margin-block-start: calc(-1 * var(--ui-space-3)); }
+  [data-example="error-summary"] [data-error-submit] { justify-self: start; }
+`;function Fe(){const t=r.useId(),a={phone:`${t}-phone`,address:`${t}-address`},i=r.useRef(null),[o,s]=r.useState({phone:"",address:""}),[n,l]=r.useState(0),[p,v]=r.useState(!1),f=qe.flatMap(c=>o[c]?[{fieldId:a[c],message:o[c]}]:[]);r.useEffect(()=>{n&&i.current?.querySelector(".bf-error-summary")?.focus()},[n]);function u(c){c.preventDefault();const b=new FormData(c.currentTarget),g={phone:R("phone",String(b.get("phone")??"")),address:R("address",String(b.get("address")??""))},y=!g.phone&&!g.address;s(g),v(y),y||l(B=>B+1)}function h(c,b){v(!1);const g=R(c,b);o[c]&&o[c]!==g&&s(y=>({...y,[c]:g}))}return e.jsxs("form",{ref:i,lang:"en",dir:"ltr","data-example":"error-summary",noValidate:!0,onSubmit:u,children:[e.jsx("style",{children:Ie}),e.jsx("p",{children:"Complete both fields to save the shipping address."}),e.jsx(T,{heading:"Fix the form errors",errors:f}),e.jsxs("div",{className:"bf-field demo-error-field",children:[e.jsx("label",{htmlFor:a.phone,children:"Recipient mobile number"}),e.jsx(S,{id:a.phone,"data-error-field":"phone",name:"phone",type:"tel",dir:"ltr",required:!0,controlSize:"lg","aria-invalid":o.phone?!0:void 0,"aria-describedby":o.phone?`${a.phone}-error ${a.phone}-hint`:`${a.phone}-hint`,onChange:c=>h("phone",c.currentTarget.value)}),o.phone&&e.jsx("p",{id:`${a.phone}-error`,"data-field-error":!0,children:o.phone}),e.jsx("p",{id:`${a.phone}-hint`,children:"For example, 09123456789"})]}),e.jsxs("div",{className:"bf-field demo-error-field",children:[e.jsx("label",{htmlFor:a.address,children:"Delivery address"}),e.jsx(S,{id:a.address,"data-error-field":"address",name:"address",type:"text",dir:"auto",required:!0,controlSize:"lg","aria-invalid":o.address?!0:void 0,"aria-describedby":o.address?`${a.address}-error`:void 0,onChange:c=>h("address",c.currentTarget.value)}),o.address&&e.jsx("p",{id:`${a.address}-error`,"data-field-error":!0,children:o.address})]}),e.jsx(d,{type:"submit",size:"lg","data-error-submit":!0,children:"Save shipping address"}),e.jsx("p",{role:"status","data-error-result":!0,children:p?"The shipping address was saved in this example.":""})]})}const Ae=`import {useEffect, useId, useRef, useState, type FormEvent} from 'react';
+import {BaftErrorSummary, Button, Input, type BaftErrorSummaryItem} from '../../react';
+import '../../styles/tokens.css';
+import '../../styles/react.css';
+import '../../styles/error-summary.css';
+
+type Field = 'phone' | 'address';
+const fields = ['phone', 'address'] as const;
+
+function validate(field: Field, value: string) {
+  const text = value.trim();
+  if (field === 'address') return text ? '' : 'Enter the delivery address.';
+  if (!text) return 'Enter a mobile number.';
+  // Normalize Persian and Arabic-Indic digits without changing the user's input.
+  const digits = text.replace(/[۰-۹٠-٩]/g, digit => String(digit.charCodeAt(0) - (digit >= '۰' ? 0x06f0 : 0x0660)));
+  return /^09[0-9]{9}$/.test(digits) ? '' : 'The mobile number must have 11 digits and start with 09.';
+}
+
+const exampleStyles = \`
+  [data-example="error-summary"] {
+    display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--ui-space-3);
+    max-inline-size: 34rem; overflow-wrap: anywhere;
+  }
+  [data-example="error-summary"] :is(p, .bf-error-summary) { margin: 0; }
+  [data-example="error-summary"] .bf-error-summary__action { min-block-size: var(--ui-control-touch); }
+  [data-example="error-summary"] .demo-error-field p { color: var(--ui-text-muted); font-size: 0.875rem; }
+  [data-example="error-summary"] label { font-weight: 600; }
+  [data-example="error-summary"] .demo-error-field [data-field-error] { color: var(--ui-danger); }
+  [data-example="error-summary"] [data-error-result] { color: var(--ui-text-muted); }
+  [data-example="error-summary"] [data-error-result]:empty { margin-block-start: calc(-1 * var(--ui-space-3)); }
+  [data-example="error-summary"] [data-error-submit] { justify-self: start; }
+\`;
+
+export function ErrorSummaryDemo() {
+  const id = useId();
+  const ids = {phone: \`\${id}-phone\`, address: \`\${id}-address\`};
+  const form = useRef<HTMLFormElement>(null);
+  const [errors, setErrors] = useState<Record<Field, string>>({phone: '', address: ''});
+  const [invalidSubmissions, setInvalidSubmissions] = useState(0);
+  const [saved, setSaved] = useState(false);
+  const items: BaftErrorSummaryItem[] = fields.flatMap(field =>
+    errors[field] ? [{fieldId: ids[field], message: errors[field]}] : []);
+
+  useEffect(() => {
+    // Move focus on every failed submit, even if the same summary is already visible.
+    if (invalidSubmissions) form.current?.querySelector<HTMLElement>('.bf-error-summary')?.focus();
+  }, [invalidSubmissions]);
+
+  function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const data = new FormData(event.currentTarget);
+    const next = {phone: validate('phone', String(data.get('phone') ?? '')),
+      address: validate('address', String(data.get('address') ?? ''))};
+    const valid = !next.phone && !next.address;
+    setErrors(next);
+    setSaved(valid);
+    if (!valid) setInvalidSubmissions(count => count + 1);
+  }
+
+  function updateField(field: Field, value: string) {
+    setSaved(false);
+    const message = validate(field, value);
+    if (errors[field] && errors[field] !== message) setErrors(previous => ({...previous, [field]: message}));
+  }
+
+  return (
+    <form ref={form} lang="en" dir="ltr" data-example="error-summary" noValidate onSubmit={submit}>
+      <style>{exampleStyles}</style>
+      <p>Complete both fields to save the shipping address.</p>
+      <BaftErrorSummary heading="Fix the form errors" errors={items} />
+      <div className="bf-field demo-error-field">
+        <label htmlFor={ids.phone}>Recipient mobile number</label>
+        <Input id={ids.phone} data-error-field="phone" name="phone" type="tel" dir="ltr" required controlSize="lg"
+          aria-invalid={errors.phone ? true : undefined}
+          aria-describedby={errors.phone ? \`\${ids.phone}-error \${ids.phone}-hint\` : \`\${ids.phone}-hint\`}
+          onChange={event => updateField('phone', event.currentTarget.value)} />
+        {errors.phone && <p id={\`\${ids.phone}-error\`} data-field-error>{errors.phone}</p>}
+        <p id={\`\${ids.phone}-hint\`}>For example, 09123456789</p>
+      </div>
+      <div className="bf-field demo-error-field">
+        <label htmlFor={ids.address}>Delivery address</label>
+        <Input id={ids.address} data-error-field="address" name="address" type="text" dir="auto" required controlSize="lg"
+          aria-invalid={errors.address ? true : undefined}
+          aria-describedby={errors.address ? \`\${ids.address}-error\` : undefined}
+          onChange={event => updateField('address', event.currentTarget.value)} />
+        {errors.address && <p id={\`\${ids.address}-error\`} data-field-error>{errors.address}</p>}
+      </div>
+      <Button type="submit" size="lg" data-error-submit>Save shipping address</Button>
+      <p role="status" data-error-result>{saved ? 'The shipping address was saved in this example.' : ''}</p>
+    </form>
+  );
+}
+`,Ue=`import {afterNextRender, Component, computed, inject, Injector, signal, ViewEncapsulation} from '@angular/core';
+import {BaftErrorSummaryComponent, UiButtonComponent, UiInputComponent, type BaftErrorSummaryItem} from '../../angular';
+
+type Field = 'phone' | 'address';
+const fields = ['phone', 'address'] as const;
+let nextId = 0;
+
+function validate(field: Field, value: string) {
+  const text = value.trim();
+  if (field === 'address') return text ? '' : 'Enter the delivery address.';
+  if (!text) return 'Enter a mobile number.';
+  // Normalize Persian and Arabic-Indic digits without changing the user's input.
+  const digits = text.replace(/[۰-۹٠-٩]/g, digit => String(digit.charCodeAt(0) - (digit >= '۰' ? 0x06f0 : 0x0660)));
+  return /^09[0-9]{9}$/.test(digits) ? '' : 'The mobile number must have 11 digits and start with 09.';
+}
+
+// Load styles/tokens.css and styles/error-summary.css globally in the host application.
+@Component({
+  selector: 'app-docs-error-summary-demo',
+  standalone: true,
+  imports: [BaftErrorSummaryComponent, UiButtonComponent, UiInputComponent],
+  encapsulation: ViewEncapsulation.None,
+  styles: \`
+    [data-example="error-summary"] {
+      display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--ui-space-3);
+      max-inline-size: 34rem; overflow-wrap: anywhere;
+    }
+    [data-example="error-summary"] :is(p, .bf-error-summary) { margin: 0; }
+    [data-example="error-summary"] .bf-error-summary__action { min-block-size: var(--ui-control-touch); }
+    [data-example="error-summary"] .demo-error-field { display: grid; gap: var(--ui-space-2); min-inline-size: 0; }
+    [data-example="error-summary"] .demo-error-field p { color: var(--ui-text-muted); font-size: 0.875rem; }
+    [data-example="error-summary"] label { font-weight: 600; }
+    [data-example="error-summary"] .demo-error-field [data-field-error] { color: var(--ui-danger); }
+    [data-example="error-summary"] input { box-sizing: border-box; }
+    [data-example="error-summary"] [data-error-result] { color: var(--ui-text-muted); }
+    [data-example="error-summary"] [data-error-result]:empty { margin-block-start: calc(-1 * var(--ui-space-3)); }
+    [data-example="error-summary"] [data-error-submit] { justify-self: start; }
+  \`,
+  template: \`
+    <form #form lang="en" dir="ltr" data-example="error-summary" novalidate (submit)="submit($event, form)">
+      <p>Complete both fields to save the shipping address.</p>
+      <baft-error-summary heading="Fix the form errors" [errors]="items()" />
+      <div class="demo-error-field">
+        <label [for]="ids.phone">Recipient mobile number</label>
+        <input app-input [id]="ids.phone" data-error-field="phone" name="phone" type="tel" dir="ltr" required
+          controlSize="lg" [invalid]="!!errors().phone" [attr.aria-describedby]="phoneDescription()"
+          (input)="updateField('phone', $event)" />
+        @if (errors().phone; as error) { <p [id]="ids.phone + '-error'" data-field-error>{{ error }}</p> }
+        <p [id]="ids.phone + '-hint'">For example, 09123456789</p>
+      </div>
+      <div class="demo-error-field">
+        <label [for]="ids.address">Delivery address</label>
+        <input app-input [id]="ids.address" data-error-field="address" name="address" type="text" dir="auto" required
+          controlSize="lg" [invalid]="!!errors().address" [attr.aria-describedby]="errors().address ? ids.address + '-error' : null"
+          (input)="updateField('address', $event)" />
+        @if (errors().address; as error) { <p [id]="ids.address + '-error'" data-field-error>{{ error }}</p> }
+      </div>
+      <button app-button type="submit" size="lg" data-error-submit>Save shipping address</button>
+      <p role="status" data-error-result>{{ saved() ? 'The shipping address was saved in this example.' : '' }}</p>
+    </form>
+  \`,
+})
+export class ErrorSummaryDemo {
+  private readonly injector = inject(Injector);
+  private readonly id = \`docs-angular-delivery-\${++nextId}\`;
+  readonly ids = {phone: \`\${this.id}-phone\`, address: \`\${this.id}-address\`};
+  readonly errors = signal<Record<Field, string>>({phone: '', address: ''});
+  readonly saved = signal(false);
+  readonly items = computed<BaftErrorSummaryItem[]>(() => fields.flatMap(field => {
+    const message = this.errors()[field];
+    return message ? [{fieldId: this.ids[field], message}] : [];
+  }));
+  readonly phoneDescription = computed(() => this.errors().phone
+    ? \`\${this.ids.phone}-error \${this.ids.phone}-hint\` : \`\${this.ids.phone}-hint\`);
+
+  submit(event: Event, form: HTMLFormElement) {
+    event.preventDefault();
+    const data = new FormData(form);
+    const next = {phone: validate('phone', String(data.get('phone') ?? '')),
+      address: validate('address', String(data.get('address') ?? ''))};
+    const valid = !next.phone && !next.address;
+    this.errors.set(next);
+    this.saved.set(valid);
+    // Move focus on every failed submit, even if the same summary is already visible.
+    if (!valid) afterNextRender({write: () => form.querySelector<HTMLElement>('.bf-error-summary')?.focus()}, {injector: this.injector});
+  }
+
+  updateField(field: Field, event: Event) {
+    if (!(event.currentTarget instanceof HTMLInputElement)) return;
+    this.saved.set(false);
+    const message = validate(field, event.currentTarget.value);
+    const current = this.errors()[field];
+    if (current && current !== message) this.errors.update(previous => ({...previous, [field]: message}));
+  }
+}
+`,He=`
+  [data-example="notification"] {
+    display: grid; gap: var(--ui-space-3); max-inline-size: 34rem; min-inline-size: 0; overflow-wrap: anywhere;
+  }
+  [data-example="notification"] p { margin: 0; }
+  [data-example="notification"] .bf-notice { flex-wrap: wrap; }
+  [data-example="notification"] .bf-notice > div { flex: 1 1 13rem; }
+  [data-example="notification"] .bf-notice button {
+    min-inline-size: var(--ui-control-touch); min-block-size: var(--ui-control-touch);
+    max-inline-size: 100%; padding-inline: var(--ui-space-2); cursor: pointer;
+  }
+  [data-example="notification"] .bf-notice button:last-child { margin-inline-start: auto; }
+  [data-example="notification"] .bf-notice button:focus-visible { outline: 2px solid var(--ui-primary); outline-offset: 2px; }
+  [data-example="notification"] [data-notification-restore] { justify-self: start; }
+  [data-example="notification"] [role="status"] { color: var(--ui-text-muted); }
+  [data-example="notification"] [role="status"]:empty { margin-block-start: calc(-1 * var(--ui-space-3)); }
+`;function Ve(){const[t,a]=r.useState(!0),[i,o]=r.useState(""),s=r.useRef(null),n=r.useRef(null),l=r.useRef(!1),p={id:1,variant:"info",title:"پیش‌نویس سفارش ذخیره شد",message:"هنوز برای انبار فرستاده نشده است.",action:{label:"مشاهدهٔ جزئیات",run:()=>o("پیش‌نویس را می‌توانید پیش از ارسال ویرایش کنید.")}};r.useEffect(()=>{if(!l.current)return;l.current=!1,(t?s.current?.querySelector(".bf-notice button"):n.current)?.focus()},[t]);function v(){const u=s.current,h=u?.getRootNode();l.current=!!u?.querySelector(".bf-notice")?.contains(h?.activeElement??null),a(!1),o("اعلان بسته شد.")}function f(u){l.current=u===u.getRootNode().activeElement,a(!0),o("اعلان پیش‌نویس دوباره نمایش داده شد.")}return e.jsxs("div",{ref:s,lang:"fa",dir:"rtl","data-example":"notification",children:[e.jsx("style",{children:He}),t?e.jsx(O,{item:p,onDismiss:v}):e.jsx(d,{ref:n,size:"lg",variant:"secondary","data-notification-restore":!0,onClick:u=>f(u.currentTarget),children:"نمایش دوبارهٔ اعلان"}),e.jsx("p",{role:"status","data-notification-result":!0,children:i})]})}const Ke=`import {useEffect, useRef, useState} from 'react';\r
+import {BaftNotification, Button, type BaftToastMessage} from '../../react';\r
+import '../../styles/tokens.css';\r
+import '../../styles/react.css';\r
+import '../../styles/feedback.css';\r
+\r
+const exampleStyles = \`\r
+  [data-example="notification"] {\r
+    display: grid; gap: var(--ui-space-3); max-inline-size: 34rem; min-inline-size: 0; overflow-wrap: anywhere;\r
+  }\r
+  [data-example="notification"] p { margin: 0; }\r
+  [data-example="notification"] .bf-notice { flex-wrap: wrap; }\r
+  [data-example="notification"] .bf-notice > div { flex: 1 1 13rem; }\r
+  [data-example="notification"] .bf-notice button {\r
+    min-inline-size: var(--ui-control-touch); min-block-size: var(--ui-control-touch);\r
+    max-inline-size: 100%; padding-inline: var(--ui-space-2); cursor: pointer;\r
+  }\r
+  [data-example="notification"] .bf-notice button:last-child { margin-inline-start: auto; }\r
+  [data-example="notification"] .bf-notice button:focus-visible { outline: 2px solid var(--ui-primary); outline-offset: 2px; }\r
+  [data-example="notification"] [data-notification-restore] { justify-self: start; }\r
+  [data-example="notification"] [role="status"] { color: var(--ui-text-muted); }\r
+  [data-example="notification"] [role="status"]:empty { margin-block-start: calc(-1 * var(--ui-space-3)); }\r
+\`;\r
+\r
+export function NotificationDemo() {\r
+  const [visible, setVisible] = useState(true);\r
+  const [result, setResult] = useState('');\r
+  const example = useRef<HTMLDivElement>(null);\r
+  const restoreButton = useRef<HTMLButtonElement>(null);\r
+  const moveFocus = useRef(false);\r
+  const item: BaftToastMessage = {\r
+    id: 1, variant: 'info', title: 'پیش‌نویس سفارش ذخیره شد',\r
+    message: 'هنوز برای انبار فرستاده نشده است.',\r
+    action: {label: 'مشاهدهٔ جزئیات', run: () => setResult('پیش‌نویس را می‌توانید پیش از ارسال ویرایش کنید.')},\r
+  };\r
+\r
+  useEffect(() => {\r
+    if (!moveFocus.current) return;\r
+    moveFocus.current = false;\r
+    const target = visible ? example.current?.querySelector<HTMLButtonElement>('.bf-notice button') : restoreButton.current;\r
+    target?.focus();\r
+  }, [visible]);\r
+\r
+  function dismiss() {\r
+    const root = example.current;\r
+    const tree = root?.getRootNode() as Document | ShadowRoot | undefined;\r
+    moveFocus.current = !!root?.querySelector('.bf-notice')?.contains(tree?.activeElement ?? null);\r
+    setVisible(false);\r
+    setResult('اعلان بسته شد.');\r
+  }\r
+\r
+  function restore(button: HTMLButtonElement) {\r
+    moveFocus.current = button === (button.getRootNode() as Document | ShadowRoot).activeElement;\r
+    setVisible(true);\r
+    setResult('اعلان پیش‌نویس دوباره نمایش داده شد.');\r
+  }\r
+\r
+  return (\r
+    <div ref={example} lang="fa" dir="rtl" data-example="notification">\r
+      <style>{exampleStyles}</style>\r
+      {visible ? <BaftNotification item={item} onDismiss={dismiss} /> : (\r
+        <Button ref={restoreButton} size="lg" variant="secondary" data-notification-restore\r
+          onClick={event => restore(event.currentTarget)}>نمایش دوبارهٔ اعلان</Button>\r
+      )}\r
+      <p role="status" data-notification-result>{result}</p>\r
+    </div>\r
+  );\r
+}\r
+`,_e=`import {afterNextRender, Component, inject, Injector, signal, ViewEncapsulation} from '@angular/core';\r
+import {BaftNotificationComponent, UiButtonComponent, type BaftToastMessage} from '../../angular';\r
+\r
+// Load styles/tokens.css and styles/feedback.css globally in the host application.\r
+@Component({\r
+  selector: 'app-docs-notification-demo',\r
+  standalone: true,\r
+  imports: [BaftNotificationComponent, UiButtonComponent],\r
+  encapsulation: ViewEncapsulation.None,\r
+  styles: \`\r
+    [data-example="notification"] {\r
+      display: grid; gap: var(--ui-space-3); max-inline-size: 34rem; min-inline-size: 0; overflow-wrap: anywhere;\r
+    }\r
+    [data-example="notification"] p { margin: 0; }\r
+    [data-example="notification"] .bf-notice { flex-wrap: wrap; }\r
+    [data-example="notification"] .bf-notice > div { flex: 1 1 13rem; }\r
+    [data-example="notification"] .bf-notice button {\r
+      min-inline-size: var(--ui-control-touch); min-block-size: var(--ui-control-touch);\r
+      max-inline-size: 100%; padding-inline: var(--ui-space-2); cursor: pointer;\r
+    }\r
+    [data-example="notification"] .bf-notice button:last-child { margin-inline-start: auto; }\r
+    [data-example="notification"] .bf-notice button:focus-visible { outline: 2px solid var(--ui-primary); outline-offset: 2px; }\r
+    [data-example="notification"] [data-notification-restore] { justify-self: start; }\r
+    [data-example="notification"] [role="status"] { color: var(--ui-text-muted); }\r
+    [data-example="notification"] [role="status"]:empty { margin-block-start: calc(-1 * var(--ui-space-3)); }\r
+  \`,\r
+  template: \`\r
+    <div #example lang="fa" dir="rtl" data-example="notification">\r
+      @if (visible()) {\r
+        <baft-notification [item]="item" (actionRequested)="item.action?.run()" (dismissed)="dismiss(example)" />\r
+      } @else {\r
+        <button app-button type="button" size="lg" variant="secondary" data-notification-restore\r
+          (click)="restore(example, $event)">نمایش دوبارهٔ اعلان</button>\r
+      }\r
+      <p role="status" data-notification-result>{{ result() }}</p>\r
+    </div>\r
+  \`,\r
+})\r
+export class NotificationDemo {\r
+  private readonly injector = inject(Injector);\r
+  readonly visible = signal(true);\r
+  readonly result = signal('');\r
+  readonly item: BaftToastMessage = {\r
+    id: 1, variant: 'info', title: 'پیش‌نویس سفارش ذخیره شد',\r
+    message: 'هنوز برای انبار فرستاده نشده است.',\r
+    action: {label: 'مشاهدهٔ جزئیات', run: () => this.result.set('پیش‌نویس را می‌توانید پیش از ارسال ویرایش کنید.')},\r
+  };\r
+\r
+  dismiss(example: HTMLDivElement) {\r
+    const tree = example.getRootNode() as Document | ShadowRoot;\r
+    if (example.querySelector('.bf-notice')?.contains(tree.activeElement)) {\r
+      this.focusAfterRender(example, '[data-notification-restore]');\r
+    }\r
+    this.visible.set(false);\r
+    this.result.set('اعلان بسته شد.');\r
+  }\r
+\r
+  restore(example: HTMLDivElement, event: MouseEvent) {\r
+    const tree = example.getRootNode() as Document | ShadowRoot;\r
+    if (event.currentTarget === tree.activeElement) this.focusAfterRender(example, '.bf-notice button');\r
+    this.visible.set(true);\r
+    this.result.set('اعلان پیش‌نویس دوباره نمایش داده شد.');\r
+  }\r
+\r
+  private focusAfterRender(example: HTMLDivElement, selector: string) {\r
+    afterNextRender({write: () => example.querySelector<HTMLButtonElement>(selector)?.focus()}, {injector: this.injector});\r
+  }\r
+}\r
+`,Qe=`
+  [data-example="notification"] {
+    display: grid; gap: var(--ui-space-3); max-inline-size: 34rem; min-inline-size: 0; overflow-wrap: anywhere;
+  }
+  [data-example="notification"] p { margin: 0; }
+  [data-example="notification"] .bf-notice { flex-wrap: wrap; }
+  [data-example="notification"] .bf-notice > div { flex: 1 1 13rem; }
+  [data-example="notification"] .bf-notice button {
+    min-inline-size: var(--ui-control-touch); min-block-size: var(--ui-control-touch);
+    max-inline-size: 100%; padding-inline: var(--ui-space-2); cursor: pointer;
+  }
+  [data-example="notification"] .bf-notice button:last-child { margin-inline-start: auto; }
+  [data-example="notification"] .bf-notice button:focus-visible { outline: 2px solid var(--ui-primary); outline-offset: 2px; }
+  [data-example="notification"] [data-notification-restore] { justify-self: start; }
+  [data-example="notification"] [role="status"] { color: var(--ui-text-muted); }
+  [data-example="notification"] [role="status"]:empty { margin-block-start: calc(-1 * var(--ui-space-3)); }
+`;function Ge(){const[t,a]=r.useState(!0),[i,o]=r.useState(""),s=r.useRef(null),n=r.useRef(null),l=r.useRef(!1),p={id:1,variant:"info",title:"Order draft saved",message:"It has not been sent to the warehouse yet.",action:{label:"View details",run:()=>o("You can edit the draft before sending it.")}};r.useEffect(()=>{if(!l.current)return;l.current=!1,(t?s.current?.querySelector(".bf-notice button"):n.current)?.focus()},[t]);function v(){const u=s.current,h=u?.getRootNode();l.current=!!u?.querySelector(".bf-notice")?.contains(h?.activeElement??null),a(!1),o("Notification dismissed.")}function f(u){l.current=u===u.getRootNode().activeElement,a(!0),o("Draft notification restored.")}return e.jsxs("div",{ref:s,lang:"en",dir:"ltr","data-example":"notification",children:[e.jsx("style",{children:Qe}),t?e.jsx(O,{dismissLabel:"Dismiss",item:p,onDismiss:v}):e.jsx(d,{ref:n,size:"lg",variant:"secondary","data-notification-restore":!0,onClick:u=>f(u.currentTarget),children:"Restore notification"}),e.jsx("p",{role:"status","data-notification-result":!0,children:i})]})}const Ye=`import {useEffect, useRef, useState} from 'react';
+import {BaftNotification, Button, type BaftToastMessage} from '../../react';
+import '../../styles/tokens.css';
+import '../../styles/react.css';
+import '../../styles/feedback.css';
+
+const exampleStyles = \`
+  [data-example="notification"] {
+    display: grid; gap: var(--ui-space-3); max-inline-size: 34rem; min-inline-size: 0; overflow-wrap: anywhere;
+  }
+  [data-example="notification"] p { margin: 0; }
+  [data-example="notification"] .bf-notice { flex-wrap: wrap; }
+  [data-example="notification"] .bf-notice > div { flex: 1 1 13rem; }
+  [data-example="notification"] .bf-notice button {
+    min-inline-size: var(--ui-control-touch); min-block-size: var(--ui-control-touch);
+    max-inline-size: 100%; padding-inline: var(--ui-space-2); cursor: pointer;
+  }
+  [data-example="notification"] .bf-notice button:last-child { margin-inline-start: auto; }
+  [data-example="notification"] .bf-notice button:focus-visible { outline: 2px solid var(--ui-primary); outline-offset: 2px; }
+  [data-example="notification"] [data-notification-restore] { justify-self: start; }
+  [data-example="notification"] [role="status"] { color: var(--ui-text-muted); }
+  [data-example="notification"] [role="status"]:empty { margin-block-start: calc(-1 * var(--ui-space-3)); }
+\`;
+
+export function NotificationDemo() {
+  const [visible, setVisible] = useState(true);
+  const [result, setResult] = useState('');
+  const example = useRef<HTMLDivElement>(null);
+  const restoreButton = useRef<HTMLButtonElement>(null);
+  const moveFocus = useRef(false);
+  const item: BaftToastMessage = {
+    id: 1, variant: 'info', title: 'Order draft saved',
+    message: 'It has not been sent to the warehouse yet.',
+    action: {label: 'View details', run: () => setResult('You can edit the draft before sending it.')},
+  };
+
+  useEffect(() => {
+    if (!moveFocus.current) return;
+    moveFocus.current = false;
+    const target = visible ? example.current?.querySelector<HTMLButtonElement>('.bf-notice button') : restoreButton.current;
+    target?.focus();
+  }, [visible]);
+
+  function dismiss() {
+    const root = example.current;
+    const tree = root?.getRootNode() as Document | ShadowRoot | undefined;
+    moveFocus.current = !!root?.querySelector('.bf-notice')?.contains(tree?.activeElement ?? null);
+    setVisible(false);
+    setResult('Notification dismissed.');
+  }
+
+  function restore(button: HTMLButtonElement) {
+    moveFocus.current = button === (button.getRootNode() as Document | ShadowRoot).activeElement;
+    setVisible(true);
+    setResult('Draft notification restored.');
+  }
+
+  return (
+    <div ref={example} lang="en" dir="ltr" data-example="notification">
+      <style>{exampleStyles}</style>
+      {visible ? <BaftNotification dismissLabel="Dismiss" item={item} onDismiss={dismiss} /> : (
+        <Button ref={restoreButton} size="lg" variant="secondary" data-notification-restore
+          onClick={event => restore(event.currentTarget)}>Restore notification</Button>
+      )}
+      <p role="status" data-notification-result>{result}</p>
+    </div>
+  );
+}
+`,Je=`import {afterNextRender, Component, inject, Injector, signal, ViewEncapsulation} from '@angular/core';
+import {BaftNotificationComponent, UiButtonComponent, type BaftToastMessage} from '../../angular';
+
+// Load styles/tokens.css and styles/feedback.css globally in the host application.
+@Component({
+  selector: 'app-docs-notification-demo',
+  standalone: true,
+  imports: [BaftNotificationComponent, UiButtonComponent],
+  encapsulation: ViewEncapsulation.None,
+  styles: \`
+    [data-example="notification"] {
+      display: grid; gap: var(--ui-space-3); max-inline-size: 34rem; min-inline-size: 0; overflow-wrap: anywhere;
+    }
+    [data-example="notification"] p { margin: 0; }
+    [data-example="notification"] .bf-notice { flex-wrap: wrap; }
+    [data-example="notification"] .bf-notice > div { flex: 1 1 13rem; }
+    [data-example="notification"] .bf-notice button {
+      min-inline-size: var(--ui-control-touch); min-block-size: var(--ui-control-touch);
+      max-inline-size: 100%; padding-inline: var(--ui-space-2); cursor: pointer;
+    }
+    [data-example="notification"] .bf-notice button:last-child { margin-inline-start: auto; }
+    [data-example="notification"] .bf-notice button:focus-visible { outline: 2px solid var(--ui-primary); outline-offset: 2px; }
+    [data-example="notification"] [data-notification-restore] { justify-self: start; }
+    [data-example="notification"] [role="status"] { color: var(--ui-text-muted); }
+    [data-example="notification"] [role="status"]:empty { margin-block-start: calc(-1 * var(--ui-space-3)); }
+  \`,
+  template: \`
+    <div #example lang="en" dir="ltr" data-example="notification">
+      @if (visible()) {
+        <baft-notification dismissLabel="Dismiss" [item]="item" (actionRequested)="item.action?.run()" (dismissed)="dismiss(example)" />
+      } @else {
+        <button app-button type="button" size="lg" variant="secondary" data-notification-restore
+          (click)="restore(example, $event)">Restore notification</button>
+      }
+      <p role="status" data-notification-result>{{ result() }}</p>
+    </div>
+  \`,
+})
+export class NotificationDemo {
+  private readonly injector = inject(Injector);
+  readonly visible = signal(true);
+  readonly result = signal('');
+  readonly item: BaftToastMessage = {
+    id: 1, variant: 'info', title: 'Order draft saved',
+    message: 'It has not been sent to the warehouse yet.',
+    action: {label: 'View details', run: () => this.result.set('You can edit the draft before sending it.')},
+  };
+
+  dismiss(example: HTMLDivElement) {
+    const tree = example.getRootNode() as Document | ShadowRoot;
+    if (example.querySelector('.bf-notice')?.contains(tree.activeElement)) {
+      this.focusAfterRender(example, '[data-notification-restore]');
+    }
+    this.visible.set(false);
+    this.result.set('Notification dismissed.');
+  }
+
+  restore(example: HTMLDivElement, event: MouseEvent) {
+    const tree = example.getRootNode() as Document | ShadowRoot;
+    if (event.currentTarget === tree.activeElement) this.focusAfterRender(example, '.bf-notice button');
+    this.visible.set(true);
+    this.result.set('Draft notification restored.');
+  }
+
+  private focusAfterRender(example: HTMLDivElement, selector: string) {
+    afterNextRender({write: () => example.querySelector<HTMLButtonElement>(selector)?.focus()}, {injector: this.injector});
+  }
+}
+`,We=`
+  [data-example="notification-outlet"] {
+    display: grid; gap: var(--ui-space-3); max-inline-size: 34rem; min-inline-size: 0; overflow-wrap: anywhere;
+  }
+  [data-example="notification-outlet"] p { margin: 0; }
+  [data-example="notification-outlet"] .demo-notification-actions { display: flex; flex-wrap: wrap; gap: var(--ui-space-2); }
+  /* Keep the demo outlet in flow instead of overlaying its host page. */
+  [data-example="notification-outlet"] .bf-notice-outlet {
+    position: static; z-index: auto; inline-size: 100%; max-block-size: none; overflow: visible; pointer-events: auto;
+  }
+  [data-example="notification-outlet"] .bf-notice-outlet:empty { margin-block-start: calc(-1 * var(--ui-space-3)); }
+  [data-example="notification-outlet"] .bf-notice { flex-wrap: wrap; }
+  [data-example="notification-outlet"] .bf-notice > div { flex: 1 1 13rem; }
+  [data-example="notification-outlet"] .bf-notice button {
+    min-inline-size: var(--ui-control-touch); min-block-size: var(--ui-control-touch);
+    max-inline-size: 100%; padding-inline: var(--ui-space-2); cursor: pointer;
+  }
+  [data-example="notification-outlet"] .bf-notice button:last-child { margin-inline-start: auto; }
+  [data-example="notification-outlet"] .bf-notice button:focus-visible { outline: 2px solid var(--ui-primary); outline-offset: 2px; }
+  [data-example="notification-outlet"] [role="status"] { color: var(--ui-text-muted); }
+  [data-example="notification-outlet"] [role="status"]:empty { margin-block-start: calc(-1 * var(--ui-space-3)); }
+`;function Xe(){const[t]=r.useState(()=>new U),[a,i]=r.useState(""),o=r.useRef(null),s=r.useRef(null);r.useEffect(()=>()=>t.clear(),[t]);function n(p){i(""),p==="success"?t.notify("نشانی تحویل در سفارش به‌روز شد.",{variant:p,title:"تغییرات ذخیره شد",duration:0}):t.notify("برای فرستادن تغییرات به انبار دوباره تلاش کنید.",{variant:p,title:"همگام‌سازی انجام نشد",duration:0,action:{label:"تلاش دوباره",run:()=>i("همگام‌سازی سفارش در تلاش دوم انجام شد.")}})}function l(p){const f=(p.target instanceof Element?p.target.closest("button"):null)?.closest(".bf-notice"),u=p.currentTarget.getRootNode();f?.contains(u.activeElement)&&(f.dataset.variant==="warning"?s:o).current?.focus()}return e.jsxs("div",{lang:"fa",dir:"rtl","data-example":"notification-outlet",children:[e.jsx("style",{children:We}),e.jsx("p",{children:"پیام‌های ذخیره و همگام‌سازی فقط در این جایگاه نمایش داده می‌شوند."}),e.jsxs("div",{className:"demo-notification-actions",children:[e.jsx(d,{ref:o,variant:"secondary",size:"lg","data-notification-push":"success",onClick:()=>n("success"),children:"افزودن پیام موفقیت"}),e.jsx(d,{ref:s,variant:"secondary",size:"lg","data-notification-push":"warning",onClick:()=>n("warning"),children:"افزودن پیام هشدار"})]}),e.jsx("div",{onClickCapture:l,children:e.jsx($,{queue:t})}),e.jsx("p",{role:"status","data-notification-result":!0,children:a})]})}const Ze=`import {useEffect, useRef, useState, type MouseEvent} from 'react';\r
+import {BaftNotificationOutlet, BaftToastQueue, Button} from '../../react';\r
+import '../../styles/tokens.css';\r
+import '../../styles/react.css';\r
+import '../../styles/feedback.css';\r
+\r
+type NoticeKind = 'success' | 'warning';\r
+\r
+const exampleStyles = \`\r
+  [data-example="notification-outlet"] {\r
+    display: grid; gap: var(--ui-space-3); max-inline-size: 34rem; min-inline-size: 0; overflow-wrap: anywhere;\r
+  }\r
+  [data-example="notification-outlet"] p { margin: 0; }\r
+  [data-example="notification-outlet"] .demo-notification-actions { display: flex; flex-wrap: wrap; gap: var(--ui-space-2); }\r
+  /* Keep the demo outlet in flow instead of overlaying its host page. */\r
+  [data-example="notification-outlet"] .bf-notice-outlet {\r
+    position: static; z-index: auto; inline-size: 100%; max-block-size: none; overflow: visible; pointer-events: auto;\r
+  }\r
+  [data-example="notification-outlet"] .bf-notice-outlet:empty { margin-block-start: calc(-1 * var(--ui-space-3)); }\r
+  [data-example="notification-outlet"] .bf-notice { flex-wrap: wrap; }\r
+  [data-example="notification-outlet"] .bf-notice > div { flex: 1 1 13rem; }\r
+  [data-example="notification-outlet"] .bf-notice button {\r
+    min-inline-size: var(--ui-control-touch); min-block-size: var(--ui-control-touch);\r
+    max-inline-size: 100%; padding-inline: var(--ui-space-2); cursor: pointer;\r
+  }\r
+  [data-example="notification-outlet"] .bf-notice button:last-child { margin-inline-start: auto; }\r
+  [data-example="notification-outlet"] .bf-notice button:focus-visible { outline: 2px solid var(--ui-primary); outline-offset: 2px; }\r
+  [data-example="notification-outlet"] [role="status"] { color: var(--ui-text-muted); }\r
+  [data-example="notification-outlet"] [role="status"]:empty { margin-block-start: calc(-1 * var(--ui-space-3)); }\r
+\`;\r
+\r
+export function NotificationOutletDemo() {\r
+  const [queue] = useState(() => new BaftToastQueue());\r
+  const [result, setResult] = useState('');\r
+  const successButton = useRef<HTMLButtonElement>(null);\r
+  const warningButton = useRef<HTMLButtonElement>(null);\r
+\r
+  useEffect(() => () => queue.clear(), [queue]);\r
+\r
+  function push(kind: NoticeKind) {\r
+    setResult('');\r
+    if (kind === 'success') {\r
+      queue.notify('نشانی تحویل در سفارش به‌روز شد.', {variant: kind, title: 'تغییرات ذخیره شد', duration: 0});\r
+    } else {\r
+      queue.notify('برای فرستادن تغییرات به انبار دوباره تلاش کنید.', {\r
+        variant: kind, title: 'همگام‌سازی انجام نشد', duration: 0,\r
+        action: {label: 'تلاش دوباره', run: () => setResult('همگام‌سازی سفارش در تلاش دوم انجام شد.')},\r
+      });\r
+    }\r
+  }\r
+\r
+  function restoreFocusBeforeRemoval(event: MouseEvent<HTMLDivElement>) {\r
+    // Both the action and dismiss remove their notice. Let the outlet handle the queue operation.\r
+    const button = event.target instanceof Element ? event.target.closest('button') : null;\r
+    const notice = button?.closest<HTMLElement>('.bf-notice');\r
+    const root = event.currentTarget.getRootNode() as Document | ShadowRoot;\r
+    if (notice?.contains(root.activeElement)) {\r
+      (notice.dataset.variant === 'warning' ? warningButton : successButton).current?.focus();\r
+    }\r
+  }\r
+\r
+  return (\r
+    <div lang="fa" dir="rtl" data-example="notification-outlet">\r
+      <style>{exampleStyles}</style>\r
+      <p>پیام‌های ذخیره و همگام‌سازی فقط در این جایگاه نمایش داده می‌شوند.</p>\r
+      <div className="demo-notification-actions">\r
+        <Button ref={successButton} variant="secondary" size="lg" data-notification-push="success" onClick={() => push('success')}>\r
+          افزودن پیام موفقیت\r
+        </Button>\r
+        <Button ref={warningButton} variant="secondary" size="lg" data-notification-push="warning" onClick={() => push('warning')}>\r
+          افزودن پیام هشدار\r
+        </Button>\r
+      </div>\r
+      <div onClickCapture={restoreFocusBeforeRemoval}>\r
+        <BaftNotificationOutlet queue={queue} />\r
+      </div>\r
+      <p role="status" data-notification-result>{result}</p>\r
+    </div>\r
+  );\r
+}\r
+`,et=`import {afterNextRender, Component, DestroyRef, inject, Renderer2, signal, ViewEncapsulation, viewChild, ElementRef} from '@angular/core';\r
+import {BaftNotificationOutletComponent, BaftToastService, UiButtonComponent} from '../../angular';\r
+\r
+type NoticeKind = 'success' | 'warning';\r
+\r
+// Load styles/tokens.css and styles/feedback.css globally in the host application.\r
+@Component({\r
+  selector: 'app-docs-notification-outlet-demo',\r
+  standalone: true,\r
+  imports: [BaftNotificationOutletComponent, UiButtonComponent],\r
+  providers: [BaftToastService], // Each demo outlet gets its own queue, not the app's queue.\r
+  encapsulation: ViewEncapsulation.None,\r
+  styles: \`\r
+    [data-example="notification-outlet"] {\r
+      display: grid; gap: var(--ui-space-3); max-inline-size: 34rem; min-inline-size: 0; overflow-wrap: anywhere;\r
+    }\r
+    [data-example="notification-outlet"] p { margin: 0; }\r
+    [data-example="notification-outlet"] .demo-notification-actions { display: flex; flex-wrap: wrap; gap: var(--ui-space-2); }\r
+    /* Keep the demo outlet in flow instead of overlaying its host page. */\r
+    [data-example="notification-outlet"] .bf-notice-outlet {\r
+      position: static; z-index: auto; inline-size: 100%; max-block-size: none; overflow: visible; pointer-events: auto;\r
+    }\r
+    [data-example="notification-outlet"] .bf-notice-outlet:empty { margin-block-start: calc(-1 * var(--ui-space-3)); }\r
+    [data-example="notification-outlet"] .bf-notice { flex-wrap: wrap; }\r
+    [data-example="notification-outlet"] .bf-notice > div { flex: 1 1 13rem; }\r
+    [data-example="notification-outlet"] .bf-notice button {\r
+      min-inline-size: var(--ui-control-touch); min-block-size: var(--ui-control-touch);\r
+      max-inline-size: 100%; padding-inline: var(--ui-space-2); cursor: pointer;\r
+    }\r
+    [data-example="notification-outlet"] .bf-notice button:last-child { margin-inline-start: auto; }\r
+    [data-example="notification-outlet"] .bf-notice button:focus-visible { outline: 2px solid var(--ui-primary); outline-offset: 2px; }\r
+    [data-example="notification-outlet"] [role="status"] { color: var(--ui-text-muted); }\r
+    [data-example="notification-outlet"] [role="status"]:empty { margin-block-start: calc(-1 * var(--ui-space-3)); }\r
+  \`,\r
+  template: \`\r
+    <div lang="fa" dir="rtl" data-example="notification-outlet">\r
+      <p>پیام‌های ذخیره و همگام‌سازی فقط در این جایگاه نمایش داده می‌شوند.</p>\r
+      <div class="demo-notification-actions">\r
+        <button #successButton app-button type="button" variant="secondary" size="lg" data-notification-push="success"\r
+          (click)="push('success')">افزودن پیام موفقیت</button>\r
+        <button #warningButton app-button type="button" variant="secondary" size="lg" data-notification-push="warning"\r
+          (click)="push('warning')">افزودن پیام هشدار</button>\r
+      </div>\r
+      <div #outlet>\r
+        <baft-notification-outlet />\r
+      </div>\r
+      <p role="status" data-notification-result>{{ result() }}</p>\r
+    </div>\r
+  \`,\r
+})\r
+export class NotificationOutletDemo {\r
+  private readonly queue = inject(BaftToastService);\r
+  private readonly outlet = viewChild.required<ElementRef<HTMLDivElement>>('outlet');\r
+  private readonly successButton = viewChild.required('successButton', {read: ElementRef<HTMLButtonElement>});\r
+  private readonly warningButton = viewChild.required('warningButton', {read: ElementRef<HTMLButtonElement>});\r
+  readonly result = signal('');\r
+\r
+  constructor() {\r
+    const renderer = inject(Renderer2);\r
+    const destroy = inject(DestroyRef);\r
+    afterNextRender(() => {\r
+      const outlet = this.outlet().nativeElement;\r
+      // Run before the outlet's action or dismissal can remove the focused control.\r
+      destroy.onDestroy(renderer.listen(outlet, 'click', (event: MouseEvent) => {\r
+        const button = event.target instanceof Element ? event.target.closest('button') : null;\r
+        const notice = button?.closest<HTMLElement>('.bf-notice');\r
+        const root = outlet.getRootNode() as Document | ShadowRoot;\r
+        if (notice?.contains(root.activeElement)) {\r
+          (notice.dataset.variant === 'warning' ? this.warningButton : this.successButton)().nativeElement.focus();\r
+        }\r
+      }, {capture: true}));\r
+    });\r
+  }\r
+\r
+  push(kind: NoticeKind) {\r
+    this.result.set('');\r
+    if (kind === 'success') {\r
+      this.queue.notify('نشانی تحویل در سفارش به‌روز شد.', {variant: kind, title: 'تغییرات ذخیره شد', duration: 0});\r
+    } else {\r
+      this.queue.notify('برای فرستادن تغییرات به انبار دوباره تلاش کنید.', {\r
+        variant: kind, title: 'همگام‌سازی انجام نشد', duration: 0,\r
+        action: {label: 'تلاش دوباره', run: () => this.result.set('همگام‌سازی سفارش در تلاش دوم انجام شد.')},\r
+      });\r
+    }\r
+  }\r
+}\r
+`,tt=`
+  [data-example="notification-outlet"] {
+    display: grid; gap: var(--ui-space-3); max-inline-size: 34rem; min-inline-size: 0; overflow-wrap: anywhere;
+  }
+  [data-example="notification-outlet"] p { margin: 0; }
+  [data-example="notification-outlet"] .demo-notification-actions { display: flex; flex-wrap: wrap; gap: var(--ui-space-2); }
+  /* Keep the demo outlet in flow instead of overlaying its host page. */
+  [data-example="notification-outlet"] .bf-notice-outlet {
+    position: static; z-index: auto; inline-size: 100%; max-block-size: none; overflow: visible; pointer-events: auto;
+  }
+  [data-example="notification-outlet"] .bf-notice-outlet:empty { margin-block-start: calc(-1 * var(--ui-space-3)); }
+  [data-example="notification-outlet"] .bf-notice { flex-wrap: wrap; }
+  [data-example="notification-outlet"] .bf-notice > div { flex: 1 1 13rem; }
+  [data-example="notification-outlet"] .bf-notice button {
+    min-inline-size: var(--ui-control-touch); min-block-size: var(--ui-control-touch);
+    max-inline-size: 100%; padding-inline: var(--ui-space-2); cursor: pointer;
+  }
+  [data-example="notification-outlet"] .bf-notice button:last-child { margin-inline-start: auto; }
+  [data-example="notification-outlet"] .bf-notice button:focus-visible { outline: 2px solid var(--ui-primary); outline-offset: 2px; }
+  [data-example="notification-outlet"] [role="status"] { color: var(--ui-text-muted); }
+  [data-example="notification-outlet"] [role="status"]:empty { margin-block-start: calc(-1 * var(--ui-space-3)); }
+`;function at(){const[t]=r.useState(()=>new U),[a,i]=r.useState(""),o=r.useRef(null),s=r.useRef(null);r.useEffect(()=>()=>t.clear(),[t]);function n(p){i(""),p==="success"?t.notify("The delivery address on the order was updated.",{variant:p,title:"Changes saved",duration:0}):t.notify("Try again to send the changes to the warehouse.",{variant:p,title:"Sync failed",duration:0,action:{label:"Retry",run:()=>i("The order synced on the second attempt.")}})}function l(p){const f=(p.target instanceof Element?p.target.closest("button"):null)?.closest(".bf-notice"),u=p.currentTarget.getRootNode();f?.contains(u.activeElement)&&(f.dataset.variant==="warning"?s:o).current?.focus()}return e.jsxs("div",{lang:"en",dir:"ltr","data-example":"notification-outlet",children:[e.jsx("style",{children:tt}),e.jsx("p",{children:"Save and sync messages appear only in this outlet."}),e.jsxs("div",{className:"demo-notification-actions",children:[e.jsx(d,{ref:o,variant:"secondary",size:"lg","data-notification-push":"success",onClick:()=>n("success"),children:"Add success message"}),e.jsx(d,{ref:s,variant:"secondary",size:"lg","data-notification-push":"warning",onClick:()=>n("warning"),children:"Add warning message"})]}),e.jsx("div",{onClickCapture:l,children:e.jsx($,{dismissLabel:"Dismiss",queue:t})}),e.jsx("p",{role:"status","data-notification-result":!0,children:a})]})}const rt=`import {useEffect, useRef, useState, type MouseEvent} from 'react';
+import {BaftNotificationOutlet, BaftToastQueue, Button} from '../../react';
+import '../../styles/tokens.css';
+import '../../styles/react.css';
+import '../../styles/feedback.css';
+
+type NoticeKind = 'success' | 'warning';
+
+const exampleStyles = \`
+  [data-example="notification-outlet"] {
+    display: grid; gap: var(--ui-space-3); max-inline-size: 34rem; min-inline-size: 0; overflow-wrap: anywhere;
+  }
+  [data-example="notification-outlet"] p { margin: 0; }
+  [data-example="notification-outlet"] .demo-notification-actions { display: flex; flex-wrap: wrap; gap: var(--ui-space-2); }
+  /* Keep the demo outlet in flow instead of overlaying its host page. */
+  [data-example="notification-outlet"] .bf-notice-outlet {
+    position: static; z-index: auto; inline-size: 100%; max-block-size: none; overflow: visible; pointer-events: auto;
+  }
+  [data-example="notification-outlet"] .bf-notice-outlet:empty { margin-block-start: calc(-1 * var(--ui-space-3)); }
+  [data-example="notification-outlet"] .bf-notice { flex-wrap: wrap; }
+  [data-example="notification-outlet"] .bf-notice > div { flex: 1 1 13rem; }
+  [data-example="notification-outlet"] .bf-notice button {
+    min-inline-size: var(--ui-control-touch); min-block-size: var(--ui-control-touch);
+    max-inline-size: 100%; padding-inline: var(--ui-space-2); cursor: pointer;
+  }
+  [data-example="notification-outlet"] .bf-notice button:last-child { margin-inline-start: auto; }
+  [data-example="notification-outlet"] .bf-notice button:focus-visible { outline: 2px solid var(--ui-primary); outline-offset: 2px; }
+  [data-example="notification-outlet"] [role="status"] { color: var(--ui-text-muted); }
+  [data-example="notification-outlet"] [role="status"]:empty { margin-block-start: calc(-1 * var(--ui-space-3)); }
+\`;
+
+export function NotificationOutletDemo() {
+  const [queue] = useState(() => new BaftToastQueue());
+  const [result, setResult] = useState('');
+  const successButton = useRef<HTMLButtonElement>(null);
+  const warningButton = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => () => queue.clear(), [queue]);
+
+  function push(kind: NoticeKind) {
+    setResult('');
+    if (kind === 'success') {
+      queue.notify('The delivery address on the order was updated.', {variant: kind, title: 'Changes saved', duration: 0});
+    } else {
+      queue.notify('Try again to send the changes to the warehouse.', {
+        variant: kind, title: 'Sync failed', duration: 0,
+        action: {label: 'Retry', run: () => setResult('The order synced on the second attempt.')},
+      });
+    }
+  }
+
+  function restoreFocusBeforeRemoval(event: MouseEvent<HTMLDivElement>) {
+    // Both the action and dismiss remove their notice. Let the outlet handle the queue operation.
+    const button = event.target instanceof Element ? event.target.closest('button') : null;
+    const notice = button?.closest<HTMLElement>('.bf-notice');
+    const root = event.currentTarget.getRootNode() as Document | ShadowRoot;
+    if (notice?.contains(root.activeElement)) {
+      (notice.dataset.variant === 'warning' ? warningButton : successButton).current?.focus();
+    }
+  }
+
+  return (
+    <div lang="en" dir="ltr" data-example="notification-outlet">
+      <style>{exampleStyles}</style>
+      <p>Save and sync messages appear only in this outlet.</p>
+      <div className="demo-notification-actions">
+        <Button ref={successButton} variant="secondary" size="lg" data-notification-push="success" onClick={() => push('success')}>
+          Add success message
+        </Button>
+        <Button ref={warningButton} variant="secondary" size="lg" data-notification-push="warning" onClick={() => push('warning')}>
+          Add warning message
+        </Button>
+      </div>
+      <div onClickCapture={restoreFocusBeforeRemoval}>
+        <BaftNotificationOutlet dismissLabel="Dismiss" queue={queue} />
+      </div>
+      <p role="status" data-notification-result>{result}</p>
+    </div>
+  );
+}
+`,it=`import {afterNextRender, Component, DestroyRef, inject, Renderer2, signal, ViewEncapsulation, viewChild, ElementRef} from '@angular/core';
+import {BaftNotificationOutletComponent, BaftToastService, UiButtonComponent} from '../../angular';
+
+type NoticeKind = 'success' | 'warning';
+
+// Load styles/tokens.css and styles/feedback.css globally in the host application.
+@Component({
+  selector: 'app-docs-notification-outlet-demo',
+  standalone: true,
+  imports: [BaftNotificationOutletComponent, UiButtonComponent],
+  providers: [BaftToastService], // Each demo outlet gets its own queue, not the app's queue.
+  encapsulation: ViewEncapsulation.None,
+  styles: \`
+    [data-example="notification-outlet"] {
+      display: grid; gap: var(--ui-space-3); max-inline-size: 34rem; min-inline-size: 0; overflow-wrap: anywhere;
+    }
+    [data-example="notification-outlet"] p { margin: 0; }
+    [data-example="notification-outlet"] .demo-notification-actions { display: flex; flex-wrap: wrap; gap: var(--ui-space-2); }
+    /* Keep the demo outlet in flow instead of overlaying its host page. */
+    [data-example="notification-outlet"] .bf-notice-outlet {
+      position: static; z-index: auto; inline-size: 100%; max-block-size: none; overflow: visible; pointer-events: auto;
+    }
+    [data-example="notification-outlet"] .bf-notice-outlet:empty { margin-block-start: calc(-1 * var(--ui-space-3)); }
+    [data-example="notification-outlet"] .bf-notice { flex-wrap: wrap; }
+    [data-example="notification-outlet"] .bf-notice > div { flex: 1 1 13rem; }
+    [data-example="notification-outlet"] .bf-notice button {
+      min-inline-size: var(--ui-control-touch); min-block-size: var(--ui-control-touch);
+      max-inline-size: 100%; padding-inline: var(--ui-space-2); cursor: pointer;
+    }
+    [data-example="notification-outlet"] .bf-notice button:last-child { margin-inline-start: auto; }
+    [data-example="notification-outlet"] .bf-notice button:focus-visible { outline: 2px solid var(--ui-primary); outline-offset: 2px; }
+    [data-example="notification-outlet"] [role="status"] { color: var(--ui-text-muted); }
+    [data-example="notification-outlet"] [role="status"]:empty { margin-block-start: calc(-1 * var(--ui-space-3)); }
+  \`,
+  template: \`
+    <div lang="en" dir="ltr" data-example="notification-outlet">
+      <p>Save and sync messages appear only in this outlet.</p>
+      <div class="demo-notification-actions">
+        <button #successButton app-button type="button" variant="secondary" size="lg" data-notification-push="success"
+          (click)="push('success')">Add success message</button>
+        <button #warningButton app-button type="button" variant="secondary" size="lg" data-notification-push="warning"
+          (click)="push('warning')">Add warning message</button>
+      </div>
+      <div #outlet>
+        <baft-notification-outlet dismissLabel="Dismiss" />
+      </div>
+      <p role="status" data-notification-result>{{ result() }}</p>
+    </div>
+  \`,
+})
+export class NotificationOutletDemo {
+  private readonly queue = inject(BaftToastService);
+  private readonly outlet = viewChild.required<ElementRef<HTMLDivElement>>('outlet');
+  private readonly successButton = viewChild.required('successButton', {read: ElementRef<HTMLButtonElement>});
+  private readonly warningButton = viewChild.required('warningButton', {read: ElementRef<HTMLButtonElement>});
+  readonly result = signal('');
+
+  constructor() {
+    const renderer = inject(Renderer2);
+    const destroy = inject(DestroyRef);
+    afterNextRender(() => {
+      const outlet = this.outlet().nativeElement;
+      // Run before the outlet's action or dismissal can remove the focused control.
+      destroy.onDestroy(renderer.listen(outlet, 'click', (event: MouseEvent) => {
+        const button = event.target instanceof Element ? event.target.closest('button') : null;
+        const notice = button?.closest<HTMLElement>('.bf-notice');
+        const root = outlet.getRootNode() as Document | ShadowRoot;
+        if (notice?.contains(root.activeElement)) {
+          (notice.dataset.variant === 'warning' ? this.warningButton : this.successButton)().nativeElement.focus();
+        }
+      }, {capture: true}));
+    });
+  }
+
+  push(kind: NoticeKind) {
+    this.result.set('');
+    if (kind === 'success') {
+      this.queue.notify('The delivery address on the order was updated.', {variant: kind, title: 'Changes saved', duration: 0});
+    } else {
+      this.queue.notify('Try again to send the changes to the warehouse.', {
+        variant: kind, title: 'Sync failed', duration: 0,
+        action: {label: 'Retry', run: () => this.result.set('The order synced on the second attempt.')},
+      });
+    }
+  }
+}
+`;function ot(){const[t,a]=r.useState(!1),i=r.useRef(null);return r.useLayoutEffect(()=>{t||(i.current?.focus(),i.current=null)},[t]),e.jsxs("div",{lang:"fa",dir:"rtl","data-example":"dialog",children:[e.jsx(d,{size:"lg","aria-haspopup":"dialog","data-dialog-trigger":"dialog",onClick:o=>{i.current=o.currentTarget,a(!0)},children:"مشاهدهٔ جزئیات تحویل"}),t&&e.jsx(L,{title:"جزئیات تحویل سفارش",onDismiss:()=>a(!1),children:e.jsx("p",{children:"سفارش ۱۰۴۲ امروز بین ساعت ۱۴ تا ۱۶ تحویل می‌شود."})})]})}const st=`import {useLayoutEffect, useRef, useState} from 'react';\r
+import {BaftDialog, Button} from '../../react';\r
+import '../../styles/tokens.css';\r
+import '../../styles/react.css';\r
+import '../../styles/pattern-dialog.css';\r
+\r
+export function DialogDemo() {\r
+  const [open, setOpen] = useState(false);\r
+  const opener = useRef<HTMLButtonElement | null>(null);\r
+\r
+  useLayoutEffect(() => {\r
+    if (!open) {\r
+      // Restore focus after removing the modal, when the opener is no longer inert.\r
+      opener.current?.focus();\r
+      opener.current = null;\r
+    }\r
+  }, [open]);\r
+\r
+  return (\r
+    <div lang="fa" dir="rtl" data-example="dialog">\r
+      <Button size="lg" aria-haspopup="dialog" data-dialog-trigger="dialog"\r
+        onClick={event => { opener.current = event.currentTarget; setOpen(true); }}>\r
+        مشاهدهٔ جزئیات تحویل\r
+      </Button>\r
+      {open && (\r
+        <BaftDialog title="جزئیات تحویل سفارش" onDismiss={() => setOpen(false)}>\r
+          <p>سفارش ۱۰۴۲ امروز بین ساعت ۱۴ تا ۱۶ تحویل می‌شود.</p>\r
+        </BaftDialog>\r
+      )}\r
+    </div>\r
+  );\r
+}\r
+`,nt=`import {afterNextRender, Component, ElementRef, inject, Injector, signal, viewChild} from '@angular/core';\r
+import {BaftDialogComponent, UiButtonComponent} from '../../angular';\r
+\r
+// Load styles/tokens.css and styles/pattern-dialog.css globally in the host application.\r
+@Component({\r
+  selector: 'app-docs-dialog-demo',\r
+  standalone: true,\r
+  imports: [BaftDialogComponent, UiButtonComponent],\r
+  template: \`\r
+    <div lang="fa" dir="rtl" data-example="dialog">\r
+      <button #opener app-button size="lg" type="button" aria-haspopup="dialog"\r
+        data-dialog-trigger="dialog" (click)="open.set(true)">\r
+        مشاهدهٔ جزئیات تحویل\r
+      </button>\r
+      @if (open()) {\r
+        <baft-dialog heading="جزئیات تحویل سفارش" (dismissed)="close()">\r
+          <p>سفارش ۱۰۴۲ امروز بین ساعت ۱۴ تا ۱۶ تحویل می‌شود.</p>\r
+        </baft-dialog>\r
+      }\r
+    </div>\r
+  \`,\r
+})\r
+export class DialogDemo {\r
+  private readonly injector = inject(Injector);\r
+  private readonly opener = viewChild.required('opener', {read: ElementRef<HTMLButtonElement>});\r
+  readonly open = signal(false);\r
+\r
+  close() {\r
+    this.open.set(false);\r
+    // Restore focus after removing the modal, when the opener is no longer inert.\r
+    afterNextRender(() => this.opener().nativeElement.focus(), {injector: this.injector});\r
+  }\r
+}\r
+`;function lt(){const[t,a]=r.useState(!1),i=r.useRef(null);return r.useLayoutEffect(()=>{t||(i.current?.focus(),i.current=null)},[t]),e.jsxs("div",{lang:"en",dir:"ltr","data-example":"dialog",children:[e.jsx(d,{size:"lg","aria-haspopup":"dialog","data-dialog-trigger":"dialog",onClick:o=>{i.current=o.currentTarget,a(!0)},children:"View delivery details"}),t&&e.jsx(L,{closeLabel:"Close",title:"Order delivery details",onDismiss:()=>a(!1),children:e.jsx("p",{children:"Order 1042 will be delivered today between 14:00 and 16:00."})})]})}const dt=`import {useLayoutEffect, useRef, useState} from 'react';
+import {BaftDialog, Button} from '../../react';
+import '../../styles/tokens.css';
+import '../../styles/react.css';
+import '../../styles/pattern-dialog.css';
+
+export function DialogDemo() {
+  const [open, setOpen] = useState(false);
+  const opener = useRef<HTMLButtonElement | null>(null);
+
+  useLayoutEffect(() => {
+    if (!open) {
+      // Restore focus after removing the modal, when the opener is no longer inert.
+      opener.current?.focus();
+      opener.current = null;
+    }
+  }, [open]);
+
+  return (
+    <div lang="en" dir="ltr" data-example="dialog">
+      <Button size="lg" aria-haspopup="dialog" data-dialog-trigger="dialog"
+        onClick={event => { opener.current = event.currentTarget; setOpen(true); }}>
+        View delivery details
+      </Button>
+      {open && (
+        <BaftDialog closeLabel="Close" title="Order delivery details" onDismiss={() => setOpen(false)}>
+          <p>Order 1042 will be delivered today between 14:00 and 16:00.</p>
+        </BaftDialog>
+      )}
+    </div>
+  );
+}
+`,ct=`import {afterNextRender, Component, ElementRef, inject, Injector, signal, viewChild} from '@angular/core';
+import {BaftDialogComponent, UiButtonComponent} from '../../angular';
+
+// Load styles/tokens.css and styles/pattern-dialog.css globally in the host application.
+@Component({
+  selector: 'app-docs-dialog-demo',
+  standalone: true,
+  imports: [BaftDialogComponent, UiButtonComponent],
+  template: \`
+    <div lang="en" dir="ltr" data-example="dialog">
+      <button #opener app-button size="lg" type="button" aria-haspopup="dialog"
+        data-dialog-trigger="dialog" (click)="open.set(true)">
+        View delivery details
+      </button>
+      @if (open()) {
+        <baft-dialog closeLabel="Close" heading="Order delivery details" (dismissed)="close()">
+          <p>Order 1042 will be delivered today between 14:00 and 16:00.</p>
+        </baft-dialog>
+      }
+    </div>
+  \`,
+})
+export class DialogDemo {
+  private readonly injector = inject(Injector);
+  private readonly opener = viewChild.required('opener', {read: ElementRef<HTMLButtonElement>});
+  readonly open = signal(false);
+
+  close() {
+    this.open.set(false);
+    // Restore focus after removing the modal, when the opener is no longer inert.
+    afterNextRender(() => this.opener().nativeElement.focus(), {injector: this.injector});
+  }
+}
+`;function ut(){const[t,a]=r.useState(!1),[i,o]=r.useState("هنوز پاسخی ثبت نشده است."),s=r.useRef(null);r.useLayoutEffect(()=>{t||(s.current?.focus(),s.current=null)},[t]);function n(l){o(l===null?"پیام بدون تأیید بسته شد.":"پیام تأیید شد."),a(!1)}return e.jsxs("div",{lang:"fa",dir:"rtl","data-example":"message-box",children:[e.jsx(d,{size:"lg","aria-haspopup":"dialog","data-dialog-trigger":"message-box",onClick:l=>{s.current=l.currentTarget,a(!0)},children:"نمایش پیام ثبت سفارش"}),e.jsx("p",{role:"status",style:{color:"var(--ui-text-muted)"},children:i}),t&&e.jsx(P,{title:"سفارش ثبت شد",message:"شمارهٔ پیگیری سفارش نمونه: ۱۰۴۲.",onResult:n})]})}const pt=`import {useLayoutEffect, useRef, useState} from 'react';\r
+import {BaftMessageBox, Button} from '../../react';\r
+import '../../styles/tokens.css';\r
+import '../../styles/react.css';\r
+import '../../styles/pattern-dialog.css';\r
+\r
+export function MessageBoxDemo() {\r
+  const [open, setOpen] = useState(false);\r
+  const [status, setStatus] = useState('هنوز پاسخی ثبت نشده است.');\r
+  const opener = useRef<HTMLButtonElement | null>(null);\r
+\r
+  useLayoutEffect(() => {\r
+    if (!open) {\r
+      // Restore focus after removing the modal, when the opener is no longer inert.\r
+      opener.current?.focus();\r
+      opener.current = null;\r
+    }\r
+  }, [open]);\r
+\r
+  function handleResult(value: string | null) {\r
+    setStatus(value === null ? 'پیام بدون تأیید بسته شد.' : 'پیام تأیید شد.');\r
+    setOpen(false);\r
+  }\r
+\r
+  return (\r
+    <div lang="fa" dir="rtl" data-example="message-box">\r
+      <Button size="lg" aria-haspopup="dialog" data-dialog-trigger="message-box"\r
+        onClick={event => { opener.current = event.currentTarget; setOpen(true); }}>\r
+        نمایش پیام ثبت سفارش\r
+      </Button>\r
+      <p role="status" style={{color: 'var(--ui-text-muted)'}}>{status}</p>\r
+      {open && (\r
+        <BaftMessageBox title="سفارش ثبت شد" message="شمارهٔ پیگیری سفارش نمونه: ۱۰۴۲."\r
+          onResult={handleResult} />\r
+      )}\r
+    </div>\r
+  );\r
+}\r
+`,mt=`import {afterNextRender, Component, ElementRef, inject, Injector, signal, viewChild} from '@angular/core';\r
+import {BaftMessageBoxComponent, UiButtonComponent} from '../../angular';\r
+\r
+// Load styles/tokens.css and styles/pattern-dialog.css globally in the host application.\r
+@Component({\r
+  selector: 'app-docs-message-box-demo',\r
+  standalone: true,\r
+  imports: [BaftMessageBoxComponent, UiButtonComponent],\r
+  template: \`\r
+    <div lang="fa" dir="rtl" data-example="message-box">\r
+      <button #opener app-button size="lg" type="button" aria-haspopup="dialog"\r
+        data-dialog-trigger="message-box" (click)="open.set(true)">\r
+        نمایش پیام ثبت سفارش\r
+      </button>\r
+      <p role="status" style="color: var(--ui-text-muted)">{{ status() }}</p>\r
+      @if (open()) {\r
+        <baft-message-box heading="سفارش ثبت شد" message="شمارهٔ پیگیری سفارش نمونه: ۱۰۴۲."\r
+          (result)="handleResult($event)" />\r
+      }\r
+    </div>\r
+  \`,\r
+})\r
+export class MessageBoxDemo {\r
+  private readonly injector = inject(Injector);\r
+  private readonly opener = viewChild.required('opener', {read: ElementRef<HTMLButtonElement>});\r
+  readonly open = signal(false);\r
+  readonly status = signal('هنوز پاسخی ثبت نشده است.');\r
+\r
+  handleResult(value: string | null) {\r
+    this.status.set(value === null ? 'پیام بدون تأیید بسته شد.' : 'پیام تأیید شد.');\r
+    this.open.set(false);\r
+    // Restore focus after removing the modal, when the opener is no longer inert.\r
+    afterNextRender(() => this.opener().nativeElement.focus(), {injector: this.injector});\r
+  }\r
+}\r
+`;function ft(){const[t,a]=r.useState(!1),[i,o]=r.useState("No response yet."),s=r.useRef(null);r.useLayoutEffect(()=>{t||(s.current?.focus(),s.current=null)},[t]);function n(l){o(l===null?"Message closed without acknowledgment.":"Message acknowledged."),a(!1)}return e.jsxs("div",{lang:"en",dir:"ltr","data-example":"message-box",children:[e.jsx(d,{size:"lg","aria-haspopup":"dialog","data-dialog-trigger":"message-box",onClick:l=>{s.current=l.currentTarget,a(!0)},children:"Show order confirmation"}),e.jsx("p",{role:"status",style:{color:"var(--ui-text-muted)"},children:i}),t&&e.jsx(P,{title:"Order placed",message:"Sample order tracking number: 1042.",actions:[{value:"ok",label:"OK"}],onResult:n})]})}const gt=`import {useLayoutEffect, useRef, useState} from 'react';
+import {BaftMessageBox, Button} from '../../react';
+import '../../styles/tokens.css';
+import '../../styles/react.css';
+import '../../styles/pattern-dialog.css';
+
+export function MessageBoxDemo() {
+  const [open, setOpen] = useState(false);
+  const [status, setStatus] = useState('No response yet.');
+  const opener = useRef<HTMLButtonElement | null>(null);
+
+  useLayoutEffect(() => {
+    if (!open) {
+      // Restore focus after removing the modal, when the opener is no longer inert.
+      opener.current?.focus();
+      opener.current = null;
+    }
+  }, [open]);
+
+  function handleResult(value: string | null) {
+    setStatus(value === null ? 'Message closed without acknowledgment.' : 'Message acknowledged.');
+    setOpen(false);
+  }
+
+  return (
+    <div lang="en" dir="ltr" data-example="message-box">
+      <Button size="lg" aria-haspopup="dialog" data-dialog-trigger="message-box"
+        onClick={event => { opener.current = event.currentTarget; setOpen(true); }}>
+        Show order confirmation
+      </Button>
+      <p role="status" style={{color: 'var(--ui-text-muted)'}}>{status}</p>
+      {open && (
+        <BaftMessageBox title="Order placed" message="Sample order tracking number: 1042."
+          actions={[{value: 'ok', label: 'OK'}]} onResult={handleResult} />
+      )}
+    </div>
+  );
+}
+`,vt=`import {afterNextRender, Component, ElementRef, inject, Injector, signal, viewChild} from '@angular/core';
+import {BaftMessageBoxComponent, UiButtonComponent} from '../../angular';
+
+// Load styles/tokens.css and styles/pattern-dialog.css globally in the host application.
+@Component({
+  selector: 'app-docs-message-box-demo',
+  standalone: true,
+  imports: [BaftMessageBoxComponent, UiButtonComponent],
+  template: \`
+    <div lang="en" dir="ltr" data-example="message-box">
+      <button #opener app-button size="lg" type="button" aria-haspopup="dialog"
+        data-dialog-trigger="message-box" (click)="open.set(true)">
+        Show order confirmation
+      </button>
+      <p role="status" style="color: var(--ui-text-muted)">{{ status() }}</p>
+      @if (open()) {
+        <baft-message-box heading="Order placed" message="Sample order tracking number: 1042."
+          [actions]="actions" (result)="handleResult($event)" />
+      }
+    </div>
+  \`,
+})
+export class MessageBoxDemo {
+  private readonly injector = inject(Injector);
+  private readonly opener = viewChild.required('opener', {read: ElementRef<HTMLButtonElement>});
+  readonly open = signal(false);
+  readonly actions = [{value: 'ok', label: 'OK'}];
+  readonly status = signal('No response yet.');
+
+  handleResult(value: string | null) {
+    this.status.set(value === null ? 'Message closed without acknowledgment.' : 'Message acknowledged.');
+    this.open.set(false);
+    // Restore focus after removing the modal, when the opener is no longer inert.
+    afterNextRender(() => this.opener().nativeElement.focus(), {injector: this.injector});
+  }
+}
+`,ht={title:"حذف پیش‌نویس سفارش",message:"پیش‌نویس سفارش ۱۰۴۲ حذف شود؟ این نمونه داده‌ای را تغییر نمی‌دهد.",cancelLabel:"انصراف",confirmLabel:"حذف پیش‌نویس"};function bt(){const[t,a]=r.useState(!1),[i,o]=r.useState("هنوز تصمیمی گرفته نشده است."),s=r.useRef(null);r.useLayoutEffect(()=>{t||(s.current?.focus(),s.current=null)},[t]);function n(l){o(l?"حذف پیش‌نویس تأیید شد.":"حذف پیش‌نویس لغو شد."),a(!1)}return e.jsxs("div",{lang:"fa",dir:"rtl","data-example":"confirm-dialog",children:[e.jsx(d,{size:"lg","aria-haspopup":"dialog","data-dialog-trigger":"confirm-dialog",onClick:l=>{s.current=l.currentTarget,a(!0)},children:"درخواست حذف پیش‌نویس"}),e.jsx("p",{role:"status",style:{color:"var(--ui-text-muted)"},children:i}),t&&e.jsx(q,{data:ht,onResult:n})]})}const yt=`import {useLayoutEffect, useRef, useState} from 'react';\r
+import {Button, ConfirmDialog, type ConfirmDialogData} from '../../react';\r
+import '../../styles/tokens.css';\r
+import '../../styles/react.css';\r
+import '../../styles/pattern-dialog.css';\r
+\r
+const data: ConfirmDialogData = {\r
+  title: 'حذف پیش‌نویس سفارش',\r
+  message: 'پیش‌نویس سفارش ۱۰۴۲ حذف شود؟ این نمونه داده‌ای را تغییر نمی‌دهد.',\r
+  cancelLabel: 'انصراف',\r
+  confirmLabel: 'حذف پیش‌نویس',\r
+};\r
+\r
+export function ConfirmDialogDemo() {\r
+  const [open, setOpen] = useState(false);\r
+  const [status, setStatus] = useState('هنوز تصمیمی گرفته نشده است.');\r
+  const opener = useRef<HTMLButtonElement | null>(null);\r
+\r
+  useLayoutEffect(() => {\r
+    if (!open) {\r
+      // Restore focus after removing the modal, when the opener is no longer inert.\r
+      opener.current?.focus();\r
+      opener.current = null;\r
+    }\r
+  }, [open]);\r
+\r
+  function handleResult(confirmed: boolean) {\r
+    setStatus(confirmed ? 'حذف پیش‌نویس تأیید شد.' : 'حذف پیش‌نویس لغو شد.');\r
+    setOpen(false);\r
+  }\r
+\r
+  return (\r
+    <div lang="fa" dir="rtl" data-example="confirm-dialog">\r
+      <Button size="lg" aria-haspopup="dialog" data-dialog-trigger="confirm-dialog"\r
+        onClick={event => { opener.current = event.currentTarget; setOpen(true); }}>\r
+        درخواست حذف پیش‌نویس\r
+      </Button>\r
+      <p role="status" style={{color: 'var(--ui-text-muted)'}}>{status}</p>\r
+      {open && <ConfirmDialog data={data} onResult={handleResult} />}\r
+    </div>\r
+  );\r
+}\r
+`,xt=`import {afterNextRender, Component, ElementRef, inject, Injector, signal, viewChild} from '@angular/core';\r
+import {ConfirmDialogComponent, UiButtonComponent, type ConfirmDialogData} from '../../angular';\r
+\r
+// Load styles/tokens.css and styles/pattern-dialog.css globally in the host application.\r
+@Component({\r
+  selector: 'app-docs-confirm-dialog-demo',\r
+  standalone: true,\r
+  imports: [ConfirmDialogComponent, UiButtonComponent],\r
+  template: \`\r
+    <div lang="fa" dir="rtl" data-example="confirm-dialog">\r
+      <button #opener app-button size="lg" type="button" aria-haspopup="dialog"\r
+        data-dialog-trigger="confirm-dialog" (click)="open.set(true)">\r
+        درخواست حذف پیش‌نویس\r
+      </button>\r
+      <p role="status" style="color: var(--ui-text-muted)">{{ status() }}</p>\r
+      @if (open()) {\r
+        <app-confirm-dialog [data]="data" (result)="handleResult($event)" />\r
+      }\r
+    </div>\r
+  \`,\r
+})\r
+export class ConfirmDialogDemo {\r
+  private readonly injector = inject(Injector);\r
+  private readonly opener = viewChild.required('opener', {read: ElementRef<HTMLButtonElement>});\r
+  readonly open = signal(false);\r
+  readonly status = signal('هنوز تصمیمی گرفته نشده است.');\r
+  readonly data: ConfirmDialogData = {\r
+    title: 'حذف پیش‌نویس سفارش',\r
+    message: 'پیش‌نویس سفارش ۱۰۴۲ حذف شود؟ این نمونه داده‌ای را تغییر نمی‌دهد.',\r
+    cancelLabel: 'انصراف',\r
+    confirmLabel: 'حذف پیش‌نویس',\r
+  };\r
+\r
+  handleResult(confirmed: boolean) {\r
+    this.status.set(confirmed ? 'حذف پیش‌نویس تأیید شد.' : 'حذف پیش‌نویس لغو شد.');\r
+    this.open.set(false);\r
+    // Restore focus after removing the modal, when the opener is no longer inert.\r
+    afterNextRender(() => this.opener().nativeElement.focus(), {injector: this.injector});\r
+  }\r
+}\r
+`,kt={title:"Delete order draft",message:"Delete the draft for order 1042? This example does not change any data.",cancelLabel:"Cancel",confirmLabel:"Delete draft"};function wt(){const[t,a]=r.useState(!1),[i,o]=r.useState("No decision yet."),s=r.useRef(null);r.useLayoutEffect(()=>{t||(s.current?.focus(),s.current=null)},[t]);function n(l){o(l?"Draft deletion confirmed.":"Draft deletion canceled."),a(!1)}return e.jsxs("div",{lang:"en",dir:"ltr","data-example":"confirm-dialog",children:[e.jsx(d,{size:"lg","aria-haspopup":"dialog","data-dialog-trigger":"confirm-dialog",onClick:l=>{s.current=l.currentTarget,a(!0)},children:"Request draft deletion"}),e.jsx("p",{role:"status",style:{color:"var(--ui-text-muted)"},children:i}),t&&e.jsx(q,{data:kt,onResult:n})]})}const St=`import {useLayoutEffect, useRef, useState} from 'react';
+import {Button, ConfirmDialog, type ConfirmDialogData} from '../../react';
+import '../../styles/tokens.css';
+import '../../styles/react.css';
+import '../../styles/pattern-dialog.css';
+
+const data: ConfirmDialogData = {
+  title: 'Delete order draft',
+  message: 'Delete the draft for order 1042? This example does not change any data.',
+  cancelLabel: 'Cancel',
+  confirmLabel: 'Delete draft',
+};
+
+export function ConfirmDialogDemo() {
+  const [open, setOpen] = useState(false);
+  const [status, setStatus] = useState('No decision yet.');
+  const opener = useRef<HTMLButtonElement | null>(null);
+
+  useLayoutEffect(() => {
+    if (!open) {
+      // Restore focus after removing the modal, when the opener is no longer inert.
+      opener.current?.focus();
+      opener.current = null;
+    }
+  }, [open]);
+
+  function handleResult(confirmed: boolean) {
+    setStatus(confirmed ? 'Draft deletion confirmed.' : 'Draft deletion canceled.');
+    setOpen(false);
+  }
+
+  return (
+    <div lang="en" dir="ltr" data-example="confirm-dialog">
+      <Button size="lg" aria-haspopup="dialog" data-dialog-trigger="confirm-dialog"
+        onClick={event => { opener.current = event.currentTarget; setOpen(true); }}>
+        Request draft deletion
+      </Button>
+      <p role="status" style={{color: 'var(--ui-text-muted)'}}>{status}</p>
+      {open && <ConfirmDialog data={data} onResult={handleResult} />}
+    </div>
+  );
+}
+`,Bt=`import {afterNextRender, Component, ElementRef, inject, Injector, signal, viewChild} from '@angular/core';
+import {ConfirmDialogComponent, UiButtonComponent, type ConfirmDialogData} from '../../angular';
+
+// Load styles/tokens.css and styles/pattern-dialog.css globally in the host application.
+@Component({
+  selector: 'app-docs-confirm-dialog-demo',
+  standalone: true,
+  imports: [ConfirmDialogComponent, UiButtonComponent],
+  template: \`
+    <div lang="en" dir="ltr" data-example="confirm-dialog">
+      <button #opener app-button size="lg" type="button" aria-haspopup="dialog"
+        data-dialog-trigger="confirm-dialog" (click)="open.set(true)">
+        Request draft deletion
+      </button>
+      <p role="status" style="color: var(--ui-text-muted)">{{ status() }}</p>
+      @if (open()) {
+        <app-confirm-dialog [data]="data" (result)="handleResult($event)" />
+      }
+    </div>
+  \`,
+})
+export class ConfirmDialogDemo {
+  private readonly injector = inject(Injector);
+  private readonly opener = viewChild.required('opener', {read: ElementRef<HTMLButtonElement>});
+  readonly open = signal(false);
+  readonly status = signal('No decision yet.');
+  readonly data: ConfirmDialogData = {
+    title: 'Delete order draft',
+    message: 'Delete the draft for order 1042? This example does not change any data.',
+    cancelLabel: 'Cancel',
+    confirmLabel: 'Delete draft',
+  };
+
+  handleResult(confirmed: boolean) {
+    this.status.set(confirmed ? 'Draft deletion confirmed.' : 'Draft deletion canceled.');
+    this.open.set(false);
+    // Restore focus after removing the modal, when the opener is no longer inert.
+    afterNextRender(() => this.opener().nativeElement.focus(), {injector: this.injector});
+  }
+}
+`,jt={id:"shipment-1042",title:"زمان تحویل سفارش ۱۰۴۲ مشخص شد",message:"سه بستهٔ کاغذ آمادهٔ ارسال‌اند. پیک در روز کاری بعد، بین ساعت ۱۴ تا ۱۶، سفارش را تحویل می‌دهد.",workspaceName:"ارسال سفارش‌ها",time:"امروز، ساعت ۱۰:۳۰",isRead:!0,targetUrl:"/orders/1042"};function Rt(){const[t,a]=r.useState(!1),[i,o]=r.useState(!1),s=r.useRef(null);return r.useEffect(()=>{t||(s.current?.focus(),s.current=null)},[t]),e.jsxs("div",{lang:"fa",dir:"rtl","data-example":"notification-details-dialog",children:[e.jsx(d,{size:"lg","aria-haspopup":"dialog","data-dialog-trigger":"notification-details-dialog",onClick:n=>{s.current=n.currentTarget,a(!0)},children:"مشاهدهٔ جزئیات اعلان"}),e.jsx("p",{role:"status",style:{color:"var(--ui-text-muted)"},children:i?"پیش‌نمایش سفارش ۱۰۴۲: سه بسته آمادهٔ ارسال است.":"یک اعلان دربارهٔ زمان تحویل سفارش ۱۰۴۲."}),t&&e.jsx(I,{item:jt,targetLabel:"مشاهدهٔ سفارش مرتبط",onDismiss:()=>a(!1),onNavigate:()=>{o(!0),a(!1)}})]})}const Ct=`import {useEffect, useRef, useState} from 'react';\r
+import {Button, NotificationDetailsDialog, type NotificationItem} from '../../react';\r
+import '../../styles/tokens.css';\r
+import '../../styles/react.css';\r
+import '../../styles/navigation.css';\r
+\r
+const notice: NotificationItem = {\r
+  id: 'shipment-1042',\r
+  title: 'زمان تحویل سفارش ۱۰۴۲ مشخص شد',\r
+  message: 'سه بستهٔ کاغذ آمادهٔ ارسال‌اند. پیک در روز کاری بعد، بین ساعت ۱۴ تا ۱۶، سفارش را تحویل می‌دهد.',\r
+  workspaceName: 'ارسال سفارش‌ها',\r
+  time: 'امروز، ساعت ۱۰:۳۰',\r
+  isRead: true,\r
+  targetUrl: '/orders/1042',\r
+};\r
+\r
+export function NotificationDetailsDialogDemo() {\r
+  const [open, setOpen] = useState(false);\r
+  const [showOrder, setShowOrder] = useState(false);\r
+  const opener = useRef<HTMLButtonElement | null>(null);\r
+\r
+  useEffect(() => {\r
+    if (!open) {\r
+      // Restore focus after the modal has been removed, not while the opener is inert.\r
+      opener.current?.focus();\r
+      opener.current = null;\r
+    }\r
+  }, [open]);\r
+\r
+  return (\r
+    <div lang="fa" dir="rtl" data-example="notification-details-dialog">\r
+      <Button size="lg" aria-haspopup="dialog" data-dialog-trigger="notification-details-dialog"\r
+        onClick={event => { opener.current = event.currentTarget; setOpen(true); }}>\r
+        مشاهدهٔ جزئیات اعلان\r
+      </Button>\r
+      <p role="status" style={{color: 'var(--ui-text-muted)'}}>\r
+        {showOrder ? 'پیش‌نمایش سفارش ۱۰۴۲: سه بسته آمادهٔ ارسال است.' : 'یک اعلان دربارهٔ زمان تحویل سفارش ۱۰۴۲.'}\r
+      </p>\r
+      {open && <NotificationDetailsDialog item={notice} targetLabel="مشاهدهٔ سفارش مرتبط"\r
+        onDismiss={() => setOpen(false)}\r
+        onNavigate={() => {\r
+          // The host handles the intent locally instead of navigating away from the docs.\r
+          setShowOrder(true);\r
+          setOpen(false);\r
+        }}\r
+      />}\r
+    </div>\r
+  );\r
+}\r
+`,Dt=`import {afterNextRender, Component, ElementRef, inject, Injector, signal, viewChild} from '@angular/core';\r
+import {UiButtonComponent, UiNotificationDetailsDialogComponent, type NotificationItem} from '../../angular';\r
+\r
+// Load styles/tokens.css and styles/navigation.css globally in the host application.\r
+@Component({\r
+  selector: 'app-docs-notification-details-dialog-demo',\r
+  standalone: true,\r
+  imports: [UiButtonComponent, UiNotificationDetailsDialogComponent],\r
+  template: \`\r
+    <div lang="fa" dir="rtl" data-example="notification-details-dialog">\r
+      <button #opener app-button size="lg" type="button" aria-haspopup="dialog"\r
+        data-dialog-trigger="notification-details-dialog" (click)="open.set(true)">\r
+        مشاهدهٔ جزئیات اعلان\r
+      </button>\r
+      <p role="status" style="color: var(--ui-text-muted)">\r
+        {{ showOrder() ? 'پیش‌نمایش سفارش ۱۰۴۲: سه بسته آمادهٔ ارسال است.' : 'یک اعلان دربارهٔ زمان تحویل سفارش ۱۰۴۲.' }}\r
+      </p>\r
+      @if (open()) {\r
+        <app-notification-details-dialog [item]="notice" targetLabel="مشاهدهٔ سفارش مرتبط"\r
+          (dismiss)="close()" (navigate)="showRelatedOrder()" />\r
+      }\r
+    </div>\r
+  \`,\r
+})\r
+export class NotificationDetailsDialogDemo {\r
+  private readonly injector = inject(Injector);\r
+  private readonly opener = viewChild.required<UiButtonComponent, ElementRef<HTMLButtonElement>>('opener', {read: ElementRef});\r
+  readonly open = signal(false);\r
+  readonly showOrder = signal(false);\r
+  readonly notice: NotificationItem = {\r
+    id: 'shipment-1042',\r
+    title: 'زمان تحویل سفارش ۱۰۴۲ مشخص شد',\r
+    message: 'سه بستهٔ کاغذ آمادهٔ ارسال‌اند. پیک در روز کاری بعد، بین ساعت ۱۴ تا ۱۶، سفارش را تحویل می‌دهد.',\r
+    workspaceName: 'ارسال سفارش‌ها',\r
+    time: 'امروز، ساعت ۱۰:۳۰',\r
+    isRead: true,\r
+    targetUrl: '/orders/1042',\r
+  };\r
+\r
+  close() {\r
+    this.open.set(false);\r
+    // Restore focus after the modal has been removed, not while the opener is inert.\r
+    afterNextRender(() => this.opener().nativeElement.focus(), {injector: this.injector});\r
+  }\r
+\r
+  showRelatedOrder() {\r
+    // The host handles the intent locally instead of navigating away from the docs.\r
+    this.showOrder.set(true);\r
+    this.close();\r
+  }\r
+}\r
+`,Nt={id:"shipment-1042",title:"Delivery scheduled for order 1042",message:"Three packs of paper are ready to ship. The courier will deliver the order on the next business day between 14:00 and 16:00.",workspaceName:"Order shipping",time:"Today at 10:30",isRead:!0,targetUrl:"/orders/1042"};function Et(){const[t,a]=r.useState(!1),[i,o]=r.useState(!1),s=r.useRef(null);return r.useEffect(()=>{t||(s.current?.focus(),s.current=null)},[t]),e.jsxs("div",{lang:"en",dir:"ltr","data-example":"notification-details-dialog",children:[e.jsx(d,{size:"lg","aria-haspopup":"dialog","data-dialog-trigger":"notification-details-dialog",onClick:n=>{s.current=n.currentTarget,a(!0)},children:"View notification details"}),e.jsx("p",{role:"status",style:{color:"var(--ui-text-muted)"},children:i?"Order 1042 preview: Three packages are ready to ship.":"A notification about delivery for order 1042."}),t&&e.jsx(I,{closeLabel:"Close",item:Nt,targetLabel:"View related order",onDismiss:()=>a(!1),onNavigate:()=>{o(!0),a(!1)}})]})}const zt=`import {useEffect, useRef, useState} from 'react';
+import {Button, NotificationDetailsDialog, type NotificationItem} from '../../react';
+import '../../styles/tokens.css';
+import '../../styles/react.css';
+import '../../styles/navigation.css';
+
+const notice: NotificationItem = {
+  id: 'shipment-1042',
+  title: 'Delivery scheduled for order 1042',
+  message: 'Three packs of paper are ready to ship. The courier will deliver the order on the next business day between 14:00 and 16:00.',
+  workspaceName: 'Order shipping',
+  time: 'Today at 10:30',
+  isRead: true,
+  targetUrl: '/orders/1042',
+};
+
+export function NotificationDetailsDialogDemo() {
+  const [open, setOpen] = useState(false);
+  const [showOrder, setShowOrder] = useState(false);
+  const opener = useRef<HTMLButtonElement | null>(null);
+
+  useEffect(() => {
+    if (!open) {
+      // Restore focus after the modal has been removed, not while the opener is inert.
+      opener.current?.focus();
+      opener.current = null;
+    }
+  }, [open]);
+
+  return (
+    <div lang="en" dir="ltr" data-example="notification-details-dialog">
+      <Button size="lg" aria-haspopup="dialog" data-dialog-trigger="notification-details-dialog"
+        onClick={event => { opener.current = event.currentTarget; setOpen(true); }}>
+        View notification details
+      </Button>
+      <p role="status" style={{color: 'var(--ui-text-muted)'}}>
+        {showOrder ? 'Order 1042 preview: Three packages are ready to ship.' : 'A notification about delivery for order 1042.'}
+      </p>
+      {open && <NotificationDetailsDialog closeLabel="Close" item={notice} targetLabel="View related order"
+        onDismiss={() => setOpen(false)}
+        onNavigate={() => {
+          // The host handles the intent locally instead of navigating away from the docs.
+          setShowOrder(true);
+          setOpen(false);
+        }}
+      />}
+    </div>
+  );
+}
+`,Tt=`import {afterNextRender, Component, ElementRef, inject, Injector, signal, viewChild} from '@angular/core';
+import {UiButtonComponent, UiNotificationDetailsDialogComponent, type NotificationItem} from '../../angular';
+
+// Load styles/tokens.css and styles/navigation.css globally in the host application.
+@Component({
+  selector: 'app-docs-notification-details-dialog-demo',
+  standalone: true,
+  imports: [UiButtonComponent, UiNotificationDetailsDialogComponent],
+  template: \`
+    <div lang="en" dir="ltr" data-example="notification-details-dialog">
+      <button #opener app-button size="lg" type="button" aria-haspopup="dialog"
+        data-dialog-trigger="notification-details-dialog" (click)="open.set(true)">
+        View notification details
+      </button>
+      <p role="status" style="color: var(--ui-text-muted)">
+        {{ showOrder() ? 'Order 1042 preview: Three packages are ready to ship.' : 'A notification about delivery for order 1042.' }}
+      </p>
+      @if (open()) {
+        <app-notification-details-dialog closeLabel="Close" [item]="notice" targetLabel="View related order"
+          (dismiss)="close()" (navigate)="showRelatedOrder()" />
+      }
+    </div>
+  \`,
+})
+export class NotificationDetailsDialogDemo {
+  private readonly injector = inject(Injector);
+  private readonly opener = viewChild.required<UiButtonComponent, ElementRef<HTMLButtonElement>>('opener', {read: ElementRef});
+  readonly open = signal(false);
+  readonly showOrder = signal(false);
+  readonly notice: NotificationItem = {
+    id: 'shipment-1042',
+    title: 'Delivery scheduled for order 1042',
+    message: 'Three packs of paper are ready to ship. The courier will deliver the order on the next business day between 14:00 and 16:00.',
+    workspaceName: 'Order shipping',
+    time: 'Today at 10:30',
+    isRead: true,
+    targetUrl: '/orders/1042',
+  };
+
+  close() {
+    this.open.set(false);
+    // Restore focus after the modal has been removed, not while the opener is inert.
+    afterNextRender(() => this.opener().nativeElement.focus(), {injector: this.injector});
+  }
+
+  showRelatedOrder() {
+    // The host handles the intent locally instead of navigating away from the docs.
+    this.showOrder.set(true);
+    this.close();
+  }
+}
+`;function Lt(){const[t,a]=r.useState(!1),[i,o]=r.useState(),s=r.useRef(null);return r.useEffect(()=>{t||(s.current?.focus(),s.current=null)},[t]),e.jsxs("div",{lang:"fa",dir:"rtl","data-example":"setup-prerequisite-dialog",children:[e.jsx(d,{size:"lg","aria-haspopup":"dialog","data-dialog-trigger":"setup-prerequisite-dialog",onClick:n=>{s.current=n.currentTarget,a(!0)},children:"آماده‌سازی ارسال سفارش"}),e.jsx("p",{role:"status",style:{color:"var(--ui-text-muted)"},children:i?`مرحلهٔ بعد در این نمونه: ${i}.`:"انبار ارسال هنوز انتخاب نشده است."}),t&&e.jsx(F,{title:"ابتدا انبار ارسال را انتخاب کنید",detail:"برای آماده‌سازی سفارش ۱۰۴۲، باید مشخص کنید بسته‌ها از کدام انبار ارسال شوند.",requiredStep:"انتخاب انبار ارسال",onDismiss:()=>a(!1),onSetup:n=>{o(n),a(!1)}})]})}const Pt=`import {useEffect, useRef, useState} from 'react';\r
+import {Button, SetupPrerequisiteDialog} from '../../react';\r
+import '../../styles/tokens.css';\r
+import '../../styles/react.css';\r
+import '../../styles/pattern-dialog.css';\r
+\r
+export function SetupPrerequisiteDialogDemo() {\r
+  const [open, setOpen] = useState(false);\r
+  const [nextStep, setNextStep] = useState<string>();\r
+  const opener = useRef<HTMLButtonElement | null>(null);\r
+\r
+  useEffect(() => {\r
+    if (!open) {\r
+      // Restore focus after the modal has been removed, not while the opener is inert.\r
+      opener.current?.focus();\r
+      opener.current = null;\r
+    }\r
+  }, [open]);\r
+\r
+  return (\r
+    <div lang="fa" dir="rtl" data-example="setup-prerequisite-dialog">\r
+      <Button size="lg" aria-haspopup="dialog" data-dialog-trigger="setup-prerequisite-dialog"\r
+        onClick={event => { opener.current = event.currentTarget; setOpen(true); }}>\r
+        آماده‌سازی ارسال سفارش\r
+      </Button>\r
+      <p role="status" style={{color: 'var(--ui-text-muted)'}}>\r
+        {nextStep ? \`مرحلهٔ بعد در این نمونه: \${nextStep}.\` : 'انبار ارسال هنوز انتخاب نشده است.'}\r
+      </p>\r
+      {open && <SetupPrerequisiteDialog\r
+        title="ابتدا انبار ارسال را انتخاب کنید"\r
+        detail="برای آماده‌سازی سفارش ۱۰۴۲، باید مشخص کنید بسته‌ها از کدام انبار ارسال شوند."\r
+        requiredStep="انتخاب انبار ارسال"\r
+        onDismiss={() => setOpen(false)}\r
+        onSetup={step => { setNextStep(step); setOpen(false); }}\r
+      />}\r
+    </div>\r
+  );\r
+}\r
+`,Mt=`import {afterNextRender, Component, ElementRef, inject, Injector, signal, viewChild} from '@angular/core';\r
+import {SetupPrerequisiteDialogComponent, UiButtonComponent} from '../../angular';\r
+\r
+// Load styles/tokens.css and styles/pattern-dialog.css globally in the host application.\r
+@Component({\r
+  selector: 'app-docs-setup-prerequisite-dialog-demo',\r
+  standalone: true,\r
+  imports: [SetupPrerequisiteDialogComponent, UiButtonComponent],\r
+  template: \`\r
+    <div lang="fa" dir="rtl" data-example="setup-prerequisite-dialog">\r
+      <button #opener app-button size="lg" type="button" aria-haspopup="dialog"\r
+        data-dialog-trigger="setup-prerequisite-dialog" (click)="open.set(true)">\r
+        آماده‌سازی ارسال سفارش\r
+      </button>\r
+      <p role="status" style="color: var(--ui-text-muted)">\r
+        {{ nextStep() ? 'مرحلهٔ بعد در این نمونه: ' + nextStep() + '.' : 'انبار ارسال هنوز انتخاب نشده است.' }}\r
+      </p>\r
+      @if (open()) {\r
+        <app-setup-prerequisite-dialog\r
+          title="ابتدا انبار ارسال را انتخاب کنید"\r
+          detail="برای آماده‌سازی سفارش ۱۰۴۲، باید مشخص کنید بسته‌ها از کدام انبار ارسال شوند."\r
+          requiredStep="انتخاب انبار ارسال"\r
+          (dismissed)="close()" (setup)="startSetup($event)" />\r
+      }\r
+    </div>\r
+  \`,\r
+})\r
+export class SetupPrerequisiteDialogDemo {\r
+  private readonly injector = inject(Injector);\r
+  private readonly opener = viewChild.required<UiButtonComponent, ElementRef<HTMLButtonElement>>('opener', {read: ElementRef});\r
+  readonly open = signal(false);\r
+  readonly nextStep = signal('');\r
+\r
+  close() {\r
+    this.open.set(false);\r
+    // Restore focus after the modal has been removed, not while the opener is inert.\r
+    afterNextRender(() => this.opener().nativeElement.focus(), {injector: this.injector});\r
+  }\r
+\r
+  startSetup(step: string) {\r
+    this.nextStep.set(step);\r
+    this.close();\r
+  }\r
+}\r
+`;function Ot(){const[t,a]=r.useState(!1),[i,o]=r.useState(),s=r.useRef(null);return r.useEffect(()=>{t||(s.current?.focus(),s.current=null)},[t]),e.jsxs("div",{lang:"en",dir:"ltr","data-example":"setup-prerequisite-dialog",children:[e.jsx(d,{size:"lg","aria-haspopup":"dialog","data-dialog-trigger":"setup-prerequisite-dialog",onClick:n=>{s.current=n.currentTarget,a(!0)},children:"Prepare order for shipping"}),e.jsx("p",{role:"status",style:{color:"var(--ui-text-muted)"},children:i?`Next step in this example: ${i}.`:"No shipping warehouse has been selected yet."}),t&&e.jsx(F,{title:"Choose a shipping warehouse first",detail:"To prepare order 1042, choose the warehouse that will ship the packages.",requiredStep:"Choose shipping warehouse",onDismiss:()=>a(!1),onSetup:n=>{o(n),a(!1)}})]})}const $t=`import {useEffect, useRef, useState} from 'react';
+import {Button, SetupPrerequisiteDialog} from '../../react';
+import '../../styles/tokens.css';
+import '../../styles/react.css';
+import '../../styles/pattern-dialog.css';
+
+export function SetupPrerequisiteDialogDemo() {
+  const [open, setOpen] = useState(false);
+  const [nextStep, setNextStep] = useState<string>();
+  const opener = useRef<HTMLButtonElement | null>(null);
+
+  useEffect(() => {
+    if (!open) {
+      // Restore focus after the modal has been removed, not while the opener is inert.
+      opener.current?.focus();
+      opener.current = null;
+    }
+  }, [open]);
+
+  return (
+    <div lang="en" dir="ltr" data-example="setup-prerequisite-dialog">
+      <Button size="lg" aria-haspopup="dialog" data-dialog-trigger="setup-prerequisite-dialog"
+        onClick={event => { opener.current = event.currentTarget; setOpen(true); }}>
+        Prepare order for shipping
+      </Button>
+      <p role="status" style={{color: 'var(--ui-text-muted)'}}>
+        {nextStep ? \`Next step in this example: \${nextStep}.\` : 'No shipping warehouse has been selected yet.'}
+      </p>
+      {open && <SetupPrerequisiteDialog
+        title="Choose a shipping warehouse first"
+        detail="To prepare order 1042, choose the warehouse that will ship the packages."
+        requiredStep="Choose shipping warehouse"
+        onDismiss={() => setOpen(false)}
+        onSetup={step => { setNextStep(step); setOpen(false); }}
+      />}
+    </div>
+  );
+}
+`,qt=`import {afterNextRender, Component, ElementRef, inject, Injector, signal, viewChild} from '@angular/core';
+import {SetupPrerequisiteDialogComponent, UiButtonComponent} from '../../angular';
+
+// Load styles/tokens.css and styles/pattern-dialog.css globally in the host application.
+@Component({
+  selector: 'app-docs-setup-prerequisite-dialog-demo',
+  standalone: true,
+  imports: [SetupPrerequisiteDialogComponent, UiButtonComponent],
+  template: \`
+    <div lang="en" dir="ltr" data-example="setup-prerequisite-dialog">
+      <button #opener app-button size="lg" type="button" aria-haspopup="dialog"
+        data-dialog-trigger="setup-prerequisite-dialog" (click)="open.set(true)">
+        Prepare order for shipping
+      </button>
+      <p role="status" style="color: var(--ui-text-muted)">
+        {{ nextStep() ? 'Next step in this example: ' + nextStep() + '.' : 'No shipping warehouse has been selected yet.' }}
+      </p>
+      @if (open()) {
+        <app-setup-prerequisite-dialog
+          title="Choose a shipping warehouse first"
+          detail="To prepare order 1042, choose the warehouse that will ship the packages."
+          requiredStep="Choose shipping warehouse"
+          (dismissed)="close()" (setup)="startSetup($event)" />
+      }
+    </div>
+  \`,
+})
+export class SetupPrerequisiteDialogDemo {
+  private readonly injector = inject(Injector);
+  private readonly opener = viewChild.required<UiButtonComponent, ElementRef<HTMLButtonElement>>('opener', {read: ElementRef});
+  readonly open = signal(false);
+  readonly nextStep = signal('');
+
+  close() {
+    this.open.set(false);
+    // Restore focus after the modal has been removed, not while the opener is inert.
+    afterNextRender(() => this.opener().nativeElement.focus(), {injector: this.injector});
+  }
+
+  startSetup(step: string) {
+    this.nextStep.set(step);
+    this.close();
+  }
+}
+`,It=[{id:1,vendorKey:"sepid",vendorName:"کاغذ سپید",categoryName:"کاغذ چاپ",name:"کاغذ چاپ آ۴",code:"P-A4",unitName:"بسته",priceLabel:"۲۸۰٬۰۰۰ تومان"},{id:2,vendorKey:"sepid",vendorName:"کاغذ سپید",categoryName:"کاغذ چاپ",name:"کاغذ چاپ آ۳",code:"P-A3",unitName:"بسته",priceLabel:"۵۴۰٬۰۰۰ تومان"},{id:3,vendorKey:"karan",vendorName:"ملزومات کاران",categoryName:"بسته‌بندی",name:"پاکت پستی",code:"E-20",unitName:"عدد",canViewPrice:!1}];function Ft(){const[t,a]=r.useState(!1),[i,o]=r.useState(),s=r.useRef(null);return r.useEffect(()=>{t||(s.current?.focus(),s.current=null)},[t]),e.jsxs("div",{lang:"fa",dir:"rtl","data-example":"select-public-product-dialog",children:[e.jsx(d,{size:"lg","aria-haspopup":"dialog","data-dialog-trigger":"select-public-product-dialog",onClick:n=>{s.current=n.currentTarget,a(!0)},children:"انتخاب محصول از فهرست عمومی"}),e.jsx("p",{role:"status",style:{color:"var(--ui-text-muted)"},children:i?`محصول انتخاب‌شده: ${i.name} از ${i.vendorName}.`:"هنوز محصولی انتخاب نشده است."}),t&&e.jsx(A,{products:It,title:"انتخاب محصول از فهرست عمومی",onDismiss:()=>a(!1),onSelect:n=>{o(n),a(!1)}})]})}const At=`import {useEffect, useRef, useState} from 'react';\r
+import {Button, SelectPublicProductDialog, type PublicProduct} from '../../react';\r
+import '../../styles/tokens.css';\r
+import '../../styles/react.css';\r
+import '../../styles/pattern-dialog.css';\r
+import '../../styles/pattern-catalog.css';\r
+\r
+const products: readonly PublicProduct[] = [\r
+  {id: 1, vendorKey: 'sepid', vendorName: 'کاغذ سپید', categoryName: 'کاغذ چاپ', name: 'کاغذ چاپ آ۴', code: 'P-A4', unitName: 'بسته', priceLabel: '۲۸۰٬۰۰۰ تومان'},\r
+  {id: 2, vendorKey: 'sepid', vendorName: 'کاغذ سپید', categoryName: 'کاغذ چاپ', name: 'کاغذ چاپ آ۳', code: 'P-A3', unitName: 'بسته', priceLabel: '۵۴۰٬۰۰۰ تومان'},\r
+  {id: 3, vendorKey: 'karan', vendorName: 'ملزومات کاران', categoryName: 'بسته‌بندی', name: 'پاکت پستی', code: 'E-20', unitName: 'عدد', canViewPrice: false},\r
+];\r
+\r
+export function SelectPublicProductDialogDemo() {\r
+  const [open, setOpen] = useState(false);\r
+  const [selected, setSelected] = useState<PublicProduct>();\r
+  const opener = useRef<HTMLButtonElement | null>(null);\r
+\r
+  useEffect(() => {\r
+    if (!open) {\r
+      // Restore focus after the modal has been removed, not while the opener is inert.\r
+      opener.current?.focus();\r
+      opener.current = null;\r
+    }\r
+  }, [open]);\r
+\r
+  return (\r
+    <div lang="fa" dir="rtl" data-example="select-public-product-dialog">\r
+      <Button size="lg" aria-haspopup="dialog" data-dialog-trigger="select-public-product-dialog"\r
+        onClick={event => { opener.current = event.currentTarget; setOpen(true); }}>\r
+        انتخاب محصول از فهرست عمومی\r
+      </Button>\r
+      <p role="status" style={{color: 'var(--ui-text-muted)'}}>\r
+        {selected ? \`محصول انتخاب‌شده: \${selected.name} از \${selected.vendorName}.\` : 'هنوز محصولی انتخاب نشده است.'}\r
+      </p>\r
+      {open && <SelectPublicProductDialog products={products} title="انتخاب محصول از فهرست عمومی"\r
+        onDismiss={() => setOpen(false)}\r
+        onSelect={product => { setSelected(product); setOpen(false); }}\r
+      />}\r
+    </div>\r
+  );\r
+}\r
+`,Ut=`import {afterNextRender, Component, ElementRef, inject, Injector, signal, viewChild} from '@angular/core';\r
+import {SelectPublicProductDialogComponent, UiButtonComponent, type PublicProduct} from '../../angular';\r
+\r
+const products: readonly PublicProduct[] = [\r
+  {id: 1, vendorKey: 'sepid', vendorName: 'کاغذ سپید', categoryName: 'کاغذ چاپ', name: 'کاغذ چاپ آ۴', code: 'P-A4', unitName: 'بسته', priceLabel: '۲۸۰٬۰۰۰ تومان'},\r
+  {id: 2, vendorKey: 'sepid', vendorName: 'کاغذ سپید', categoryName: 'کاغذ چاپ', name: 'کاغذ چاپ آ۳', code: 'P-A3', unitName: 'بسته', priceLabel: '۵۴۰٬۰۰۰ تومان'},\r
+  {id: 3, vendorKey: 'karan', vendorName: 'ملزومات کاران', categoryName: 'بسته‌بندی', name: 'پاکت پستی', code: 'E-20', unitName: 'عدد', canViewPrice: false},\r
+];\r
+\r
+// Load styles/tokens.css, styles/pattern-dialog.css and styles/pattern-catalog.css globally in the host application.\r
+@Component({\r
+  selector: 'app-docs-select-public-product-dialog-demo',\r
+  standalone: true,\r
+  imports: [SelectPublicProductDialogComponent, UiButtonComponent],\r
+  template: \`\r
+    <div lang="fa" dir="rtl" data-example="select-public-product-dialog">\r
+      <button #opener app-button size="lg" type="button" aria-haspopup="dialog"\r
+        data-dialog-trigger="select-public-product-dialog" (click)="open.set(true)">\r
+        انتخاب محصول از فهرست عمومی\r
+      </button>\r
+      <p role="status" style="color: var(--ui-text-muted)">\r
+        @if (selected(); as product) {\r
+          محصول انتخاب‌شده: {{ product.name }} از {{ product.vendorName }}.\r
+        } @else { هنوز محصولی انتخاب نشده است. }\r
+      </p>\r
+      @if (open()) {\r
+        <app-select-public-product-dialog [products]="products" title="انتخاب محصول از فهرست عمومی"\r
+          (dismissed)="close()" (selected)="select($event)" />\r
+      }\r
+    </div>\r
+  \`,\r
+})\r
+export class SelectPublicProductDialogDemo {\r
+  private readonly injector = inject(Injector);\r
+  private readonly opener = viewChild.required<UiButtonComponent, ElementRef<HTMLButtonElement>>('opener', {read: ElementRef});\r
+  readonly open = signal(false);\r
+  readonly selected = signal<PublicProduct | null>(null);\r
+  readonly products = products;\r
+\r
+  close() {\r
+    this.open.set(false);\r
+    // Restore focus after the modal has been removed, not while the opener is inert.\r
+    afterNextRender(() => this.opener().nativeElement.focus(), {injector: this.injector});\r
+  }\r
+\r
+  select(product: PublicProduct) {\r
+    this.selected.set(product);\r
+    this.close();\r
+  }\r
+}\r
+`,Ht=[{id:1,vendorKey:"sepid",vendorName:"Sepid Paper",categoryName:"Printer paper",name:"A4 printer paper",code:"P-A4",unitName:"Closed",priceLabel:"280,000 tomans"},{id:2,vendorKey:"sepid",vendorName:"Sepid Paper",categoryName:"Printer paper",name:"A3 printer paper",code:"P-A3",unitName:"Closed",priceLabel:"540,000 tomans"},{id:3,vendorKey:"karan",vendorName:"Karan Supplies",categoryName:"Packing",name:"Mailing envelope",code:"E-20",unitName:"item",canViewPrice:!1}];function Vt(){const[t,a]=r.useState(!1),[i,o]=r.useState(),s=r.useRef(null);return r.useEffect(()=>{t||(s.current?.focus(),s.current=null)},[t]),e.jsxs("div",{lang:"en",dir:"ltr","data-example":"select-public-product-dialog",children:[e.jsx(d,{size:"lg","aria-haspopup":"dialog","data-dialog-trigger":"select-public-product-dialog",onClick:n=>{s.current=n.currentTarget,a(!0)},children:"Choose a product from the public catalog"}),e.jsx("p",{role:"status",style:{color:"var(--ui-text-muted)"},children:i?`Selected product: ${i.name} from ${i.vendorName}.`:"No product selected yet."}),t&&e.jsx(A,{products:Ht,title:"Choose a product from the public catalog",onDismiss:()=>a(!1),onSelect:n=>{o(n),a(!1)}})]})}const Kt=`import {useEffect, useRef, useState} from 'react';
+import {Button, SelectPublicProductDialog, type PublicProduct} from '../../react';
+import '../../styles/tokens.css';
+import '../../styles/react.css';
+import '../../styles/pattern-dialog.css';
+import '../../styles/pattern-catalog.css';
+
+const products: readonly PublicProduct[] = [
+  {id: 1, vendorKey: 'sepid', vendorName: 'Sepid Paper', categoryName: 'Printer paper', name: 'A4 printer paper', code: 'P-A4', unitName: 'Closed', priceLabel: '280,000 tomans'},
+  {id: 2, vendorKey: 'sepid', vendorName: 'Sepid Paper', categoryName: 'Printer paper', name: 'A3 printer paper', code: 'P-A3', unitName: 'Closed', priceLabel: '540,000 tomans'},
+  {id: 3, vendorKey: 'karan', vendorName: 'Karan Supplies', categoryName: 'Packing', name: 'Mailing envelope', code: 'E-20', unitName: 'item', canViewPrice: false},
+];
+
+export function SelectPublicProductDialogDemo() {
+  const [open, setOpen] = useState(false);
+  const [selected, setSelected] = useState<PublicProduct>();
+  const opener = useRef<HTMLButtonElement | null>(null);
+
+  useEffect(() => {
+    if (!open) {
+      // Restore focus after the modal has been removed, not while the opener is inert.
+      opener.current?.focus();
+      opener.current = null;
+    }
+  }, [open]);
+
+  return (
+    <div lang="en" dir="ltr" data-example="select-public-product-dialog">
+      <Button size="lg" aria-haspopup="dialog" data-dialog-trigger="select-public-product-dialog"
+        onClick={event => { opener.current = event.currentTarget; setOpen(true); }}>
+        Choose a product from the public catalog
+      </Button>
+      <p role="status" style={{color: 'var(--ui-text-muted)'}}>
+        {selected ? \`Selected product: \${selected.name} from \${selected.vendorName}.\` : 'No product selected yet.'}
+      </p>
+      {open && <SelectPublicProductDialog products={products} title="Choose a product from the public catalog"
+        onDismiss={() => setOpen(false)}
+        onSelect={product => { setSelected(product); setOpen(false); }}
+      />}
+    </div>
+  );
+}
+`,_t=`import {afterNextRender, Component, ElementRef, inject, Injector, signal, viewChild} from '@angular/core';
+import {SelectPublicProductDialogComponent, UiButtonComponent, type PublicProduct} from '../../angular';
+
+const products: readonly PublicProduct[] = [
+  {id: 1, vendorKey: 'sepid', vendorName: 'Sepid Paper', categoryName: 'Printer paper', name: 'A4 printer paper', code: 'P-A4', unitName: 'Closed', priceLabel: '280,000 tomans'},
+  {id: 2, vendorKey: 'sepid', vendorName: 'Sepid Paper', categoryName: 'Printer paper', name: 'A3 printer paper', code: 'P-A3', unitName: 'Closed', priceLabel: '540,000 tomans'},
+  {id: 3, vendorKey: 'karan', vendorName: 'Karan Supplies', categoryName: 'Packing', name: 'Mailing envelope', code: 'E-20', unitName: 'item', canViewPrice: false},
+];
+
+// Load styles/tokens.css, styles/pattern-dialog.css and styles/pattern-catalog.css globally in the host application.
+@Component({
+  selector: 'app-docs-select-public-product-dialog-demo',
+  standalone: true,
+  imports: [SelectPublicProductDialogComponent, UiButtonComponent],
+  template: \`
+    <div lang="en" dir="ltr" data-example="select-public-product-dialog">
+      <button #opener app-button size="lg" type="button" aria-haspopup="dialog"
+        data-dialog-trigger="select-public-product-dialog" (click)="open.set(true)">
+        Choose a product from the public catalog
+      </button>
+      <p role="status" style="color: var(--ui-text-muted)">
+        @if (selected(); as product) {
+          Selected product: {{ product.name }} from {{ product.vendorName }}.
+        } @else { No product selected yet. }
+      </p>
+      @if (open()) {
+        <app-select-public-product-dialog [products]="products" title="Choose a product from the public catalog"
+          (dismissed)="close()" (selected)="select($event)" />
+      }
+    </div>
+  \`,
+})
+export class SelectPublicProductDialogDemo {
+  private readonly injector = inject(Injector);
+  private readonly opener = viewChild.required<UiButtonComponent, ElementRef<HTMLButtonElement>>('opener', {read: ElementRef});
+  readonly open = signal(false);
+  readonly selected = signal<PublicProduct | null>(null);
+  readonly products = products;
+
+  close() {
+    this.open.set(false);
+    // Restore focus after the modal has been removed, not while the opener is inert.
+    afterNextRender(() => this.opener().nativeElement.focus(), {injector: this.injector});
+  }
+
+  select(product: PublicProduct) {
+    this.selected.set(product);
+    this.close();
+  }
+}
+`;function m(t,a,i,o,s,n){return{preview:e.jsx("div",{className:"ref-docs-feedback-example",lang:"fa",dir:"rtl",children:e.jsx(t,{})}),snippets:[{framework:"React",code:a},{framework:"Angular",code:i}],english:{preview:e.jsx("div",{className:"ref-docs-feedback-example",lang:"en",dir:"ltr",children:e.jsx(o,{})}),snippets:[{framework:"React",code:s},{framework:"Angular",code:n}]}}}function N({children:t}){return e.jsx("kbd",{lang:"en",dir:"ltr",children:t})}const x=e.jsxs(e.Fragment,{children:["وقتی پنجره باز است، ",e.jsx(N,{children:"Tab"})," میان کنترل‌های آن حرکت می‌کند و ",e.jsx(N,{children:"Escape"})," درخواست بستن می‌دهد. پس از بستن نمونه، فوکوس به همان دکمهٔ بازکننده برمی‌گردد."]}),Qt={splash:{usage:"صفحهٔ آغازین را برای آماده‌سازی اولیهٔ برنامه نشان دهید، نه برای هر درخواست داده. این نمونه فقط داخل قاب پیش‌نمایش نمایش داده می‌شود.",example:m(_,Q,G,J,W,X),api:[{name:"children",values:"ReactNode",description:"متن یا محتوای سادهٔ وضعیت آغاز برنامه را بدهید. برنامه تصمیم می‌گیرد چه زمانی صفحهٔ آغازین را بردارد."}],accessibility:e.jsx(e.Fragment,{children:"متن وضعیت علت انتظار را توضیح می‌دهد. صفحهٔ آغازین مودال نیست و ورودی و فوکوس را مدیریت نمی‌کند؛ زمان نمایش و دسترس‌پذیری محتوای پشت آن بر عهدهٔ برنامه است."})},"loading-bar":{usage:"اگر حجم کار معلوم نیست، فقط نام عملیات را بدهید. اگر تعداد کل و تعداد انجام‌شده را می‌دانید، هر دو را در یک واحد بدهید؛ مثلاً ۲ بسته از ۵ بسته.",example:m(ee,te,ae,ie,oe,se),api:[{name:"label",values:"string",description:"نامی بگذارید که بگوید کدام کار در جریان است."},{name:"value",values:"number | null",description:"مقدار انجام‌شده؛ صفر یعنی هنوز هیچ بخشی تمام نشده است. مقدار بیرون از بازه به نزدیک‌ترین حد محدود می‌شود."},{name:"max",values:"number",description:"کل کار؛ پیش‌فرض ۱ است. برای درصد، ۱۰۰ بدهید. اگر کل مثبت و متناهی نباشد یا مقدار انجام‌شده مشخص و متناهی نباشد، نوار بدون مقدار نمایش داده می‌شود."}],accessibility:e.jsxs(e.Fragment,{children:["نوار از عنصر بومی ",e.jsx("code",{lang:"en",dir:"ltr",children:"progress"})," استفاده می‌کند. نام عملیات را ثابت نگه دارید؛ نتیجهٔ پایان را با متن هم نشان دهید تا کاربر فقط به طول نوار متکی نباشد."]})},skeleton:{usage:"شکل جای‌نگهدار را با محتوای نهایی هماهنگ کنید: چند سطر برای توضیح، دایره برای تصویر کاربر و قاب عریض برای تصویر. پس از دریافت، محتوای واقعی را در همان فضا نشان دهید.",example:m(le,de,ce,pe,me,fe),api:[{name:"variant",values:"text | avatar | media",description:"پیش‌فرض text است. avatar یک دایره و media یک قاب با نسبت ۱۶ به ۹ نشان می‌دهد."},{name:"lines",values:"number",description:"فقط برای text: تعداد سطرها از ۱ تا ۱۲، با پیش‌فرض ۳. این عدد نشان‌دهندهٔ درصد پیشرفت نیست."}],accessibility:e.jsx(e.Fragment,{children:"جای‌نگهدار تزئینی است و فناوری کمکی آن را نمی‌خواند. برنامه باید وضعیت بارگیری را جداگانه اعلام کند؛ پیام زنده را بیرون از ناحیه‌ای که بارگیری آن هنوز ادامه دارد قرار دهید."})},"busy-indicator":{usage:"زمانی که استفادهٔ دوباره از یک بخش ممکن است عملیات جاری را تکرار کند، فقط همان بخش را موقتاً غیرقابل تعامل کنید. بقیهٔ صفحه در دسترس می‌ماند.",example:m(ve,he,be,xe,ke,we),api:[{name:"busy / label / children",values:"boolean / string / ReactNode",description:"در زمان پردازش، کنترل‌های داخل قاب غیرفعال می‌شوند ولی در صفحه می‌مانند. در label کاری را که در جریان است بنویسید."}],accessibility:e.jsx(e.Fragment,{children:"هنگام پردازش، محتوای داخل قاب از ترتیب فوکوس خارج می‌شود و پیام وضعیت بیرون از همان بخش می‌ماند. اگر فوکوس داخل قاب بوده، جایی برای ادامهٔ کار مشخص کنید."})},"data-state":{usage:"بارگیری، نبودن داده و خطا سه حالت متفاوت‌اند. برای هرکدام دلیل و در صورت نیاز راه ادامه را نشان دهید. حالت آماده را با خود محتوا نمایش دهید.",example:m(je,Re,Ce,Ee,ze,Te),api:[{name:"state / stateTitle / description",values:"ready | loading | empty | error / string / string",description:"به‌جای دادهٔ قدیمی، نمای مربوط به وضعیت را نشان دهید. کامپوننت React در حالت ready چیزی رندر نمی‌کند."},{name:"onRetry / retryLabel",values:"() => void / string",description:"اگر خطا با درخواست دوباره قابل بازیابی است، تابع تلاش مجدد بدهید؛ این تابع رفتار دریافت داده را در برنامه اجرا می‌کند."}],accessibility:e.jsx(e.Fragment,{children:"عنوان وضعیت متنی است و دکمهٔ تلاش مجدد فقط برای خطای قابل بازیابی نمایش داده می‌شود. اگر آن دکمه با شروع بارگیری حذف می‌شود، فوکوس را به مقصد مناسب منتقل کنید."})},"error-summary":{usage:"بعد از اعتبارسنجی فرم، خطاها را در یک جا نشان دهید. هر خطای مربوط به فیلد باید راهی برای رفتن مستقیم به همان فیلد داشته باشد.",example:m(Me,Oe,$e,Fe,Ae,Ue),api:[{name:"errors / heading",values:"readonly BaftErrorSummaryItem[] / string",description:"برای هر خطا پیام روشن بنویسید و در صورت امکان شناسهٔ کنترل مقصد را با fieldId مشخص کنید."},{name:"autoFocus",values:"boolean",description:"در صورت نیاز، هنگام ظاهر شدن خلاصه بعد از ارسال ناموفق فرم، فوکوس را به آن منتقل کنید."}],accessibility:e.jsx(e.Fragment,{children:"خلاصه وجود خطاها را اعلام می‌کند. دکمهٔ هر خطای دارای شناسه، فوکوس را به کنترل خطادار می‌برد؛ توضیح خطا را کنار همان کنترل هم نگه دارید."})},notification:{usage:"اعلان کوتاه را برای بازخورد یک عمل یا خبر قابل چشم‌پوشی به کار ببرید. برای پیام‌هایی که باید بلافاصله خوانده شوند، فقط به ظاهرشدن یک اعلان تکی تکیه نکنید.",example:m(Ve,Ke,_e,Ge,Ye,Je),api:[{name:"item / dismissLabel",values:"ToastMessage / string",description:"متن، نوع و در صورت نیاز عنوان و عمل اعلان را بدهید. نام دکمهٔ بستن را متناسب با کاربرد انتخاب کنید."},{name:"onDismiss / onAction",values:"callbacks",description:"بستن اعلان و اجرای عمل اختیاری را در برنامه مدیریت کنید."}],accessibility:e.jsx(e.Fragment,{children:"عنوان و متن باید بدون رنگ هم معنی‌دار باشند. در حالت کنتراست بالای سیستم، کادر اعلان و نشان فوکوس دکمهٔ بستن با رنگ‌های سیستم دیده می‌شوند. اعلان تکی ناحیهٔ زنده نیست؛ از جایگاه اعلان یا پیام وضعیت مناسب استفاده کنید. اگر بستن، کنترل دارای فوکوس را حذف می‌کند، فوکوس را به یک کنترل مرتبط برگردانید."})},"notification-outlet":{usage:"جایگاه اعلان‌ها چند پیام را از یک صف نمایش می‌دهد. در نمونه فقط از صف محلی استفاده می‌شود و اعلان‌های دیگر صفحه تغییری نمی‌کنند.",example:m(Xe,Ze,et,at,rt,it),api:[{name:"queue / dismissLabel",values:"ToastQueue / string",description:"در React صف را به جایگاه بدهید. Angular صف را از تزریق وابستگی می‌گیرد. برچسب دکمهٔ بستن اعلان قابل تنظیم است."},{name:"notify / dismiss / clear",values:"ToastQueue methods",description:"صف، افزودن، بستن و پاک‌کردن پیام‌ها را مدیریت می‌کند. برای پیام ماندگار duration را صفر بگذارید."}],accessibility:e.jsx(e.Fragment,{children:"جایگاه، افزوده‌شدن پیام‌ها را با اولویت معمول اعلام می‌کند و به‌خودی‌خود فوکوس نمی‌گیرد. اگر نشانگر یا فوکوس روی اعلان زمان‌دار باشد، زمان آن متوقف می‌شود. پس از خروج هر دو، فقط زمان باقی‌مانده ادامه پیدا می‌کند. برای حذف دستی اعلانِ دارای فوکوس، مقصد جایگزین داشته باشید."})},dialog:{usage:"برای کاری که باید پیش از ادامه در یک پنجره انجام شود از دیالوگ استفاده کنید. برنامه هنگام درخواست بستن، نمونه را از صفحه برمی‌دارد.",example:m(ot,st,nt,lt,dt,ct),api:[{name:"title / children",values:"string / ReactNode",description:"عنوان روشن و محتوای پنجره را بدهید. رندر کامپوننت، پنجره را باز می‌کند."},{name:"onDismiss / showClose / closeLabel",values:"callback / boolean / string",description:"به درخواست بستن پاسخ دهید و در صورت نیاز دکمهٔ بستن پیش‌فرض را جایگزین کنید."}],accessibility:e.jsxs(e.Fragment,{children:[x," برای پنجره‌ای با دکمهٔ بستن سفارشی هم یک راه روشن برای خروج بگذارید."]})},"message-box":{usage:"برای پیامی کوتاه که کاربر باید آن را ببیند یا به آن پاسخ دهد، از پنجرهٔ پیام استفاده کنید. پیام غیرضروری بهتر است به‌صورت اعلان یا متن درون صفحه نمایش داده شود.",example:m(ut,pt,mt,ft,gt,vt),api:[{name:"title / message / actions",values:"string / string / readonly MessageAction[]",description:"برای هر انتخاب، متن دکمه و مقدار نتیجه را مشخص کنید. بدون انتخاب سفارشی، دکمهٔ تأیید نشان داده می‌شود."},{name:"onResult",values:"(value: string | null) => void",description:"با انتخاب دکمه مقدار آن و با بستن بدون انتخاب مقدار null را دریافت می‌کنید."}],accessibility:e.jsxs(e.Fragment,{children:[x," نام دکمه باید نتیجهٔ انتخاب را روشن کند."]})},"confirm-dialog":{usage:"برای تصمیمی که نتیجهٔ مهم دارد، موضوع و پیامد آن را پیش از تأیید توضیح دهید. انصراف باید کاربر را بدون اجرای عملیات به همان صفحه برگرداند.",example:m(bt,yt,xt,wt,St,Bt),api:[{name:"data",values:"ConfirmDialogData",description:"عنوان، پیام، متن دو دکمه و در صورت نیاز جزئیات تغییر قیمت یا کد را بدهید."},{name:"onResult",values:"(confirmed: boolean) => void",description:"تأیید مقدار true و انصراف یا بستن مقدار false می‌دهد. اجرای تصمیم بر عهدهٔ برنامه است."}],accessibility:e.jsxs(e.Fragment,{children:[x," برای گزینهٔ تأیید نام مشخصی مثل «حذف پیش‌نویس» بگذارید تا کاربر برای فهم عمل به رنگ دکمه متکی نباشد."]})},"notification-details-dialog":{usage:"وقتی متن اعلان به زمینه یا توضیح بیشتری نیاز دارد، جزئیات آن را در پنجره‌ای که کاربر خودش باز می‌کند نشان دهید.",example:m(Rt,Ct,Dt,Et,zt,Tt),api:[{name:"item / closeLabel / targetLabel",values:"NotificationItem / string / string",description:"عنوان، متن، زمان و در صورت نیاز مقصد را بدهید. متن دکمه‌های بستن و رفتن به بخش مرتبط قابل تنظیم است."},{name:"onDismiss / onNavigate",values:"callbacks",description:"بستن و رفتن به بخش مرتبط را مدیریت کنید؛ نمونه به نشانی خارجی نمی‌رود."}],accessibility:e.jsxs(e.Fragment,{children:[x," عنوان اعلان نام پنجره است و دکمهٔ رفتن به مقصد باید به‌روشنی بگوید چه بخشی را باز می‌کند."]})},"setup-prerequisite-dialog":{usage:"اگر کاری بدون تکمیل یک مرحله شروع نمی‌شود، پیش‌نیاز را توضیح دهید و راه ادامه یا موکول‌کردن آن به بعد را نشان دهید.",example:m(Lt,Pt,Mt,Ot,$t,qt),api:[{name:"title / detail / requiredStep",values:"string / string / string",description:"مرحلهٔ لازم و دلیل نیاز به آن را مشخص کنید."},{name:"onDismiss / onSetup",values:"callbacks",description:"بستن یا شناسهٔ مرحلهٔ انتخاب‌شده را دریافت کنید. برنامه تصمیم می‌گیرد مرحله را کجا باز کند."}],accessibility:e.jsxs(e.Fragment,{children:[x," توضیح دهید چه چیزی ناقص است و رفتن به راه‌اندازی چه کاری انجام می‌دهد."]})},"select-public-product-dialog":{usage:"در یک کاتالوگ گروه‌بندی‌شده، ابتدا تأمین‌کننده و بعد محصول را انتخاب کنید. این نمونه فقط از دادهٔ محلی استفاده می‌کند.",example:m(Ft,At,Ut,Vt,Kt,_t),frameworkApi:V,accessibility:e.jsxs(e.Fragment,{children:[x," فیلدهای جست‌وجو برچسب دارند و گزینه‌ها با صفحه‌کلید قابل انتخاب‌اند؛ نتیجهٔ خالی یا خطا هم با متن توضیح داده می‌شود."]})}};function aa({id:t}){return e.jsx(H,{guide:Qt[t]})}export{aa as default};

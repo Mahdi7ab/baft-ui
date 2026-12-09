@@ -1,0 +1,1 @@
+import{r as u,j as n}from"./index-DVKW4oFm.js";import{d as o}from"./runtime-dom.esm-bundler-grk9dm7P.js";function m({component:t,id:s}){const r=u.useRef(null);return u.useEffect(()=>{const e=o(t);return e.mount(r.current),()=>e.unmount()},[t]),n.jsx("div",{ref:r,id:s,className:"ref-vue-mount"})}export{m as V};
