@@ -1,0 +1,12 @@
+import{a as d,al as r,R as p,f as m,X as C}from"./exact-amount.directive-By-NOZIr.js";import{f as c,h as s,A as o,k as i,U as f,j as _,n,O as y,M as g,o as b,a as v,r as x,t as F,y as M,P as A}from"./_dom_renderer-chunk-CbJWs_D5.js";function h(u,l){if(u&1&&(s(0,"bdi",3),o(1),i()),u&2){const e=M();n(),A(e.destinationKeys.value.join(", "))}}function K(u,l){u&1&&o(0," هیچ‌کدام ")}class t{destinations=[{key:"rasht",label:"رشت",group:"شمال"},{key:"sari",label:"ساری",group:"شمال"},{key:"tehran",label:"تهران",group:"مرکز"},{key:"isfahan",label:"اصفهان",group:"مرکز"},{key:"qom",label:"قم",group:"مرکز",disabled:!0}];destinationKeys=new d([],{nonNullable:!0});static ɵfac=function(e){return new(e||t)};static ɵcmp=c({type:t,selectors:[["app-multi-select-example"]],decls:8,vars:4,consts:[["dir","rtl","lang","fa"],["label","مقصدهای ارسال",3,"options","formControl"],["role","status"],["dir","ltr"]],template:function(e,a){e&1&&(s(0,"div",0)(1,"p"),o(2,"با نام شهر یا گروه جست‌وجو کنید. مقصد قم در این نمونه قابل انتخاب نیست."),i(),f(3,"baft-multi-select",1),s(4,"p",2),o(5),_(6,h,2,1,"bdi",3)(7,K,1,0),i()()),e&2&&(n(3),y("options",a.destinations)("formControl",a.destinationKeys),n(2),g(" تعداد انتخاب‌ها: ",a.destinationKeys.value.length.toLocaleString("fa"),"؛ کلیدها: "),n(),b(a.destinationKeys.value.length?6:7))},dependencies:[r,p,m,C],encapsulation:2})}(typeof ngDevMode>"u"||ngDevMode)&&v(t,[{type:x,args:[{selector:"app-multi-select-example",standalone:!0,imports:[r,p],template:`
+    <div dir="rtl" lang="fa">
+      <p>با نام شهر یا گروه جست‌وجو کنید. مقصد قم در این نمونه قابل انتخاب نیست.</p>
+      <baft-multi-select label="مقصدهای ارسال" [options]="destinations" [formControl]="destinationKeys" />
+      <p role="status">
+        تعداد انتخاب‌ها: {{ destinationKeys.value.length.toLocaleString('fa') }}؛ کلیدها:
+        @if (destinationKeys.value.length) {
+          <bdi dir="ltr">{{ destinationKeys.value.join(', ') }}</bdi>
+        } @else { هیچ‌کدام }
+      </p>
+    </div>
+  `}]}],null,null);(typeof ngDevMode>"u"||ngDevMode)&&F(t,{className:"MultiSelectExampleComponent",filePath:"examples/docs-forms/multi-select.component.ts",lineNumber:23});export{t as MultiSelectExampleComponent};

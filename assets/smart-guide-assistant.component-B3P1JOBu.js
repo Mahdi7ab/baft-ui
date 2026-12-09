@@ -1,0 +1,32 @@
+import{v as p,b as c,s as a,e as g,f as C,c as _,h as m,A as h,k as d,B as f,n as v,O as b,p as x,q as A,a as D,cy as S,C as w,r as F,t as y,V as T}from"./_dom_renderer-chunk-CbJWs_D5.js";import{aq as G,aw as r}from"./exact-amount.directive-By-NOZIr.js";const I=["guide"],W=[{id:"delivery-tour",label:"راهنمای هماهنگی ارسال",description:"مرور سه مرحلهٔ ثبت زمان تحویل"},{id:"track-order",label:"پیگیری سفارش ۱۰۲۶",description:"نمایش آخرین وضعیت ثبت‌شده"}],o=[{position:1,total:3,title:"سفارش را پیدا کنید",description:"در فهرست سفارش‌ها، شمارهٔ ۱۰۲۴ را جست‌وجو کنید و سفارش فروشگاه آبان را باز کنید."},{position:2,total:3,title:"مقصد و زمان تحویل را تعیین کنید",description:"انبار غرب را به‌عنوان مقصد انتخاب کنید و بازهٔ تحویل را با مسئول انبار هماهنگ کنید."},{position:3,total:3,title:"برنامهٔ ارسال را بازبینی کنید",description:"پیش از ثبت، مقصد و بازهٔ تحویل را بررسی کنید. پس از ثبت، سفارش در فهرست آمادهٔ ارسال دیده می‌شود."}],l="سفارش ۱۰۲۶ آمادهٔ ارسال به انبار غرب است.";class i{guide=p.required("guide");injector=c(_);actions=W;steps=o;open=a(!1,...ngDevMode?[{debugName:"open"}]:[]);showWelcome=a(!0,...ngDevMode?[{debugName:"showWelcome"}]:[]);stepIndex=a(null,...ngDevMode?[{debugName:"stepIndex"}]:[]);message=a("",...ngDevMode?[{debugName:"message"}]:[]);command=a("",...ngDevMode?[{debugName:"command"}]:[]);setGuideOpen(e){e?this.showWelcome.set(!1):this.focusControl("button[aria-expanded]"),this.open.set(e)}dismissWelcome(){this.focusControl("button[aria-expanded]"),this.showWelcome.set(!1)}handleAction(e){e.id==="delivery-tour"?(this.message.set(""),this.stepIndex.set(0),this.focusAfterRender('[aria-live="polite"] button')):this.message.set(l)}nextStep(){const e=this.stepIndex();e===null||e>=o.length-1||(this.stepIndex.set(e+1),e===o.length-2&&this.focusAfterRender('[aria-live="polite"] button'))}endTour(){this.message.set(this.stepIndex()===o.length-1?"مرور مراحل هماهنگی ارسال کامل شد.":"مرور مراحل متوقف شد."),this.stepIndex.set(null),this.focusAfterRender(".ui-nav-panel > button")}sendCommand(e){this.message.set(["1026","وضعیت 1026"].includes(G(e))?l:"این فرمان در نمونه پشتیبانی نمی‌شود. برای پیگیری، «وضعیت ۱۰۲۶» را وارد کنید."),this.command.set(""),this.focusControl("form input")}focusAfterRender(e){g({write:()=>this.focusControl(e)},{injector:this.injector})}focusControl(e){this.guide().nativeElement.querySelector(e)?.focus()}static ɵfac=function(s){return new(s||i)};static ɵcmp=C({type:i,selectors:[["app-smart-guide-assistant-demo"]],viewQuery:function(s,t){s&1&&x(t.guide,I,5),s&2&&A()},decls:6,vars:7,consts:[["guide",""],["lang","fa","dir","rtl","data-example","smart-guide-assistant"],["title","راهنمای ارسال","commandLabel","فرمان دستیار","closeLabel","بستن","nextLabel","مرحلهٔ بعد",3,"openChange","dismissWelcome","action","nextStep","endTour","commandChange","sendCommand","open","message","actions","welcome","step","command","finishLabel"]],template:function(s,t){s&1&&(m(0,"div",1)(1,"p"),h(2,"مراحل هماهنگی ارسال یا وضعیت سفارش را مرور کنید. فرمان «وضعیت ۱۰۲۶» را روی داده‌های نمونه امتحان کنید؛ چیزی به سرور فرستاده نمی‌شود."),d(),m(3,"div",null,0)(5,"app-smart-guide-assistant",2),f("openChange",function(u){return t.setGuideOpen(u)})("dismissWelcome",function(){return t.dismissWelcome()})("action",function(u){return t.handleAction(u)})("nextStep",function(){return t.nextStep()})("endTour",function(){return t.endTour()})("commandChange",function(u){return t.command.set(u)})("sendCommand",function(u){return t.sendCommand(u)}),d()()()),s&2&&(v(5),b("open",t.open())("message",t.message())("actions",t.actions)("welcome",t.showWelcome()?"برای هماهنگی ارسال یا پیگیری سفارش ۱۰۲۶، راهنمای ارسال را باز کنید.":"")("step",t.steps[t.stepIndex()??-1])("command",t.command())("finishLabel",t.stepIndex()===t.steps.length-1?"پایان راهنما":"خروج از راهنما"))},dependencies:[r],styles:[`
+    [data-example="smart-guide-assistant"] .ui-nav { max-inline-size: 26rem; }
+    [data-example="smart-guide-assistant"] .ui-nav > .ui-nav-panel {
+      position: static; inline-size: 100%; max-block-size: none; overflow: visible;
+      margin-block-start: var(--ui-space-2); box-shadow: none;
+    }
+    [data-example="smart-guide-assistant"] .ui-nav :is(button, input) { min-block-size: var(--ui-control-touch); }
+    [data-example="smart-guide-assistant"] .ui-nav input { flex: 1 1 12rem; }
+    [data-example="smart-guide-assistant"] .ui-nav-panel > button { text-align: start; }
+  `],encapsulation:2,changeDetection:0})}(typeof ngDevMode>"u"||ngDevMode)&&D(i,[{type:F,args:[{selector:"app-smart-guide-assistant-demo",standalone:!0,imports:[r],changeDetection:w.OnPush,encapsulation:S.None,template:`
+    <div lang="fa" dir="rtl" data-example="smart-guide-assistant">
+      <p>مراحل هماهنگی ارسال یا وضعیت سفارش را مرور کنید. فرمان «وضعیت ۱۰۲۶» را روی داده‌های نمونه امتحان کنید؛ چیزی به سرور فرستاده نمی‌شود.</p>
+      <div #guide>
+        <app-smart-guide-assistant title="راهنمای ارسال" [open]="open()" [message]="message()" [actions]="actions"
+          [welcome]="showWelcome() ? 'برای هماهنگی ارسال یا پیگیری سفارش ۱۰۲۶، راهنمای ارسال را باز کنید.' : ''"
+          [step]="steps[stepIndex() ?? -1]" [command]="command()" commandLabel="فرمان دستیار"
+          closeLabel="بستن" nextLabel="مرحلهٔ بعد" [finishLabel]="stepIndex() === steps.length - 1 ? 'پایان راهنما' : 'خروج از راهنما'"
+          (openChange)="setGuideOpen($event)" (dismissWelcome)="dismissWelcome()"
+          (action)="handleAction($event)" (nextStep)="nextStep()" (endTour)="endTour()"
+          (commandChange)="command.set($event)" (sendCommand)="sendCommand($event)" />
+      </div>
+    </div>
+  `,styles:[`
+    [data-example="smart-guide-assistant"] .ui-nav { max-inline-size: 26rem; }
+    [data-example="smart-guide-assistant"] .ui-nav > .ui-nav-panel {
+      position: static; inline-size: 100%; max-block-size: none; overflow: visible;
+      margin-block-start: var(--ui-space-2); box-shadow: none;
+    }
+    [data-example="smart-guide-assistant"] .ui-nav :is(button, input) { min-block-size: var(--ui-control-touch); }
+    [data-example="smart-guide-assistant"] .ui-nav input { flex: 1 1 12rem; }
+    [data-example="smart-guide-assistant"] .ui-nav-panel > button { text-align: start; }
+  `]}]}],null,{guide:[{type:T,args:["guide",{isSignal:!0}]}]});(typeof ngDevMode>"u"||ngDevMode)&&y(i,{className:"SmartGuideAssistantDemo",filePath:"examples/docs-navigation/smart-guide-assistant.component.ts",lineNumber:50});export{i as SmartGuideAssistantDemo};

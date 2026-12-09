@@ -1,7 +1,0 @@
-import{Y as i}from"./exact-amount.directive-DsiAmuzb.js";import{s as d,ɵ as h,j as _,a as c,b as m,d as a,c as o,f as s,e as f,t as u,h as g,C as k,i as C,m as v,n as b,o as x}from"./_dom_renderer-chunk-D3pxycAf.js";class e{checked=d(!1,...ngDevMode?[{debugName:"checked"}]:[]);static ɵfac=function(t){return new(t||e)};static ɵcmp=h({type:e,selectors:[["app-docs-choice-example-en"]],hostAttrs:["lang","en","dir","ltr"],decls:6,vars:2,consts:[["alerts",""],["app-choice","","type","checkbox",3,"change","checked"],["role","status"]],template:function(t,n){if(t&1){const l=_();c(0,"label")(1,"input",1,0),m("change",function(){v(l);const p=b(2);return x(n.checked.set(p.checked))}),a(),o(3," Receive order notifications "),a(),c(4,"p",2),o(5),a()}t&2&&(s(),f("checked",n.checked()),s(4),u(n.checked()?"Order notifications are on.":"Order notifications are off."))},dependencies:[i],encapsulation:2})}(typeof ngDevMode>"u"||ngDevMode)&&g(e,[{type:k,args:[{selector:"app-docs-choice-example-en",standalone:!0,imports:[i],host:{lang:"en",dir:"ltr"},template:`
-    <label>
-      <input #alerts app-choice type="checkbox" [checked]="checked()" (change)="checked.set(alerts.checked)" />
-      Receive order notifications
-    </label>
-    <p role="status">{{ checked() ? 'Order notifications are on.' : 'Order notifications are off.' }}</p>
-  `}]}],null,null);(typeof ngDevMode>"u"||ngDevMode)&&C(e,{className:"ChoiceEnglishExampleComponent",filePath:"examples/docs-forms/choice.en.component.ts",lineNumber:19});export{e as ChoiceEnglishExampleComponent};
