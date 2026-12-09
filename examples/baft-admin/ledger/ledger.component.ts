@@ -51,6 +51,9 @@ export class AdminLedgerComponent implements OnChanges {
   protected readonly attempted = signal(false);
   protected readonly failure = signal(false);
   protected readonly heading = viewChild<ElementRef<HTMLElement>>('stepHeading');
+  private readonly customerField = viewChild('customerField', {read: ElementRef<HTMLElement>});
+  private readonly destinationField = viewChild('destinationField', {read: ElementRef<HTMLElement>});
+  private readonly amountField = viewChild('amountField', {read: ElementRef<HTMLElement>});
   private readonly receiptHeading = viewChild<ElementRef<HTMLElement>>('receiptHeading');
   private readonly settlementStatus = viewChild<ElementRef<HTMLElement>>('settlementStatus');
   private receiptTrigger?: HTMLElement;
@@ -113,7 +116,10 @@ export class AdminLedgerComponent implements OnChanges {
     this.failure.set(false);
     const {customer, destination, amount} = this.form.getRawValue();
     if (!this.form.valid || !amount) {
-      this.document.getElementById(`admin-transfer-${this.form.controls.customer.invalid ? 'customer' : this.form.controls.destination.invalid ? 'destination' : 'amount'}`)?.focus();
+      const target = this.form.controls.customer.invalid ? this.customerField
+        : this.form.controls.destination.invalid ? this.destinationField : this.amountField;
+      // Let the browser finish the submit button's focus behavior and render the field error first.
+      afterNextRender(() => target()?.nativeElement.focus(), {injector: this.injector});
       return;
     }
     if (!this.store.customers().some(row => row.id === customer && row.verified) || !this.store.destinations().some(row => row.id === destination)) {

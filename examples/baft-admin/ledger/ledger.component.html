@@ -33,7 +33,7 @@
           <p>{{ t('Use demo data only. This form does not send money.', 'فقط از داده‌های نمونه استفاده کنید. این فرم پولی منتقل نمی‌کند.') }}</p>
           <div class="ledger-fields">
             <label for="admin-transfer-customer">{{ t('Verified customer', 'مشتری احراز‌شده') }}
-              <select app-select id="admin-transfer-customer" formControlName="customer" required data-testid="transfer-customer"
+              <select #customerField app-select id="admin-transfer-customer" formControlName="customer" required data-testid="transfer-customer"
                 [attr.aria-invalid]="attempted() && form.controls.customer.invalid ? 'true' : null">
                 <option value="">{{ t('Choose a customer', 'مشتری را انتخاب کنید') }}</option>
                 @for (customer of store.customers(); track customer.id) {
@@ -42,7 +42,7 @@
               </select>
             </label>
             <label for="admin-transfer-destination">{{ t('Destination', 'مقصد') }}
-              <select app-select id="admin-transfer-destination" formControlName="destination" required data-testid="transfer-destination"
+              <select #destinationField app-select id="admin-transfer-destination" formControlName="destination" required data-testid="transfer-destination"
                 [attr.aria-invalid]="attempted() && form.controls.destination.invalid ? 'true' : null">
                 <option value="">{{ t('Choose a destination', 'مقصد را انتخاب کنید') }}</option>
                 @for (destination of store.destinations(); track destination.id) {
@@ -51,7 +51,7 @@
               </select>
             </label>
             <label for="admin-transfer-amount">{{ t('Amount (IRR)', 'مبلغ (ریال)') }}
-              <input app-input id="admin-transfer-amount" dir="ltr" formControlName="amount" [appExactAmount]="policy" required data-testid="transfer-amount"
+              <input #amountField app-input id="admin-transfer-amount" dir="ltr" formControlName="amount" [appExactAmount]="policy" required data-testid="transfer-amount"
                 [attr.aria-invalid]="amountError ? 'true' : null" [attr.aria-describedby]="amountError ? 'admin-transfer-amount-error' : null">
             </label>
           </div>
