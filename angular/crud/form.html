@@ -1,19 +1,29 @@
 <form class="baft-crud" novalidate (ngSubmit)="submit()">
-  @if (wizard) { <p aria-live="polite">{{copy().stepProgress(index() + 1, pages().length, title())}}</p> }
+  @if (wizard) { <p #progress tabindex="-1" aria-live="polite">{{copy().stepProgress(index() + 1, pages().length, title())}}</p> }
+  @if (invalidFields().length && !busy()) {
+    <section #summary class="baft-crud-error-summary" [attr.aria-labelledby]="summaryTitleId" tabindex="-1">
+      <strong [id]="summaryTitleId">{{copy().errorSummaryHeading}}</strong>
+      <ul>
+        @for (error of invalidFields(); track error.id) {
+          <li><button #action type="button" (click)="focusErrorField(action, error.id)">{{error.label}}@if (error.message) {: {{error.message}}}</button></li>
+        }
+      </ul>
+    </section>
+  }
   <fieldset class="baft-crud-fields" [disabled]="busy()">
     @for (f of page(); track f.key) {
       @let issue = fieldIssue(f);
       @let description = issue || f.hint ? helpId(f) : null;
       <div><label>{{f.header ?? f.key}}{{f.required ? ' *' : ''}}
       @switch (f.type) {
-        @case ('textarea') { <textarea [disabled]="!!f.readonly" [attr.aria-required]="!!f.required" [attr.aria-invalid]="!!issue" [attr.aria-describedby]="description" [value]="draft()[f.key] ?? ''" (input)="change(f, $any($event.target).value)"></textarea> }
-        @case ('select') { <select [disabled]="!!f.readonly" [attr.aria-required]="!!f.required" [attr.aria-invalid]="!!issue" [attr.aria-describedby]="description" [name]="f.key" [ngModel]="draft()[f.key]" (ngModelChange)="change(f,$event)"><option [ngValue]="null">{{copy().choose}}</option>@for (o of f.options; track $index) {<option [ngValue]="o.value">{{o.label}}</option>}</select> }
-        @case ('toggle') { <input [disabled]="!!f.readonly" [attr.aria-required]="!!f.required" [attr.aria-invalid]="!!issue" [attr.aria-describedby]="description" type="checkbox" [checked]="draft()[f.key] === true" (change)="change(f,$any($event.target).checked)"> }
-        @case ('number') { <input [disabled]="!!f.readonly" [attr.aria-required]="!!f.required" [attr.aria-invalid]="!!issue" [attr.aria-describedby]="description" appGroupedNumber [name]="f.key" [ngModel]="draft()[f.key]" (ngModelChange)="change(f,$event)"> }
-        @case ('price') { <input [disabled]="!!f.readonly" [attr.aria-required]="!!f.required" [attr.aria-invalid]="!!issue" [attr.aria-describedby]="description" appPriceInput [name]="f.key" [ngModel]="draft()[f.key]" (ngModelChange)="change(f,$event)"> }
-        @default { <input [disabled]="!!f.readonly" [attr.aria-required]="!!f.required" [attr.aria-invalid]="!!issue" [attr.aria-describedby]="description" [type]="f.type === 'date' ? 'date' : 'text'" [value]="draft()[f.key] ?? ''" (input)="change(f,$any($event.target).value)"> }
+        @case ('textarea') { <textarea [id]="fieldId(f)" [disabled]="!!f.readonly" [attr.aria-required]="!!f.required" [attr.aria-invalid]="!!issue" [attr.aria-describedby]="description" [value]="draft()[f.key] ?? ''" (input)="change(f, $any($event.target).value)"></textarea> }
+        @case ('select') { <select [id]="fieldId(f)" [disabled]="!!f.readonly" [attr.aria-required]="!!f.required" [attr.aria-invalid]="!!issue" [attr.aria-describedby]="description" [name]="f.key" [ngModel]="draft()[f.key]" (ngModelChange)="change(f,$event)"><option [ngValue]="null">{{copy().choose}}</option>@for (o of f.options; track $index) {<option [ngValue]="o.value">{{o.label}}</option>}</select> }
+        @case ('toggle') { <input [id]="fieldId(f)" [disabled]="!!f.readonly" [attr.aria-required]="!!f.required" [attr.aria-invalid]="!!issue" [attr.aria-describedby]="description" type="checkbox" [checked]="draft()[f.key] === true" (change)="change(f,$any($event.target).checked)"> }
+        @case ('number') { <input [id]="fieldId(f)" [disabled]="!!f.readonly" [attr.aria-required]="!!f.required" [attr.aria-invalid]="!!issue" [attr.aria-describedby]="description" appGroupedNumber [name]="f.key" [ngModel]="draft()[f.key]" (ngModelChange)="change(f,$event)"> }
+        @case ('price') { <input [id]="fieldId(f)" [disabled]="!!f.readonly" [attr.aria-required]="!!f.required" [attr.aria-invalid]="!!issue" [attr.aria-describedby]="description" appPriceInput [name]="f.key" [ngModel]="draft()[f.key]" (ngModelChange)="change(f,$event)"> }
+        @default { <input [id]="fieldId(f)" [disabled]="!!f.readonly" [attr.aria-required]="!!f.required" [attr.aria-invalid]="!!issue" [attr.aria-describedby]="description" [type]="f.type === 'date' ? 'date' : 'text'" [value]="draft()[f.key] ?? ''" (input)="change(f,$any($event.target).value)"> }
       }
-      </label>@if (issue) { <small [id]="description" role="alert">{{issueText(issue)}}</small> } @else if (f.hint) { <small [id]="description">{{f.hint}}</small> }</div>
+      </label>@if (issue) { <small class="baft-crud-field-error" [id]="description">{{issueText(issue)}}</small> } @else if (f.hint) { <small [id]="description">{{f.hint}}</small> }</div>
     }
   </fieldset><footer>
     @if (showCancel()) { <button type="button" [disabled]="busy()" (click)="canceled.emit()">{{copy().cancel}}</button> }

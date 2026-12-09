@@ -1,5 +1,6 @@
 import {crudFieldIssueMessage, resolveCrudFormMessages, type CrudFormMessages} from '../../shared/crud-form-messages';
-import { Component, computed, Directive, input, linkedSignal, output } from '@angular/core';
+import {focusErrorField} from '../../shared/error-summary';
+import { afterNextRender, Component, computed, Directive, ElementRef, inject, Injector, input, linkedSignal, output, viewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import {injectBaftId} from '../utilities/id';
 import { GroupedNumberInputDirective, PriceInputDirective } from './numeric-input.directive';
@@ -9,6 +10,11 @@ import { advanceForm, fieldIssue, formPageIndex, formPages, formValues, reconcil
 abstract class CrudEditor {
   abstract readonly wizard: boolean;
   private readonly id = injectBaftId('bf-crud-');
+  private readonly injector = inject(Injector);
+  private readonly summary = viewChild<ElementRef<HTMLElement>>('summary');
+  private readonly progress = viewChild<ElementRef<HTMLElement>>('progress');
+  protected readonly summaryTitleId = `${this.id}-summary`;
+  protected readonly focusErrorField = focusErrorField;
   readonly fields = input.required<readonly CrudField[]>();
   readonly values = input.required<CrudValues>();
   readonly busy = input(false);
@@ -27,19 +33,32 @@ abstract class CrudEditor {
   readonly index = computed(() => formPageIndex(this.pages(), this.position().step));
   readonly page = computed(() => this.pages()[this.index()].fields);
   readonly title = computed(() => this.page().find(f => f.stepTitle)?.stepTitle);
-  helpId(f: CrudField) { return `${this.id}-${encodeURIComponent(f.key)}-help`; }
+  protected readonly invalidFields = computed(() => this.page().flatMap(field => {
+    const issue = this.fieldIssue(field);
+    return issue ? [{id: this.fieldId(field), label: field.header ?? field.key, message: this.issueText(issue)}] : [];
+  }));
+  fieldId(f: CrudField) { return `${this.id}-field-${encodeURIComponent(f.key)}`; }
+  helpId(f: CrudField) { return `${this.id}-help-${encodeURIComponent(f.key)}`; }
   fieldIssue(f: CrudField) { return this.position().errors ? fieldIssue(f, this.draft()[f.key]) : undefined; }
   issueText(issue: ReturnType<typeof fieldIssue>) { return crudFieldIssueMessage(issue, this.copy()); }
   change(f: CrudField, value: CrudValue) { this.valuesChange.emit({...this.draft(), [f.key]: value}); }
   back() {
     const index = this.index();
-    if (index > 0) this.position.set({step: this.pages()[index-1].step, errors: false});
+    if (this.busy() || index === 0) return;
+    this.position.set({step: this.pages()[index-1].step, errors: false});
+    this.focusAfterRender(this.progress);
   }
   submit() {
     if (this.busy()) return;
-    const next = advanceForm(this.pages(), this.index(), this.draft());
+    const index = this.index();
+    const next = advanceForm(this.pages(), index, this.draft());
     this.position.set({step: this.pages()[next.index].step, errors: next.errors});
-    if (next.save) this.saved.emit(this.draft());
+    if (next.errors) this.focusAfterRender(this.summary);
+    else if (next.save) this.saved.emit(this.draft());
+    else if (next.index !== index) this.focusAfterRender(this.progress);
+  }
+  private focusAfterRender(target: () => ElementRef<HTMLElement> | undefined) {
+    afterNextRender({write: () => target()?.nativeElement.focus()}, {injector: this.injector});
   }
 }
 @Component({selector: 'baft-crud-simple-form', imports: [FormsModule, GroupedNumberInputDirective, PriceInputDirective], templateUrl: './form.html'})

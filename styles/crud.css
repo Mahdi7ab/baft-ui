@@ -7,7 +7,7 @@
 .baft-crud input[type=checkbox] { justify-self: start; accent-color: var(--ui-primary); }
 .baft-crud button:not(:disabled) { cursor: pointer; }
 .baft-crud :focus-visible { outline: var(--ui-focus-width, 2px) solid var(--ui-primary); outline-offset: var(--ui-focus-offset, 2px); }
-.baft-crud :is([aria-invalid=true], [role=alert]) { border-color: var(--ui-danger); color: var(--ui-danger); }
+.baft-crud :is([aria-invalid=true], [role=alert], .baft-crud-field-error) { border-color: var(--ui-danger); color: var(--ui-danger); }
 .baft-crud small { color: var(--ui-text-muted); }
 .baft-crud footer { display: flex; flex-wrap: wrap; justify-content: end; gap: var(--ui-space-2); margin-block-start: var(--ui-space-6); }
 .baft-crud button[type=submit] { background: var(--ui-primary); color: var(--ui-on-primary); }
@@ -19,3 +19,11 @@
 .baft-crud :is(th,td) { text-align: start; padding: var(--ui-space-2) var(--ui-space-3); border-block-end: 1px solid var(--ui-border); }
 .baft-crud th { background: var(--ui-surface-muted); }
 .baft-crud th button { border: none; background: transparent; color: inherit; font-weight: inherit; padding-inline: 0; }
+.baft-crud .baft-crud-error-summary {
+  margin-block-end: var(--ui-space-4);
+  border: 1px solid var(--ui-danger);
+  border-radius: var(--ui-radius-sm);
+  padding: var(--ui-space-3);
+}
+.baft-crud .baft-crud-error-summary ul { margin-block: var(--ui-space-1) 0; padding-inline-start: var(--ui-space-5); }
+.baft-crud .baft-crud-error-summary button { border: 0; padding-inline: var(--ui-space-1); text-align: start; text-decoration: underline; overflow-wrap: anywhere; max-inline-size: 100%; }

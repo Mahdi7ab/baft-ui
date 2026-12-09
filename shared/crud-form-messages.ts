@@ -6,6 +6,8 @@ export interface CrudFormMessages {
   next: string;
   save: string;
   required: string;
+  /** Heading for the Angular form’s linked validation summary. */
+  errorSummaryHeading?: string;
   invalidOption: string;
   invalidNumber: string;
   minimum: (limit: number) => string;
@@ -17,8 +19,9 @@ export interface CrudFormMessages {
   stepProgress: (current: number, total: number, title?: string) => string;
 }
 
-const english: Readonly<CrudFormMessages> = {
+const english: Readonly<Required<CrudFormMessages>> = {
   choose: 'Choose…', cancel: 'Cancel', back: 'Back', next: 'Next', save: 'Save',
+  errorSummaryHeading: 'Fix the following errors',
   required: 'Required', invalidOption: 'Choose an available option', invalidNumber: 'Enter a number',
   minimum: limit => `Minimum: ${limit}`,
   maximum: limit => `Maximum: ${limit}`,
@@ -28,19 +31,21 @@ const english: Readonly<CrudFormMessages> = {
 const faNumber = new Intl.NumberFormat('fa-IR', {maximumSignificantDigits: 21});
 export const crudFormMessagesFa: Readonly<CrudFormMessages> = Object.freeze<CrudFormMessages>({
   choose: 'انتخاب کنید…', cancel: 'انصراف', back: 'قبلی', next: 'بعدی', save: 'ذخیره',
+  errorSummaryHeading: 'خطاهای زیر را برطرف کنید',
   required: 'تکمیل این فیلد الزامی است', invalidOption: 'یکی از گزینه‌های موجود را انتخاب کنید', invalidNumber: 'یک عدد وارد کنید',
   minimum: limit => `حداقل: ${faNumber.format(limit)}`,
   maximum: limit => `حداکثر: ${faNumber.format(limit)}`,
   stepProgress: (current, total, title) => `مرحلهٔ ${faNumber.format(current)} از ${faNumber.format(total)}${title ? `: ${title}` : ''}`,
 });
 
-export function resolveCrudFormMessages(messages?: Partial<CrudFormMessages>): CrudFormMessages {
+export function resolveCrudFormMessages(messages?: Partial<CrudFormMessages>): Required<CrudFormMessages> {
   return {
     choose: messages?.choose ?? english.choose,
     cancel: messages?.cancel ?? english.cancel,
     back: messages?.back ?? english.back,
     next: messages?.next ?? english.next,
     save: messages?.save ?? english.save,
+    errorSummaryHeading: messages?.errorSummaryHeading ?? english.errorSummaryHeading,
     required: messages?.required ?? english.required,
     invalidOption: messages?.invalidOption ?? english.invalidOption,
     invalidNumber: messages?.invalidNumber ?? english.invalidNumber,

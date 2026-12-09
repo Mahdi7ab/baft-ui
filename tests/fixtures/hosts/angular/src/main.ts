@@ -1,4 +1,5 @@
 import {afterNextRender, Component, enableProdMode, inject, Injector, signal} from '@angular/core';
+import {FixtureCrudWizard} from './crud-wizard';
 import {FixtureCalendarForms} from './calendar-forms';
 import {FixtureExactAmount} from './exact-amount';
 import {FixtureReconciliation} from './reconciliation';
@@ -9,7 +10,7 @@ import {ConfirmDialogComponent, CrudSimpleFormComponent, type ConfirmDialogData,
 
 @Component({
   selector: 'fixture-app',
-  imports: [CrudSimpleFormComponent, ConfirmDialogComponent, FixtureExactAmount, FixtureCalendarForms, FixtureTransferReview, FixtureTransactionHistory, FixtureReconciliation],
+  imports: [CrudSimpleFormComponent, ConfirmDialogComponent, FixtureExactAmount, FixtureCalendarForms, FixtureTransferReview, FixtureTransactionHistory, FixtureReconciliation, FixtureCrudWizard],
   template: `
     <main>
       <h1>Edit order</h1>
@@ -28,6 +29,7 @@ import {ConfirmDialogComponent, CrudSimpleFormComponent, type ConfirmDialogData,
           <app-confirm-dialog [data]="confirmation" (result)="finishConfirmation($event, deleteDraft)" />
         }
       </section>
+      <fixture-crud-wizard />
       <fixture-exact-amount />
       <fixture-calendar-forms />
       <fixture-transfer-review />
