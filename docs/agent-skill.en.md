@@ -43,11 +43,13 @@ After cloning, teammates and CI can get the pinned revision with `git submodule 
 
 | Framework | Public source entry | Quick-start example |
 | --- | --- | --- |
-| React | `react/index.tsx` | [Order form](../examples/first-order-form.tsx) |
 | Angular | `angular/index.ts` | [Standalone order alerts form](../examples/angular-order-alerts.component.ts) |
+| React | `react/index.tsx` | [Order form](../examples/first-order-form.tsx) |
 | Vue 3 | `vue/index.ts` | [Order search form](../examples/vue-order-search.vue) |
 
 Adapt the imports and CSS paths to your project. The [integration reference](../.agents/skills/baft-ui/references/integration.md) covers stylesheet order, themes, text direction, and finding components and examples. Build with one Baft component in your existing toolchain before migrating a larger surface.
+
+For Angular, start with the [Angular skill reference](../.agents/skills/baft-ui/references/angular.md) for standalone imports, forms, and host verification.
 
 ## Example prompts
 

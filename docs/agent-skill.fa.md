@@ -43,11 +43,13 @@ git add .gitmodules vendor/baft-ui
 
 | پروژه | ورودی عمومی | نمونهٔ شروع |
 | --- | --- | --- |
-| React | `react/index.tsx` | [فرم سفارش React](../examples/first-order-form.tsx) |
 | Angular | `angular/index.ts` | [فرم مستقل Angular](../examples/angular-order-alerts.component.ts) |
+| React | `react/index.tsx` | [فرم سفارش React](../examples/first-order-form.tsx) |
 | Vue 3 | `vue/index.ts` | [فرم Vue](../examples/vue-order-search.vue) |
 
 [مرجع استایل‌ها و پیدا کردن مثال‌ها](../.agents/skills/baft-ui/references/integration.md) ترتیب CSS، تم، RTL و مسیر کاتالوگ را توضیح می‌دهد. قبل از ریفکتور گسترده، ساخت پروژه را با واردکردن یک کامپوننت روی toolchain فعلی امتحان کنید.
+
+برای Angular، از [مرجع Angular در Skill](../.agents/skills/baft-ui/references/angular.md) شروع کنید؛ این مرجع نصب مستقل کامپوننت‌ها، فرم‌ها و آزمون در میزبان را پوشش می‌دهد.
 
 ## پرامپت‌های نمونه
 

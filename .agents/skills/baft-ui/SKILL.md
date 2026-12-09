@@ -1,6 +1,6 @@
 ---
 name: baft-ui
-description: Use Baft UI to build React, Angular, or Vue 3 screens, incrementally migrate existing views/components to Baft, or extend Baft's own component library. Use when the project or request calls for Baft UI, not for unrelated UI stacks.
+description: Use Baft UI to build Angular, React, or Vue 3 screens, incrementally migrate existing views/components to Baft, or extend Baft's own component library. Use when the project or request calls for Baft UI, not for unrelated UI stacks.
 ---
 
 # Baft UI
@@ -12,6 +12,11 @@ Baft is an RTL-first design system with source adapters for React, Angular, and 
 1. Read the target project's instructions, package manifest, lockfile, build configuration, and relevant UI. Identify its framework and installed version before modifying dependencies or choosing an adapter.
 2. Find the Baft root from existing imports, a project-pinned source path such as `vendor/baft-ui/`, the current repository if it is Baft, or a checkout path provided by the user. Use the integrated revision first. If source is missing, identify the missing checkout and use or request an authorized source revision; do not draw an API from a newer demo or assume the current tag contains it.
 3. Read the [integration reference](references/integration.md) for entry points, styles, and where to find catalog and example code. Verify exact names, props, inputs, templates, slots, and events against that revision's public exports and types rather than translating props directly between adapters.
+
+## Choose the adapter
+
+- **Angular:** Start with the [Angular reference](references/angular.md) for standalone imports, Forms, CRUD, FinTech and strict-template verification.
+- **React or Vue 3:** Use the matching entry point and integration instructions. Keep the existing host framework; Angular-first guidance is not a migration directive.
 
 ## Build or refactor an app
 
