@@ -2,19 +2,19 @@ import {useEffect, useRef, useState} from 'react';
 import type {DriveView} from './drive-model';
 
 const modules = import.meta.glob('../dist/docs-angular/examples/drive-workspace.component.js');
-type DriveInputs = {view: DriveView; english: boolean; search: string};
+type DriveInputs = {view: DriveView; folder?: string; english: boolean; search: string};
 
 type DriveProps = DriveInputs & {onReset: () => void};
 
-export default function DriveWorkspace({view, english, search, onReset}: DriveProps) {
+export default function DriveWorkspace({view, folder, english, search, onReset}: DriveProps) {
   const host = useRef<HTMLDivElement>(null);
   const apply = useRef<((props: DriveInputs) => void) | undefined>(undefined);
-  const latest = useRef({view, english, search, onReset});
+  const latest = useRef({view, folder, english, search, onReset});
   const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading');
   useEffect(() => {
-    latest.current = {view, english, search, onReset};
-    apply.current?.({view, english, search});
-  }, [view, english, search, onReset]);
+    latest.current = {view, folder, english, search, onReset};
+    apply.current?.({view, folder, english, search});
+  }, [view, folder, english, search, onReset]);
   useEffect(() => {
     if (!host.current) return;
     const root = host.current;
@@ -32,8 +32,8 @@ export default function DriveWorkspace({view, english, search, onReset}: DrivePr
         apply.current = (inputs) => {
           for (const [name, value] of Object.entries(inputs)) ref.setInput(name, value);
         };
-        const {view, english, search} = latest.current;
-        apply.current({view, english, search});
+        const {view, folder, english, search} = latest.current;
+        apply.current({view, folder, english, search});
         ref.instance.resetSearch.subscribe(() => latest.current.onReset());
       });
       if (!cancelled) setStatus('ready');

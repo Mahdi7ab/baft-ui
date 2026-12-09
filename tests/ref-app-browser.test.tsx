@@ -130,7 +130,7 @@ test('reference app restores deep links and history and displays consistent demo
         await send('Emulation.setDeviceMetricsOverride', {width: 1280, height: 800, deviceScaleFactor: 1, mobile: false});
 
         await open('', 'از کد تا رابط فارسی');
-        await expectSidebar('منوی فضای کار', ['#/', '#/demo', '#/docs', '#/gallery'], ['#/']);
+        await expectSidebar('منوی فضای کار', ['#/', '#/demo', '#/docs', '#/gallery', '#/drive'], ['#/']);
         await expectAppearance('dark', 'blue', 'rtl', "'Baft Vazir', Tahoma, sans-serif");
         const landingActions = '.ref-landing-actions a';
         assert.equal(await evaluate(`document.querySelector('.ref-landing-count').textContent`),
@@ -203,7 +203,7 @@ test('reference app restores deep links and history and displays consistent demo
             link.getBoundingClientRect().height >= 44,
             document.elementFromPoint(bounds.x + 8, bounds.y + 8) === link];
         })()`), [320, true, filteredOrdersHref, true, true]);
-        for (const selector of ['select[name="demo-scenario"]', '.ref-demo-scenario button[type="submit"]',
+        for (const selector of ['main a[href="#/drive"]', 'select[name="demo-scenario"]', '.ref-demo-scenario button[type="submit"]',
           '.ref-demo-scenario button[type="button"]', '.ref-drive-shortcuts a[href="#/orders"]',
           '.ref-drive-shortcuts a[href="#/dispatch"]', '.ref-demo-filter-link']) {
           await press('Tab');

@@ -38,7 +38,7 @@ export const englishDocCategories: Record<ComponentCategory, string> = {
 
 type BasePage = Exclude<Page, 'orders' | 'dispatch'>;
 type Route = {page: BasePage} |
-  {page: 'drive'; view: DriveView} |
+  {page: 'drive'; view: DriveView; folder?: string} |
   {page: 'orders'; status?: OrderStatus} |
   {page: 'dispatch'; orderId?: string} |
   {page: 'doc-category'; category: ComponentCategory} |
@@ -211,6 +211,8 @@ export function routeFromHash(hash: string): Route {
   if (key === 'drive') return {page: 'drive', view: 'home'};
   const driveView = key.startsWith('drive/') ? key.slice(6) : '';
   if (Object.hasOwn(driveViews, driveView)) return {page: 'drive', view: driveView as DriveView};
+  const folder = /^drive\/(my-drive|computers)\/([a-z0-9-]+)$/.exec(key);
+  if (folder) return {page: 'drive', view: folder[1] as 'my-drive' | 'computers', folder: folder[2]};
   if (key === 'overview') return {page: 'demo'};
   if (key.startsWith('orders?')) {
     const status = new URLSearchParams(key.slice('orders?'.length)).get('status');

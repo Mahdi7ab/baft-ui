@@ -60,3 +60,73 @@ test('Drive list and cards stay usable on mobile in Persian', async ({page, page
   await expect(page.getByRole('button', {name:'جزئیات بودجهٔ کارگاه'})).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
 });
+
+
+test('folders support keyboard, deep links, nested creation, and browser history', async ({page, pagesBase}) => {
+  await page.goto(`${pagesBase}?lang=en#/drive/my-drive`);
+  const design = page.getByRole('link', {name:'Design library'});
+  await design.focus();
+  await design.press('Enter');
+  await expect(page).toHaveURL(/my-drive\/design$/);
+  await expect(page.getByRole('navigation', {name:'Folder path'})).toContainText('Design library');
+  await page.reload();
+  await expect(page.getByRole('button', {name:'Design tokens', exact:true})).toBeVisible();
+  await page.getByRole('button', {name:'New folder'}).click();
+  await page.getByRole('textbox', {name:'Folder name'}).fill('Nested folder');
+  await page.getByRole('button', {name:'Create folder'}).click();
+  await page.getByRole('link', {name:'Nested folder'}).click();
+  await expect(page.getByText('No sample files in this view.')).toBeVisible();
+  await page.goBack();
+  await expect(page.getByRole('link', {name:'Nested folder'})).toBeVisible();
+  await page.goForward();
+  await expect(page.getByRole('navigation', {name:'Folder path'})).toContainText('Nested folder');
+  await page.getByRole('button', {name:'Reset demo'}).click();
+  await expect(page.getByText('This sample folder is unavailable.', {exact:false})).toBeVisible();
+});
+
+test('computer contents appear in cross-location search and update Recent, not Home', async ({page, pagesBase}) => {
+  await page.goto(`${pagesBase}?lang=en#/drive/computers`);
+  await page.getByRole('link', {name:'Studio laptop backup'}).click();
+  await expect(page).toHaveURL(/computers\/backup$/);
+  await expect(page.getByRole('button', {name:'Press kit archive', exact:true})).toBeVisible();
+  const menu = page.getByRole('navigation', {name:'Drive navigation'});
+  await menu.getByRole('link', {name:'Home', exact:true}).click();
+  const search = page.getByRole('searchbox', {name:'Search in Drive'});
+  await search.fill('press kit');
+  await expect(page.getByRole('heading', {name:'Search results'})).toBeVisible();
+  await page.getByRole('button', {name:'Press kit archive', exact:true}).click();
+  await expect(page.getByRole('heading', {name:'Sample preview'})).toBeVisible();
+  await search.fill('');
+  await expect(page.getByRole('button', {name:'Press kit archive', exact:true})).toHaveCount(0);
+  await menu.getByRole('link', {name:'Recent', exact:true}).click();
+  const recent = page.getByRole('table', {name:'Recent'});
+  await expect(recent.getByRole('row').nth(1)).toContainText('Press kit archive');
+  await expect(recent.getByRole('columnheader', {name:'Last opened'})).toBeVisible();
+});
+
+test('Spam and Trash actions affect discoverability and Storage only releases deleted bytes', async ({page, pagesBase}) => {
+  await page.goto(`${pagesBase}?lang=en#/drive/storage`);
+  const menu = page.getByRole('navigation', {name:'Drive navigation'});
+  const meter = page.getByRole('meter');
+  const baseline = Number(await meter.getAttribute('value'));
+  const detail = (name: string) => page.getByRole('button', {name: 'Details for ' + name, exact:true});
+  await expect(page.getByRole('table', {name:'Storage'}).getByRole('row').nth(1)).toContainText('Press kit archive');
+  await menu.getByRole('link', {name:'Shared with me'}).click();
+  await detail('Workshop notes').click();
+  await page.getByRole('button', {name:'Report spam'}).click();
+  await expect(detail('Workshop notes')).toHaveCount(0);
+  await menu.getByRole('link', {name:'Spam', exact:true}).click();
+  await detail('Workshop notes').click();
+  await page.getByRole('button', {name:'Not spam'}).click();
+  await expect(detail('Workshop notes')).toHaveCount(0);
+  await menu.getByRole('link', {name:'Storage', exact:true}).click();
+  await expect(meter).toHaveAttribute('value', String(baseline));
+  await menu.getByRole('link', {name:'Trash', exact:true}).click();
+  await detail('Previous draft').click();
+  await page.getByRole('button', {name:'Delete forever'}).click();
+  await expect(detail('Previous draft')).toBeVisible();
+  await page.getByRole('button', {name:'Confirm deletion'}).click();
+  await expect(page.getByText('No sample files in this view.')).toBeVisible();
+  await menu.getByRole('link', {name:'Storage', exact:true}).click();
+  await expect(meter).toHaveAttribute('value', String(baseline - 390));
+});

@@ -35,3 +35,7 @@
 .drive-details { margin-block: var(--ui-space-3); background: var(--ui-surface-muted); }
 :where(button, select, input, a):focus-visible { outline: var(--ui-focus-width) solid var(--ui-primary); outline-offset: -2px; }
 @media (forced-colors: active) { .drive-layout button[aria-pressed=true] { outline: 1px solid Highlight; outline-offset: -2px; } }
+
+.drive-breadcrumb { display: flex; flex-wrap: wrap; gap: var(--ui-space-2); overflow-wrap: anywhere; }
+.drive-breadcrumb a, .drive-open:hover { text-decoration: underline; text-underline-offset: .15em; }
+.drive-open { font: inherit; color: inherit; background: transparent; border: 0; padding: 0 var(--ui-space-1); text-align: start; text-decoration: none; cursor: pointer; min-block-size: var(--ui-control-compact); display: inline-flex; align-items: center; overflow-wrap: anywhere; }

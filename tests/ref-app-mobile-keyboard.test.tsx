@@ -125,6 +125,7 @@ test('reference app mobile sidebar follows tab order, restores focus on Escape, 
     await expectPage('#/demo', demoTitle);
     await expectFocus('main h1');
     await expectMenu(demoMenu, false);
+    await tabTo('main a[href="#/drive"]');
     await tabTo('main select[name="demo-scenario"]');
   }));
 

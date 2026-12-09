@@ -1,8 +1,8 @@
 import {NgTemplateOutlet} from '@angular/common';
-import {Component, computed, ElementRef, input, linkedSignal, output, signal, viewChild} from '@angular/core';
+import {afterNextRender, Component, computed, ElementRef, inject, Injector, input, linkedSignal, output, signal, viewChild} from '@angular/core';
 import {BaftDataGridComponent, UiButtonComponent, UiGridColumnDirective, defaultQuery, type BaftGridSelection} from '../angular';
 import {baftMenuIcons as icon} from '../shared/menu/icons';
-import {driveHref, driveItemsFor, driveName, driveTitle, sampleDriveItems, type DriveItem, type DriveKind, type DriveView} from './drive-model';
+import {activeDriveItems, driveAncestors, driveFolderHref, driveHref, driveItemsFor, driveName, driveTitle, sampleDriveItems, type DriveItem, type DriveKind, type DriveView} from './drive-model';
 
 const kinds: Record<DriveKind, readonly [string, string, string]> = {
   folder: ['Folder', 'پوشه', icon.folder], document: ['Document', 'سند', icon.fields],
@@ -15,6 +15,7 @@ const kinds: Record<DriveKind, readonly [string, string, string]> = {
 })
 export class DriveWorkspaceComponent {
   readonly view = input<DriveView>('home');
+  readonly folder = input<string>();
   readonly english = input(true);
   readonly search = input('');
   readonly resetSearch = output<void>();
@@ -22,21 +23,38 @@ export class DriveWorkspaceComponent {
   protected readonly kind = computed(() => this.filters()[this.view()] ?? '');
   protected readonly layout = signal<'list' | 'grid'>('list');
   protected readonly items = signal<readonly DriveItem[]>(sampleDriveItems);
-  protected readonly detailId = linkedSignal<DriveView, string | null>({source: this.view, computation: () => null});
-  protected readonly query = linkedSignal({source: this.view, computation: () => defaultQuery()});
-  protected readonly selection = linkedSignal<{view: DriveView; search: string; kind: string}, BaftGridSelection>({
-    source: () => ({view: this.view(), search: this.search(), kind: this.kind()}), computation: () => ({all:false, keys:[]})});
+  protected readonly scope = computed(() => ({view:this.view(), folder:this.folder()}));
+  protected readonly detailId = linkedSignal({source: this.scope, computation: (): string | null => null});
+  protected readonly previewId = linkedSignal({source: this.scope, computation: (): string | null => null});
+  protected readonly confirmingDelete = linkedSignal({source: this.detailId, computation: () => false});
+  protected readonly query = linkedSignal({source: this.scope, computation: () => defaultQuery()});
+  protected readonly selection = linkedSignal<{view: DriveView; folder?: string; search: string; kind: string}, BaftGridSelection>({
+    source: () => ({...this.scope(), search: this.search(), kind: this.kind()}), computation: () => ({all:false, keys:[]})});
   protected readonly typeControl = viewChild<ElementRef<HTMLSelectElement>>('type');
   protected readonly newButton = viewChild<ElementRef<HTMLButtonElement>>('newButton');
-  protected readonly creating = linkedSignal({source: this.view, computation: () => false});
-  protected readonly message = linkedSignal({source: this.view, computation: () => ''});
+  protected readonly creating = linkedSignal({source: this.scope, computation: () => false});
+  protected readonly message = linkedSignal({source: this.scope, computation: () => ''});
   protected readonly icons = icon;
   protected readonly shortcuts = ['my-drive', 'shared', 'starred'] as const;
   protected readonly kindKeys = Object.keys(kinds) as DriveKind[];
   protected readonly locale = computed(() => this.english() ? 'en' : 'fa');
-  protected readonly viewItems = computed(() => driveItemsFor(this.view(), this.items()));
+  protected readonly term = computed(() => this.search().trim().toLocaleLowerCase(this.locale()));
+  protected readonly active = computed(() => activeDriveItems(this.items()));
+  protected readonly currentFolder = computed(() => this.active().find(item => item.id === this.folder() && item.kind === 'folder' &&
+    item.location === (this.view() === 'computers' ? 'computer' : 'mine')));
+  protected readonly path = computed(() => {
+    const folder = this.currentFolder();
+    return folder ? [...driveAncestors(folder, this.items()), folder] : [];
+  });
+  protected readonly unavailable = computed(() => !!this.folder() && !this.currentFolder() && !this.term());
+  protected readonly folderHref = driveFolderHref;
+  protected readonly name = driveName;
+  protected readonly viewItems = computed(() => {
+    const view = this.view();
+    return this.term() && view !== 'trash' && view !== 'spam' ? this.active() : driveItemsFor(view, this.items(), this.folder());
+  });
   protected readonly rows = computed(() => {
-    const term = this.search().trim().toLocaleLowerCase(this.locale());
+    const term = this.term();
     const kind = this.kind();
     return this.viewItems().filter(item => (!kind || item.kind === kind) && (!term ||
       [item.en, item.fa, this.kindName(item.kind)].some(value => value.toLocaleLowerCase(this.locale()).includes(term))))
@@ -47,7 +65,9 @@ export class DriveWorkspaceComponent {
   protected readonly quota = 15 * 1024;
   protected readonly rowKey = (row: DriveItem) => row.id;
   protected readonly href = driveHref;
-  protected readonly showCreate = computed(() => this.view() === 'home' || this.view() === 'my-drive');
+  protected readonly showCreate = computed(() => !this.term() && !this.unavailable() && (this.view() === 'home' || this.view() === 'my-drive'));
+  protected readonly detailHeading = viewChild<ElementRef<HTMLHeadingElement>>('detailHeading');
+  private readonly injector = inject(Injector);
   private nextId = 0;
 
   protected t(en: string, fa: string) { return this.english() ? en : fa; }
@@ -55,11 +75,28 @@ export class DriveWorkspaceComponent {
   protected kindIcon(kind: DriveKind) { return kinds[kind][2]; }
   protected title(view: DriveView) { return driveTitle(view, this.english()); }
   protected owner(item: DriveItem) { return item.location === 'shared' ? this.t('Studio team', 'تیم استودیو') : this.t('Me', 'من'); }
-  protected date(value: string) { return new Intl.DateTimeFormat(this.locale(), {dateStyle:'medium', timeZone:'UTC'}).format(new Date(value)); }
+  protected date(value?: string) { if (!value) return ''; return new Intl.DateTimeFormat(this.locale(), {dateStyle:'medium', timeZone:'UTC'}).format(new Date(value)); }
   protected size(value: number) { return `${(value / 1024).toLocaleString(this.locale(), {maximumFractionDigits:2})} ${this.t('MB', 'مگابایت')}`; }
   protected toggleCreate() { this.creating.update(open => !open); }
   protected setKind(value: string) { this.filters.update(filters => ({...filters, [this.view()]: value as DriveKind | ''})); }
-  protected showDetails(id: string) { this.detailId.update(current => current === id ? null : id); }
+  protected open(item: DriveItem) {
+    if (item.kind === 'folder') { this.resetSearch.emit(); return; }
+    this.detailId.set(item.id);
+    this.previewId.set(item.id);
+    afterNextRender(() => this.detailHeading()?.nativeElement.focus(), {injector:this.injector});
+    this.update(item.id, {openedAt: new Date().toISOString()});
+    this.message.set(this.t('Sample preview opened. Added to Recent.', 'پیش‌نمایش نمونه باز شد و به موارد اخیر اضافه شد.'));
+  }
+  protected deleteSample(item: DriveItem) {
+    if (!item.state || !this.confirmingDelete()) return;
+    this.typeControl()?.nativeElement.focus();
+    this.items.update(items => items.filter(entry => entry.id !== item.id && !driveAncestors(entry, items).some(parent => parent.id === item.id)));
+    this.detailId.set(null);
+    this.previewId.set(null);
+    this.selection.set({all:false, keys:[]});
+    this.message.set(this.t('Sample permanently deleted.', 'نمونه برای همیشه حذف شد.'));
+  }
+  protected showDetails(id: string) { this.previewId.set(null); this.detailId.update(current => current === id ? null : id); }
   protected toggleStar(item: DriveItem) {
     if (item.starred && this.view() === 'starred') this.typeControl()?.nativeElement.focus();
     this.update(item.id, {starred: !item.starred});
@@ -70,22 +107,23 @@ export class DriveWorkspaceComponent {
     this.update(item.id, {state});
     this.selection.set({all:false, keys:[]});
     this.detailId.set(null);
-    this.message.set(state === 'trash' ? this.t('Moved to Trash.', 'به زباله‌دان منتقل شد.') : this.t('Restored.', 'بازگردانده شد.'));
+    this.previewId.set(null);
+    this.message.set(state === 'trash' ? this.t('Moved to Trash.', 'به زباله‌دان منتقل شد.') : state === 'spam' ? this.t('Reported as spam.', 'به هرزنامه منتقل شد.') : this.t('Restored.', 'بازگردانده شد.'));
   }
   protected createFolder(event: SubmitEvent, rawName: string) {
     event.preventDefault();
     const name = rawName.trim();
     if (!name) return;
     this.items.update(items => [...items, {id:`folder-${++this.nextId}`, en:name, fa:name,
-      kind:'folder', location:'mine', modified:new Date().toISOString().slice(0,10), size:0, recent:true}]);
+      kind:'folder', location:'mine', parent:this.currentFolder()?.id, modified:new Date().toISOString().slice(0,10), size:0}]);
     this.setKind('');
     this.newButton()?.nativeElement.focus();
     this.creating.set(false);
-    this.message.set(this.t('Sample folder created in My Drive.', 'پوشهٔ آزمایشی در درایو من ساخته شد.'));
+    this.message.set(this.t('Sample folder created.', 'پوشهٔ آزمایشی ساخته شد.'));
   }
   protected reset() {
     this.resetSearch.emit();
-    this.items.set(sampleDriveItems); this.filters.set({}); this.query.set(defaultQuery()); this.selection.set({all:false, keys:[]}); this.layout.set('list'); this.detailId.set(null); this.creating.set(false);
+    this.items.set(sampleDriveItems); this.filters.set({}); this.query.set(defaultQuery()); this.selection.set({all:false, keys:[]}); this.layout.set('list'); this.detailId.set(null); this.previewId.set(null); this.creating.set(false);
     this.message.set(this.t('Sample files restored.', 'فایل‌های آزمایشی بازنشانی شدند.'));
   }
   private update(id: string, patch: Partial<DriveItem>) {

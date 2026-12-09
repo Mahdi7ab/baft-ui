@@ -52,7 +52,7 @@ import {orderStatusLabel} from './operational-localization';
 import {englishEditorLabels} from './editor-labels';
 import {AppLauncher, WorkspaceProfile} from './app-launcher';
 
-import {driveHref, type DriveView} from './drive-model';
+import {driveHref} from './drive-model';
 
 const DriveWorkspace = lazy(() => import('./drive-workspace'));
 const DocsLayout = lazy(() => import('./docs-layout'));
@@ -84,7 +84,7 @@ const defaultNote = (english: boolean) => english ? '<p>Write your delivery note
 
 function ReferenceApp() {
   const [componentQuery, setComponentQuery] = useState('');
-  const [driveQueries, setDriveQueries] = useState<Partial<Record<DriveView, string>>>({});
+  const [driveQuery, setDriveQuery] = useState('');
   const [queueQuery, setQueueQuery] = useState('');
   const workspaceSearch = useRef<HTMLInputElement>(null);
   const [note, setNote] = useState<string>();
@@ -202,8 +202,8 @@ function ReferenceApp() {
           </label>}
           {route.page === 'drive' && <label className="ref-library-search ref-drive-header-search">
             <RefIcon name="search" /><span className="bf-visually-hidden">{t('Search in Drive', 'جست‌وجو در درایو')}</span>
-            <Input type="search" value={driveQueries[route.view] ?? ''} placeholder={t('Search in Drive', 'جست‌وجو در درایو')}
-              onChange={event => setDriveQueries(queries => ({...queries, [route.view]: event.target.value}))} />
+            <Input type="search" value={driveQuery} placeholder={t('Search in Drive', 'جست‌وجو در درایو')}
+              onChange={event => setDriveQuery(event.target.value)} />
           </label>}
           {hasDocsSearch && docsSearch.field}
         </>}
@@ -245,7 +245,7 @@ function ReferenceApp() {
             {page === 'docs/icons' && <div lang="fa" dir="rtl"><DocsMaterialIcons /></div>}
             {page === 'docs/tokens' && <div lang="fa" dir="rtl"><DocsTokens /></div>}
             {page === 'docs/layout' && <div lang="fa" dir="rtl"><DocsLayout /></div>}
-            {route.page === 'drive' && <DriveWorkspace view={route.view} english={english} search={driveQueries[route.view] ?? ''} onReset={() => setDriveQueries({})} />}
+            {route.page === 'drive' && <DriveWorkspace view={route.view} folder={route.folder} english={english} search={driveQuery} onReset={() => setDriveQuery('')} />}
             {page === 'gallery' && <Gallery english={english} search={showWorkspaceSearch ? {query: componentQuery, setQuery: setComponentQuery, focus: () => workspaceSearch.current?.focus()} : undefined} />}
             {page === 'editor' && <TextEditor label={t('Order note', 'یادداشت سفارش')} labels={english ? englishEditorLabels : undefined} value={note ?? defaultNote(english)} onChange={setNote} showCharacterCount />}
           </Suspense>

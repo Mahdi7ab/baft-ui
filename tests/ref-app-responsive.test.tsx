@@ -242,7 +242,7 @@ test('shared workspace header and contextual navigation fit in Persian and Engli
                 destinations: links.filter(link => link.checkVisibility()).map(link => link.hash),
                 current: panel.querySelector('[aria-current="page"]')?.hash ?? null,
                 section: panel.querySelector('[data-menu-section]')?.hash ?? null};
-            })()`), {fits: true, destinations: ['#/', '#/demo', '#/docs', '#/gallery'],
+            })()`), {fits: true, destinations: ['#/', '#/demo', '#/docs', '#/gallery', '#/drive'],
               current: current ?? null, section: section ?? null}, context);
           }
         }

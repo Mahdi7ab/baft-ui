@@ -1,5 +1,5 @@
 <p class="drive-note">{{ t('Drive demo · Sample files only. Changes are temporary.', 'دموی درایو · فقط فایل‌های نمونه. تغییرات موقتی‌اند.') }}</p>
-@if (view() === 'home') {
+@if (view() === 'home' && !term()) {
   <nav class="drive-shortcuts" [attr.aria-label]="t('Shortcuts', 'میان‌برها')">
     @for (link of shortcuts; track link) {
       <!-- These links use the same routes as the sidebar. -->
@@ -7,7 +7,17 @@
     }
   </nav>
 }
-@if (view() === 'storage') {
+@if (folder() && !term()) {
+  <nav class="drive-breadcrumb" [attr.aria-label]="t('Folder path', 'مسیر پوشه')">
+    <a [href]="href(view())">{{ title(view()) }}</a>
+    @for (entry of path(); track entry.id; let last = $last) {
+      <span aria-hidden="true"> / </span>
+      @if (last) { <bdi aria-current="page">{{ name(entry, english()) }}</bdi> }
+      @else { <a [href]="folderHref(entry)"><bdi>{{ name(entry, english()) }}</bdi></a> }
+    }
+  </nav>
+}
+@if (view() === 'storage' && !term()) {
   <section class="drive-storage" aria-labelledby="drive-storage-title">
     <h2 id="drive-storage-title">{{ t('Sample storage used', 'فضای مصرف‌شدهٔ نمونه') }}</h2>
     <meter min="0" [max]="quota" [value]="used()" aria-labelledby="drive-storage-title"></meter>
@@ -39,12 +49,18 @@
   }
 </div>
 <p class="drive-note" role="status">{{ message() }}</p>
-@if (view() === 'home') { <h2>{{ t('Suggested files', 'فایل‌های پیشنهادی') }}</h2> }
-@let empty = search().trim() || kind() ? t('No files match your filters.', 'فایلی با این فیلترها پیدا نشد.') : t('No sample files in this view.', 'در این نما فایل نمونه‌ای نیست.');
+@if (term()) { <h2>{{ t('Search results', 'نتیجه‌های جست‌وجو') }}</h2> }
+@else if (view() === 'home') { <h2>{{ t('Suggested files', 'فایل‌های پیشنهادی') }}</h2> }
+@let empty = unavailable() ? t('This sample folder is unavailable. Use the folder path to return.', 'این پوشه در دسترس نیست. از مسیر پوشه برگردید.') : term() || kind() ? t('No files match your filters.', 'فایلی با این فیلترها پیدا نشد.') : t('No sample files in this view.', 'در این نما فایل نمونه‌ای نیست.');
 <ng-template #fileName let-item>
   <span class="drive-file-name">
     <svg viewBox="0 0 24 24" [attr.data-kind]="item.kind" aria-hidden="true"><path [attr.d]="kindIcon(item.kind)" /></svg>
-    <bdi>{{ item.name }}</bdi>
+    @if (item.state) { <bdi>{{ item.name }}</bdi> }
+    @else if (item.kind === 'folder') {
+      <a class="drive-open" [href]="folderHref(item)" (click)="open(item)"><bdi>{{ item.name }}</bdi></a>
+    } @else {
+      <button class="drive-open" type="button" aria-controls="drive-details" [attr.aria-expanded]="selected()?.id === item.id" (click)="open(item)"><bdi>{{ item.name }}</bdi></button>
+    }
     @if (item.starred) { <svg class="drive-star" viewBox="0 0 24 24" role="img" [attr.aria-label]="t('Starred', 'ستاره‌دار')"><path [attr.d]="icons.star" /></svg> }
   </span>
 </ng-template>
@@ -62,6 +78,9 @@
     </ng-template>
     <ng-template uiGridColumn="owner" [header]="t('Owner', 'مالک')" [width]="100" let-item>{{ item.owner }}</ng-template>
     <ng-template uiGridColumn="modified" [header]="t('Date modified', 'آخرین تغییر')" [width]="124" let-item>{{ date(item.modified) }}</ng-template>
+    @if (view() === 'recent' && !term()) {
+      <ng-template uiGridColumn="openedAt" [header]="t('Last opened', 'آخرین باز شدن')" [width]="124" let-item>{{ date(item.openedAt) }}</ng-template>
+    }
     @if (view() === 'storage') {
       <ng-template uiGridColumn="size" [header]="t('File size', 'حجم فایل')" [width]="100" let-item>{{ size(item.size) }}</ng-template>
     }
@@ -72,21 +91,39 @@
     @for (item of rows(); track item.id) {
       <li><div class="drive-card-title"><ng-container [ngTemplateOutlet]="fileName" [ngTemplateOutletContext]="{$implicit:item}" />
         <ng-container [ngTemplateOutlet]="actions" [ngTemplateOutletContext]="{$implicit:item}" /></div>
-        <small>{{ kindName(item.kind) }} · {{ view() === 'storage' ? size(item.size) : date(item.modified) }}</small>
+        <small>{{ kindName(item.kind) }} · {{ view() === 'storage' ? size(item.size) : date(view() === 'recent' && !term() ? item.openedAt : item.modified) }}</small>
       </li>
     }
   </ul>
 }
 <section id="drive-details" class="drive-details" [hidden]="!selected()" aria-labelledby="drive-detail-title">
   @if (selected(); as item) {
-    <h2 id="drive-detail-title"><bdi>{{ item.name }}</bdi></h2>
+    <h2 #detailHeading id="drive-detail-title" tabindex="-1"><bdi>{{ item.name }}</bdi></h2>
     <p>{{ kindName(item.kind) }} · {{ item.owner }} · {{ date(item.modified) }}</p>
+    @if (previewId() === item.id && !item.state) {
+      <h3>{{ t('Sample preview', 'پیش‌نمایش نمونه') }}</h3>
+      @switch (item.kind) {
+        @case ('document') { <p>{{ t('Agenda: review the draft, collect feedback, and confirm the next milestone.', 'دستور جلسه: مرور پیش‌نویس، جمع‌آوری بازخورد و تأیید گام بعدی.') }}</p> }
+        @case ('sheet') { <p>{{ t('Sample rows: planning (3 items), review (2 items), delivery (1 item).', 'ردیف‌های نمونه: برنامه‌ریزی (۳ مورد)، بازبینی (۲ مورد)، تحویل (۱ مورد).') }}</p> }
+        @case ('pdf') { <p>{{ t('Page 1 · Sample handoff: review the checklist before publication.', 'صفحهٔ ۱ · تحویل نمونه: پیش از انتشار، چک‌لیست را مرور کنید.') }}</p> }
+      }
+    }
     <div class="drive-toolbar">
       @if (item.state) {
-        <button app-button type="button" (click)="move(item)">{{ t('Restore', 'بازگردانی') }}</button>
+        <button app-button type="button" (click)="move(item)">{{ item.state === 'spam' ? t('Not spam', 'هرزنامه نیست') : t('Restore', 'بازگردانی') }}</button>
+        <button app-button type="button" variant="secondary" (click)="confirmingDelete.set(!confirmingDelete())" [attr.aria-expanded]="confirmingDelete()" aria-controls="drive-delete">{{ t('Delete forever', 'حذف برای همیشه') }}</button>
       } @else {
         <button app-button type="button" variant="secondary" (click)="toggleStar(item)">{{ item.starred ? t('Remove star', 'برداشتن ستاره') : t('Add star', 'ستاره‌دار کردن') }}</button>
+        @if (item.location === 'shared') {
+          <button app-button type="button" variant="secondary" (click)="move(item, 'spam')">{{ t('Report spam', 'گزارش هرزنامه') }}</button>
+        }
         <button app-button type="button" variant="secondary" (click)="move(item, 'trash')">{{ t('Move to Trash', 'انتقال به زباله‌دان') }}</button>
+      }
+    </div>
+    <div id="drive-delete" [hidden]="!confirmingDelete()">
+      @if (confirmingDelete()) {
+        <p>{{ t('Delete this sample and any contents? Reset demo can recover the original samples.', 'این نمونه و محتویات آن حذف شوند؟ بازنشانی دمو نمونه‌های اولیه را برمی‌گرداند.') }}</p>
+        <button app-button type="button" (click)="deleteSample(item)">{{ t('Confirm deletion', 'تأیید حذف') }}</button>
       }
     </div>
   }
