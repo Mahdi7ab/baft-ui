@@ -184,8 +184,9 @@ test('registers and verifies a customer, records one exact transfer, tracks it, 
   const amount = form.getByRole('textbox', {name: 'Amount (IRR)', exact: true});
   await amount.fill('12.3');
   await form.getByRole('button', {name: 'Review transfer', exact: true}).click();
-  await expect(amount).toBeFocused();
+  await expect(amount).toHaveAttribute('aria-invalid', 'true');
   await expect(amount).toHaveAccessibleDescription(/whole amount in rials/);
+  await expect(page.getByTestId('transfer-review')).toHaveCount(0);
   const exactAmount = '9007199254740993';
   await amount.fill(persianDigits(exactAmount));
   await form.getByRole('button', {name: 'Review transfer', exact: true}).click();
@@ -242,12 +243,25 @@ test('registers and verifies a customer, records one exact transfer, tracks it, 
   await expect(ledger.getByRole('row').filter({hasText: 'DEMO-1008'})).toBeVisible();
 });
 
-test('a settlement resolution moves a row out of the queue and reports export the filtered, non-sensitive rows', async ({page, pagesBase}) => {
+test('inspects and resolves a discrepancy, then exports only matching non-sensitive report data', async ({page, pagesBase}) => {
   await page.goto(adminUrl(pagesBase, 'settlement'));
   const queue = page.getByRole('table', {name: 'Settlement queue', exact: true});
   const pending = queue.getByRole('button', {name: 'Resolve DEMO-1007', exact: true});
   await expect(pending).toBeVisible();
+  const openDetails = queue.getByRole('button', {name: 'Open details for DEMO-1007', exact: true});
+  const details = queue.getByRole('region', {name: 'Discrepancy details', exact: true});
+  await expect(openDetails).toHaveAttribute('aria-expanded', 'false');
+  await openDetails.click();
+  await expect(queue.getByRole('button', {name: 'Close details for DEMO-1007', exact: true})).toHaveAttribute('aria-expanded', 'true');
+  await expect(details.locator('dt, dd')).toHaveText([
+    'Tracking ID', 'DEMO-1007',
+    'Masked destination', '•••• 0042',
+    'Expected (IRR)', '351000',
+    'Recorded (IRR)', '350000',
+    'Expected minus recorded (IRR)', '1000',
+  ]);
   await pending.click();
+  await expect(details).toHaveCount(0);
   await expect(page.getByTestId('settlement-result')).toHaveText('Resolved DEMO-1007.');
   await expect(pending).toHaveCount(0);
   await expect(queue.getByRole('button', {name: 'Resolve DEMO-1005', exact: true})).toBeVisible();
@@ -272,8 +286,8 @@ test('a settlement resolution moves a row out of the queue and reports export th
   expect(download.suggestedFilename()).toBe('baft-demo-ledger.csv');
   const csv = await readFile(await download.path(), 'utf8');
   expect(csv.replace(/^\uFEFF/, '').trim().split(/\r?\n/)).toEqual([
-    '"tracking_id","date","status","amount_minor_units"',
-    '"DEMO-1007","2026-12-07","settled","350000"',
+    '"tracking_id","date","status","amount_minor_units","currency"',
+    '"DEMO-1007","2026-12-07","settled","350000","IRR"',
   ]);
 });
 
