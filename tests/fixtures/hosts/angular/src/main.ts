@@ -1,6 +1,7 @@
 import {afterNextRender, Component, enableProdMode, inject, Injector, signal} from '@angular/core';
 import {FixtureCalendarForms} from './calendar-forms';
 import {FixtureExactAmount} from './exact-amount';
+import {FixtureReconciliation} from './reconciliation';
 import {FixtureTransactionHistory} from './transaction-history';
 import {FixtureTransferReview} from './transfer-review';
 import {bootstrapApplication} from '@angular/platform-browser';
@@ -8,7 +9,7 @@ import {ConfirmDialogComponent, CrudSimpleFormComponent, type ConfirmDialogData,
 
 @Component({
   selector: 'fixture-app',
-  imports: [CrudSimpleFormComponent, ConfirmDialogComponent, FixtureExactAmount, FixtureCalendarForms, FixtureTransferReview, FixtureTransactionHistory],
+  imports: [CrudSimpleFormComponent, ConfirmDialogComponent, FixtureExactAmount, FixtureCalendarForms, FixtureTransferReview, FixtureTransactionHistory, FixtureReconciliation],
   template: `
     <main>
       <h1>Edit order</h1>
@@ -31,6 +32,7 @@ import {ConfirmDialogComponent, CrudSimpleFormComponent, type ConfirmDialogData,
       <fixture-calendar-forms />
       <fixture-transfer-review />
       <fixture-transaction-history />
+      <fixture-reconciliation />
     </main>
   `,
 })
