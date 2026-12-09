@@ -1,9 +1,13 @@
-import { afterNextRender, ChangeDetectionStrategy, Component, computed, ElementRef, forwardRef, inject, Injector, signal, viewChild, type SimpleChanges } from '@angular/core';
+import { afterNextRender, ChangeDetectionStrategy, Component, computed, DestroyRef, ElementRef, forwardRef, inject, Injector, input, signal, viewChild, type SimpleChanges } from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
 import { NG_VALIDATORS, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { optionText } from '../../shared/calendar';
 import { validation } from '../../shared/calendar/composition';
 import { dateEdges, dateMonthLength, dateMonthName, readDate, writeDate } from '../../shared/calendar/systems';
 import { CalendarAccessor } from './calendar-accessor';
+
+export type BaftDatePickerPresentation = 'responsive' | 'dropdown' | 'modal' | 'inline';
+type CalendarSurface = Exclude<BaftDatePickerPresentation, 'responsive'>;
 
 const DAY = 86_400_000;
 const stamp = (iso: string) => Date.parse(`${iso}T00:00:00Z`);
@@ -19,7 +23,7 @@ const weekdays = {
 const shortWeekdays = {en: ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'], fa: ['ی', 'د', 'س', 'چ', 'پ', 'ج', 'ش']};
 
 @Component({
-  selector: 'baft-date-picker', standalone: true, templateUrl: './date-picker.html',
+  selector: 'baft-date-picker', standalone: true, imports: [NgTemplateOutlet], templateUrl: './date-picker.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {'(document:click)': 'dismissOutside($event)'},
   providers: [
@@ -31,6 +35,12 @@ export class BaftDatePicker extends CalendarAccessor {
   readonly kind = 'date';
   private readonly injector = inject(Injector);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef, {optional: true});
+  /** Responsive uses the modal at viewport widths up to 600 CSS px. */
+  readonly presentation = input<BaftDatePickerPresentation>('responsive');
+  private readonly dropdown = viewChild<ElementRef<HTMLElement>>('dropdown');
+  private readonly dialog = viewChild<ElementRef<HTMLDialogElement>>('dialog');
+  private stopPositioning?: () => void;
+  protected readonly surface = signal<CalendarSurface>('inline');
   private readonly trigger = viewChild<ElementRef<HTMLButtonElement>>('trigger');
   private readonly daysTable = viewChild<ElementRef<HTMLTableElement>>('daysTable');
   protected readonly open = signal(false);
@@ -76,6 +86,8 @@ export class BaftDatePicker extends CalendarAccessor {
     return Array.from({length: cells.length / 7}, (_, n) => cells.slice(n * 7, n * 7 + 7));
   });
 
+  constructor() { super(); inject(DestroyRef).onDestroy(() => this.stopPositioning?.()); }
+
   protected number(n: number) { return optionText('date', 2, n, this.system(), this.locale()); }
   protected monthName(n: number) { return dateMonthName(this.system(), n, this.locale()); }
   private fullDate(iso: string) {
@@ -84,14 +96,60 @@ export class BaftDatePicker extends CalendarAccessor {
   }
   private clamp(iso: string) { return iso < this.lower() ? this.lower() : iso > this.upper() ? this.upper() : iso; }
   protected toggle() {
-    if (this.open()) { this.open.set(false); return; }
+    if (this.open()) { this.close(); return; }
     if (this.inactive() || this.bounds().invalid) return;
+    const trigger = this.trigger()?.nativeElement;
+    const win = trigger?.ownerDocument.defaultView;
+    if (!trigger || !win) return;
+    const requested = this.presentation();
+    const surface = requested === 'responsive'
+      ? (win.matchMedia('(max-width: 600px)').matches ? 'modal' : 'dropdown') : requested;
+    this.surface.set(surface === 'dropdown' && typeof trigger.showPopover !== 'function' ? 'inline' : surface);
     this.active.set(this.clamp(this.selected() ?? today()));
     this.open.set(true);
-    this.focusDay();
+    afterNextRender(() => {
+      if (!this.open()) return;
+      const dropdown = this.dropdown()?.nativeElement;
+      if (dropdown) {
+        dropdown.showPopover();
+        const position = () => this.positionDropdown(trigger, dropdown, win);
+        position();
+        if (!this.open()) return;
+        win.addEventListener('resize', position);
+        win.addEventListener('scroll', position, true);
+        this.stopPositioning = () => {
+          win.removeEventListener('resize', position);
+          win.removeEventListener('scroll', position, true);
+        };
+      }
+      this.dialog()?.nativeElement.showModal();
+      this.focusActiveDay();
+    }, {injector: this.injector});
+  }
+  private positionDropdown(trigger: HTMLElement, panel: HTMLElement, win: Window) {
+    const gap = 8;
+    const anchor = trigger.getBoundingClientRect();
+    const {clientWidth: width, clientHeight: height} = trigger.ownerDocument.documentElement;
+    if (anchor.bottom < 0 || anchor.top > height || anchor.right < 0 || anchor.left > width) {
+      this.close(false);
+      return;
+    }
+    const below = height - anchor.bottom - 2 * gap;
+    const above = anchor.top - 2 * gap;
+    const panelHeight = panel.scrollHeight + panel.offsetHeight - panel.clientHeight;
+    const flip = panelHeight > below && above > below;
+    panel.style.maxHeight = Math.max(0, flip ? above : below) + 'px';
+    const idealLeft = win.getComputedStyle(trigger).direction === 'rtl' ? anchor.right - panel.offsetWidth : anchor.left;
+    panel.style.left = Math.max(gap, Math.min(idealLeft, width - gap - panel.offsetWidth)) + 'px';
+    panel.style.top = (flip ? Math.max(gap, anchor.top - gap - panel.offsetHeight) : Math.max(gap, anchor.bottom + gap)) + 'px';
   }
   protected dismissOutside(event: Event) {
-    if (this.open() && !event.composedPath().includes(this.host?.nativeElement as HTMLElement)) this.open.set(false);
+    if (!this.open() || this.surface() === 'modal') return;
+    const path = event.composedPath();
+    if (this.host && !path.includes(this.host.nativeElement)) {
+      const panel = this.dropdown()?.nativeElement;
+      this.close(!!panel?.contains(panel.ownerDocument.activeElement));
+    }
   }
   protected escape(event: Event) {
     if (!this.open()) return;
@@ -99,13 +157,23 @@ export class BaftDatePicker extends CalendarAccessor {
     event.stopPropagation();
     this.close();
   }
-  private close() { this.trigger()?.nativeElement.focus(); this.open.set(false); }
+  protected close(restoreFocus = true) {
+    if (!this.open()) return;
+    this.open.set(false);
+    this.stopPositioning?.();
+    this.stopPositioning = undefined;
+    const dropdown = this.dropdown()?.nativeElement;
+    if (dropdown?.matches(':popover-open')) dropdown.hidePopover();
+    this.dialog()?.nativeElement.close();
+    if (restoreFocus) this.trigger()?.nativeElement.focus();
+  }
   override ngOnChanges(changes: SimpleChanges) {
     super.ngOnChanges(changes);
-    if (this.inactive()) this.open.set(false);
+    if (this.inactive()) this.close(false);
+    else if (changes['presentation']) this.close();
     if (this.open() && (changes['calendar'] || changes['min'] || changes['max'])) {
       this.active.set(this.clamp(this.active()));
-      if (this.bounds().invalid) this.open.set(false);
+      if (this.bounds().invalid) this.close(false);
     }
   }
   override writeValue(value: unknown) {
@@ -117,7 +185,7 @@ export class BaftDatePicker extends CalendarAccessor {
   }
   override setDisabledState(disabled: boolean) {
     super.setDisabledState(disabled);
-    if (disabled) this.open.set(false);
+    if (disabled) this.close(false);
   }
   protected choose(iso: string) {
     if (this.inactive() || validation(this.kind, iso, this.bounds())) return;
@@ -142,5 +210,15 @@ export class BaftDatePicker extends CalendarAccessor {
     this.active.set(this.clamp(isoAt(stamp(this.active()) + delta * DAY)));
     this.focusDay();
   }
-  private focusDay() { afterNextRender({write: () => this.daysTable()?.nativeElement.querySelector<HTMLButtonElement>('button[tabindex="0"]')?.focus()}, {injector: this.injector}); }
+  private focusActiveDay() {
+    const day = this.daysTable()?.nativeElement.querySelector<HTMLButtonElement>('button[tabindex="0"]');
+    day?.focus({preventScroll: true});
+    const panel = this.dropdown()?.nativeElement ?? this.dialog()?.nativeElement;
+    if (!day || !panel) return;
+    const dayRect = day.getBoundingClientRect();
+    const panelRect = panel.getBoundingClientRect();
+    if (dayRect.bottom > panelRect.bottom - 4) panel.scrollTop += dayRect.bottom - panelRect.bottom + 4;
+    else if (dayRect.top < panelRect.top + 4) panel.scrollTop -= panelRect.top + 4 - dayRect.top;
+  }
+  private focusDay() { afterNextRender(() => this.focusActiveDay(), {injector: this.injector}); }
 }

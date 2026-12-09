@@ -109,13 +109,24 @@ const pickerNames = {
   'date-range-picker': 'BaftDateRangePicker',
 } satisfies Record<PickerGuideId, string>;
 
+const presentationApi = {
+  name: 'presentation', values: "'responsive' | 'dropdown' | 'modal' | 'inline'",
+  description: <PresentationDescription />,
+};
+
+function PresentationDescription() {
+  return useDocsExampleEnglish()
+    ? 'Responsive (default) opens a modal at 600 CSS pixels or less and a dropdown on wider viewports. Set dropdown, modal, or inline to pin the behavior.'
+    : 'حالت پیش‌فرض واکنش‌گراست: تا عرض ۶۰۰ پیکسل CSS به‌صورت مودال و در عرض بیشتر کنار فیلد باز می‌شود. برای رفتار ثابت از dropdown، modal یا inline استفاده کنید.';
+}
+
 function pickerApi(id: PickerGuideId, api: DocsApiRows): DocsFrameworkApi {
   const component = pickerNames[id];
   const binding = id === 'date-range-picker' ? 'BaftDateRange | null' : 'string | null';
   return {
     React: {component, members: api},
-    Angular: {component, selector: `baft-${id}`, members: api.map(row => row.name === 'value / onChange'
-      ? {...row, name: '[formControl]', values: `FormControl<${binding}>`} : row)},
+    Angular: {component, selector: `baft-${id}`, members: [...api.map(row => row.name === 'value / onChange'
+      ? {...row, name: '[formControl]', values: `FormControl<${binding}>`} : row), ...(id === 'date-picker' ? [presentationApi] : [])]},
     Vue: {component, members: api.map(row => row.name === 'value / onChange'
       ? {...row, name: 'v-model', values: binding} : row)},
   };

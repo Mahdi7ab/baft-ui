@@ -14,11 +14,12 @@ test('Angular date picker is live by default and keeps its form value across cal
   const model = preview.getByRole('status').filter({hasText: /مقدار مدل|تاریخ کاملی ثبت نشده/});
   await expect(model).toContainText('2025-03-21');
   for (const [calendar, label] of [['gregorian', '۲۱ مارس ۲۰۲۵'], ['islamic-civil', '۲۱ رمضان ۱۴۴۶'], ['jalali', '۱ فروردین ۱۴۰۴']]) {
-    await preview.locator('select[app-select]').selectOption(calendar);
+    await preview.getByRole('combobox', {name: /تقویم نمایشی/}).selectOption(calendar);
     await expect(trigger).toHaveText(label);
     await expect(model).toContainText('2025-03-21');
   }
   await trigger.press('Enter');
+  await expect(picker.getByRole('dialog', {name: 'تاریخ تحویل'})).toBeVisible();
   const grid = picker.getByRole('table');
   await expect(grid).toBeVisible();
   expect(await grid.evaluate(el => el.getBoundingClientRect().right)).toBeLessThanOrEqual(320);
@@ -52,7 +53,7 @@ test('Angular date picker is live by default and keeps its form value across cal
 test('English Angular calendar pages by month and supports LTR keyboard selection', async ({page, docsUrl}) => {
   await page.goto(docsUrl('date-picker').replace('lang=fa', 'lang=en'));
   const preview = page.locator('[data-angular-component="date-picker"]');
-  await preview.locator('select[app-select]').selectOption('gregorian');
+  await preview.getByRole('combobox', {name: /Display calendar/}).selectOption('gregorian');
   const picker = preview.locator('baft-date-picker');
   const trigger = picker.getByRole('button', {name: 'March 21, 2025', exact: true});
   await trigger.click();
@@ -67,6 +68,52 @@ test('English Angular calendar pages by month and supports LTR keyboard selectio
   await grid.getByRole('button', {name: 'April 22, 2025', exact: true}).click();
   await expect(picker.getByRole('button', {name: 'April 22, 2025', exact: true})).toBeFocused();
   await expect(preview.getByRole('status')).toContainText('2025-04-22');
+});
+
+test('Angular calendar supports dropdown, modal and inline presentation without changing the model', async ({page, docsUrl}) => {
+  await page.setViewportSize({width: 1150, height: 800});
+  await page.goto(docsUrl('date-picker'));
+  const preview = page.locator('[data-angular-component="date-picker"]');
+  const modes = preview.getByRole('combobox', {name: /نحوهٔ باز شدن تقویم/});
+  const picker = preview.locator('baft-date-picker');
+  const trigger = picker.locator('button[aria-expanded]');
+  const panel = picker.locator('.bf-date-picker__panel');
+  const model = preview.getByRole('status');
+  await trigger.click();
+  await expect(panel).toBeVisible();
+  await expect(panel).toHaveAttribute('popover', 'manual');
+  const anchor = (await trigger.boundingBox())!;
+  const menu = (await panel.boundingBox())!;
+  expect(Math.abs(anchor.x + anchor.width - menu.x - menu.width)).toBeLessThan(3);
+  expect(menu.y >= anchor.y + anchor.height || menu.y + menu.height <= anchor.y).toBeTruthy();
+  await modes.click();
+  await expect(panel).toHaveCount(0);
+  await modes.press('Escape');
+
+  await modes.selectOption('modal');
+  await trigger.click();
+  const dialog = picker.getByRole('dialog');
+  await expect(dialog).toBeVisible();
+  expect(await dialog.evaluate(el => el.matches(':modal'))).toBe(true);
+  const close = dialog.getByRole('button', {name: 'بستن تقویم'});
+  await close.click();
+  await expect(trigger).toBeFocused();
+  await expect(dialog).toHaveCount(0);
+
+  await page.setViewportSize({width: 320, height: 680});
+  await modes.selectOption('dropdown');
+  await trigger.click();
+  await expect(panel).toBeVisible();
+  await expect(panel).toHaveAttribute('popover', 'manual');
+  const mobileMenu = (await panel.boundingBox())!;
+  expect(mobileMenu.x + mobileMenu.width).toBeLessThanOrEqual(320);
+  await picker.getByRole('button', {name: '۱ فروردین ۱۴۰۴', exact: true}).last().press('Escape');
+  await expect(panel).toHaveCount(0);
+  await modes.selectOption('inline');
+  await trigger.click();
+  await expect(panel).toBeVisible();
+  await expect(panel).toHaveCSS('position', 'static');
+  await expect(model).toContainText('2025-03-21');
 });
 
 test('Angular native selects work in the Select demo and through CRUD Wizard submission', async ({page, docsUrl}) => {

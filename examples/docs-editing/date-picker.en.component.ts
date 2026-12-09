@@ -1,6 +1,6 @@
 import {Component, signal} from '@angular/core';
 import {FormControl, ReactiveFormsModule} from '@angular/forms';
-import {BaftDatePicker, UiSelectDirective, type BaftCalendar} from '../../angular';
+import {BaftDatePicker, UiSelectDirective, type BaftCalendar, type BaftDatePickerPresentation} from '../../angular';
 
 // Load styles/tokens.css, styles/angular-controls.css and styles/calendar.css globally in the host application.
 @Component({
@@ -18,8 +18,16 @@ import {BaftDatePicker, UiSelectDirective, type BaftCalendar} from '../../angula
             <option value="islamic-civil">Islamic (civil)</option>
           </select>
         </label>
+        <label>Calendar presentation
+          <select app-select #mode [value]="presentation()" (change)="setPresentation(mode.value)">
+            <option value="responsive">Responsive (modal on narrow screens)</option>
+            <option value="dropdown">Dropdown</option>
+            <option value="modal">Modal</option>
+            <option value="inline">Inline</option>
+          </select>
+        </label>
       </div>
-      <baft-date-picker label="Delivery date" locale="en" clearable [calendar]="calendar()" [formControl]="date" />
+      <baft-date-picker [presentation]="presentation()" label="Delivery date" locale="en" clearable [calendar]="calendar()" [formControl]="date" />
       <p role="status">
         @if (date.value; as value) {
           Model value: <bdi dir="ltr">{{ value }}</bdi>
@@ -31,6 +39,12 @@ import {BaftDatePicker, UiSelectDirective, type BaftCalendar} from '../../angula
   `,
 })
 export class DatePickerEnglishExampleComponent {
+  readonly presentation = signal<BaftDatePickerPresentation>('responsive');
+
+  setPresentation(value: string) {
+    if (value === 'responsive' || value === 'dropdown' || value === 'modal' || value === 'inline') this.presentation.set(value);
+  }
+
   readonly calendar = signal<BaftCalendar>('jalali');
 
   setCalendar(value: string) {

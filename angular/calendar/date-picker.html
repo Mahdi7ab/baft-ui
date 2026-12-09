@@ -2,7 +2,8 @@
   <legend>{{ label() ?? title() }}</legend>
   <div class="bf-date-picker__actions">
     <button #trigger class="bf-date-picker__trigger" type="button" [attr.id]="firstControlId()"
-      [attr.aria-expanded]="open() && !inactive()" [attr.aria-controls]="panelId" [disabled]="bounds().invalid"
+      [attr.aria-expanded]="open() && !inactive()" [attr.aria-controls]="open() ? panelId : null"
+      [attr.aria-haspopup]="presentation() === 'modal' ? 'dialog' : null" [disabled]="bounds().invalid"
       [attr.aria-invalid]="invalid() || error() ? 'true' : null" [attr.aria-describedby]="error() ? errorId : null" (click)="toggle()">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18"/></svg>
       {{ selectedText() || (english() ? 'Choose date' : 'انتخاب تاریخ') }}
@@ -12,8 +13,31 @@
         (click)="canClear() && select(0, '')">{{ clearLabel() }}</button>
     }
   </div>
-  <div class="bf-date-picker__panel" [id]="panelId" [hidden]="!open() || inactive()">
-    @if (open() && !inactive()) {
+  @if (open() && !inactive()) {
+    @switch (surface()) {
+      @case ('dropdown') {
+        <div #dropdown class="bf-date-picker__panel bf-date-picker__dropdown" popover="manual" [id]="panelId">
+          <ng-container [ngTemplateOutlet]="calendarContent" />
+        </div>
+      }
+      @case ('modal') {
+        <dialog #dialog class="bf-date-picker__panel bf-date-picker__dialog" [id]="panelId"
+          [attr.aria-labelledby]="panelId + '-heading'" (cancel)="escape($event)">
+          <header class="bf-date-picker__dialog-header">
+            <h2 [id]="panelId + '-heading'">{{ label() ?? title() }}</h2>
+            <button type="button" class="bf-date-picker__dismiss" [attr.aria-label]="english() ? 'Close calendar' : 'بستن تقویم'" (click)="close()">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+            </button>
+          </header>
+          <ng-container [ngTemplateOutlet]="calendarContent" />
+        </dialog>
+      }
+      @default {
+        <div class="bf-date-picker__panel" [id]="panelId"><ng-container [ngTemplateOutlet]="calendarContent" /></div>
+      }
+    }
+  }
+  <ng-template #calendarContent>
       <div class="bf-date-picker__nav">
         <label><span [id]="panelId + '-label'">{{ english() ? 'Month' : 'ماه' }}</span><select #monthSelect [attr.aria-labelledby]="panelId + '-label'" (change)="changePage(month()[0], +monthSelect.value)">
           @for (m of months(); track m) { <option [value]="m" [selected]="m === month()[1]">{{ monthName(m) }}</option> }
@@ -37,7 +61,6 @@
           }
         </tbody>
       </table>
-    }
-  </div>
+  </ng-template>
   @if (error()) { <p class="bf-calendar-error" [id]="errorId">{{ error() }}</p> }
 </fieldset>

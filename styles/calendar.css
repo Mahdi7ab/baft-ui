@@ -87,3 +87,27 @@
   .bf-date-picker__days button[aria-pressed='true'] { border-color: Highlight; }
   .bf-date-picker__days button:disabled { color: GrayText; opacity: 1; }
 }
+
+.bf-date-picker__dropdown,
+.bf-date-picker__dialog {
+  position: fixed;
+  inline-size: min(22rem, calc(100% - 1rem));
+  max-block-size: calc(100% - 1rem);
+  overflow: auto;
+  color: var(--ui-text);
+  box-shadow: var(--ui-shadow-md);
+}
+.bf-date-picker__dropdown { inset: auto; margin: 0; }
+.bf-date-picker__dialog { inset: 0; margin: auto; }
+.bf-date-picker__dialog::backdrop { background: rgb(0 0 0 / .48); }
+.bf-date-picker__dialog-header {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: var(--ui-space-2); margin-block-end: var(--ui-space-2);
+}
+.bf-date-picker__dialog-header h2 { margin: 0; font-size: 1rem; overflow-wrap: anywhere; }
+.bf-date-picker__dismiss {
+  display: grid; place-items: center; flex: none;
+  inline-size: var(--ui-control-main, 2.5rem); block-size: var(--ui-control-main, 2.5rem);
+  border: 0; border-radius: var(--ui-radius-sm); background: transparent; color: inherit;
+}
+.bf-date-picker__dismiss:hover { background: var(--ui-surface-muted); }
