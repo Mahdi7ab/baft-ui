@@ -52,8 +52,11 @@ export abstract class CalendarAccessor implements ControlValueAccessor, Validato
     if (next === parts) return;
     const result = encode(this.kind, next, bounds.calendar);
     if (raw && (!result || validation(this.kind, result, bounds))) { this.draft.set(next); return; }
-    this.writeValue(result);
-    this.change(result);
+    this.commitValue(result);
+  }
+  protected commitValue(value: CalendarValue | null) {
+    this.writeValue(value);
+    this.change(value);
   }
   selectNative(index: number, control: HTMLSelectElement) {
     this.select(index, control.value);

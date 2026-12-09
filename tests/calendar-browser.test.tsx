@@ -40,7 +40,9 @@ test('React and Angular pickers fit both directions, edit civil values, switch c
               const Picker = react[key]; flushSync(() => createRoot(host).render(<Picker min={min} max={max} onChange={onChange}/>));
             } else {
               const ref = createComponent(ng[key], {environmentInjector: app.injector, hostElement: host});
-              ref.setInput('min',min); ref.setInput('max',max); ref.instance.registerOnChange(onChange); app.attachView(ref.hostView); app.tick();
+              ref.setInput('min',min); ref.setInput('max',max);
+              if (key === 'BaftDatePicker') ref.instance.writeValue(min);
+              ref.instance.registerOnChange(onChange); app.attachView(ref.hostView); app.tick();
             }
             for (const direction of ['rtl','ltr']) {
               host.dir = direction;
@@ -50,6 +52,16 @@ test('React and Angular pickers fit both directions, edit civil values, switch c
                 const box = el.getBoundingClientRect(), bounds = host.getBoundingClientRect();
                 if (box.left < bounds.left || box.right > bounds.right) throw Error(key+' clipped '+framework);
               }
+            }
+            if (framework === 'Angular' && key === 'BaftDatePicker') {
+              const trigger = host.querySelector('.bf-date-picker__trigger');
+              trigger.click(); app.tick();
+              const day = host.querySelector('button[aria-label="۳۰ اسفند ۱۴۰۳"]');
+              if (!day || day.disabled || host.scrollWidth > host.clientWidth) throw Error('bounded date grid missing or clipped');
+              if (!host.querySelector('button[aria-label="۲۸ اسفند ۱۴۰۳"]').disabled) throw Error('date grid ignored lower bound');
+              day.click(); app.tick();
+              if (JSON.stringify(changes) !== JSON.stringify([expected])) throw Error(key+' changed '+changes);
+              continue;
             }
             if (host.querySelector('select').options.length > 3) throw Error('lower/upper bound ignored '+framework);
             for (const [i,v] of values.entries()) {

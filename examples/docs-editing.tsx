@@ -1,5 +1,7 @@
 import type {ComponentType} from 'react';
 import type {CatalogComponent} from './component-catalog';
+import {useDocsFramework} from './docs-framework';
+import {useDocsExampleEnglish} from './docs-example-language';
 import {DocsComponentGuide, type ComponentGuide, type DocsApiRows, type DocsFrameworkApi} from './docs-component-guide';
 import DatePicker from './docs-editing/date-picker';
 import DatePickerReact from './docs-editing/date-picker.tsx?raw';
@@ -41,6 +43,17 @@ function example(persian: Example, english: Example): ComponentGuide['example'] 
   return {...localizedExample(persian), english: localizedExample(english)};
 }
 
+function DatePickerAccessibility() {
+  const {framework} = useDocsFramework();
+  const english = useDocsExampleEnglish();
+  if (framework === 'Angular') return english
+    ? 'Label the field by purpose. Open the calendar with Enter or Space, move between days with the arrow keys, and press Escape to return to the date button without changing the value.'
+    : 'برچسب فیلد را بر اساس کاربرد تاریخ انتخاب کنید. با Enter یا Space تقویم را باز کنید، با کلیدهای جهت بین روزها حرکت کنید و با Escape بدون تغییر مقدار به دکمهٔ تاریخ برگردید.';
+  return english
+    ? 'Label the group by purpose. Use Tab to move between the year, month and day fields; day options appear after selecting a year and month.'
+    : 'برچسب گروه را بر اساس کاربرد تاریخ انتخاب کنید. با Tab بین سال، ماه و روز حرکت کنید؛ گزینه‌های روز پس از انتخاب سال و ماه در دسترس‌اند.';
+}
+
 const guides = {
   'date-picker': {
     usage: <>تاریخ را در تقویم شمسی یا تقویم نمایشی دلخواه انتخاب کنید. نمونه، تاریخ میلادی متناظر را به شکل
@@ -51,7 +64,7 @@ const guides = {
       {name: 'calendar', values: "'jalali' | 'gregorian' | 'islamic-civil'", description: 'تقویم نمایشی؛ پیش‌فرض شمسی است. قالب مقدار و مرزها همیشه میلادی می‌ماند.'},
       {name: 'min / max', values: 'YYYY-MM-DD', description: 'ابتدا و انتهای مجاز را با قالب میلادی مدل تعیین کنید، نه با تاریخی که در تقویم نمایشی نشان داده می‌شود.'},
     ],
-    accessibility: 'برای گروه سال، ماه و روز، برچسبی بنویسید که هدف انتخاب را مشخص کند. فهرست‌ها مستقل و با صفحه‌کلید قابل استفاده‌اند؛ گزینه‌های روز پس از انتخاب سال و ماه در دسترس قرار می‌گیرند. در حالت کنتراست بالای سیستم، کادر خط‌چین خطا را از خط پیوستهٔ فوکوس متمایز می‌کند.',
+    accessibility: <DatePickerAccessibility />,
   },
   'time-picker': {
     usage: <>برای ساعتی که به تاریخ وابسته نیست، مثل ساعت آغاز کار، از انتخاب ساعت استفاده کنید. نمونه ساعت و دقیقهٔ انتخابی را

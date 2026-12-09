@@ -7,20 +7,38 @@ test('Angular date picker is live by default and keeps its form value across cal
   await expect(framework).toHaveValue('Angular');
   await expect(page.locator('select[name="docs-framework"]')).toHaveCount(1);
   const preview = page.locator('[data-angular-component="date-picker"]');
-  const fields = preview.locator('baft-date-picker select');
-  await expect(fields.nth(0)).toHaveValue('1404');
+  const picker = preview.locator('baft-date-picker');
+  const trigger = picker.locator('button[aria-expanded]');
+  await expect(trigger).toHaveText('۱ فروردین ۱۴۰۴');
+  await expect(picker.getByRole('table')).toHaveCount(0);
   const model = preview.getByRole('status').filter({hasText: /مقدار مدل|تاریخ کاملی ثبت نشده/});
   await expect(model).toContainText('2025-03-21');
-  for (const [calendar, year] of [['gregorian', '2025'], ['islamic-civil', '1446'], ['jalali', '1404']]) {
+  for (const [calendar, label] of [['gregorian', '۲۱ مارس ۲۰۲۵'], ['islamic-civil', '۲۱ رمضان ۱۴۴۶'], ['jalali', '۱ فروردین ۱۴۰۴']]) {
     await preview.locator('select[app-select]').selectOption(calendar);
-    await expect(fields.nth(0)).toHaveValue(year);
+    await expect(trigger).toHaveText(label);
     await expect(model).toContainText('2025-03-21');
   }
-  await fields.nth(2).selectOption('2');
+  await trigger.press('Enter');
+  const grid = picker.getByRole('table');
+  await expect(grid).toBeVisible();
+  expect(await grid.evaluate(el => el.getBoundingClientRect().right)).toBeLessThanOrEqual(320);
+  const selected = grid.getByRole('button', {name: '۱ فروردین ۱۴۰۴', exact: true});
+  await expect(selected).toBeFocused();
+  await expect(selected).toHaveAttribute('aria-pressed', 'true');
+  await selected.press('ArrowLeft');
+  const next = grid.getByRole('button', {name: '۲ فروردین ۱۴۰۴', exact: true});
+  await expect(next).toBeFocused();
+  await expect(model).toContainText('2025-03-21');
+  await next.press('Escape');
+  await expect(trigger).toBeFocused();
+  await expect(grid).toHaveCount(0);
+  await trigger.press('Enter');
+  await next.click();
+  await expect(trigger).toBeFocused();
   await expect(model).toContainText('2025-03-22');
   await preview.getByRole('button', {name: 'پاک کردن تاریخ', exact: true}).click();
   await expect(model).toContainText('null');
-  await expect(fields.nth(2)).toBeDisabled();
+  await expect(trigger).toHaveText('انتخاب تاریخ');
   await framework.selectOption('Vue');
   await expect(page.locator('[data-vue-component="date-picker"] .bf-calendar')).toBeVisible();
   await expect(preview).toHaveCount(0);
@@ -29,6 +47,26 @@ test('Angular date picker is live by default and keeps its form value across cal
   await framework.selectOption('React');
   await expect(page.locator('.ref-docs-editing-example .bf-calendar')).toBeVisible();
   await expect(page.locator('[data-vue-component]')).toHaveCount(0);
+});
+
+test('English Angular calendar pages by month and supports LTR keyboard selection', async ({page, docsUrl}) => {
+  await page.goto(docsUrl('date-picker').replace('lang=fa', 'lang=en'));
+  const preview = page.locator('[data-angular-component="date-picker"]');
+  await preview.locator('select[app-select]').selectOption('gregorian');
+  const picker = preview.locator('baft-date-picker');
+  const trigger = picker.getByRole('button', {name: 'March 21, 2025', exact: true});
+  await trigger.click();
+  const grid = picker.getByRole('table');
+  const initialDay = grid.getByRole('button', {name: 'March 21, 2025', exact: true});
+  await expect(initialDay).toBeFocused();
+  await initialDay.press('ArrowRight');
+  await expect(grid.getByRole('button', {name: 'March 22, 2025', exact: true})).toBeFocused();
+  await picker.getByLabel('Month', {exact: true}).selectOption('4');
+  await expect(grid).toHaveAccessibleName('April 2025');
+  await expect(trigger).toHaveText('March 21, 2025');
+  await grid.getByRole('button', {name: 'April 22, 2025', exact: true}).click();
+  await expect(picker.getByRole('button', {name: 'April 22, 2025', exact: true})).toBeFocused();
+  await expect(preview.getByRole('status')).toContainText('2025-04-22');
 });
 
 test('Angular native selects work in the Select demo and through CRUD Wizard submission', async ({page, docsUrl}) => {

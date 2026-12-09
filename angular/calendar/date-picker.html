@@ -1,0 +1,43 @@
+<fieldset class="bf-calendar bf-date-picker" [disabled]="inactive()" [attr.lang]="locale() ?? 'fa'" (focusout)="leave($event)" (keydown.escape)="escape($event)">
+  <legend>{{ label() ?? title() }}</legend>
+  <div class="bf-date-picker__actions">
+    <button #trigger class="bf-date-picker__trigger" type="button" [attr.id]="firstControlId()"
+      [attr.aria-expanded]="open() && !inactive()" [attr.aria-controls]="panelId" [disabled]="bounds().invalid"
+      [attr.aria-invalid]="invalid() || error() ? 'true' : null" [attr.aria-describedby]="error() ? errorId : null" (click)="toggle()">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18"/></svg>
+      {{ selectedText() || (english() ? 'Choose date' : 'انتخاب تاریخ') }}
+    </button>
+    @if (clearable()) {
+      <button class="bf-calendar-clear" type="button" [attr.aria-disabled]="canClear() ? null : 'true'"
+        (click)="canClear() && select(0, '')">{{ clearLabel() }}</button>
+    }
+  </div>
+  <div class="bf-date-picker__panel" [id]="panelId" [hidden]="!open() || inactive()">
+    @if (open() && !inactive()) {
+      <div class="bf-date-picker__nav">
+        <label><span [id]="panelId + '-label'">{{ english() ? 'Month' : 'ماه' }}</span><select #monthSelect [attr.aria-labelledby]="panelId + '-label'" (change)="changePage(month()[0], +monthSelect.value)">
+          @for (m of months(); track m) { <option [value]="m" [selected]="m === month()[1]">{{ monthName(m) }}</option> }
+        </select></label>
+        <label><span [id]="panelId + '-year'">{{ english() ? 'Year' : 'سال' }}</span><select #yearSelect [attr.aria-labelledby]="panelId + '-year'" (change)="changeYear(+yearSelect.value)">
+          @for (y of years(); track y) { <option [value]="y" [selected]="y === month()[0]">{{ number(y) }}</option> }
+        </select></label>
+      </div>
+      <table #daysTable class="bf-date-picker__days" [attr.aria-label]="monthName(month()[1]) + ' ' + number(month()[0])" (keydown)="moveDay($event)">
+        <thead><tr>@for (day of week(); track day.name) { <th scope="col" [attr.aria-label]="day.name">{{ day.short }}</th> }</tr></thead>
+        <tbody>
+          @for (row of rows(); track $index) {
+            <tr>@for (day of row; track $index) {
+              <td>
+                @if (day) {
+                  <button type="button" [tabIndex]="day.iso === active() ? 0 : -1" [disabled]="day.disabled"
+                    [attr.aria-label]="day.name" [attr.aria-pressed]="day.iso === selected()" (click)="choose(day.iso)">{{ day.value }}</button>
+                }
+              </td>
+            }</tr>
+          }
+        </tbody>
+      </table>
+    }
+  </div>
+  @if (error()) { <p class="bf-calendar-error" [id]="errorId">{{ error() }}</p> }
+</fieldset>
