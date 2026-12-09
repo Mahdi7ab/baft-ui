@@ -12,6 +12,18 @@ An RTL-first design system for **React, Angular, and Vue 3**, extracted from Col
 
 کنترل سه‌حالتهٔ هدر (روشن، تیره یا مطابق سیستم) با «تنظیمات ظاهر» همگام است و انتخاب را در مرورگر نگه می‌دارد. برای استفادهٔ مستقل، `BaftThemeToggle` در React و Vue و `BaftThemeToggleComponent` در Angular را ببینید: `#/docs/components/theme-toggle`. همراه توکن‌ها، `styles/theme-toggle.css` را بارگذاری کنید؛ `styles/shell.css` آن را از قبل وارد می‌کند.
 
+## دموهای تعاملی
+
+| دمو | مسیر | چه چیزی را می‌توانید امتحان کنید؟ |
+| --- | --- | --- |
+| میز عملیات سفارش | [`#/demo`](https://mahdi7ab.github.io/baft-ui/#/demo) | ثبت سفارش، فرایند ارسال و حالت‌های بارگذاری، خطا و بازنشانی |
+| فضای کار Drive | [`#/drive`](https://mahdi7ab.github.io/baft-ui/?lang=en#/drive) | ۹ نمای فایل شامل My Drive، Computers، Shared، Recent، Starred، Spam، Trash و Storage در کنار Home؛ جابه‌جایی بین نمای فهرست و شبکه، مرور پوشه‌ها و بازیابی از زباله‌دان |
+| BaftAdmin | [`#/baft-admin`](https://mahdi7ab.github.io/baft-ui/?lang=fa#/baft-admin) | نمونهٔ Angular-first پنل مالی: ثبت مشتری و استعلام نمایشی، ثبت حواله، پیگیری و رسید نمونه، مغایرت‌گیری، گزارش و میز اعتبارسنجی ایران |
+
+Drive با فایل‌های ساختگی کار می‌کند و به حساب Google وصل نمی‌شود. BaftAdmin هم فقط شبیه‌ساز است: مبلغ ریالی را دقیق نگه می‌دارد ولی انتقال وجه یا احراز هویت واقعی انجام نمی‌دهد. برای امتحان آن، از [مشتریان](https://mahdi7ab.github.io/baft-ui/?lang=fa#/baft-admin/customers) شروع کنید و سپس به «ثبت حواله» و «تراکنش‌ها» بروید. [راهنمای اجرا، مرزهای داده و جایگزینی سرویس نمونه](docs/baft-admin.fa.md).
+
+برای اجرای همین مسیرها از سورس، `npm ci` و `npm run dev` را با Node 24 اجرا کنید و مسیر هش را به نشانی Vite اضافه کنید. برای اجرای مستقل BaftAdmin بدون پوستهٔ سایت، `npm run dev:baft-admin` را بزنید؛ `npm run build:baft-admin` خروجی مستقل را در `dist/baft-admin/` می‌سازد. روی Pages فقط دموی یکپارچهٔ `dist/demo/` منتشر می‌شود.
+
 ## Baft UI for coding agents · بافت برای عامل‌های کدنویسی
 
 Use the `$baft-ui` skill to build or refactor React, Angular, and Vue 3 interfaces, or extend Baft itself. No MCP server is required. [English installation guide and example prompts](docs/agent-skill.en.md).
@@ -130,7 +142,7 @@ npm run smoke:browsers
 ```
 
 - `npm test` به بیلد قبلی دمو نیاز ندارد. برای اینکه نبود Chrome به‌جای رد شدن تست‌های مرورگر خطا بدهد، `BAFT_REQUIRE_BROWSER=1` را فعال کنید و `CHROME_BIN` را روی مسیر مطلق فایل اجرایی Chrome بگذارید.
-- `npm run smoke:pages` خروجی `dist/demo` را با Chrome روی نشانی محلی `/baft-ui/` بررسی می‌کند. `npm run smoke:browsers` در Firefox و WebKit هم دموی تولیدی و هم نمونهٔ مستقل ثبت سفارش را می‌آزماید. برای اجرای فقط نمونهٔ ثبت سفارش، `npm run smoke:browsers -- order-workflow` به بیلد قبلی Pages نیاز ندارد.
+- `npm run smoke:pages` خروجی `dist/demo` را با Chrome روی نشانی محلی `/baft-ui/` بررسی می‌کند. `npm run smoke:browsers` در Firefox و WebKit دموی تولیدی (از جمله Drive و BaftAdmin) و نمونهٔ مستقل ثبت سفارش را می‌آزماید. برای اجرای فقط نمونهٔ ثبت سفارش، `npm run smoke:browsers -- order-workflow` به بیلد قبلی Pages نیاز ندارد.
 - سه مسیر دسترس‌پذیریِ اصلاح فرم، تأیید و لغو حذف، و اعلان تغییر داده‌های گرید با صفحه‌کلید در نمای باریک RTL بررسی می‌شوند. Chromium همچنین درخت دسترس‌پذیری، اسکن axe و حالت `forced-colors` را در مسیرهای مربوط بررسی می‌کند. پیام اصلی پنجرهٔ تأیید در هر سه آداپتور به‌عنوان توضیح دسترس‌پذیر ارائه می‌شود. WebKit جای آزمون Safari را نمی‌گیرد و ترتیب گفتار با صفحه‌خوان واقعی هنوز به‌صورت دستی تأیید نشده است. [چک‌لیست و روش اجرا](docs/accessibility-checklist.fa.md).
 
 ### ردیابی نسخهٔ دموی Pages
@@ -224,7 +236,3 @@ Set `dir="rtl"` or `dir="ltr"` on the surrounding surface. Use `data-theme="dark
 ## Scope
 
 Includes reusable components and supporting UI directives. Business pages, application services, proprietary integrations, identity and backend code stay in Colony. These adapters preserve UI patterns, not every application workflow or service contract. The reference workbench uses React, with live Vue examples on component pages. The build checks the three source adapters and compiles Angular example templates; the standalone order workflow runs in all three frameworks.
-
-### BaftAdmin
-
-An Angular-first, session-only operations demo for Iranian financial workflows. Run `npm run dev:baft-admin` for the Angular-only app, or open `#/baft-admin` in the Baft UI demo. [راهنمای اجرا، گردش‌کار و مرزهای داده](docs/baft-admin.fa.md).
