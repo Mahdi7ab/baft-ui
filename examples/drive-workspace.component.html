@@ -1,0 +1,93 @@
+<p class="drive-note">{{ t('Drive demo · Sample files only. Changes are temporary.', 'دموی درایو · فقط فایل‌های نمونه. تغییرات موقتی‌اند.') }}</p>
+@if (view() === 'home') {
+  <nav class="drive-shortcuts" [attr.aria-label]="t('Shortcuts', 'میان‌برها')">
+    @for (link of shortcuts; track link) {
+      <!-- These links use the same routes as the sidebar. -->
+      <a [href]="href(link)">{{ title(link) }}</a>
+    }
+  </nav>
+}
+@if (view() === 'storage') {
+  <section class="drive-storage" aria-labelledby="drive-storage-title">
+    <h2 id="drive-storage-title">{{ t('Sample storage used', 'فضای مصرف‌شدهٔ نمونه') }}</h2>
+    <meter min="0" [max]="quota" [value]="used()" aria-labelledby="drive-storage-title"></meter>
+    <p>{{ size(used()) }} / {{ size(quota) }} · {{ t('Includes sample items in Trash and Spam.', 'شامل موارد نمونه در زباله‌دان و هرزنامه.') }}</p>
+  </section>
+}
+<div class="drive-toolbar">
+  @if (showCreate()) {
+    <button #newButton app-button type="button" aria-controls="drive-new" [attr.aria-expanded]="creating()" (click)="toggleCreate()">{{ t('New folder', 'پوشهٔ جدید') }}</button>
+  }
+  <label>{{ t('Type', 'نوع') }}
+    <select #type (change)="setKind(type.value)">
+      <option value="" [selected]="!kind()">{{ t('All types', 'همهٔ نوع‌ها') }}</option>
+      @for (key of kindKeys; track key) { <option [value]="key" [selected]="kind() === key">{{ kindName(key) }}</option> }
+    </select>
+  </label>
+  <div class="drive-layout" role="group" [attr.aria-label]="t('File layout', 'چیدمان فایل‌ها')">
+    <button type="button" [attr.aria-pressed]="layout() === 'list'" (click)="layout.set('list')">{{ t('List', 'فهرست') }}</button>
+    <button type="button" [attr.aria-pressed]="layout() === 'grid'" (click)="layout.set('grid')">{{ t('Grid', 'شبکه') }}</button>
+  </div>
+  <button app-button type="button" variant="ghost" (click)="reset()">{{ t('Reset demo', 'بازنشانی دمو') }}</button>
+</div>
+<div id="drive-new" [hidden]="!showCreate() || !creating()">
+  @if (showCreate() && creating()) {
+    <form class="drive-toolbar" (submit)="createFolder($event, folder.value)">
+      <label>{{ t('Folder name', 'نام پوشه') }} <input #folder required maxlength="60" /></label>
+      <button app-button type="submit">{{ t('Create folder', 'ساخت پوشه') }}</button>
+    </form>
+  }
+</div>
+<p class="drive-note" role="status">{{ message() }}</p>
+@if (view() === 'home') { <h2>{{ t('Suggested files', 'فایل‌های پیشنهادی') }}</h2> }
+@let empty = search().trim() || kind() ? t('No files match your filters.', 'فایلی با این فیلترها پیدا نشد.') : t('No sample files in this view.', 'در این نما فایل نمونه‌ای نیست.');
+<ng-template #fileName let-item>
+  <span class="drive-file-name">
+    <svg viewBox="0 0 24 24" [attr.data-kind]="item.kind" aria-hidden="true"><path [attr.d]="kindIcon(item.kind)" /></svg>
+    <bdi>{{ item.name }}</bdi>
+    @if (item.starred) { <svg class="drive-star" viewBox="0 0 24 24" role="img" [attr.aria-label]="t('Starred', 'ستاره‌دار')"><path [attr.d]="icons.star" /></svg> }
+  </span>
+</ng-template>
+<ng-template #actions let-item>
+  <button class="drive-more" type="button" aria-controls="drive-details" [attr.aria-expanded]="selected()?.id === item.id"
+    [attr.aria-label]="t('Details for ', 'جزئیات ') + item.name" (click)="showDetails(item.id)">
+    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="12" cy="19" r="1.7"/></svg>
+  </button>
+</ng-template>
+@if (layout() === 'list') {
+  <baft-data-grid variant="list" sortable selectable [locale]="locale()" [rows]="rows()" [rowKey]="rowKey"
+    [label]="title(view())" [(query)]="query" [(selection)]="selection" [rowActions]="actions" [emptyText]="empty">
+    <ng-template uiGridColumn="name" [header]="t('Name', 'نام')" [width]="180" let-item>
+      <ng-container [ngTemplateOutlet]="fileName" [ngTemplateOutletContext]="{$implicit:item}" />
+    </ng-template>
+    <ng-template uiGridColumn="owner" [header]="t('Owner', 'مالک')" [width]="100" let-item>{{ item.owner }}</ng-template>
+    <ng-template uiGridColumn="modified" [header]="t('Date modified', 'آخرین تغییر')" [width]="124" let-item>{{ date(item.modified) }}</ng-template>
+    @if (view() === 'storage') {
+      <ng-template uiGridColumn="size" [header]="t('File size', 'حجم فایل')" [width]="100" let-item>{{ size(item.size) }}</ng-template>
+    }
+  </baft-data-grid>
+} @else {
+  @if (rows().length === 0) { <p role="status">{{ empty }}</p> }
+  <ul class="drive-card-grid">
+    @for (item of rows(); track item.id) {
+      <li><div class="drive-card-title"><ng-container [ngTemplateOutlet]="fileName" [ngTemplateOutletContext]="{$implicit:item}" />
+        <ng-container [ngTemplateOutlet]="actions" [ngTemplateOutletContext]="{$implicit:item}" /></div>
+        <small>{{ kindName(item.kind) }} · {{ view() === 'storage' ? size(item.size) : date(item.modified) }}</small>
+      </li>
+    }
+  </ul>
+}
+<section id="drive-details" class="drive-details" [hidden]="!selected()" aria-labelledby="drive-detail-title">
+  @if (selected(); as item) {
+    <h2 id="drive-detail-title"><bdi>{{ item.name }}</bdi></h2>
+    <p>{{ kindName(item.kind) }} · {{ item.owner }} · {{ date(item.modified) }}</p>
+    <div class="drive-toolbar">
+      @if (item.state) {
+        <button app-button type="button" (click)="move(item)">{{ t('Restore', 'بازگردانی') }}</button>
+      } @else {
+        <button app-button type="button" variant="secondary" (click)="toggleStar(item)">{{ item.starred ? t('Remove star', 'برداشتن ستاره') : t('Add star', 'ستاره‌دار کردن') }}</button>
+        <button app-button type="button" variant="secondary" (click)="move(item, 'trash')">{{ t('Move to Trash', 'انتقال به زباله‌دان') }}</button>
+      }
+    </div>
+  }
+</section>

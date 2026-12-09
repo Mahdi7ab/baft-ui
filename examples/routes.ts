@@ -1,6 +1,7 @@
 import type {BaftShellGroup} from '../react/shell';
 import {baftMenuIcons as icons, type BaftMenuIcon} from '../react/navigation/menu';
 import {catalogSections, componentCatalog, componentCategories, type CatalogComponent, type ComponentCategory} from './component-catalog';
+import {driveHref, driveSidebar, driveTitle, driveViews, type DriveView} from './drive-model';
 import {orderStatuses, type OrderStatus} from './demo-data';
 
 export const landingHeading = {lead: 'از کد تا', accent: 'رابط فارسی'} as const;
@@ -37,6 +38,7 @@ export const englishDocCategories: Record<ComponentCategory, string> = {
 
 type BasePage = Exclude<Page, 'orders' | 'dispatch'>;
 type Route = {page: BasePage} |
+  {page: 'drive'; view: DriveView} |
   {page: 'orders'; status?: OrderStatus} |
   {page: 'dispatch'; orderId?: string} |
   {page: 'doc-category'; category: ComponentCategory} |
@@ -177,6 +179,7 @@ const englishComponentDocsSidebar = withoutCategoryOverview(englishDocsSidebar);
 
 export function sidebarForRoute(route: Route, english = false) {
   switch (route.page) {
+    case 'drive': return driveSidebar(english);
     case 'demo':
     case 'orders':
     case 'dispatch':
@@ -194,6 +197,7 @@ export function sidebarForRoute(route: Route, english = false) {
 
 export function sectionHref(route: Route): string | undefined {
   switch (route.page) {
+    case 'drive': return driveHref();
     case 'orders': case 'dispatch': case 'editor': return pageHref('demo');
     case 'doc-category': case 'doc-component': case 'docs/icons': case 'docs/tokens': case 'docs/layout': case 'gallery': return pageHref('docs');
     default: return undefined;
@@ -204,6 +208,9 @@ export function routeFromHash(hash: string): Route {
   if (hash === '' || hash === '#' || hash === '#/') return {page: 'home'};
   if (!hash.startsWith('#/')) return {page: 'not-found'};
   const key = hash.slice(2);
+  if (key === 'drive') return {page: 'drive', view: 'home'};
+  const driveView = key.startsWith('drive/') ? key.slice(6) : '';
+  if (Object.hasOwn(driveViews, driveView)) return {page: 'drive', view: driveView as DriveView};
   if (key === 'overview') return {page: 'demo'};
   if (key.startsWith('orders?')) {
     const status = new URLSearchParams(key.slice('orders?'.length)).get('status');
@@ -233,6 +240,7 @@ export function routeFromHash(hash: string): Route {
 
 export function routeTitle(route: Route, english = false): string {
   switch (route.page) {
+    case 'drive': return driveTitle(route.view, english);
     case 'doc-category': return english ? englishDocCategories[route.category] : componentCategories[route.category];
     case 'doc-component': return english ? route.component.nameEn : route.component.nameFa;
     case 'not-found': return english ? 'Page not found' : 'صفحه پیدا نشد';
@@ -242,6 +250,7 @@ export function routeTitle(route: Route, english = false): string {
 
 export function activePageHref(route: Route): string | undefined {
   switch (route.page) {
+    case 'drive': return driveHref(route.view);
     case 'doc-category': return categoryHref(route.category);
     case 'doc-component': return componentHref(route.component.id);
     case 'not-found': return undefined;

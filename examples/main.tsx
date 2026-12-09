@@ -52,6 +52,9 @@ import {orderStatusLabel} from './operational-localization';
 import {englishEditorLabels} from './editor-labels';
 import {AppLauncher, WorkspaceProfile} from './app-launcher';
 
+import {driveHref, type DriveView} from './drive-model';
+
+const DriveWorkspace = lazy(() => import('./drive-workspace'));
 const DocsLayout = lazy(() => import('./docs-layout'));
 const DocsTokens = lazy(() => import('./docs-tokens'));
 const DocsMaterialIcons = lazy(() => import('./docs-material-icons'));
@@ -81,6 +84,7 @@ const defaultNote = (english: boolean) => english ? '<p>Write your delivery note
 
 function ReferenceApp() {
   const [componentQuery, setComponentQuery] = useState('');
+  const [driveQueries, setDriveQueries] = useState<Partial<Record<DriveView, string>>>({});
   const [queueQuery, setQueueQuery] = useState('');
   const workspaceSearch = useRef<HTMLInputElement>(null);
   const [note, setNote] = useState<string>();
@@ -196,6 +200,11 @@ function ReferenceApp() {
               placeholder={page === 'gallery' ? 'Search in components' : 'Search shipping queue'}
               onChange={event => (page === 'gallery' ? setComponentQuery : setQueueQuery)(event.target.value)} />
           </label>}
+          {route.page === 'drive' && <label className="ref-library-search ref-drive-header-search">
+            <RefIcon name="search" /><span className="bf-visually-hidden">{t('Search in Drive', 'جست‌وجو در درایو')}</span>
+            <Input type="search" value={driveQueries[route.view] ?? ''} placeholder={t('Search in Drive', 'جست‌وجو در درایو')}
+              onChange={event => setDriveQueries(queries => ({...queries, [route.view]: event.target.value}))} />
+          </label>}
           {hasDocsSearch && docsSearch.field}
         </>}
         accountActions={<>
@@ -236,12 +245,14 @@ function ReferenceApp() {
             {page === 'docs/icons' && <div lang="fa" dir="rtl"><DocsMaterialIcons /></div>}
             {page === 'docs/tokens' && <div lang="fa" dir="rtl"><DocsTokens /></div>}
             {page === 'docs/layout' && <div lang="fa" dir="rtl"><DocsLayout /></div>}
+            {route.page === 'drive' && <DriveWorkspace view={route.view} english={english} search={driveQueries[route.view] ?? ''} onReset={() => setDriveQueries({})} />}
             {page === 'gallery' && <Gallery english={english} search={showWorkspaceSearch ? {query: componentQuery, setQuery: setComponentQuery, focus: () => workspaceSearch.current?.focus()} : undefined} />}
             {page === 'editor' && <TextEditor label={t('Order note', 'یادداشت سفارش')} labels={english ? englishEditorLabels : undefined} value={note ?? defaultNote(english)} onChange={setNote} showCharacterCount />}
           </Suspense>
           {isOrderDemo && <p className="ref-demo-announcement bf-visually-hidden" role="status" aria-atomic="true">{english ? scenario.englishAnnouncement : scenario.announcement}</p>}
           {page === 'demo' && <>
             <p className="ref-lead ref-demo-intro">{t('Review orders awaiting shipment and track deliveries. All data is for demonstration.', 'سفارش‌های نیازمند هماهنگی را پیدا کنید و ارسال‌ها را پیگیری کنید. همهٔ داده‌ها آزمایشی‌اند.')}</p>
+            <p className="ref-docs-resources"><a className="ref-icon-label" href={driveHref()}><RefIcon name="folder" />{t('Open Drive demo', 'باز کردن دموی درایو')}</a></p>
             <DemoScenarioControls english={english} outcome={scenario.outcome} wasReset={scenario.wasReset} onOutcomeChange={scenario.setOutcome}
               onStart={scenario.start} onReset={resetDemo} />
             {state === 'ready' && <OrderDashboard english={english} filter={english ? queueQuery : undefined} data={operations} />}

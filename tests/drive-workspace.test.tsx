@@ -77,7 +77,7 @@ test('app launcher supports keyboard, route changes and narrow RTL layout', {
   await evaluate(`document.querySelector('${trigger}').focus()`);
   await pressReferenceKey(send, 'Enter');
   await until('open launcher', `!(${close})`);
-  assert.deepEqual(await evaluate(`[...document.querySelectorAll('${panel} a')].map(a => a.textContent)`), ['Home', 'Demo', 'Docs', 'Components']);
+  assert.deepEqual(await evaluate(`[...document.querySelectorAll('${panel} a')].map(a => a.textContent)`), ['Home', 'Demo', 'Docs', 'Components', 'Drive']);
   assert.equal(await evaluate(`document.querySelector('${panel} [aria-current="page"]').hash`), '#/demo');
   await pressReferenceKey(send, 'Tab');
   assert.equal(await evaluate('document.activeElement.hash'), '#/');

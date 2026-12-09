@@ -1,0 +1,58 @@
+import {baftMenuIcons as icon} from '../shared/menu/icons';
+
+export const driveViews = {
+  home: ['Home', 'خانه', icon.home],
+  'my-drive': ['My Drive', 'درایو من', icon.folder],
+  computers: ['Computers', 'رایانه‌ها', icon.display],
+  shared: ['Shared with me', 'هم‌رسانی‌شده با من', 'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2m20 0v-2a4 4 0 0 0-3-4m-10-4a4 4 0 1 0 0-8 4 4 0 0 0 0 8m7-8a4 4 0 0 1 0 8'],
+  recent: ['Recent', 'اخیر', icon.clock],
+  starred: ['Starred', 'ستاره‌دار', icon.star],
+  spam: ['Spam', 'هرزنامه', icon.warning],
+  trash: ['Trash', 'زباله‌دان', 'M3 6h18M9 6V3h6v3m4 0-1 15H6L5 6m5 4v7m4-7v7'],
+  storage: ['Storage', 'فضای ذخیره‌سازی', 'M4 13l3-8h10l3 8v6H4zm0 0h16m-12 3h.01'],
+} as const;
+
+export type DriveView = keyof typeof driveViews;
+export const driveHref = (view: DriveView = 'home') => view === 'home' ? '#/drive' : `#/drive/${view}`;
+export const driveTitle = (view: DriveView, english: boolean) => driveViews[view][english ? 0 : 1];
+
+export function driveSidebar(english: boolean) {
+  return {label: english ? 'Drive navigation' : 'منوی درایو', groups: [{
+    label: english ? 'Drive' : 'درایو', icon: icon.folder,
+    links: (Object.keys(driveViews) as DriveView[]).map(view => ({
+      href: driveHref(view), label: driveTitle(view, english), icon: driveViews[view][2],
+    })),
+  }]};
+}
+
+export type DriveKind = 'folder' | 'document' | 'sheet' | 'pdf';
+export type DriveLocation = 'mine' | 'shared' | 'computer';
+export type DriveItem = {
+  id: string; en: string; fa: string; kind: DriveKind; location: DriveLocation;
+  modified: string; size: number; recent?: boolean; starred?: boolean; state?: 'spam' | 'trash';
+};
+export const driveName = (item: DriveItem, english: boolean) => item[english ? 'en' : 'fa'];
+export const sampleDriveItems: readonly DriveItem[] = [
+  {id:'design', en:'Design library', fa:'کتابخانهٔ طراحی', kind:'folder', location:'mine', modified:'2026-11-18', size:0, starred:true},
+  {id:'plan', en:'Release plan', fa:'برنامهٔ انتشار', kind:'document', location:'mine', modified:'2026-12-03', size:380, starred:true, recent:true},
+  {id:'budget', en:'Workshop budget', fa:'بودجهٔ کارگاه', kind:'sheet', location:'mine', modified:'2026-12-02', size:760, recent:true},
+  {id:'checklist', en:'Launch checklist', fa:'چک‌لیست انتشار', kind:'pdf', location:'shared', modified:'2026-12-01', size:1450, recent:true},
+  {id:'notes', en:'Workshop notes', fa:'یادداشت‌های کارگاه', kind:'document', location:'shared', modified:'2026-11-29', size:540},
+  {id:'backup', en:'Studio laptop backup', fa:'پشتیبان لپ‌تاپ استودیو', kind:'folder', location:'computer', modified:'2026-11-19', size:0},
+  {id:'archive', en:'Press kit archive', fa:'آرشیو بستهٔ رسانه‌ای', kind:'pdf', location:'computer', modified:'2026-11-19', size:2180},
+  {id:'unsolicited', en:'Unsolicited invitation', fa:'دعوت‌نامهٔ ناخواسته', kind:'document', location:'shared', modified:'2026-11-11', size:230, state:'spam'},
+  {id:'draft', en:'Previous draft', fa:'پیش‌نویس قبلی', kind:'document', location:'mine', modified:'2026-11-12', size:390, state:'trash'},
+];
+
+export function driveItemsFor(view: DriveView, items: readonly DriveItem[]) {
+  if (view === 'trash' || view === 'spam') return items.filter(item => item.state === view);
+  const active = items.filter(item => !item.state);
+  switch (view) {
+    case 'my-drive': return active.filter(item => item.location === 'mine');
+    case 'shared': return active.filter(item => item.location === 'shared');
+    case 'computers': return active.filter(item => item.location === 'computer');
+    case 'starred': return active.filter(item => item.starred);
+    case 'home': case 'recent': return active.filter(item => item.recent).sort((a,b) => b.modified.localeCompare(a.modified));
+    case 'storage': return items.filter(item => item.size > 0).sort((a,b) => b.size - a.size);
+  }
+}

@@ -1,5 +1,6 @@
 import type {BaftShellGroup} from '../react/shell';
 import {baftMenuIcons as icons} from '../react/navigation/menu';
+import {driveHref} from './drive-model';
 import {pageHref, siteLinks} from './routes';
 
 export const workspaceCategories = {forms: 'Forms', editing: 'Editing', data: 'Data', navigation: 'Navigation', display: 'Display', feedback: 'Feedback'} as const;
@@ -8,6 +9,7 @@ export const localizedSiteLinks = (english: boolean) => english ? siteLinks.map(
 export const workspaceSiteLinks = (english: boolean) => [
   ...localizedSiteLinks(english),
   {href: pageHref('gallery'), label: english ? 'Components' : 'کامپوننت‌ها', icon: icons.grid},
+  {href: driveHref(), label: english ? 'Drive' : 'درایو', icon: icons.folder},
 ];
 
 export function workspaceSidebar(library: boolean, english: boolean) {

@@ -1,0 +1,37 @@
+:host { display: block; min-inline-size: 0; }
+.drive-note { color: var(--ui-text-muted); font-size: var(--ui-font-sm); }
+.drive-note:empty { margin: 0; }
+.drive-toolbar, .drive-shortcuts { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ui-space-2); margin-block: var(--ui-space-3); }
+.drive-toolbar label { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--ui-space-1); }
+.drive-toolbar :is(select, input), .drive-shortcuts a, .drive-layout button {
+  font: inherit; color: var(--ui-text); background: var(--ui-surface);
+  border: 1px solid var(--ui-control-border); padding: var(--ui-space-1) var(--ui-space-3);
+  min-block-size: var(--ui-control-compact); box-sizing: border-box;
+}
+.drive-toolbar :is(select, input), .drive-shortcuts a, .drive-layout { border-radius: 999px; }
+.drive-shortcuts a { display: inline-flex; align-items: center; text-decoration: none; }
+.drive-shortcuts a:hover { background: var(--ui-surface-muted); color: var(--ui-text); }
+.drive-layout { display: inline-flex; border: 1px solid var(--ui-control-border); }
+.drive-layout button { border: 0; cursor: pointer; }
+.drive-layout button:first-child { border-start-start-radius: inherit; border-end-start-radius: inherit; border-inline-end: 1px solid var(--ui-control-border); }
+.drive-layout button:last-child { border-start-end-radius: inherit; border-end-end-radius: inherit; }
+.drive-layout button[aria-pressed=true] { background: var(--ui-info-surface); color: var(--ui-info); font-weight: 600; }
+.drive-file-name, .drive-card-title { display: flex; align-items: center; gap: var(--ui-space-2); }
+.drive-file-name svg { flex: none; width: 1.25rem; height: 1.25rem; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linejoin: round; color: var(--ui-text-muted); }
+.drive-file-name svg[data-kind=document] { color: var(--ui-primary); }
+.drive-file-name svg[data-kind=sheet] { color: var(--ui-success); }
+.drive-file-name svg[data-kind=pdf] { color: var(--ui-danger); }
+.drive-file-name svg.drive-star { width: .875rem; height: .875rem; }
+.drive-more { display: grid; place-items: center; margin-inline: auto; inline-size: var(--ui-control-touch); block-size: var(--ui-control-touch); border: 0; border-radius: 50%; background: transparent; color: var(--ui-text); cursor: pointer; }
+.drive-more svg { width: 1.25rem; height: 1.25rem; }
+.drive-more:hover, .drive-more[aria-expanded=true] { background: var(--ui-surface-muted); }
+.drive-card-grid { list-style: none; padding: 0; margin: var(--ui-space-3) 0; display: grid; gap: var(--ui-space-3); grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); }
+.drive-card-grid li, .drive-storage, .drive-details { border: 1px solid var(--ui-border); border-radius: var(--ui-radius-md); padding: var(--ui-space-3); overflow-wrap: anywhere; }
+.drive-card-title { justify-content: space-between; }
+.drive-card-title .drive-more { flex: none; margin: 0; }
+.drive-card-grid small, .drive-storage p { color: var(--ui-text-muted); }
+.drive-storage h2, .drive-details h2 { margin-block: 0 var(--ui-space-2); }
+.drive-storage meter { width: min(100%, 28rem); }
+.drive-details { margin-block: var(--ui-space-3); background: var(--ui-surface-muted); }
+:where(button, select, input, a):focus-visible { outline: var(--ui-focus-width) solid var(--ui-primary); outline-offset: -2px; }
+@media (forced-colors: active) { .drive-layout button[aria-pressed=true] { outline: 1px solid Highlight; outline-offset: -2px; } }
