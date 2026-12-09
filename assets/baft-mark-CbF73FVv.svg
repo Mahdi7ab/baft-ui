@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <style>
+    .warp { stroke: #313a94; }
+    .weft { stroke: #535cc3; }
+    @media (prefers-color-scheme: dark) {
+      .warp { stroke: #e1e5ff; }
+      .weft { stroke: #aeb8ff; }
+    }
+  </style>
+  <defs>
+    <mask id="warp" maskUnits="userSpaceOnUse" x="0" y="0" width="64" height="64">
+      <path fill="white" d="M0 0h64v64H0z"/>
+      <path d="M11 32h22v16H11zM31 12h22v16H31z"/>
+    </mask>
+    <mask id="weft" maskUnits="userSpaceOnUse" x="0" y="0" width="64" height="64">
+      <path fill="white" d="M0 0h64v64H0z"/>
+      <path d="M14 9h16v22H14zM34 29h16v22H34z"/>
+    </mask>
+  </defs>
+  <g transform="rotate(-12 32 32)" fill="none" stroke-width="9.5" stroke-linecap="round">
+    <path class="warp" d="M22 10v44M42 10v44" mask="url(#warp)"/>
+    <path class="weft" d="M10 20h44M10 40h44" mask="url(#weft)"/>
+  </g>
+</svg>
