@@ -1,0 +1,52 @@
+import {expect, test} from '../helpers/pages-fixture';
+
+test('Angular time picker stages edits in a desktop dropdown; Cancel and Clear remain distinct', async ({page, docsUrl}) => {
+  await page.setViewportSize({width: 1200, height: 900});
+  await page.goto(docsUrl('time-picker').replace('lang=fa', 'lang=en'));
+  const preview = page.locator('[data-angular-component="time-picker"]');
+  const picker = preview.locator('baft-time-picker');
+  const trigger = picker.locator('button[aria-expanded]');
+  const panel = picker.locator('[popover]');
+  const value = preview.getByRole('status');
+  await trigger.click();
+  const hour = panel.getByLabel('Hour', {exact: true});
+  const minute = panel.getByLabel('Minute', {exact: true});
+  await expect(hour).toBeFocused();
+  await hour.selectOption('23');
+  await minute.selectOption('59');
+  await expect(value).toContainText('09:30');
+  await panel.getByRole('button', {name: 'Cancel'}).click();
+  await expect(trigger).toBeFocused();
+  await trigger.click();
+  await expect(hour).toHaveValue('9');
+  await expect(minute).toHaveValue('30');
+  await minute.selectOption('45');
+  await panel.getByRole('button', {name: 'Apply'}).click();
+  await expect(value).toContainText('09:45');
+  await picker.getByRole('button', {name: 'Clear time', exact: true}).click();
+  await expect(value).toContainText('null');
+});
+
+test('Angular date-time picker commits day and time together in a narrow RTL modal', async ({page, docsUrl}) => {
+  await page.setViewportSize({width: 320, height: 620});
+  await page.goto(docsUrl('date-time-picker'));
+  const preview = page.locator('[data-angular-component="date-time-picker"]');
+  const picker = preview.locator('baft-date-time-picker');
+  const trigger = picker.locator('button[aria-expanded]');
+  const value = preview.getByRole('status');
+  const dialog = picker.getByRole('dialog', {name: 'تاریخ و ساعت تحویل'});
+  await trigger.click();
+  await expect(dialog).toBeVisible();
+  const next = dialog.getByRole('button', {name: '۲ فروردین ۱۴۰۴', exact: true});
+  await next.click();
+  await dialog.getByLabel('ساعت', {exact: true}).selectOption('10');
+  await expect(value).toContainText('2025-03-21T09:30');
+  await dialog.getByRole('button', {name: 'تأیید', exact: true}).click();
+  await expect(value).toContainText('2025-03-22T10:30');
+  await expect(trigger).toBeFocused();
+  await trigger.click();
+  await expect(next).toBeFocused();
+  await next.press('Escape');
+  await expect(dialog).toHaveCount(0);
+  await expect(value).toContainText('2025-03-22T10:30');
+});

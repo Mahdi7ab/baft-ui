@@ -1,16 +1,26 @@
-import {Component} from '@angular/core';
+import {Component, signal} from '@angular/core';
 import {FormControl, ReactiveFormsModule} from '@angular/forms';
-import {BaftTimePicker} from '../../angular';
+import {BaftTimePicker, UiSelectDirective, type BaftDatePickerPresentation} from '../../angular';
 
 // Load styles/tokens.css and styles/calendar.css globally in the host application.
 @Component({
   selector: 'app-time-picker-example-en',
   standalone: true,
-  imports: [BaftTimePicker, ReactiveFormsModule],
+  imports: [BaftTimePicker, ReactiveFormsModule, UiSelectDirective],
   template: `
     <div lang="en" dir="ltr">
-      <p>Choose the delivery hour and minute in 24-hour format. To clear the time, select the blank option in either list.</p>
-      <baft-time-picker locale="en" label="Delivery time" [formControl]="time" />
+      <p>Choose the hour and minute, then select Apply.</p>
+      <div class="ref-docs-calendar-setting">
+        <label>Calendar presentation
+          <select app-select #mode [value]="presentation()" (change)="setPresentation(mode.value)">
+            <option value="responsive">Responsive</option>
+            <option value="dropdown">Dropdown</option>
+            <option value="modal">Modal</option>
+            <option value="inline">Inline</option>
+          </select>
+        </label>
+      </div>
+      <baft-time-picker clearable [presentation]="presentation()" locale="en" label="Delivery time" [formControl]="time" />
       <p role="status">
         @if (time.value; as value) {
           Model value: <bdi dir="ltr">{{ value }}</bdi>
@@ -22,5 +32,11 @@ import {BaftTimePicker} from '../../angular';
   `,
 })
 export class TimePickerEnglishExampleComponent {
+  readonly presentation = signal<BaftDatePickerPresentation>('responsive');
+
+  setPresentation(value: string) {
+    if (value === 'responsive' || value === 'dropdown' || value === 'modal' || value === 'inline') this.presentation.set(value);
+  }
+
   readonly time = new FormControl<string | null>('09:30');
 }

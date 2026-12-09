@@ -1,6 +1,6 @@
 import {Component, signal} from '@angular/core';
 import {FormControl, ReactiveFormsModule} from '@angular/forms';
-import {BaftDateTimePicker, UiSelectDirective, type BaftCalendar} from '../../angular';
+import {BaftDateTimePicker, UiSelectDirective, type BaftCalendar, type BaftDatePickerPresentation} from '../../angular';
 
 // Load styles/tokens.css, styles/angular-controls.css and styles/calendar.css globally.
 @Component({
@@ -17,8 +17,16 @@ import {BaftDateTimePicker, UiSelectDirective, type BaftCalendar} from '../../an
             <option value="islamic-civil">هجری قمری (محاسباتی)</option>
           </select>
         </label>
+        <label>نحوهٔ باز شدن
+          <select app-select #mode [value]="presentation()" (change)="setPresentation(mode.value)">
+            <option value="responsive">واکنش‌گرا</option>
+            <option value="dropdown">بازشو کنار فیلد</option>
+            <option value="modal">مودال</option>
+            <option value="inline">داخل صفحه</option>
+          </select>
+        </label>
       </div>
-      <baft-date-time-picker [clearable]="true" label="تاریخ و ساعت تحویل" [calendar]="calendar()" [formControl]="dateTime" />
+      <baft-date-time-picker [presentation]="presentation()" [clearable]="true" label="تاریخ و ساعت تحویل" [calendar]="calendar()" [formControl]="dateTime" />
       <p role="status">
         @if (dateTime.value; as value) {
           مقدار مدل: <bdi dir="ltr">{{ value }}</bdi>
@@ -30,6 +38,12 @@ import {BaftDateTimePicker, UiSelectDirective, type BaftCalendar} from '../../an
   `,
 })
 export class DateTimePickerExampleComponent {
+  readonly presentation = signal<BaftDatePickerPresentation>('responsive');
+
+  setPresentation(value: string) {
+    if (value === 'responsive' || value === 'dropdown' || value === 'modal' || value === 'inline') this.presentation.set(value);
+  }
+
   readonly calendar = signal<BaftCalendar>('jalali');
   readonly dateTime = new FormControl<string | null>('2025-03-21T09:30');
 

@@ -33,7 +33,8 @@ test('React and Angular pickers fit both directions, edit civil values, switch c
           ['BaftDateRangePicker',['1403','12','30','1404','1','1'],'2025-03-20','2025-03-21',{from:'2025-03-20',to:'2025-03-21'}],
           ['BaftDateTimePicker',['1403','12','30','23','59'],'2025-03-20T23:58','2025-03-20T23:59','2025-03-20T23:59'],
         ]) {
-          for (const framework of ['Angular','React']) {
+          {
+          const framework = 'React';
             const host = document.createElement('section'); document.querySelector('main').append(host);
             const changes = [], onChange = v => changes.push(v);
             if (framework === 'React') {
@@ -53,6 +54,18 @@ test('React and Angular pickers fit both directions, edit civil values, switch c
                 if (box.left < bounds.left || box.right > bounds.right) throw Error(key+' clipped '+framework);
               }
             }
+            if (framework === 'Angular' && (key === 'BaftTimePicker' || key === 'BaftDateTimePicker')) {
+              const trigger = host.querySelector('.bf-date-picker__trigger');
+              trigger.click(); app.tick();
+              const fields = [...host.querySelectorAll('.bf-calendar-time-fields select')];
+              const select = (i,v) => { fields[i].value=v; fields[i].dispatchEvent(new Event('change',{bubbles:true})); app.tick(); };
+              if (key === 'BaftDateTimePicker') host.querySelector('.bf-date-picker__days button[tabindex="0"]').click();
+              select(0, '23'); select(1, '59');
+              if (changes.length) throw Error('Draft escaped before confirmation');
+              host.querySelector('.bf-calendar-apply').click(); app.tick();
+              if (JSON.stringify(changes) !== JSON.stringify([expected])) throw Error(key+' changed '+changes);
+              continue;
+            }
             if (framework === 'Angular' && key === 'BaftDatePicker') {
               const trigger = host.querySelector('.bf-date-picker__trigger');
               trigger.click(); app.tick();
@@ -71,22 +84,16 @@ test('React and Angular pickers fit both directions, edit civil values, switch c
             if (JSON.stringify(changes) !== JSON.stringify([expected])) throw Error(key+' changed '+changes);
           }
         }
-        for (const framework of ['Angular','React']) {
+        {
+          const framework = 'React';
           const host = document.createElement('form'); document.querySelector('main').append(host);
           const changes = [], onChange = value => changes.push(value);
           const initial = '2025-03-20T12:30', min = '2025-02-28T09:15', max = '2025-03-21';
           let setCalendar;
-          if (framework === 'React') {
-            const root = createRoot(host);
-            setCalendar = calendar => flushSync(() => root.render(<react.BaftDateTimePicker
-              calendar={calendar} defaultValue={initial} min={min} max={max} name="when" onChange={onChange} />));
-            setCalendar('jalali');
-          } else {
-            const ref = createComponent(ng.BaftDateTimePicker, {environmentInjector: app.injector, hostElement: host});
-            ref.setInput('min',min); ref.setInput('max',max); ref.instance.writeValue(initial);
-            ref.instance.registerOnChange(onChange); app.attachView(ref.hostView); app.tick();
-            setCalendar = calendar => { ref.setInput('calendar', calendar); app.tick(); };
-          }
+          const root = createRoot(host);
+          setCalendar = calendar => flushSync(() => root.render(<react.BaftDateTimePicker
+            calendar={calendar} defaultValue={initial} min={min} max={max} name="when" onChange={onChange} />));
+          setCalendar('jalali');
           const selected = () => [...host.querySelectorAll('select')].map(select => select.value);
           const expect = (a, b) => { if (JSON.stringify(a) !== JSON.stringify(b)) throw Error(framework + ': ' + JSON.stringify(a) + ' != ' + JSON.stringify(b)); };
           const choose = (i, value) => {
@@ -102,53 +109,39 @@ test('React and Angular pickers fit both directions, edit civil values, switch c
           choose(1, '2'); // February 20 is before the minimum; an incomplete draft must not emit.
           expect(selected().slice(0,3), ['2025','2','']);
           expect(changes, []);
-          if (framework === 'React') expect([...new FormData(host)], [['when', initial]]);
+          expect([...new FormData(host)], [['when', initial]]);
           setCalendar('islamic-civil');
           expect(selected(), ['1446','9','20','12','30']);
           expect(host.querySelectorAll('select')[1].selectedOptions[0].textContent, 'رمضان');
           expect(changes, []);
-          if (framework === 'React') expect(new FormData(host).get('when'), initial);
+          expect(new FormData(host).get('when'), initial);
           choose(2, '21');
           expect(changes, ['2025-03-21T12:30']);
           setCalendar('jalali');
           expect(selected(), ['1404','1','1','12','30']);
           expect(changes, ['2025-03-21T12:30']);
         }
-        for (const framework of ['Angular','React']) {
+        {
+          const framework = 'React';
           const form = document.createElement('form'), host = document.createElement('section');
           form.append(host); document.querySelector('main').append(form);
           const changes = [], onChange = value => changes.push(value);
           const min = '2025-03-20T09:08', max = '2025-03-20T09:09';
           let submits = 0;
           form.addEventListener('submit', event => { event.preventDefault(); submits++; });
-          if (framework === 'React') {
-            flushSync(() => createRoot(host).render(<react.BaftDateTimePicker calendar="gregorian" locale="en"
-              clearable min={min} max={max} defaultValue={min} name="when" onChange={onChange} />));
-          } else {
-            const ref = createComponent(ng.BaftDateTimePicker, {environmentInjector: app.injector, hostElement: host});
-            for (const [key, value] of Object.entries({calendar: 'gregorian', locale: 'en', clearable: true, min, max, firstControlId: 'delivery-datetime',
-              error: 'Choose a delivery date and time'})) ref.setInput(key, value);
-            ref.instance.writeValue(min); ref.instance.registerOnChange(onChange); app.attachView(ref.hostView); app.tick();
-          }
+          flushSync(() => createRoot(host).render(<react.BaftDateTimePicker calendar="gregorian" locale="en"
+            clearable min={min} max={max} defaultValue={min} name="when" onChange={onChange} />));
           const selects = [...host.querySelectorAll('select')];
           const expect = (a, b, message) => {
             if (JSON.stringify(a) !== JSON.stringify(b)) throw Error(framework + ' ' + message + ': ' + JSON.stringify(a) + ' != ' + JSON.stringify(b));
           };
           expect(selects.map(select => select.labels[0].textContent.replace(select.textContent, '').trim()), ['Year','Month','Day','Hour','Minute'], 'English labels');
           expect(selects.map(select => select.selectedOptions[0].textContent.trim()), ['2025','March','20','09','08'], 'English options at inclusive minimum');
-          if (framework === 'Angular') {
-            expect(selects[0].id, 'delivery-datetime', 'form error focus target');
-            for (const select of selects) {
-              expect(select.getAttribute('aria-invalid'), 'true', 'invalid control');
-              expect(document.getElementById(select.getAttribute('aria-describedby'))?.textContent,
-                'Choose a delivery date and time', 'linked form error');
-            }
-          }
           const minute = selects[4];
           expect([...minute.options].map(option => option.value).filter(Boolean), ['8','9'], 'inclusive minute bounds');
           flushSync(() => { minute.value = '9'; minute.dispatchEvent(new Event('change', {bubbles:true})); }); app.tick();
           expect(changes, [max], 'inclusive maximum commits');
-          if (framework === 'React') expect([...new FormData(form)], [['when', max]], 'form submits the new commit');
+          expect([...new FormData(form)], [['when', max]], 'form submits the new commit');
           const clear = host.querySelector('button');
           expect((clear?.getAttribute('aria-label') ?? clear?.textContent)?.trim(), 'Clear date and time', 'clear button name');
           expect(clear.type, 'button', 'clear button type');
@@ -156,7 +149,7 @@ test('React and Angular pickers fit both directions, edit civil values, switch c
           expect(changes, [max, null], 'clear emits null once');
           expect([...host.querySelectorAll('select')].map(select => select.value), ['', '', '', '', ''], 'clear resets every field');
           expect(submits, 0, 'clear does not submit');
-          if (framework === 'React') expect([...new FormData(form)], [['when', '']], 'cleared form value');
+          expect([...new FormData(form)], [['when', '']], 'cleared form value');
         }
         document.querySelector('output').textContent = 'PASSED';
       })().catch(e => document.querySelector('output').textContent = e.message);

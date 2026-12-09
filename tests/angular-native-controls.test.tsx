@@ -91,9 +91,9 @@ class Fixture {
   expect(instance.choice.value, instance.option, 'object select accessor');
   const switcher = q<HTMLSelectElement>('app-date-time-picker-example select[app-select]');
   const model = () => q('app-date-time-picker-example p[role="status"] bdi').textContent;
-  const year = () => q<HTMLSelectElement>('baft-date-time-picker select').value;
-  expect(year(), '1404', 'default Jalali');
-  for (const [calendar, expected] of [['gregorian', '2025'], ['islamic-civil', '1446'], ['jalali', '1404']]) {
+  const year = () => q('baft-date-time-picker .bf-date-picker__trigger').textContent?.match(/[۰-۹]{4}/)?.[0];
+  expect(year(), '۱۴۰۴', 'default Jalali');
+  for (const [calendar, expected] of [['gregorian', '۲۰۲۵'], ['islamic-civil', '۱۴۴۶'], ['jalali', '۱۴۰۴']]) {
     switcher.value = calendar; switcher.dispatchEvent(new Event('change')); app.tick();
     expect(year(), expected, calendar); expect(model(), '2025-03-21T09:30', 'same Gregorian model');
   }

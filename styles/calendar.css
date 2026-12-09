@@ -111,3 +111,18 @@
   border: 0; border-radius: var(--ui-radius-sm); background: transparent; color: inherit;
 }
 .bf-date-picker__dismiss:hover { background: var(--ui-surface-muted); }
+
+.bf-calendar-time-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.bf-calendar-time-fields--combined { border-block-start: 1px solid var(--ui-border-strong); margin-block-start: var(--ui-space-2); padding-block-start: var(--ui-space-2); }
+.bf-calendar-confirm { display: flex; justify-content: flex-end; gap: var(--ui-space-2); margin-block-start: var(--ui-space-2); }
+.bf-calendar-confirm .bf-calendar-clear { margin: 0; }
+.bf-calendar-apply {
+  min-block-size: var(--ui-control-main, 2.5rem); padding-inline: var(--ui-space-3);
+  font: inherit; font-size: var(--ui-font-sm); font-weight: 600; border: 1px solid transparent;
+  border-radius: var(--ui-radius-sm); background: var(--ui-primary); color: var(--ui-on-primary);
+}
+.bf-calendar-apply:disabled { background: var(--ui-surface-muted); color: var(--ui-text-muted); }
+@media (forced-colors: active) {
+  .bf-calendar-apply { border-color: ButtonText; }
+  .bf-calendar-apply:disabled { border-color: GrayText; color: GrayText; }
+}

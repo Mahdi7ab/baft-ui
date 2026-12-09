@@ -100,14 +100,14 @@ test('every public component has a browsable guide, a rendered preview and code 
             const submittedModel = `${preview} [role="status"] bdi`;
             const original = await evaluate(`document.querySelector(${JSON.stringify(submittedModel)}).textContent`);
             assert.equal(original, '2025-03-21T09:30');
-            for (const [calendar, year] of [['gregorian', '2025'], ['islamic-civil', '1446'], ['jalali', '1404']]) {
+            for (const [calendar, year] of [['gregorian', '۲۰۲۵'], ['islamic-civil', '۱۴۴۶'], ['jalali', '۱۴۰۴']]) {
               await evaluate(`(() => {
                 const select = document.querySelector(${JSON.stringify(switcher)});
                 select.value = ${JSON.stringify(calendar)};
                 select.dispatchEvent(new Event('change', {bubbles: true}));
               })()`);
               await waitFor(`calendar demo displays ${calendar}`, async () => await evaluate(`
-                document.querySelector('${preview} .bf-calendar select')?.value === ${JSON.stringify(year)}
+                document.querySelector('${preview} .bf-date-picker__trigger')?.textContent.includes(${JSON.stringify(year)})
               `) || undefined);
               assert.equal(await evaluate(`document.querySelector(${JSON.stringify(submittedModel)}).textContent`), original);
             }

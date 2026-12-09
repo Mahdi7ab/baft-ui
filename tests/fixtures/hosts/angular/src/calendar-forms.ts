@@ -17,10 +17,10 @@ import {BaftDateTimePicker, BaftTimePicker, UiButtonComponent} from '../baft/ang
         @let error = state.belowMinimum ? 'Choose a value at or after ' + min + '.' : undefined;
         <section [attr.data-host-calendar]="example.kind">
           @if (example.kind === 'time') {
-            <baft-time-picker locale="en" label="Opening time" [formControl]="control"
+            <baft-time-picker locale="en" presentation="inline" label="Opening time" [formControl]="control"
               [min]="min" [max]="example.max" [error]="error" />
           } @else {
-            <baft-date-time-picker locale="en" calendar="gregorian" label="Delivery date and time"
+            <baft-date-time-picker locale="en" presentation="inline" calendar="gregorian" label="Delivery date and time"
               [formControl]="control" [min]="min" [max]="example.max" [error]="error" />
           }
           <button app-button type="button" data-action="reset" (click)="control.reset()">Reset</button>

@@ -54,6 +54,15 @@ function DatePickerAccessibility() {
     : 'برچسب گروه را بر اساس کاربرد تاریخ انتخاب کنید. با Tab بین سال، ماه و روز حرکت کنید؛ گزینه‌های روز پس از انتخاب سال و ماه در دسترس‌اند.';
 }
 
+function TimePickerAccessibility({combined = false}: {combined?: boolean}) {
+  const {framework} = useDocsFramework();
+  const english = useDocsExampleEnglish();
+  if (framework === 'Angular') return english
+    ? (combined ? 'Choose a day and enter the time, then select Apply. Escape discards unapplied changes.' : 'Enter an hour and minute, then select Apply. Escape discards unapplied changes.')
+    : (combined ? 'روز و ساعت را انتخاب کنید و تأیید را بزنید. Escape تغییرات تأییدنشده را کنار می‌گذارد.' : 'ساعت و دقیقه را انتخاب کنید و تأیید را بزنید. Escape تغییرات تأییدنشده را کنار می‌گذارد.');
+  return english ? 'Give the group a label that explains what the field is for. Move between fields with Tab.' : 'هدف فیلد را در برچسب گروه مشخص کنید و با Tab بین فیلدها حرکت کنید.';
+}
+
 const guides = {
   'date-picker': {
     usage: <>تاریخ را در تقویم شمسی یا تقویم نمایشی دلخواه انتخاب کنید. نمونه، تاریخ میلادی متناظر را به شکل
@@ -74,7 +83,7 @@ const guides = {
       {name: 'value / onChange', values: 'string | null / callback', description: 'ساعت کامل را بدون ثانیه و منطقهٔ زمانی می‌دهد. با پاک کردن یکی از بخش‌ها، مقدار null است.'},
       {name: 'min / max', values: 'HH:mm', description: 'در صورت نیاز، بازهٔ ساعت مجاز را با همین قالب ۲۴ساعته محدود کنید.'},
     ],
-    accessibility: 'در برچسب گروه بگویید این ساعت مربوط به چه کاری است. ساعت و دقیقه دو فهرست برچسب‌دار هستند و با Tab می‌توان بین آن‌ها حرکت کرد.',
+    accessibility: <TimePickerAccessibility />,
   },
   'date-time-picker': {
     usage: <>تاریخ و ساعت را با تقویم شمسی، میلادی یا قمری محاسباتی انتخاب کنید. با عوض کردن تقویم، تاریخِ انتخاب‌شده و ساعت ثابت می‌مانند؛ فقط نمایش عوض می‌شود.
@@ -87,7 +96,7 @@ const guides = {
       {name: 'value / onChange', values: 'string | null / callback', description: 'پس از انتخاب کامل، تاریخ میلادی و ساعت ۲۴ساعته را در یک رشته می‌دهد. انتخاب ناقص مقدار تازه‌ای منتشر نمی‌کند و ارسال بومی فرم فقط از مقدار ثبت‌شده استفاده می‌کند.'},
       {name: 'min / max', values: 'YYYY-MM-DD | YYYY-MM-DDTHH:mm', description: 'مرز را با تاریخ میلادی یا تاریخ و ساعت محلی مشخص کنید. مرزِ فقط تاریخ، کل آن روز را در بازه نگه می‌دارد.'},
     ],
-    accessibility: 'در عنوان گروه، هدف تاریخ و ساعت را مشخص کنید. اگر برنامه برای ثبت زمان به منطقهٔ زمانی نیاز دارد، آن را در راهنمای کنار فیلد بنویسید.',
+    accessibility: <TimePickerAccessibility combined />,
   },
   'date-range-picker': {
     usage: <>برای فیلتر کردن گزارش‌ها بر اساس تاریخ، آغاز و پایان بازه را جداگانه انتخاب کنید. نمونه هر دو تاریخ را از فیلدهای
@@ -126,7 +135,7 @@ function pickerApi(id: PickerGuideId, api: DocsApiRows): DocsFrameworkApi {
   return {
     React: {component, members: api},
     Angular: {component, selector: `baft-${id}`, members: [...api.map(row => row.name === 'value / onChange'
-      ? {...row, name: '[formControl]', values: `FormControl<${binding}>`} : row), ...(id === 'date-picker' ? [presentationApi] : [])]},
+      ? {...row, name: '[formControl]', values: `FormControl<${binding}>`} : row), ...(id === 'date-range-picker' ? [] : [presentationApi])]},
     Vue: {component, members: api.map(row => row.name === 'value / onChange'
       ? {...row, name: 'v-model', values: binding} : row)},
   };
