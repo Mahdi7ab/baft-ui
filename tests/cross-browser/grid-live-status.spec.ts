@@ -43,8 +43,8 @@ test('narrow RTL grid announces source changes without moving keyboard focus', a
   });
 
   await test.step('Show an empty source and announce zero without moving focus', async () => {
-    // Reverse past the clear-filter action; engines can also tab to a scroll container.
-    for (let i = 0; i < 5 && !(await showEmpty.evaluate(node => node === document.activeElement)); i++) {
+    // Reverse through the grid selection controls; engines can also tab to the scroll container.
+    for (let i = 0; i < 12 && !(await showEmpty.evaluate(node => node === document.activeElement)); i++) {
       await page.keyboard.press('Shift+Tab');
     }
     await expect(showEmpty).toBeFocused();

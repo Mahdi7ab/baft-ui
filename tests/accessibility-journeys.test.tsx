@@ -229,7 +229,7 @@ for (const forced of [false, true]) {
 test('accessible journey: narrow the grid, show an empty source and restore the announced results', opts, () => withReferenceBrowser(async session => {
   const {send, evaluate} = session;
   const preview = '.ref-docs-example [role="tabpanel"]:not([hidden])';
-  const filter = `${preview} .bf-grid-filter`, source = `${preview} button`;
+  const filter = `${preview} .bf-grid-filter`, source = `${preview} .list-source-toggle`;
   await open(session, 'docs/components/data-grid', filter);
   await prepareColors(session, false);
   await scan(session, preview, 'data-grid: initial source');
@@ -238,9 +238,9 @@ test('accessible journey: narrow the grid, show an empty source and restore the 
   await waitFor('matching grid row', async () => await evaluate(`document.querySelector('${preview} tbody').textContent.includes('رشت') && !document.querySelector('${preview} tbody').textContent.includes('تهران')`) || undefined);
   assert.ok((await exposed(session)).some(node => node.role.value === 'table' && /مرسوله‌های نمونه/.test(node.name?.value ?? '')));
   await scan(session, preview, 'data-grid: filtered');
-  // Use reverse Tab from the filter to the source toggle (the first of the two preceding demo actions).
-  for (let i = 0; i < 2; i++) await pressReferenceKey(send, 'Tab', {shift: true});
-  await focusIs(session, `${source}:first-child`);
+  // Reverse through the list selection controls to the source toggle.
+  for (let i = 0; i < 12 && !(await evaluate(`document.activeElement.matches('${source}')`)); i++) await pressReferenceKey(send, 'Tab', {shift: true});
+  await focusIs(session, source);
   assert.match(await evaluate('document.activeElement.textContent'), /نمایش منبع خالی/);
   await pressReferenceKey(send, 'Enter');
   await status(session, /تعداد ردیف‌های منبع: ۰/);

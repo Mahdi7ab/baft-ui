@@ -12,5 +12,6 @@ export class UiGridColumnDirective<T> {
   readonly header = input('');
   readonly width = input<number>();
   readonly fixed = input(false);
+  readonly filterable = input(true);
   readonly template = inject<TemplateRef<{ $implicit: T }>>(TemplateRef);
 }

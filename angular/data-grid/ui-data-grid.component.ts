@@ -27,11 +27,34 @@ export class UiDataGridComponent<T extends object> {
   readonly rows = input.required<readonly T[]>();
   readonly rowKey = input.required<(row: T) => string | number>();
   readonly columns = input<readonly UiGridColumn<T>[]>([]);
-  readonly label = input('جدول داده‌ها');
+  readonly variant = input<'default' | 'list'>('default');
+  readonly locale = input<'fa' | 'en'>('fa');
+  readonly rowActions = input<TemplateRef<{ $implicit: T }>>();
+  protected readonly list = computed(() => this.variant() === 'list');
+  protected readonly hasSelection = computed(() => this.selection().all || this.selection().keys.length > 0);
+  protected readonly selectionText = computed(() => {
+    const {all, keys} = this.selection();
+    const count = keys.length.toLocaleString(this.locale());
+    if (all) return keys.length
+      ? this.text(`همه نتایج، به‌جز ${count} ردیف`, `All results except ${count}`)
+      : this.text('همه نتایج انتخاب شده', 'All results selected');
+    return this.text(`${count} ردیف انتخاب شده`, `${count} ${keys.length === 1 ? 'row' : 'rows'} selected`);
+  });
+  protected text(fa: string, en: string) { return this.locale() === 'en' ? en : fa; }
+  protected selectRow(event: MouseEvent, key: BaftGridKey) {
+    const target = event.target;
+    if (!this.list() || !this.selectable() || !(target instanceof Element)) return;
+    const control = target.closest('button, a, input, select, textarea, label, summary, [contenteditable], [tabindex], [role=button], [role=link]');
+    if ((control && event.currentTarget instanceof Element && event.currentTarget.contains(control)) ||
+      target.ownerDocument.getSelection()?.type === 'Range') return;
+    this.toggle(key);
+  }
+  readonly label = input<string>();
+  protected readonly tableLabel = computed(() => this.label() ?? this.text('جدول داده‌ها', 'Data table'));
   readonly loading = input(false, {transform:booleanAttribute});
   readonly loadError = input<string | null>(null);
-  readonly loadingText = input('در حال دریافت اطلاعات');
-  readonly emptyText = input('هنوز اطلاعاتی وجود ندارد');
+  readonly loadingText = input<string>();
+  readonly emptyText = input<string>();
   readonly expandedRow = model<T | null>(null);
   readonly detailRowDisabled = input<(row: T) => boolean>();
   readonly detailRowLabel = input<(row: T) => string>();
@@ -60,7 +83,7 @@ export class UiDataGridComponent<T extends object> {
   protected readonly scrollTop = signal(0);
   protected readonly schema = computed<readonly (UiGridColumn<T> & {template: TemplateRef<{$implicit:T}> | null})[]>(() => [
     ...this.columns().map(c => ({...c, template:null})),
-    ...this.projected().map(c => ({field:c.uiGridColumn(), header:c.header(), width:c.width(), fixed:c.fixed(), template:c.template})),
+    ...this.projected().map(c => ({field:c.uiGridColumn(), header:c.header(), width:c.width(), fixed:c.fixed(), filterable:c.filterable(), template:c.template})),
   ]);
   protected readonly resolved = computed(() => resolveGridColumns(this.schema(), this.columnPreferences()));
   protected readonly layout = computed(() => new Map(this.resolved().map(c=>[c.field,c])));
@@ -68,8 +91,8 @@ export class UiDataGridComponent<T extends object> {
   protected readonly pageRows = computed(() => this.page().items.map(i=>i.row));
   protected footerValue(c:UiGridColumn<T>) { return typeof c.footer === 'function' ? c.footer(this.pageRows()) : c.footer; }
   protected readonly utility = computed(() => Number(!!this.detail()) + Number(this.selectable()) + Number(!!this.tree()));
-  protected readonly tracks = computed(() => [...Array<string>(this.utility()).fill('3rem'), ...this.resolved().map(c => c.track)].join(' '));
-  protected readonly span = computed(() => Math.max(1, this.resolved().length + this.utility()));
+  protected readonly tracks = computed(() => [...Array<string>(this.utility()).fill('3rem'), ...this.resolved().map(c => c.track), ...(this.rowActions() ? ['3.5rem'] : [])].join(' '));
+  protected readonly span = computed(() => Math.max(1, this.resolved().length + this.utility() + Number(!!this.rowActions())));
   // A new base snapshot has its own cache: completions from an old source cannot populate this one.
   private readonly lazy = computed(() => { this.rows(); this.tree(); return new LazyChildren<T>(); });
   private readonly revision = signal(0);
@@ -81,7 +104,7 @@ export class UiDataGridComponent<T extends object> {
       expandedKeys:this.expandedKeys(), tree:tree && {...tree, hasChildren:r => cache.state(this.rowKey()(r)).status !== 'loaded' && !!tree.hasChildren?.(r)}});
   });
   protected readonly pageCount = computed(() => Math.max(1, Math.ceil(this.page().total / Math.max(1,this.query().pageSize))));
-  protected readonly state = computed(() => this.loadError() || (this.loading() ? this.loadingText() : !this.page().items.length ? this.emptyText() : null));
+  protected readonly state = computed(() => this.loadError() || (this.loading() ? (this.loadingText() ?? this.text('در حال دریافت اطلاعات', 'Loading data')) : !this.page().items.length ? (this.emptyText() ?? this.text('هنوز اطلاعاتی وجود ندارد', 'No data yet')) : null));
   protected readonly window = computed(() => { const v = this.virtual(); return viewportWindow(this.page().items.length,
     v && {...v, scrollTop:this.scrollTop(), variableHeight:!!this.detail() && this.expandedRow() !== null}); });
   protected readonly items = computed(() => this.page().items.slice(this.window().start, this.window().end));

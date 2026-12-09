@@ -68,3 +68,11 @@ const workbook = toXlsx(rows, exportColumns, await import('xlsx'));
 ```
 
 CSV includes a UTF-8 BOM and escapes formula-like strings. XLSX preserves numbers and strings as typed cells. File download and server authorization remain with the application. See the order workbench for a working local CSV download.
+
+## Drive-style list in Angular
+
+Use `variant="list"` for the flat, 48px list presentation with row hover, focus and selection cues. With `selectable`, clicking a non-interactive cell toggles that row; use the checkboxes for keyboard selection. Clicks on controls inside cells do not change selection. The header checkbox and selection model keep their existing behavior. The regular presentation remains the default.
+
+Pass `[rowActions]="actions"` with an `ng-template` (`let-row`) for the trailing action cell. Give icon-only buttons a row-specific accessible name. The host still owns the action and what happens after activation. For projected columns, `[filterable]="false"` hides that column's built-in search field without preventing an external filter from setting the same field in `query.filters`.
+
+Use `locale="en"` for English grid controls (Persian is the default); set the surrounding `lang` and `dir` independently and supply translated headers, cell contents, and any custom messages.
