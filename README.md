@@ -224,3 +224,7 @@ Set `dir="rtl"` or `dir="ltr"` on the surrounding surface. Use `data-theme="dark
 ## Scope
 
 Includes reusable components and supporting UI directives. Business pages, application services, proprietary integrations, identity and backend code stay in Colony. These adapters preserve UI patterns, not every application workflow or service contract. The reference workbench uses React, with live Vue examples on component pages. The build checks the three source adapters and compiles Angular example templates; the standalone order workflow runs in all three frameworks.
+
+### BaftAdmin
+
+An Angular-first, session-only operations demo for Iranian financial workflows. Run `npm run dev:baft-admin` for the Angular-only app, or open `#/baft-admin` in the Baft UI demo. [راهنمای اجرا، گردش‌کار و مرزهای داده](docs/baft-admin.fa.md).
