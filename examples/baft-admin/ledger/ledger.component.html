@@ -1,0 +1,132 @@
+<section class="ledger" [attr.lang]="locale()" [attr.dir]="english() ? 'ltr' : 'rtl'" [attr.data-ledger-view]="view()">
+  @if (view() === 'transfer') {
+    @let current = step();
+    @switch (current.kind) {
+      @case ('review') {
+        <section class="ledger-panel" aria-labelledby="admin-transfer-review" data-testid="transfer-review">
+          <h2 tabindex="-1" #stepHeading id="admin-transfer-review">{{ t('Review transfer', 'مرور انتقال') }}</h2>
+          <dl class="ledger-details">
+            <dt>{{ t('Customer', 'مشتری') }}</dt><dd><bdi>{{ customerLabel(current.transfer.customerId) }}</bdi></dd>
+            <dt>{{ t('Destination', 'مقصد') }}</dt><dd><bdi>{{ destinationLabel(current.transfer.destinationId) }}</bdi> · <bdi dir="ltr">{{ mask(current.transfer.destinationId) }}</bdi></dd>
+            <dt>{{ t('Amount (IRR)', 'مبلغ (ریال)') }}</dt><dd data-testid="transfer-review-amount"><bdi dir="ltr">{{ current.transfer.minorUnits }}</bdi></dd>
+          </dl>
+          <p>{{ t('Confirm to record this sample in the demo ledger. No money will move.', 'تأیید، فقط یک رکورد نمونه در دفتر دمو ثبت می‌کند. پولی جابه‌جا نمی‌شود.') }}</p>
+          <div class="ledger-actions">
+            <button app-button type="button" data-testid="transfer-confirm" (click)="confirm()">{{ t('Confirm simulated transfer', 'تأیید انتقال آزمایشی') }}</button>
+            <button app-button type="button" variant="secondary" (click)="editTransfer()">{{ t('Edit transfer', 'ویرایش انتقال') }}</button>
+          </div>
+        </section>
+      }
+      @case ('result') {
+        <section class="ledger-panel" aria-labelledby="admin-transfer-result" data-testid="transfer-result">
+          <h2 tabindex="-1" #stepHeading id="admin-transfer-result">{{ t('Simulated transfer recorded', 'انتقال آزمایشی ثبت شد') }}</h2>
+          <p>{{ t('Tracking ID', 'شناسه پیگیری') }}: <strong data-testid="transfer-result-id"><bdi dir="ltr">{{ current.id }}</bdi></strong></p>
+          <div class="ledger-actions">
+            <a app-button variant="secondary" [href]="transactionsHref" data-testid="transfer-find" (click)="store.tracking.set(current.id)">{{ t('View in transactions', 'نمایش در تراکنش‌ها') }}</a>
+            <button app-button type="button" variant="ghost" (click)="editTransfer()">{{ t('New transfer', 'انتقال جدید') }}</button>
+          </div>
+        </section>
+      }
+      @default {
+        <form class="ledger-panel" [formGroup]="form" (ngSubmit)="review()" data-testid="transfer-form" novalidate>
+          <h2 tabindex="-1" #stepHeading>{{ t('Enter transfer details', 'ورود اطلاعات انتقال') }}</h2>
+          <p>{{ t('Use demo data only. This form does not send money.', 'فقط از داده‌های نمونه استفاده کنید. این فرم پولی منتقل نمی‌کند.') }}</p>
+          <div class="ledger-fields">
+            <label for="admin-transfer-customer">{{ t('Verified customer', 'مشتری احراز‌شده') }}
+              <select app-select id="admin-transfer-customer" formControlName="customer" required data-testid="transfer-customer"
+                [attr.aria-invalid]="attempted() && form.controls.customer.invalid ? 'true' : null">
+                <option value="">{{ t('Choose a customer', 'مشتری را انتخاب کنید') }}</option>
+                @for (customer of store.customers(); track customer.id) {
+                  <option [value]="customer.id" [disabled]="!customer.verified">{{ customer.label }}{{ customer.verified ? '' : t(' (not verified)', ' (احراز‌نشده)') }}</option>
+                }
+              </select>
+            </label>
+            <label for="admin-transfer-destination">{{ t('Destination', 'مقصد') }}
+              <select app-select id="admin-transfer-destination" formControlName="destination" required data-testid="transfer-destination"
+                [attr.aria-invalid]="attempted() && form.controls.destination.invalid ? 'true' : null">
+                <option value="">{{ t('Choose a destination', 'مقصد را انتخاب کنید') }}</option>
+                @for (destination of store.destinations(); track destination.id) {
+                  <option [value]="destination.id">{{ destination.label }} · {{ mask(destination.id) }}</option>
+                }
+              </select>
+            </label>
+            <label for="admin-transfer-amount">{{ t('Amount (IRR)', 'مبلغ (ریال)') }}
+              <input app-input id="admin-transfer-amount" dir="ltr" formControlName="amount" [appExactAmount]="policy" required data-testid="transfer-amount"
+                [attr.aria-invalid]="amountError ? 'true' : null" [attr.aria-describedby]="amountError ? 'admin-transfer-amount-error' : null">
+            </label>
+          </div>
+          @if (attempted() && (form.controls.customer.invalid || form.controls.destination.invalid)) {
+            <p class="ledger-error" role="alert">{{ t('Choose a verified customer and a destination.', 'یک مشتری احراز‌شده و یک مقصد انتخاب کنید.') }}</p>
+          }
+          @if (amountError) { <p class="ledger-error" id="admin-transfer-amount-error">{{ amountError }}</p> }
+          @if (failure()) { <p class="ledger-error" role="alert">{{ t('The demo transfer could not be recorded. Check that the selected customer is verified and the destination is available, then review again.', 'انتقال آزمایشی ثبت نشد. احراز مشتری و در دسترس بودن مقصد را بررسی و دوباره مرور کنید.') }}</p> }
+          <button app-button type="submit" data-testid="transfer-review-button">{{ t('Review transfer', 'مرور انتقال') }}</button>
+        </form>
+      }
+    }
+  } @else {
+    <div class="ledger-filters" role="group" [attr.aria-label]="t('Ledger filters', 'فیلترهای دفتر تراکنش')">
+      @if (view() !== 'settlement') {
+        <label>{{ t('Status', 'وضعیت') }}
+          <select app-select #statusFilter [value]="filters().status" (change)="filter('status', statusFilter.value)" data-testid="ledger-status">
+            <option value="">{{ t('All statuses', 'همه وضعیت‌ها') }}</option>
+            <option value="settled">{{ statusLabel('settled') }}</option>
+            <option value="review">{{ statusLabel('review') }}</option>
+          </select>
+        </label>
+      }
+      <label>{{ t('From date', 'از تاریخ') }}
+        <input app-input type="date" dir="ltr" [value]="filters().from" (input)="filterInput('from', $event)" data-testid="ledger-from"
+          [attr.aria-invalid]="badDates() ? 'true' : null" [attr.aria-describedby]="badDates() ? 'admin-ledger-dates' : null">
+      </label>
+      <label>{{ t('To date', 'تا تاریخ') }}
+        <input app-input type="date" dir="ltr" [value]="filters().to" (input)="filterInput('to', $event)" data-testid="ledger-to"
+          [attr.aria-invalid]="badDates() ? 'true' : null" [attr.aria-describedby]="badDates() ? 'admin-ledger-dates' : null">
+      </label>
+      <label>{{ t('Tracking ID', 'شناسه پیگیری') }}
+        <input app-input type="search" dir="ltr" [value]="tracking()" (input)="filterInput('tracking', $event)" data-testid="ledger-tracking">
+      </label>
+      <button app-button type="button" variant="ghost" data-testid="ledger-clear" (click)="clearFilters()">{{ t('Clear filters', 'پاک کردن فیلترها') }}</button>
+    </div>
+    @if (badDates()) { <p class="ledger-error" id="admin-ledger-dates" role="alert">{{ t('The end date must be on or after the start date.', 'تاریخ پایان نباید پیش از تاریخ آغاز باشد.') }}</p> }
+    @if (view() === 'reports') {
+      <div class="ledger-actions">
+        <button app-button type="button" data-testid="ledger-export" [disabled]="!rows().length" (click)="exportReport()">{{ t('Export CSV', 'دریافت CSV') }}</button>
+        <p>{{ t('Exports all matching demo rows. Amounts are in IRR.', 'همه ردیف‌های نمونه مطابق فیلتر صادر می‌شوند. مبلغ‌ها به ریال‌اند.') }}</p>
+      </div>
+    }
+    @if (view() === 'settlement') { <p #settlementStatus tabindex="-1" role="status" data-testid="settlement-result">{{ status() }}</p> }
+    <ng-template #actions let-row>
+      @if (view() === 'settlement') {
+        <button app-button type="button" size="sm" variant="secondary" (click)="resolve(row.id)" data-testid="settlement-resolve"
+          [attr.data-tracking-id]="row.id" [attr.aria-label]="t('Resolve', 'رفع مغایرت') + ' ' + row.id">{{ t('Resolve', 'رفع مغایرت') }}</button>
+      } @else {
+        <button app-button type="button" size="sm" variant="secondary" (click)="showReceipt(row.id, $event)" data-testid="ledger-receipt"
+          [attr.data-tracking-id]="row.id" [attr.aria-label]="t('Receipt for', 'رسید برای') + ' ' + row.id">{{ t('Receipt', 'رسید') }}</button>
+      }
+    </ng-template>
+    <baft-data-grid paginated [rows]="rows()" [rowKey]="rowKey" [locale]="locale()" [(query)]="query" data-testid="ledger-grid"
+      [label]="view() === 'settlement' ? t('Settlement queue', 'صف تسویه') : view() === 'reports' ? t('Report results', 'نتیجه گزارش') : t('Transactions', 'تراکنش‌ها')"
+      [emptyText]="t('No matching transactions.', 'تراکنش مطابق فیلترها پیدا نشد.')">
+      <ng-template uiGridColumn="id" [header]="t('Tracking ID', 'شناسه پیگیری')" [width]="146" let-row><bdi dir="ltr">{{ row.id }}</bdi></ng-template>
+      <ng-template uiGridColumn="date" [header]="t('Date', 'تاریخ')" [width]="130" let-row><bdi dir="ltr">{{ row.date }}</bdi></ng-template>
+      <ng-template uiGridColumn="minorUnits" [header]="t('Amount (IRR)', 'مبلغ (ریال)')" [width]="180" let-row><bdi dir="ltr">{{ row.minorUnits }}</bdi></ng-template>
+      <ng-template uiGridColumn="status" [header]="t('Status', 'وضعیت')" [width]="142" let-row>{{ statusLabel(row.status) }}</ng-template>
+      <ng-template uiGridColumn="discrepancy" [header]="t('Discrepancy (IRR)', 'مغایرت (ریال)')" [width]="168" let-row><bdi dir="ltr">{{ row.discrepancy }}</bdi></ng-template>
+      <ng-template uiGridColumn="action" [header]="t('Action', 'عملیات')" [width]="146" let-row><ng-container [ngTemplateOutlet]="actions" [ngTemplateOutletContext]="{$implicit: row}" /></ng-template>
+    </baft-data-grid>
+    @if (receipt(); as row) {
+      <section class="ledger-panel" aria-labelledby="admin-ledger-receipt-heading" data-testid="ledger-receipt-panel">
+        <h2 tabindex="-1" #receiptHeading id="admin-ledger-receipt-heading">{{ t('Sample receipt', 'رسید نمونه') }}</h2>
+        <dl class="ledger-details">
+          <dt>{{ t('Tracking ID', 'شناسه پیگیری') }}</dt><dd><bdi dir="ltr">{{ row.id }}</bdi></dd>
+          <dt>{{ t('Date', 'تاریخ') }}</dt><dd><bdi dir="ltr">{{ row.date }}</bdi></dd>
+          <dt>{{ t('Status', 'وضعیت') }}</dt><dd>{{ statusLabel(row.status) }}</dd>
+          <dt>{{ t('Destination', 'مقصد') }}</dt><dd data-testid="ledger-receipt-mask"><bdi dir="ltr">{{ mask(row.destinationId) }}</bdi></dd>
+          <dt>{{ t('Amount (IRR)', 'مبلغ (ریال)') }}</dt><dd><bdi dir="ltr">{{ row.minorUnits }}</bdi></dd>
+        </dl>
+        <button app-button type="button" variant="secondary" (click)="closeReceipt()">{{ t('Close receipt', 'بستن رسید') }}</button>
+      </section>
+    }
+  }
+</section>
