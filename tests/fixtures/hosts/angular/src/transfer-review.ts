@@ -3,8 +3,11 @@ import {FormControl, FormGroup, ReactiveFormsModule, Validators} from '@angular/
 import {ExactAmountDirective, UiButtonComponent, UiFormFieldComponent, UiInputComponent, UiSelectDirective,
   type ExactAmount, type ExactAmountPolicy} from '../baft/angular';
 import {createTransferQuote, formatTransferAmount, type TransferQuote} from './transfer-quote';
+import {MockTransferLedger, type MockTransferRequest} from './mock-transfer-ledger';
 
-type TransferState = {phase: 'review' | 'pending' | 'receipt'; quote: TransferQuote};
+type TransferState = {phase: 'review'; quote: TransferQuote}
+  | {phase: 'pending' | 'unknown'; request: MockTransferRequest; quote: TransferQuote}
+  | {phase: 'receipt'; reference: string; quote: TransferQuote};
 
 @Component({
   selector: 'fixture-transfer-review',
@@ -16,11 +19,13 @@ type TransferState = {phase: 'review' | 'pending' | 'receipt'; quote: TransferQu
     dd { margin-inline-start: 0; margin-block-end: var(--ui-space-2); }
   `,
   template: `
-    <section data-host-transfer aria-labelledby="transfer-title" [attr.data-requests]="requests()">
+    <section data-host-transfer aria-labelledby="transfer-title" [attr.data-requests]="requests()"
+      [attr.data-registrations]="registrations()">
       <h2 id="transfer-title">Practice transfer</h2>
       <p>These are sample accounts. No money is sent.</p>
       @if (state(); as current) {
-        <h3 id="transfer-stage" tabindex="-1">{{ titles[current.phase] }}</h3>
+        <h3 id="transfer-stage" tabindex="-1"
+          [attr.aria-describedby]="current.phase === 'unknown' ? 'transfer-unknown-detail' : null">{{ titles[current.phase] }}</h3>
         <dl class="summary">
           <dt>From</dt><dd data-transfer="from">{{ accountName(current.quote.from) }}</dd>
           <dt>To</dt><dd data-transfer="to">{{ accountName(current.quote.to) }}</dd>
@@ -37,10 +42,19 @@ type TransferState = {phase: 'review' | 'pending' | 'receipt'; quote: TransferQu
             </div>
           }
           @case ('pending') {
-            <button app-button type="button" data-action="finish" (click)="finish()">Deliver mock response</button>
+            <div class="actions">
+              <button app-button type="button" data-action="finish" (click)="finish()">Deliver mock response</button>
+              <button app-button type="button" data-action="lose" variant="secondary" (click)="loseResponse()">Simulate a lost response</button>
+            </div>
+          }
+          @case ('unknown') {
+            <p id="transfer-unknown-detail">No response was received. The mock transfer may already be recorded. Retry to get the result for this same transfer.</p>
+            <div class="actions">
+              <button app-button type="button" data-action="retry" (click)="retry()">Retry same mock transfer</button>
+            </div>
           }
           @case ('receipt') {
-            <p>Reference: <bdi data-transfer="reference">DEMO-{{ requests() }}</bdi></p>
+            <p>Reference: <bdi data-transfer="reference">{{ current.reference }}</bdi></p>
             <button app-button type="button" data-action="restart" (click)="cancel()">Start another transfer</button>
           }
         }
@@ -75,6 +89,8 @@ type TransferState = {phase: 'review' | 'pending' | 'receipt'; quote: TransferQu
 })
 export class FixtureTransferReview {
   readonly #injector = inject(Injector);
+  readonly #ledger = new MockTransferLedger();
+  #mockReference: string | null = null;
   readonly policy: ExactAmountPolicy = {unit: 'USD', scale: 2};
   readonly form = new FormGroup({
     from: new FormControl('', {nonNullable: true, validators: Validators.required}),
@@ -83,12 +99,13 @@ export class FixtureTransferReview {
   });
   readonly accountFields = [{key: 'from', label: 'From account'}, {key: 'to', label: 'To account'}] as const;
   readonly accounts = [{id: 'everyday', name: 'Everyday account'}, {id: 'reserve', name: 'Reserve account'}];
-  readonly titles = {review: 'Review transfer', pending: 'Awaiting mock response', receipt: 'Mock transfer receipt'};
+  readonly titles = {review: 'Review transfer', pending: 'Awaiting mock response', unknown: 'Mock transfer status unknown', receipt: 'Mock transfer receipt'};
   readonly money = formatTransferAmount;
   readonly state = signal<TransferState | null>(null);
   readonly attempted = signal(false);
   readonly notice = signal('');
   readonly requests = signal(0);
+  readonly registrations = signal(0);
 
   accountName(id: string) { return this.accounts.find(account => account.id === id)?.name ?? id; }
 
@@ -130,8 +147,9 @@ export class FixtureTransferReview {
   }
 
   cancel() {
-    if (this.state()?.phase === 'pending') return;
-    const cancelled = this.state()?.phase === 'review';
+    const phase = this.state()?.phase;
+    if (phase !== 'review' && phase !== 'receipt') return;
+    const cancelled = phase === 'review';
     this.form.reset();
     this.attempted.set(false);
     this.state.set(null);
@@ -142,16 +160,37 @@ export class FixtureTransferReview {
   confirm() {
     const current = this.state();
     if (current?.phase !== 'review') return;
-    // Change state before any work so a repeated action cannot create a second request.
-    this.state.set({...current, phase: 'pending'});
-    this.requests.update(n => n + 1);
+    this.send(this.#ledger.prepare(current.quote));
+  }
+
+  loseResponse() {
+    const current = this.state();
+    if (current?.phase !== 'pending') return;
+    this.#mockReference = null;
+    this.state.set({...current, phase: 'unknown'});
     this.focus('transfer-stage');
+  }
+
+  retry() {
+    const current = this.state();
+    if (current?.phase !== 'unknown') return;
+    this.send(current.request);
   }
 
   finish() {
     const current = this.state();
-    if (current?.phase !== 'pending') return;
-    this.state.set({...current, phase: 'receipt'});
+    if (current?.phase !== 'pending' || this.#mockReference === null) return;
+    this.state.set({phase: 'receipt', quote: current.quote, reference: this.#mockReference});
+    this.#mockReference = null;
+    this.focus('transfer-stage');
+  }
+
+  private send(request: MockTransferRequest) {
+    // Enter pending before sending: the review and retry handlers now reject re-entry.
+    this.state.set({phase: 'pending', quote: request.quote, request});
+    this.#mockReference = this.#ledger.send(request).reference;
+    this.requests.set(this.#ledger.attempts);
+    this.registrations.set(this.#ledger.registrations);
     this.focus('transfer-stage');
   }
 

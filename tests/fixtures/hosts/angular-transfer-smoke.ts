@@ -10,6 +10,7 @@ export async function exerciseAngularTransferReview({send, evaluate}: Session) {
   const click = (selector: string) => evaluate(`${element(selector)}.click()`);
   const action = (name: string) => `[data-action="${name}"]`;
   const requests = () => evaluate(`${root}.dataset.requests`);
+  const registrations = () => evaluate(`${root}.dataset.registrations`);
   const focusIs = (selector: string) => evaluate(`document.activeElement === ${element(selector)}`);
   const stage = async (label: string) => waitFor(`Angular transfer: ${label}`, async () =>
     await text('#transfer-stage') === label && await focusIs('#transfer-stage') || undefined);
@@ -24,6 +25,8 @@ export async function exerciseAngularTransferReview({send, evaluate}: Session) {
   };
   const review = () => click('button[type=submit]');
   const amount = (name: string) => text(`[data-transfer="${name}"]`);
+  const summary = () => Promise.all(['from', 'to', 'amount', 'fee', 'total'].map(amount));
+  const exists = (selector: string) => evaluate(`Boolean(${element(selector)})`);
 
   await send('Emulation.setDeviceMetricsOverride', {width: 320, height: 720, deviceScaleFactor: 1, mobile: false});
   await review();
@@ -50,6 +53,7 @@ export async function exerciseAngularTransferReview({send, evaluate}: Session) {
   assert.equal(await amount('total'), '9007199254740994.26 USD');
   assert.equal(await evaluate(`${root}.scrollWidth <= ${root}.clientWidth`), true, 'Review fits the narrow viewport');
   assert.equal(await requests(), '0', 'Review does not confirm the transfer');
+  assert.equal(await registrations(), '0', 'Review does not register a transfer');
 
   await pressReferenceKey(send, 'Tab');
   assert.equal(await focusIs(action('edit')), true);
@@ -76,6 +80,7 @@ export async function exerciseAngularTransferReview({send, evaluate}: Session) {
   await evaluate(`(() => { const confirm = ${element(action('confirm'))}; confirm.click(); confirm.click(); })()`);
   await stage('Awaiting mock response');
   assert.equal(await requests(), '1');
+  assert.equal(await registrations(), '1', 'Confirm registers the transfer before a response arrives');
   assert.equal(await evaluate(`Boolean(${element(action('confirm'))})`), false);
   assert.equal(await amount('reference'), null);
   await click(action('finish'));
@@ -85,5 +90,59 @@ export async function exerciseAngularTransferReview({send, evaluate}: Session) {
   assert.equal(await amount('total'), '21.30 USD');
   assert.equal(await amount('reference'), 'DEMO-1');
   assert.equal(await requests(), '1');
-  console.log('Angular mock transfer smoke passed (review, edit, cancel, pending, one receipt).');
+  assert.equal(await registrations(), '1');
+
+  await pressReferenceKey(send, 'Tab');
+  assert.equal(await focusIs(action('restart')), true);
+  await pressReferenceKey(send, 'Enter');
+  await waitFor('Angular transfer restores focus to the source on restart', async () =>
+    await focusIs('#transfer-from') || undefined);
+  assert.equal(await amount('reference'), null);
+  await select('from', 'everyday');
+  await select('to', 'reserve');
+  await enterAmount('9007199254740993.99');
+  await pressReferenceKey(send, 'Tab');
+  assert.equal(await focusIs('button[type=submit]'), true);
+  await pressReferenceKey(send, 'Enter');
+  await stage('Review transfer');
+  const secondSummary = ['Everyday account', 'Reserve account', '9007199254740993.99 USD', '1.25 USD', '9007199254740995.24 USD'];
+  assert.deepEqual(await summary(), secondSummary);
+  assert.equal(await requests(), '1');
+  assert.equal(await registrations(), '1');
+
+  await click(action('confirm'));
+  await stage('Awaiting mock response');
+  assert.equal(await requests(), '2');
+  assert.equal(await registrations(), '2', 'The second confirm registers a distinct transfer before response delivery');
+  assert.deepEqual(await summary(), secondSummary);
+  assert.equal(await amount('reference'), null);
+  await click(action('lose'));
+  await stage('Mock transfer status unknown');
+  assert.equal(await requests(), '2');
+  assert.equal(await registrations(), '2', 'Losing the response does not undo registration');
+  assert.deepEqual(await summary(), secondSummary);
+  assert.equal(await amount('reference'), null);
+  for (const selector of ['form', ...['edit', 'cancel', 'restart', 'confirm', 'finish'].map(action)]) {
+    assert.equal(await exists(selector), false, `Status unknown must not offer ${selector}`);
+  }
+
+  await pressReferenceKey(send, 'Tab');
+  assert.equal(await focusIs(action('retry')), true);
+  // Both activations must run in the same browser turn, before the pending state renders.
+  await evaluate(`(() => { const retry = ${element(action('retry'))}; retry.click(); retry.click(); })()`);
+  await stage('Awaiting mock response');
+  assert.equal(await requests(), '3', 'Duplicate retry activation adds just one attempt');
+  assert.equal(await registrations(), '2', 'Retry must not register another transfer');
+  assert.equal(await exists(action('retry')), false);
+  assert.deepEqual(await summary(), secondSummary);
+  assert.equal(await amount('reference'), null);
+
+  await evaluate(`${element(action('finish'))}.focus()`);
+  await pressReferenceKey(send, 'Enter');
+  await stage('Mock transfer receipt');
+  assert.deepEqual(await summary(), secondSummary);
+  assert.equal(await amount('reference'), 'DEMO-2', 'Receipt reference tracks distinct transfers, not attempts');
+  assert.equal(await requests(), '3');
+  assert.equal(await registrations(), '2');
+  console.log('Angular mock transfer smoke passed (review, edit, cancel, successful receipt, lost response and retry).');
 }
