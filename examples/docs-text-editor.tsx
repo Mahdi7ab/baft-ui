@@ -18,9 +18,15 @@ const guide = {
     },
   },
   api: [
-    {name: 'value / onChange', values: 'string / callback', description: 'محتوا را به صورت HTML نگه دارید و رشتهٔ جدید را بعد از ویرایش دریافت کنید. برای نمایش کد خروجی، آن را به‌صورت متن درج کنید.'},
-    {name: 'label / dir', values: 'string / rtl | ltr', description: 'برای خود ویرایشگر برچسب خوانا تعیین کنید و راستای متن را با زبان محتوا هماهنگ کنید.'},
-    {name: 'toolbar', values: 'readonly BaftTextEditorAction[]', description: 'ابزارهایی را که کاربر برای قالب‌بندی نیاز دارد مشخص می‌کند.'},
+    {name: 'value / onChange', values: 'string / callback',
+      description: 'محتوا را به صورت HTML نگه دارید و رشتهٔ جدید را بعد از ویرایش دریافت کنید. برای نمایش کد خروجی، آن را به‌صورت متن درج کنید.',
+      descriptionEn: 'Store the content as HTML and read the updated string after each edit. To show the HTML source, render it as text.'},
+    {name: 'label / dir', values: 'string / rtl | ltr',
+      description: 'برای خود ویرایشگر برچسب خوانا تعیین کنید و راستای متن را با زبان محتوا هماهنگ کنید.',
+      descriptionEn: 'Give the editor a clear label and match the text direction to the language of the content.'},
+    {name: 'toolbar', values: 'readonly BaftTextEditorAction[]',
+      description: 'ابزارهایی را که کاربر برای قالب‌بندی نیاز دارد مشخص می‌کند.',
+      descriptionEn: 'Choose which formatting tools to make available.'},
   ],
   accessibility: 'برای ناحیهٔ ویرایش برچسب کوتاه و پایدار بگذارید. نام دکمه‌های نوار ابزار باید کارشان را توضیح دهد. در حالت کنتراست بالای سیستم، خط زیر دکمهٔ قالب‌بندی فعال و خط‌چین دور دکمهٔ دارای فوکوس دیده می‌شود. بهتر است خروجی HTML در هر بار تایپ به گویشگر اعلام نشود.',
 } satisfies ComponentGuide;
