@@ -33,12 +33,17 @@ $env:CHROME_BIN = 'C:/Program Files/Google/Chrome/Application/chrome.exe' # مت
 $env:BAFT_REQUIRE_BROWSER = '1'
 $env:BAFT_REQUIRE_PAGES_REVISION = '1'
 npm run smoke:pages
+npm run smoke:catalog
 npm run smoke:browsers
 ```
 
 در اجرای محلی با `BAFT_REQUIRE_PAGES_REVISION=1`، آزمون‌های مرورگری smoke خروجی مهرخوردهٔ یک کامیت دیگر را رد می‌کنند، حتی اگر `sourceSha` در `revision.json` با متای `baft-source-sha` در HTML یکی باشد. هر دو باید با SHA فعلی `HEAD` تطبیق داشته باشند. پس از عوض کردن checkout، در checkout تمیز دمو را دوباره بسازید، خروجی تازه را مهر بزنید و سپس آزمون‌ها را اجرا کنید.
 
 مهر محلی SHA کامیت فعلی (`HEAD`) را ثبت می‌کند و URL اجرای میزبانی‌شده ندارد. بررسی تمیزی checkout در زمان مهرگذاری انجام می‌شود و به‌صورت رمزنگاری‌شده تأیید نمی‌کند که بایت‌های خروجی از همان کامیت ساخته شده‌اند. برای هر مهرگذاری مجدد ابتدا بیلد تازه بسازید.
+
+### انتشار از شاخهٔ `gh-pages`
+
+اگر منبع سایت در تنظیمات GitHub هنوز **Deploy from a branch → gh-pages → /(root)** است، فقط محتوای همان `dist/demo/` مهرخورده و آزموده‌شده را در ریشهٔ شاخهٔ انتشار قرار دهید. فایل `.nojekyll` را حفظ و فایل‌های بیلد قبلی را جایگزین کنید. SHA سورس را در پیام کامیت انتشار بنویسید و تاریخچه را بازنویسی نکنید. پس از استقرار، `sourceSha` در [نسخهٔ زنده](https://mahdi7ab.github.io/baft-ui/revision.json) و `baft-source-sha` در HTML باید با **کامیت سورس** یکی باشند، نه با کامیت `gh-pages`. یک مسیر داخلی را مستقیم باز و دوباره بارگذاری کنید. در این حالت مهر محلی `workflowRun` ندارد. اگر منبع به GitHub Actions تغییر کرده، از گردش‌کار بالا استفاده کنید و شاخه را جداگانه منتشر نکنید.
 
 ## برگشت
 
