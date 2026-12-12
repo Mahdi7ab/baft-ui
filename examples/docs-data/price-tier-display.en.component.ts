@@ -11,7 +11,7 @@ const number = new Intl.NumberFormat('en');
   host: {lang: 'en', dir: 'ltr'},
   template: `
     <p>Sample price per pack of paper by order quantity</p>
-    <app-price-tier-display [tiers]="tiers" unitName="pack"
+    <app-price-tier-display locale="en" [tiers]="tiers" unitName="pk."
       [limit]="showAll() ? tiers.length : 2" [formatPrice]="formatPrice" />
     <button app-button variant="secondary" [attr.aria-pressed]="showAll()" (click)="showAll.set(!showAll())">
       Show all tiers

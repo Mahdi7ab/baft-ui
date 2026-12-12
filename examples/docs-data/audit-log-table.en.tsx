@@ -46,7 +46,7 @@ export default function AuditLogTableExample() {
         <label><input type="checkbox" checked={managementMode} onChange={event => setManagementMode(event.currentTarget.checked)} />Show management details</label>
       </div>
       <div className="docs-audit-scroll" role="region" aria-label="Scrollable audit log" tabIndex={0} data-management={managementMode}>
-        <AuditLogTable entries={entries} showLevel={showLevel} managementMode={managementMode} />
+        <AuditLogTable locale="en" entries={entries} showLevel={showLevel} managementMode={managementMode} />
       </div>
     </div>
   );

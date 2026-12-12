@@ -18,7 +18,7 @@ export default function PriceTierExample() {
   return (
     <div lang="en" dir="ltr">
       <p>Sample price per pack of paper by order quantity</p>
-      <PriceTierDisplay tiers={tiers} unitName="pack" limit={showAll ? tiers.length : 2} formatPrice={formatPrice} />
+      <PriceTierDisplay locale="en" tiers={tiers} unitName="pk." limit={showAll ? tiers.length : 2} formatPrice={formatPrice} />
       <Button variant="secondary" aria-pressed={showAll} onClick={() => setShowAll(visible => !visible)}>
         Show all tiers
       </Button>

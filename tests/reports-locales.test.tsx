@@ -1,5 +1,14 @@
 import assert from 'node:assert/strict';
+import {mkdtemp, rm} from 'node:fs/promises';
+import {tmpdir} from 'node:os';
+import {join, resolve} from 'node:path';
 import test from 'node:test';
+import {build} from 'esbuild';
+import {browser} from './helpers/reference-browser';
+import React from 'react';
+import {renderToStaticMarkup} from 'react-dom/server';
+import {AuditLogTable as ReactAudit} from '../react/patterns/audit-log-table';
+import {PriceTierDisplay as ReactTiers} from '../react/patterns/price-tier-display';
 import {createSSRApp, h} from 'vue';
 import {renderToString} from 'vue/server-renderer';
 import {demos} from '../examples/vue-demos/data';
@@ -68,3 +77,90 @@ function reportTests(name: string, renderTiers: (props: PriceTierDisplayProps) =
 }
 
 reportTests('Vue', props => ssr(h(PriceTierDisplay, props)), props => ssr(h(AuditLogTable, props)));
+reportTests('React', async props => renderToStaticMarkup(<ReactTiers {...props} />), async props => renderToStaticMarkup(<ReactAudit {...props} />));
+
+test('all six English report examples render localized labels, amounts and dates in Chrome',
+  {skip: !browser && 'Set CHROME_BIN to run', timeout: 60_000}, async () => {
+    const {chromium, expect} = await import('@playwright/test');
+    const {formatDiagnostics, performCompilation, readConfiguration} = await import('@angular/compiler-cli');
+    const dir = await mkdtemp(join(tmpdir(), 'baft-report-locales-'));
+    try {
+      const {options} = readConfiguration(resolve('angular/tsconfig.json'));
+      const rootNames = ['price-tier-display', 'audit-log-table'].map(id => resolve(`examples/docs-data/${id}.en.component.ts`));
+      const {diagnostics} = performCompilation({rootNames, options: {...options, compilationMode: 'full', rootDir: resolve('.'), outDir: dir}});
+      assert.equal(formatDiagnostics(diagnostics), '');
+      const ng = (path: string) => JSON.stringify(join(dir, `${path}.js`));
+      const bundle = await build({bundle: true, write: false, nodePaths: [resolve('node_modules')], jsx: 'automatic', loader: {'.css': 'empty'},
+        stdin: {resolveDir: process.cwd(), loader: 'tsx', contents: `
+          import '@angular/compiler';
+          import {createApplication} from '@angular/platform-browser';
+          import {createComponent} from '@angular/core';
+          import {PriceTierExampleComponent} from ${ng('examples/docs-data/price-tier-display.en.component')};
+          import {AuditLogTableExampleComponent} from ${ng('examples/docs-data/audit-log-table.en.component')};
+          import {PriceTierDisplayComponent, AuditLogTableComponent} from ${ng('angular/index')};
+          import {createRoot} from 'react-dom/client';
+          import ReactTiers from './examples/docs-data/price-tier-display.en';
+          import ReactAudit from './examples/docs-data/audit-log-table.en';
+          import {createApp, h} from 'vue';
+          import {demos} from './examples/vue-demos/data';
+          createRoot(document.querySelector('#react')).render(<><ReactTiers/><ReactAudit/></>);
+          createApp({render: () => ['price-tier-display', 'audit-log-table'].map(id => h(demos[id].english.component))}).mount('#vue');
+          createApplication().then(app => {
+            function mount(id, component) {
+              const hostElement = document.querySelector(id).appendChild(document.createElement('div'));
+              const ref = createComponent(component, {hostElement, environmentInjector: app.injector});
+              app.attachView(ref.hostView);
+              return inputs => { for (const [k,v] of Object.entries(inputs)) ref.setInput(k, v); app.tick(); };
+            }
+            mount('#angular', PriceTierExampleComponent)({});
+            mount('#angular', AuditLogTableExampleComponent)({});
+            window.tiers = mount('#switch', PriceTierDisplayComponent);
+            window.audit = mount('#switch', AuditLogTableComponent);
+            window.tiers({tiers: ${JSON.stringify(tiers)}});
+            window.audit({entries: [${JSON.stringify(entry)}], managementMode: true, showLevel: true});
+          });
+        `}});
+      const chrome = await chromium.launch({executablePath: browser});
+      try {
+        const page = await chrome.newPage();
+        const errors: string[] = [];
+        page.on('pageerror', error => errors.push(error.message));
+        await page.setContent('<div id="angular"></div><div id="react"></div><div id="vue"></div><div id="switch"></div>');
+        await page.addScriptTag({content: bundle.outputFiles[0].text});
+        for (const id of ['angular', 'react', 'vue']) {
+          const host = page.locator('#' + id);
+          const table = host.getByRole('table', {name: 'Recent user activity'});
+          await expect(host.locator('.baft-pattern-tiers strong')).toHaveText('Tiered pricing');
+          await expect(host.locator('.baft-pattern-tiers small')).toContainText('1 more price');
+          await expect(table).toBeVisible();
+          if (id !== 'vue') {
+            await host.getByRole('button', {name: 'Show all tiers'}).press('Space');
+            await expect(host.locator('dd').last()).toHaveText('98,000 tomans');
+            await expect(host.locator('.baft-pattern-tiers small')).toHaveCount(0);
+            await host.getByLabel('Show event level').check();
+            await host.getByLabel('Show management details').check();
+            await expect(table).toContainText('Error (503)');
+            await expect(table).toContainText('Workshop: Thread and Pattern');
+          }
+          await expect(table.getByRole('columnheader')).toHaveText(['User', 'Action', 'Level', 'Workspace', 'Result', 'Time']);
+          assert.doesNotMatch(await host.innerHTML(), persian, id);
+        }
+        const host = page.locator('#switch');
+        await expect(host.locator('dd').last()).toHaveText('۱۲٬۳۴۵');
+        await expect(host.getByRole('table', {name: 'گزارش آخرین فعالیت کاربران'})).toContainText('هشدار');
+        await page.evaluate(`tiers({locale:'en'}); audit({locale:'en'})`);
+        await expect(host.locator('dd').last()).toHaveText('12,345');
+        await expect(host.locator('time')).toHaveText(date('en-US'));
+        assert.doesNotMatch(await host.innerHTML(), persian);
+        await page.evaluate(`audit({isLoading:true, hasError:true})`);
+        await expect(host.getByRole('status')).toContainText('Loading recent activity');
+        await page.evaluate(`audit({isLoading:false})`);
+        await expect(host.getByRole('button', {name: 'Retry'})).toBeVisible();
+        await page.evaluate(`audit({hasError:false, entries:[]})`);
+        await expect(host.getByRole('status')).toHaveText('No activity recorded yet.');
+        await page.evaluate(`audit({locale:'fa'})`);
+        await expect(host.getByRole('status')).toHaveText('هنوز فعالیتی ثبت نشده است');
+        assert.deepEqual(errors, []);
+      } finally { await chrome.close(); }
+    } finally { await rm(dir, {recursive: true, force: true, maxRetries: 5}); }
+  });

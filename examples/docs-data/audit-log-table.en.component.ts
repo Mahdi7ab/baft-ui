@@ -28,7 +28,7 @@ import {AuditLogTableComponent, type AuditLogEntry} from '../../angular';
         <label><input type="checkbox" #management [checked]="managementMode()" (change)="managementMode.set(management.checked)" />Show management details</label>
       </div>
       <div class="docs-audit-scroll" role="region" aria-label="Scrollable audit log" tabindex="0" [attr.data-management]="managementMode()">
-        <app-audit-log-table [entries]="entries" [showLevel]="showLevel()" [managementMode]="managementMode()" />
+        <app-audit-log-table locale="en" [entries]="entries" [showLevel]="showLevel()" [managementMode]="managementMode()" />
       </div>
     </div>
   `,
