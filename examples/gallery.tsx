@@ -4,16 +4,11 @@ import {createPortal} from 'react-dom';
 import * as C from '../react';
 import {componentCatalog, componentCategories, componentCount, type CatalogReactExport, type ComponentCategory} from './component-catalog';
 import {searchDocs} from './docs-search-index';
+import {englishEditorLabels} from './editor-labels';
 import {categoryIcons, componentHref, iconForComponent} from './routes';
 import {workspaceCategories} from './workspace-navigation';
 const noop = () => {};
 const englishThemeLabels = {light: 'Light', dark: 'Dark', system: 'System'} satisfies C.BaftThemeModeLabels;
-const englishEditorLabels = {
-  toolbar: 'Text formatting', characters: 'characters', bold: 'Bold', italic: 'Italic',
-  link: 'Insert or edit link', table: 'Insert table', url: 'URL', apply: 'Apply', cancel: 'Cancel',
-  invalidUrl: 'Enter a valid, supported URL.', addRow: 'Add row', addColumn: 'Add column',
-  deleteRow: 'Delete row', deleteColumn: 'Delete column', deleteTable: 'Delete table',
-} satisfies Partial<C.BaftTextEditorLabels>;
 
 function DialogSample({triggerLabel, show}: {triggerLabel: string; show: (close: () => void) => ReactNode}) {
   const [open, setOpen] = useState(false), [frame, setFrame] = useState<Document | null>(null);
@@ -42,6 +37,7 @@ function createSamples(language: PreviewLanguage) {
   const english = language === 'en';
   const t = (en: string, fa: string) => english ? en : fa;
   const dir = english ? 'ltr' : 'rtl';
+  const calendar = english ? 'gregorian' : undefined;
   const warehouse = t('Central warehouse', 'انبار مرکزی');
   const order = t('Order', 'سفارش');
   const morning = t('Morning slot', 'نوبت صبح');
@@ -71,23 +67,23 @@ function createSamples(language: PreviewLanguage) {
     GroupedNumberInput: <Value initial={1200 as number | null} render={(v, set) => <C.GroupedNumberInput aria-label={t('Quantity', 'تعداد')} value={v} onValueChange={set}/>}/>,
     BaftTextEditor: <C.BaftTextEditor label={t('Order note', 'یادداشت سفارش')} defaultValue={t('<p>Delivery in the morning</p>', '<p>تحویل در نوبت صبح</p>')}
       dir={dir} placeholder={english ? 'Write a note…' : undefined} labels={english ? englishEditorLabels : undefined} toolbar={['bold', 'italic', 'link', 'table']}/>,
-    BaftDatePicker: <C.BaftDatePicker label={t('Date', 'تاریخ')} calendar={english ? 'gregorian' : undefined}/>,
-    BaftTimePicker: <C.BaftTimePicker label={t('Time', 'ساعت')}/>,
-    BaftDateTimePicker: <C.BaftDateTimePicker label={t('Delivery time', 'زمان تحویل')} locale={english ? 'en' : 'fa'} calendar={english ? 'gregorian' : undefined}/>,
-    BaftDateRangePicker: <C.BaftDateRangePicker label={t('Date range', 'بازه')} calendar={english ? 'gregorian' : undefined}/>,
-    BaftFileUpload: <Value initial={[] as File[]} render={(v, set) => <C.BaftFileUpload label={t('Attachment', 'پیوست')} value={v} onChange={set}/>}/>,
-    BaftMultiSelect: <Value initial={[1] as C.BaftFieldKey[]} render={(v, set) => <C.BaftMultiSelect label={t('Destinations', 'مقصدها')} options={options} value={v} onChange={set}/>}/>,
-    BaftLookup: <Value initial={1 as C.BaftFieldKey | null} render={(v, set) => <C.BaftLookup label={t('Find a destination', 'جست‌وجوی مقصد')} options={options} value={v} onChange={set}/>}/>,
+    BaftDatePicker: <C.BaftDatePicker label={t('Date', 'تاریخ')} locale={language} calendar={calendar}/>,
+    BaftTimePicker: <C.BaftTimePicker label={t('Time', 'ساعت')} locale={language}/>,
+    BaftDateTimePicker: <C.BaftDateTimePicker label={t('Delivery time', 'زمان تحویل')} locale={language} calendar={calendar}/>,
+    BaftDateRangePicker: <C.BaftDateRangePicker label={t('Date range', 'بازه')} locale={language} calendar={calendar}/>,
+    BaftFileUpload: <Value initial={[] as File[]} render={(v, set) => <C.BaftFileUpload locale={language} label={t('Attachment', 'پیوست')} value={v} onChange={set}/>}/>,
+    BaftMultiSelect: <Value initial={[1] as C.BaftFieldKey[]} render={(v, set) => <C.BaftMultiSelect locale={language} label={t('Destinations', 'مقصدها')} options={options} value={v} onChange={set}/>}/>,
+    BaftLookup: <Value initial={1 as C.BaftFieldKey | null} render={(v, set) => <C.BaftLookup locale={language} label={t('Find a destination', 'جست‌وجوی مقصد')} options={options} value={v} onChange={set}/>}/>,
     BaftKeyHint: <C.BaftKeyHint keys={['Ctrl', 'S']} label={t('Save', 'ذخیره')}/>,
     BaftCapacityMeter: <C.BaftCapacityMeter label={t('Warehouse capacity', 'ظرفیت انبار')} value={65}/>,
     BaftAvatar: <C.BaftAvatar name={t('Sara Ahmadi', 'سارا احمدی')}/>,
     BaftCountBadge: <C.BaftCountBadge count={12}/>,
-    BaftChip: <C.BaftChip text={t('Ships today', 'ارسال امروز')}/>,
+    BaftChip: <C.BaftChip locale={language} text={t('Ships today', 'ارسال امروز')}/>,
     StatusBadge: <C.StatusBadge label={t('Ready', 'آماده')} tone="success"/>,
     BaftCard: <C.BaftCard cardTitle={warehouse}>{morning}</C.BaftCard>,
     ActionCard: <C.ActionCard title={t('Track order', 'پیگیری سفارش')} href="#/orders"/>,
     StatCard: <C.StatCard title={t('Orders today', 'سفارش‌های امروز')} value={t('12', '۱۲')}/>,
-    BaftChart: <C.BaftChart label={t('Orders placed', 'سفارش‌های ثبت‌شده')} locale={english ? 'en-US' : undefined}
+    BaftChart: <C.BaftChart label={t('Orders placed', 'سفارش‌های ثبت‌شده')} locale={language}
       categories={english ? ['Jan', 'Feb', 'Mar'] : ['فروردین', 'اردیبهشت', 'خرداد']}
       series={[{label: t('Order count', 'تعداد سفارش'), values: [24, 32, 28]}]}/>,
     WidgetShell: <C.WidgetShell title={t('Daily report', 'گزارش روز')}>{t('4 shipments recorded.', '۴ ارسال ثبت شد.')}</C.WidgetShell>,
@@ -98,9 +94,8 @@ function createSamples(language: PreviewLanguage) {
     GenericCrudTable: <C.GenericCrudTable title={order} rows={rows} columns={fields} rowKey={row => row.name}/>,
     CrudSimpleForm: <Value initial={{} as C.CrudValues} render={(v, set) => <C.CrudSimpleForm fields={fields} values={v} onValuesChange={set} onSave={noop} messages={formMessages}/>}/>,
     CrudWizard: <Value initial={{} as C.CrudValues} render={(v, set) => <C.CrudWizard fields={fields} values={v} onValuesChange={set} onSave={noop} messages={formMessages}/>}/>,
-    PriceTierDisplay: <C.PriceTierDisplay tiers={[{minQuantity: 5, unitPrice: 20000}]} unitName={english ? 'units' : undefined}
-      formatPrice={english ? new Intl.NumberFormat('en-US').format : undefined}/>,
-    AuditLogTable: <C.AuditLogTable emptyMessage={english ? 'No activity recorded yet.' : undefined}/>,
+    PriceTierDisplay: <C.PriceTierDisplay locale={language} tiers={[{minQuantity: 5, unitPrice: 20000}]}/>,
+    AuditLogTable: <C.AuditLogTable locale={language}/>,
     BaftTabs: <C.BaftTabs idPrefix="gallery" label={english ? 'Tabs' : undefined} tabs={[
       {label: order, content: t('Order information', 'اطلاعات سفارش')}, {label: t('Shipping', 'ارسال'), content: t('Shipping information', 'اطلاعات ارسال')},
     ]}/>,
