@@ -25,9 +25,9 @@ import {BaftChipComponent, UiButtonComponent} from '../../angular';
     <div #example lang="en" dir="ltr" data-example="chip">
       <p>Active filters for the order list</p>
       <ul role="list" aria-label="Active order filters">
-        <li><baft-chip text="Tehran warehouse" tone="secondary" appearance="outlined" /></li>
+        <li><baft-chip locale="en" text="Tehran warehouse" tone="secondary" appearance="outlined" /></li>
         @if (active()) {
-          <li data-chip-action><baft-chip [text]="deliveryFilter" tone="info" removable (remove)="toggleFilter(example)" /></li>
+          <li data-chip-action><baft-chip locale="en" [text]="deliveryFilter" tone="info" removable (remove)="toggleFilter(example)" /></li>
         }
       </ul>
       <p role="status">{{ active() ? 'The delivery time filter is active.' : 'The delivery time filter was removed.' }}</p>

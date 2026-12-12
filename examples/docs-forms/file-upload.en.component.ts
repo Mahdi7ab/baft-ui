@@ -11,6 +11,7 @@ import {BaftFileUploadComponent} from '../../angular';
     <div dir="ltr" lang="en">
       <p>Choose up to two images (<bdi dir="ltr"><code>image/*</code></bdi>), up to 2 MiB total. Files are not uploaded.</p>
       <baft-file-upload
+        locale="en"
         label="Image attachments"
         [allowedTypes]="['image/*']"
         [maxFiles]="2"

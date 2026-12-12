@@ -19,6 +19,7 @@ export default function MultiSelectExample() {
     <div dir="ltr" lang="en">
       <p>Search by city or region. Qom cannot be selected in this example.</p>
       <BaftMultiSelect
+        locale="en"
         label="Shipping destinations"
         options={destinations}
         value={destinationKeys}

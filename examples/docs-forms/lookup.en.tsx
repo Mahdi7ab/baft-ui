@@ -21,6 +21,7 @@ export default function LookupExample() {
     <div dir="ltr" lang="en">
       <p>Search for a city, then select it from the list.</p>
       <BaftLookup
+        locale="en"
         label="Find a destination"
         options={destinations}
         value={destination?.key ?? null}

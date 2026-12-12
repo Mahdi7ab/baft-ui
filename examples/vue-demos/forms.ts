@@ -24,6 +24,8 @@ const translations = {
 
 export const demos = bilingualDemos(english => {
   const {t, lang, dir} = demoLocale(english, translations);
+  const locale = english ? 'en' : undefined;
+  const localeAttr = locale ? ` locale="${locale}"` : '';
   const options = [{key: 1, label: t('تهران')}, {key: 2, label: t('شیراز')}, {key: 3, label: t('تبریز'), disabled: true}];
   const display = (value: unknown) => h('p', {role: 'status'}, [t('مقدار: '), h('bdi', {dir: 'auto'}, JSON.stringify(value))]);
   const statusCode = (expression: string) => `<p role="status">مقدار: <bdi dir="auto">{{ ${expression} }}</bdi></p>`;
@@ -66,9 +68,9 @@ export const demos = bilingualDemos(english => {
     'masked-input': modelDemo('BaftMaskedInput', BaftMaskedInput, '09121234567', {mask: 'mobile', 'aria-label': t('شماره همراه')}, '<BaftMaskedInput v-model="value" mask="mobile" aria-label="شماره همراه" />'),
     'price-input': modelDemo('PriceInput', PriceInput, 12000, {'aria-label': t('قیمت')}, '<PriceInput v-model="value" aria-label="قیمت" />', undefined, 'const value = ref<number | null>(12000)'),
     'grouped-number-input': modelDemo('GroupedNumberInput', GroupedNumberInput, -4500, {'aria-label': t('مبلغ')}, '<GroupedNumberInput v-model="value" aria-label="مبلغ" />', undefined, 'const value = ref<number | null>(-4500)'),
-    'file-upload': modelDemo('BaftFileUpload', BaftFileUpload, [] as File[], {label: t('پیوست'), maxFiles: 2}, '<BaftFileUpload v-model="value" label="پیوست" :max-files="2" />', undefined, 'const value = ref<File[]>([])',
+    'file-upload': modelDemo('BaftFileUpload', BaftFileUpload, [] as File[], {locale, label: t('پیوست'), maxFiles: 2}, `<BaftFileUpload v-model="value"${localeAttr} label="پیوست" :max-files="2" />`, undefined, 'const value = ref<File[]>([])',
       {live: files => files.map(file => file.name), expression: 'value.map(file => file.name)'}),
-    'multi-select': modelDemo('BaftMultiSelect', BaftMultiSelect, [1], {label: t('شهرها'), options}, '<BaftMultiSelect v-model="value" label="شهرها" :options="options" />', undefined, `const value = ref<(number | string)[]>([1])\n${optionsScript}`),
-    lookup: modelDemo('BaftLookup', BaftLookup, 1, {label: t('شهر'), options}, '<BaftLookup v-model="value" label="شهر" :options="options" />', undefined, `const value = ref<number | string | null>(1)\n${optionsScript}`),
+    'multi-select': modelDemo('BaftMultiSelect', BaftMultiSelect, [1], {locale, label: t('شهرها'), options}, `<BaftMultiSelect v-model="value"${localeAttr} label="شهرها" :options="options" />`, undefined, `const value = ref<(number | string)[]>([1])\n${optionsScript}`),
+    lookup: modelDemo('BaftLookup', BaftLookup, 1, {locale, label: t('شهر'), options}, `<BaftLookup v-model="value"${localeAttr} label="شهر" :options="options" />`, undefined, `const value = ref<number | string | null>(1)\n${optionsScript}`),
   };
 });

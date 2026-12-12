@@ -42,8 +42,8 @@ export function ChipDemo() {
       <style>{exampleStyles}</style>
       <p>Active filters for the order list</p>
       <ul role="list" aria-label="Active order filters">
-        <li><BaftChip text="Tehran warehouse" tone="secondary" appearance="outlined" /></li>
-        {active && <li data-chip-action><BaftChip text={deliveryFilter} tone="info" onRemove={toggleFilter} /></li>}
+        <li><BaftChip locale="en" text="Tehran warehouse" tone="secondary" appearance="outlined" /></li>
+        {active && <li data-chip-action><BaftChip locale="en" text={deliveryFilter} tone="info" onRemove={toggleFilter} /></li>}
       </ul>
       <p role="status">{active ? 'The delivery time filter is active.' : 'The delivery time filter was removed.'}</p>
       {!active && (

@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {mkdtemp, rm} from 'node:fs/promises';
+import {mkdtemp, readFile, rm} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join, resolve} from 'node:path';
 import test from 'node:test';
@@ -7,7 +7,10 @@ import {build} from 'esbuild';
 import React from 'react';
 import {renderToStaticMarkup} from 'react-dom/server';
 import {h} from 'vue';
+import {compileScript, parse} from 'vue/compiler-sfc';
 import {renderToString} from 'vue/server-renderer';
+import {demos as display} from '../examples/vue-demos/display';
+import {demos as forms} from '../examples/vue-demos/forms';
 import * as R from '../react/fields';
 import * as V from '../vue/forms';
 import {BaftChip as VueChip} from '../vue/display/presentation';
@@ -15,6 +18,27 @@ import {addFiles, fileStatus, selectFiles} from '../shared/fields/files';
 import {browser} from './helpers/reference-browser';
 
 const file = (name: string, type = 'image/png', bytes = 2) => new File([new Uint8Array(bytes)], name, {type, lastModified: 1});
+
+test('English live previews and copyable examples opt into English; Persian examples use defaults', async () => {
+  for (const id of ['lookup', 'multi-select', 'file-upload', 'chip'] as const) {
+    const demo = id === 'chip' ? display.chip : forms[id];
+    const path = `../examples/docs-${id === 'chip' ? 'display' : 'forms'}/${id}`;
+    for (const [suffix, variant] of [['', demo], ['.en', demo.english]] as const) {
+      const read = (extension: string) => readFile(new URL(`${path}${suffix}.${extension}`, import.meta.url), 'utf8');
+      const filename = `${id}${suffix}.vue`;
+      const {descriptor, errors} = parse(variant.code, {filename});
+      assert.deepEqual(errors, [], filename);
+      compileScript(descriptor, {id: filename, inlineTemplate: true});
+      for (const code of [await read('tsx'), await read('component.ts'), variant.code]) {
+        if (suffix) assert.match(code, /<(?:Baft\w+|baft-[\w-]+)\b[^>]*\blocale="en"/, id);
+        else assert.doesNotMatch(code, /\blocale=/, id);
+      }
+    }
+    const preview = await renderToString(h(demo.english.component));
+    assert.doesNotMatch(preview, /\p{Script=Arabic}/u, id);
+    assert.match(preview, id === 'chip' ? /aria-label="Remove Shipping today"/ : id === 'file-upload' ? /Choose files/ : /Search/, id);
+  }
+});
 
 test('file issues keep the accepted siblings, exact names and original rejection order in both languages', () => {
   const first = file('a.png'), second = file('b.png');

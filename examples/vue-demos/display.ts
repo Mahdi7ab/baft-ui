@@ -97,6 +97,8 @@ export const demos = bilingualDemos(english => {
   const avatarHint = t('سارا عکس نمایه ندارد. برای دیدن مسئولیت نسترن در تیم ارسال، تصویر او را انتخاب کنید.');
   const memberRole = t('زمان تحویل سفارش‌های آمادهٔ فروشگاه آبان را با پیک شیفت عصر هماهنگ می‌کند.');
   const chip = t('ارسال امروز');
+  const chipLocale = english ? 'en' : undefined;
+  const chipLocaleAttr = chipLocale ? ` locale="${chipLocale}"` : '';
   const details = [
     {id: 'delivery', label: t('زمان تحویل'), content: t('سه‌شنبه، ساعت ۹ تا ۱۲')},
     {id: 'address', label: t('نشانی تحویل'), content: t('تهران، انبار مرکزی')},
@@ -196,8 +198,8 @@ const profileImage = 'data:image/svg+xml,' + encodeURIComponent(\`${profileSvg}\
         setup() {
           const active = ref(true);
           return () => local([
-            h('p', [t('فیلترها: '), h(BaftChip, {text: t('انبار تهران'), tone: 'secondary', appearance: 'outlined'}), ' ',
-              active.value ? h(BaftChip, {text: chip, onRemove: () => { active.value = false; }}) : null]),
+            h('p', [t('فیلترها: '), h(BaftChip, {locale: chipLocale, text: t('انبار تهران'), tone: 'secondary', appearance: 'outlined'}), ' ',
+              active.value ? h(BaftChip, {locale: chipLocale, text: chip, onRemove: () => { active.value = false; }}) : null]),
             h('button', {class: 'bf-button', 'data-variant': 'secondary', type: 'button',
               onClick: () => { active.value = true; }}, t('بازنشانی فیلترها')),
           ]);
@@ -205,8 +207,8 @@ const profileImage = 'data:image/svg+xml,' + encodeURIComponent(\`${profileSvg}\
       }),
       code: t(sfc('BaftChip', `<p>
       فیلترها:
-      <BaftChip text="انبار تهران" tone="secondary" appearance="outlined" />
-      <BaftChip v-if="active" text="${chip}" @remove="active = false" />
+      <BaftChip${chipLocaleAttr} text="انبار تهران" tone="secondary" appearance="outlined" />
+      <BaftChip v-if="active"${chipLocaleAttr} text="${chip}" @remove="active = false" />
     </p>
     <button type="button" class="bf-button" data-variant="secondary" @click="active = true">بازنشانی فیلترها</button>`,
       'const active = ref(true);', true)),
