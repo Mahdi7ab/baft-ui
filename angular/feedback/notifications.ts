@@ -10,7 +10,9 @@ export class ToastService extends ToastQueue {
   <div #notice class="bf-notice" [attr.data-variant]="item().variant">
     <div>@if (item().title) { <strong>{{item().title}}</strong> }<span>{{item().message}}</span></div>
     @if (item().action; as action) { <button type="button" (click)="actionRequested.emit()">{{action.label}}</button> }
-    <button type="button" [attr.aria-label]="dismissLabel()" (click)="dismissed.emit()">×</button>
+    <button type="button" [attr.aria-label]="dismissLabel()" (click)="dismissed.emit()">
+      <svg aria-hidden="true" focusable="false" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 4l8 8m0-8-8 8" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/></svg>
+    </button>
   </div>` })
 export class NotificationComponent {
   readonly queue = input<ToastQueue>();

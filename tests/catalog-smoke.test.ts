@@ -60,9 +60,11 @@ async function checkChip(page: Page) {
     const icon = remove.getBoundingClientRect();
     return {foreground: getComputedStyle(text).color, background: getComputedStyle(chip).backgroundColor,
       overlap: Math.min(label.right, icon.right) - Math.max(label.left, icon.left),
-      removeName: remove.getAttribute('aria-label'), label: text.textContent!.trim()};
+      removeName: remove.getAttribute('aria-label'), label: text.textContent!.trim(),
+      decorativeIcon: !!remove.querySelector('svg[aria-hidden=true][focusable=false]')};
   });
   assert.ok(colors.label && colors.removeName?.includes(colors.label), JSON.stringify(colors));
+  assert.ok(colors.decorativeIcon, 'Remove icon must not compete with the button name');
   assert.ok(colors.overlap <= 0, 'Remove control must not cover the chip label');
   assert.match(colors.background, /^rgb\(/, 'Expected a solid chip background');
   const [low, high] = [colors.foreground, colors.background].map(luminance).sort((a, b) => a - b);
@@ -104,6 +106,10 @@ test('built component guides at 320px: language, layout and automated accessibil
         });
         assert.equal(await page.locator('.ref-docs h2').last().textContent(), heading, id);
         if (id === 'chip') t.diagnostic('Removable chip contrast: ' + (await checkChip(page)).toFixed(2) + ':1');
+        if (id === 'notification') {
+          const dismiss = page.locator(panel).getByRole('button', {name: lang === 'en' ? 'Dismiss' : 'بستن', exact: true});
+          assert.equal(await dismiss.locator('svg[aria-hidden=true][focusable=false]').count(), 1, 'Expected one named dismiss control with a decorative icon');
+        }
         const {incomplete: uncertain, ...result} = await inspectPreview(page, lang);
         for (const rule of uncertain) {
           if (!incomplete.has(rule)) incomplete.set(rule, []);

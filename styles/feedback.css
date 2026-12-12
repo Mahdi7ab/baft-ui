@@ -17,6 +17,14 @@
 .bf-notice strong, .bf-notice span { display: block; }
 .bf-notice button { font: inherit; color: inherit; background: var(--ui-surface-muted); border: 1px solid var(--ui-border-strong); border-radius: var(--ui-radius-sm); min-inline-size: 2rem; min-block-size: 2rem; }
 
+.bf-notice > button:enabled { cursor: pointer; }
+.bf-notice > button[aria-label] { display: inline-grid; place-items: center; flex: none; }
+.bf-notice > button:enabled:hover { border-color: var(--ui-primary); }
+.bf-notice > button:focus-visible { outline: var(--ui-focus-width, 2px) solid var(--ui-primary); outline-offset: var(--ui-focus-offset, 2px); }
+@media (pointer: coarse) {
+  .bf-notice > button { min-block-size: var(--ui-control-touch); min-inline-size: var(--ui-control-touch); }
+}
+
 .bf-busy-region { position: relative; }
 .bf-busy-status:not(:has(span)) { position: absolute; }
 .bf-busy-region:has(.bf-busy-status > span) { min-block-size: 3rem; }

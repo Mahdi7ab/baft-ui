@@ -1,7 +1,8 @@
 .bf-chip {
   --chip-ink: var(--ui-info); --chip-fill: var(--ui-info-surface);
   display: inline-flex; align-items: center; gap: var(--ui-space-1); box-sizing: border-box; max-inline-size: 100%; min-inline-size: 0;
-  padding-inline: var(--ui-space-2); border: 1px solid transparent; border-radius: 2em;
+  padding-inline: var(--ui-space-3); padding-block: var(--ui-space-1);
+  border: 1px solid transparent; border-radius: var(--ui-radius-lg);
   color: var(--chip-ink); background: var(--chip-fill); overflow-wrap: anywhere;
 }
 .bf-chip[data-tone="secondary"] { --chip-ink: var(--ui-text); --chip-fill: var(--ui-surface-muted); }
@@ -10,6 +11,7 @@
 .bf-chip[data-tone="danger"] { --chip-ink: var(--ui-danger); --chip-fill: var(--ui-danger-surface); }
 .bf-chip[data-appearance="outlined"] { border-color: currentColor; background: transparent; }
 .bf-chip > span { min-inline-size: 0; }
+.bf-chip:has(> button) { padding-inline-end: var(--ui-space-1); }
 .bf-chip button {
   flex: none; display: inline-grid; place-items: center;
   min-inline-size: var(--ui-control-compact); min-block-size: var(--ui-control-compact);
@@ -63,7 +65,7 @@
 .bf-file-list :is(img,baft-file-preview) { flex: none; }
 .bf-file-list img { display: block; object-fit: contain; border-radius: var(--ui-radius-sm); }
 .bf-file-list baft-chip { min-inline-size: 0; display: flex; }
-.bf-file-list .bf-chip { border-radius: var(--ui-radius-sm); padding-block: var(--ui-space-1); }
+.bf-file-list .bf-chip { border-radius: var(--ui-radius-sm); }
 @media (pointer: coarse) {
   .bf-option-field :is(input[type=search],select), .bf-option-field > button,
   .bf-option-field input::file-selector-button, .bf-option-field fieldset label { min-block-size: var(--ui-control-touch); }

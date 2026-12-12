@@ -22,7 +22,9 @@ export const BaftNotification = defineComponent({
       return h('div', { ref: element, class: 'bf-notice', 'data-variant': variant }, [
         h('div', [title ? h('strong', title) : null, h('span', message)]),
         action ? h('button', { type: 'button', onClick: () => props.onAction ? props.onAction() : action.run() }, action.label) : null,
-        h('button', { type: 'button', 'aria-label': props.dismissLabel, onClick: () => emit('dismiss') }, '×'),
+        h('button', { type: 'button', 'aria-label': props.dismissLabel, onClick: () => emit('dismiss') }, [h('svg', {'aria-hidden': 'true', focusable: 'false', width: 16, height: 16, viewBox: '0 0 16 16', fill: 'none'}, [
+          h('path', {d: 'M4 4l8 8m0-8-8 8', stroke: 'currentColor', 'stroke-width': 1.75, 'stroke-linecap': 'round'}),
+        ])]),
       ]);
     };
   },

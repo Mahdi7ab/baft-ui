@@ -105,7 +105,9 @@ export const BaftChip = defineComponent({
       props.onRemove ? h('button', {
         type: 'button', disabled: props.disabled, 'aria-label': fieldMessages[props.locale].remove(props.text),
         onClick: () => { if (!props.disabled) props.onRemove?.(); },
-      }, '×') : null,
+      }, [h('svg', {'aria-hidden': 'true', focusable: 'false', width: 16, height: 16, viewBox: '0 0 16 16', fill: 'none'}, [
+          h('path', {d: 'M4 4l8 8m0-8-8 8', stroke: 'currentColor', 'stroke-width': 1.75, 'stroke-linecap': 'round'}),
+        ])]) : null,
     ]);
   },
 });
