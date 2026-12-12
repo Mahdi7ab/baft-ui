@@ -1,0 +1,27 @@
+/** Built-in copy only. Labels, options, chip text and file names belong to the host. */
+export const fieldMessages = {
+  fa: {
+    search: 'جستجو', select: 'انتخاب', unselected: 'بدون انتخاب', empty: 'نتیجه‌ای یافت نشد',
+    browse: 'مرور فهرست', selectResults: 'انتخاب نتایج', deselectResults: 'لغو انتخاب نتایج', ungrouped: 'بدون گروه',
+    remove: (text: string) => `حذف ${text}`,
+    chooseFile: (_multiple: boolean) => 'انتخاب فایل',
+    fileErrors: {
+      duplicate: 'قبلاً انتخاب شده است', type: 'نوع فایل مجاز نیست',
+      count: 'تعداد فایل‌ها بیش از حد مجاز است', size: 'حجم کل بیش از حد مجاز است',
+    },
+    separator: '؛ ',
+  },
+  en: {
+    search: 'Search', select: 'Select', unselected: 'No selection', empty: 'No results found',
+    browse: 'Browse list', selectResults: 'Select results', deselectResults: 'Deselect results', ungrouped: 'Ungrouped',
+    remove: (text: string) => `Remove ${text}`,
+    chooseFile: (multiple: boolean) => multiple ? 'Choose files' : 'Choose file',
+    fileErrors: {
+      duplicate: 'Already selected', type: 'File type is not allowed',
+      count: 'Too many files', size: 'Total file size exceeds the limit',
+    },
+    separator: '; ',
+  },
+} as const;
+
+export type BaftOptionFieldLocale = keyof typeof fieldMessages;

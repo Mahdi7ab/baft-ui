@@ -1,6 +1,7 @@
 import {defineComponent, h, ref, type PropType, type VNodeChild} from 'vue';
 import {withBaftSlots} from '../typed-slots';
 import type {BaftChipAppearance, BaftChipTone} from '../../shared/fields/chip';
+import {fieldMessages, type BaftOptionFieldLocale} from '../../shared/fields/messages';
 
 export const BaftKeyHint = defineComponent({
   name: 'BaftKeyHint',
@@ -92,6 +93,7 @@ export const BaftChip = defineComponent({
   name: 'BaftChip',
   props: {
     text: {type: String, required: true},
+    locale: {type: String as PropType<BaftOptionFieldLocale>, default: 'fa'},
     tone: {type: String as PropType<BaftChipTone>, default: 'primary'},
     appearance: {type: String as PropType<BaftChipAppearance>, default: 'filled'},
     disabled: Boolean,
@@ -101,7 +103,7 @@ export const BaftChip = defineComponent({
     return () => h('span', {class: 'bf-chip', 'data-tone': props.tone, 'data-appearance': props.appearance}, [
       h('span', props.text),
       props.onRemove ? h('button', {
-        type: 'button', disabled: props.disabled, 'aria-label': `حذف ${props.text}`,
+        type: 'button', disabled: props.disabled, 'aria-label': fieldMessages[props.locale].remove(props.text),
         onClick: () => { if (!props.disabled) props.onRemove?.(); },
       }, '×') : null,
     ]);

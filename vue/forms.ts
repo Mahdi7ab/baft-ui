@@ -1,12 +1,14 @@
 import {cloneVNode, defineComponent, h, isVNode, mergeProps, ref, watchEffect, vModelText, vModelSelect, vModelCheckbox, vModelRadio, withDirectives, type PropType, type VNode} from 'vue';
 import {useBaftId} from './ids';
+import {BaftChip} from './display/presentation';
 import {formatGroupedNumber, normalizeNumericInput, restoreNumericCaret} from '../shared/crud/numeric-format';
-import {addFiles} from '../shared/fields/files';
+import {fileStatus, selectFiles, type FileIssue} from '../shared/fields/files';
+import {fieldMessages, type BaftOptionFieldLocale} from '../shared/fields/messages';
 import {lookupChoices, optionId} from '../shared/fields/lookup';
 import {groupOptions, setSelected, type BaftFieldKey, type BaftFieldOption} from '../shared/fields/options';
 import {maskDigits, type BaftInputMask} from '../shared/utilities/format';
 
-export type {BaftFieldKey, BaftFieldOption, BaftInputMask};
+export type {BaftFieldKey, BaftFieldOption, BaftInputMask, BaftOptionFieldLocale};
 export type {BaftFileLimits} from '../shared/fields/files';
 type Size = 'sm' | 'md' | 'lg';
 
@@ -155,31 +157,33 @@ const ImagePreview = defineComponent({
   },
 });
 
+const fieldLocale = {type: String as PropType<BaftOptionFieldLocale>, default: 'fa'} as const;
+
 export const BaftFileUpload = defineComponent({
   name: 'BaftFileUpload',
-  props: {label: {type: String, required: true}, modelValue: {type: Array as PropType<readonly File[]>, default: () => []},
+  props: {label: {type: String, required: true}, locale: fieldLocale, modelValue: {type: Array as PropType<readonly File[]>, default: () => []},
     maxFiles: Number, maxBytes: Number, allowedTypes: Array as PropType<readonly string[]>, accept: String, disabled: Boolean},
   emits: {'update:modelValue': (_files: File[]) => true},
   setup(p, {emit}) {
-    const error = ref('');
+    const issues = ref<FileIssue[]>([]);
     return () => h('fieldset', {class: 'bf-option-field', disabled: p.disabled}, [h('legend', p.label),
-      h('label', ['انتخاب فایل ', h('input', {type: 'file', accept: p.accept ?? p.allowedTypes?.join(','), multiple: p.maxFiles !== 1,
+      h('label', [fieldMessages[p.locale].chooseFile(p.maxFiles !== 1) + ' ', h('input', {type: 'file', accept: p.accept ?? p.allowedTypes?.join(','), multiple: p.maxFiles !== 1,
         onChange(event: Event) {
           const input = event.currentTarget as HTMLInputElement;
-          const result = addFiles(p.modelValue, Array.from(input.files ?? []), p);
-          input.value = ''; error.value = result.errors.join('؛ ');
+          const result = selectFiles(p.modelValue, Array.from(input.files ?? []), p);
+          input.value = ''; issues.value = result.issues;
           if (result.files.length !== p.modelValue.length) emit('update:modelValue', result.files);
-        }})]), h('span', {role: 'status'}, error.value),
+        }})]), h('span', {role: 'status'}, fileStatus(issues.value, p.locale)),
       h('ul', {class: 'bf-file-list'}, p.modelValue.map((file, index) => h('li', {key: JSON.stringify([file.name, file.lastModified, file.size, file.type, index])}, [
         file.type.startsWith('image/') ? h(ImagePreview, {file}) : null,
-        h('span', {class: 'bf-chip'}, [file.name, h('button', {type: 'button', disabled: p.disabled, 'aria-label': `حذف ${file.name}`,
-          onClick: () => {error.value = ''; emit('update:modelValue', p.modelValue.filter((_, i) => i !== index));}}, '×')]),
+        h(BaftChip, {text: file.name, locale: p.locale, disabled: p.disabled,
+          onRemove: () => {issues.value = []; emit('update:modelValue', p.modelValue.filter((_, i) => i !== index));}}),
       ]))),
     ]);
   },
 });
 
-const optionField = {label: {type: String, required: true} as const,
+const optionField = {label: {type: String, required: true} as const, locale: fieldLocale,
   options: {type: Array as PropType<readonly BaftFieldOption[]>, required: true} as const, name: String, disabled: Boolean};
 export const BaftMultiSelect = defineComponent({
   name: 'BaftMultiSelect',
@@ -189,14 +193,15 @@ export const BaftMultiSelect = defineComponent({
     const search = ref('');
     const change = (options: readonly BaftFieldOption[], picked: boolean) => emit('update:modelValue', setSelected(p.modelValue, options, picked));
     return () => {
+      const messages = fieldMessages[p.locale];
       const groups = groupOptions(p.options, search.value), visible = groups.flatMap(g => g.items), enabled = visible.filter(o => !o.disabled);
       const all = enabled.length > 0 && enabled.every(o => p.modelValue.includes(o.key));
       return h('fieldset', {class: 'bf-option-field', disabled: p.disabled}, [h('legend', p.label),
-        h('label', ['جست‌وجو ', h('input', {type: 'search', value: search.value, onInput: (e: Event) => {search.value = (e.currentTarget as HTMLInputElement).value;}})]),
-        h('button', {type: 'button', disabled: !enabled.length, onClick: () => change(enabled, !all)}, all ? 'لغو انتخاب نتایج' : 'انتخاب نتایج'),
-        ...groups.map(g => h('fieldset', {key: g.name}, [h('legend', g.name || 'بدون گروه'), ...g.items.map(o => h('label', {key: optionId(o.key)}, [
+        h('label', [messages.search + ' ', h('input', {type: 'search', value: search.value, onInput: (e: Event) => {search.value = (e.currentTarget as HTMLInputElement).value;}})]),
+        h('button', {type: 'button', disabled: !enabled.length, onClick: () => change(enabled, !all)}, all ? messages.deselectResults : messages.selectResults),
+        ...groups.map(g => h('fieldset', {key: g.name}, [h('legend', g.name || messages.ungrouped), ...g.items.map(o => h('label', {key: optionId(o.key)}, [
           h('input', {type: 'checkbox', disabled: o.disabled, checked: p.modelValue.includes(o.key), onChange: (e: Event) => change([o], (e.currentTarget as HTMLInputElement).checked)}), ` ${o.label}`,
-        ]))])), !visible.length ? h('span', {role: 'status'}, 'نتیجه‌ای یافت نشد') : null,
+        ]))])), !visible.length ? h('span', {role: 'status'}, messages.empty) : null,
         ...(p.name ? p.modelValue.map(key => h('input', {type: 'hidden', name: p.name, key: optionId(key), value: key})) : []),
       ]);
     };
@@ -211,19 +216,20 @@ export const BaftLookup = defineComponent({
   setup(p, {emit}) {
     const search = ref('');
     return () => {
+      const messages = fieldMessages[p.locale];
       const {matches, choices} = lookupChoices(p.options, p.modelValue, search.value), selected = optionId(p.modelValue);
       return h('fieldset', {class: 'bf-option-field', disabled: p.disabled}, [h('legend', p.label),
-        h('label', ['جست‌وجو ', h('input', {type: 'search', value: search.value, onInput: (e: Event) => {
+        h('label', [messages.search + ' ', h('input', {type: 'search', value: search.value, onInput: (e: Event) => {
           search.value = (e.currentTarget as HTMLInputElement).value; emit('search', search.value);
         }})]),
-        h('label', ['انتخاب ', h('select', {value: selected, onChange: (e: Event) => {
+        h('label', [messages.select + ' ', h('select', {value: selected, onChange: (e: Event) => {
           const entity = choices.find(o => optionId(o.key) === (e.currentTarget as HTMLSelectElement).value) ?? null;
           emit('update:modelValue', entity?.key ?? null); emit('change', entity?.key ?? null, entity);
-        }}, [h('option', {value: '', selected: p.modelValue === null}, 'بدون انتخاب'),
+        }}, [h('option', {value: '', selected: p.modelValue === null}, messages.unselected),
           p.modelValue !== null && !choices.some(o => o.key === p.modelValue) ? h('option', {value: selected, disabled: true, selected: true}, String(p.modelValue)) : null,
           ...choices.map(o => h('option', {key: optionId(o.key), value: optionId(o.key), disabled: o.disabled, selected: o.key === p.modelValue}, o.label)),
-        ])]), !matches.length ? h('span', {role: 'status'}, 'نتیجه‌ای یافت نشد') : null,
-        p.browsable ? h('button', {type: 'button', onClick: () => emit('browse')}, 'مرور فهرست') : null,
+        ])]), !matches.length ? h('span', {role: 'status'}, messages.empty) : null,
+        p.browsable ? h('button', {type: 'button', onClick: () => emit('browse')}, messages.browse) : null,
         p.name && p.modelValue !== null ? h('input', {type: 'hidden', name: p.name, value: p.modelValue}) : null,
       ]);
     };
