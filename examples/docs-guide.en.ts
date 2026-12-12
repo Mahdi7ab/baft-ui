@@ -1,0 +1,260 @@
+import type {CatalogComponent} from './component-catalog';
+
+export const englishGuides = {
+  button: {
+    usage: 'Use a button for an action such as placing an order. For navigation to another page, use a link.',
+    accessibility: 'Name the action in the button text. For an icon-only button, use aria-label. Press Enter or Space to activate it.',
+  },
+  input: {
+    usage: 'Use a single line for short values such as a recipient’s name. Choose a textarea if the answer may span several lines.',
+    accessibility: 'Keep the label visible after typing starts. A placeholder can show an example, but it cannot replace the label.',
+  },
+  textarea: {
+    usage: 'Use multiple lines for notes such as delivery instructions. Add a character counter if the text has a length limit.',
+    accessibility: 'Show the length limit next to the field and associate it with the textarea so the guidance remains available while typing.',
+  },
+  select: {
+    usage: 'Use a native select for one choice from a short list, such as a shipping method. For a long list, consider a searchable lookup.',
+    accessibility: 'Give each option a recognizable name rather than an internal ID. Use the arrow keys to move through the options.',
+  },
+  choice: {
+    usage: 'Use a checkbox for an independent setting such as receiving updates. Give radio buttons a shared name when only one option can be selected.',
+    accessibility: 'Associate each label with its control so clicking the text also selects the option. Space toggles a focused checkbox.',
+  },
+  'form-field': {
+    usage: 'Group a control with its label, hint, and validation message. For an order code, show the expected format before the user types.',
+    accessibility: 'Associate the hint and error with the same control. Explain how to fix the entry in words, not just with a red border.',
+  },
+  'masked-input': {
+    usage: 'Format a value with a predictable pattern, such as a mobile number. Try Persian digits and inspect the raw string, including the leading zero.',
+    accessibility: 'Keep the number left to right even beside a right-to-left label. Explain the required pattern and validate the number separately.',
+  },
+  'price-input': {
+    usage: 'Display a nonnegative price with grouped digits. The form receives a number, so use a different field if you need arbitrary precision.',
+    accessibility: 'Include the currency or unit in the label or visible hint. Distinguish an empty field from an amount of zero.',
+  },
+  'grouped-number-input': {
+    usage: 'Use grouped digits for quantities that can be positive or negative, such as a change in stock.',
+    accessibility: 'State the unit and explain what a negative value means. Keep the minus sign next to the number in both text directions.',
+  },
+  'text-editor': {
+    usage: 'Use rich text when formatting matters, such as in an order note. Select a phrase and apply formatting to see the resulting HTML as plain text.',
+    accessibility: 'Label the editing area and name each toolbar action. Keep focus distinct from active formatting, and avoid announcing the HTML on every keystroke.',
+  },
+  'date-picker': {
+    usage: 'Choose a date in the Solar Hijri (Jalali), Gregorian, or civil Islamic calendar. The value is a Gregorian date in YYYY-MM-DD format, not a timestamp.',
+    accessibility: 'Label the date by purpose, such as “Delivery date.” Identify the display calendar and explain any limits in that calendar.',
+  },
+  'time-picker': {
+    usage: 'Pick a time of day, such as opening time, independently of a date. The 24-hour HH:mm value has no seconds or time zone.',
+    accessibility: 'Distinguish hours from minutes and state the 24-hour format. Show any permitted time window beside the control.',
+  },
+  'date-time-picker': {
+    usage: 'Choose a date and time together. Switching calendars only changes the display of a completed selection. The Gregorian value is YYYY-MM-DDTHH:mm, without seconds or a time zone.',
+    accessibility: 'Give the whole selection a clear label and distinguish the date and time parts. If the time refers to a particular location, name it nearby.',
+  },
+  'date-range-picker': {
+    usage: 'Set the start and end dates for a report. A complete range contains two Gregorian dates in YYYY-MM-DD format, and the end cannot precede the start.',
+    accessibility: 'Use distinct start and end labels. Explain that both dates are required and identify which one needs correction if the range is invalid.',
+  },
+  'file-upload': {
+    usage: 'Let people select, review, and remove local attachments before submitting. Your app handles the upload, and the server must validate the files again.',
+    accessibility: 'List accepted file types and limits on file count and total size up front. Name each Remove button for its file and explain errors in text.',
+  },
+  'multi-select': {
+    usage: 'Choose several options from a searchable list. Filtering changes which options are visible without clearing earlier selections.',
+    accessibility: 'Space toggles the focused checkbox. Make the scope of bulk selection clear and leave disabled options unchanged.',
+  },
+  lookup: {
+    usage: 'Find one record, such as a shipping destination, by name. Store its stable key rather than the search text or display name.',
+    accessibility: 'Label the search field and the list separately. Changing the query should not erase the selected record.',
+  },
+  'key-hint': {
+    usage: 'Show a shortcut beside the command it runs. The hint displays the keys; your app registers the shortcut and handles the command.',
+    accessibility: 'Use familiar key names in the order they are pressed. Keep the hint out of the Tab order because it is not a button.',
+  },
+  'capacity-meter': {
+    usage: 'Show how much of a known limit is in use, such as storage space. Use a loading bar instead for work in progress.',
+    accessibility: 'Name the resource and show the amount used, the limit, and the unit in text, for example “12 of 20 GB used.”',
+  },
+  avatar: {
+    usage: 'Identify a person by photo, with initials as a fallback. Make the avatar interactive only when it has a specific action, such as opening a profile.',
+    accessibility: 'Give screen readers the full name once, without repeating the initials. Enter or Space activates an avatar button.',
+  },
+  'count-badge': {
+    usage: 'Place the count beside the category it describes. When space is tight, show a compact count such as 99+.',
+    accessibility: 'Screen readers get the exact count instead of the shortened one. Name what the number represents, such as unread messages.',
+  },
+  chip: {
+    usage: 'Represent a tag or an active filter. When someone requests removal, update the underlying tags or filters in your app.',
+    accessibility: 'Include the chip text in the removal button’s name. If that button disappears, move focus to the next chip or the control for adding one.',
+  },
+  'status-badge': {
+    usage: 'Describe the current state of an order or task in a few words, such as “Awaiting pickup.” Keep actions separate from the badge.',
+    accessibility: 'Spell out the status rather than relying on color or an icon. The badge is not a live region, so announce important changes separately.',
+  },
+  card: {
+    usage: 'Group related details under one heading. If the entire surface opens a destination or performs one action, use an action card instead.',
+    accessibility: 'Fit the card heading into the page hierarchy. Only links and controls inside the card need a place in the Tab order.',
+  },
+  'action-card': {
+    usage: 'Make the whole card a single link to a destination or a single button for an action. Use the title to say where it leads or what it does.',
+    accessibility: 'Enter activates a link; Enter or Space activates a button. Do not nest other links or buttons inside the card.',
+  },
+  'stat-card': {
+    usage: 'Show one metric with its unit and context, such as the number of orders shipped this week. Give comparisons a clear reference period.',
+    accessibility: 'Describe changes in words as well as color. If the value is unavailable, explain why instead of displaying zero.',
+  },
+  chart: {
+    usage: 'Choose columns or bars to compare categories, lines or areas to show trends, and a pie or donut chart to show shares of a whole.',
+    accessibility: 'Describe the units and reporting period. Keep the data table accessible by keyboard so reading exact values never depends on hover or color.',
+  },
+  'widget-shell': {
+    usage: 'Frame a dashboard widget with its title, actions, and content. Show loading, empty, and error states within that widget rather than replacing the dashboard.',
+    accessibility: 'Use a distinct title to name the widget region. Describe its state in text and offer Retry only when the app can repeat the request.',
+  },
+  accordion: {
+    usage: 'Put optional details under descriptive headings. In single-panel mode, opening a section closes the one that was open.',
+    accessibility: 'Tab to a heading and press Enter or Space to toggle it. Make the expanded state clear even when colors or the arrow icon are hard to see.',
+  },
+  'record-details': {
+    usage: 'Present a read-only record as label–value pairs instead of a form full of disabled inputs.',
+    accessibility: 'Keep each label with its value in the description list. Isolate text direction so a Latin ID reads correctly beside a Persian label.',
+  },
+  timeline: {
+    usage: 'Show a sequence of events, such as an order’s journey to delivery. Sort events first; the timeline preserves the order you provide.',
+    accessibility: 'Pair each readable date with a machine-readable value. The list order and dates should convey the sequence without the connecting line.',
+  },
+  'data-grid': {
+    usage: 'Use the grid for rows people need to sort or filter. Distinguish “No records yet” from “No matches for these filters.”',
+    accessibility: 'Give the grid and columns clear names. Explain the empty state in text and offer the relevant next step, such as adding a record or clearing filters.',
+  },
+  'crud-table': {
+    usage: 'Find and sort records, then choose an action on a row. The table identifies the action and record; your app performs the change.',
+    accessibility: 'Give row actions meaningful names. Use column header buttons for sorting and indicate the sort direction on the active column.',
+  },
+  'crud-form': {
+    usage: 'Use field definitions to create or edit a record on one page. Try saving the example to see validation errors or the submitted record.',
+    accessibility: 'Include units in field labels where needed. Place each correction beside the input it describes so the user knows what to change.',
+  },
+  'crud-wizard': {
+    usage: 'Group related fields into steps. Next validates the current step; Save checks all visible steps and returns to the first one with errors.',
+    accessibility: 'Name each step for its contents. Keep forward and back controls keyboard accessible and show errors in the step where they can be corrected.',
+  },
+  'price-tier-display': {
+    usage: 'Pair each minimum order quantity with its unit price, starting at the lowest threshold. The list shows prices rather than calculating an order total.',
+    accessibility: 'State the quantity unit and currency for each tier. If only some tiers are visible, provide a clearly labeled way to reveal the rest.',
+  },
+  'audit-log-table': {
+    usage: 'Review each event’s time, actor, action, and outcome. Send only data the viewer may access, even if some columns are hidden.',
+    accessibility: 'Show event severity and outcome in text. On narrow screens, let the table scroll horizontally without moving the rest of the page.',
+  },
+  tabs: {
+    usage: 'Switch between related views of the same subject without changing the route. Use navigation links for separate pages.',
+    accessibility: 'Tab reaches the active tab, then its panel. Arrow keys cycle through enabled tabs: Right advances in LTR, Left in RTL. Home and End select the first and last enabled tabs.',
+  },
+  stepbar: {
+    usage: 'Show the current step in a process. Your app validates each step and decides when to mark it complete.',
+    accessibility: 'Tab through enabled steps and press Enter or Space to select one. The current step is marked with aria-current="step".',
+  },
+  breadcrumb: {
+    usage: 'Show where the current page sits in the site hierarchy. Link to parent pages and leave the current page as text by default.',
+    accessibility: 'Tab moves between links and Enter follows them. Mark the current page with aria-current="page" and keep separators silent for screen readers.',
+  },
+  menu: {
+    usage: 'Lay out primary links horizontally or organize a sidebar into expandable groups. Keep the control for reopening a hidden menu outside it.',
+    accessibility: 'Use Tab to reach groups and links, Enter or Space to toggle a group, and Enter to follow a link. Keep names available on focus in icon-only mode.',
+  },
+  'cart-menu': {
+    usage: 'Show cart contents and the sum of item quantities. Your app supplies the total price and handles removal and checkout.',
+    accessibility: 'Name each Remove button for its item. If the focused button disappears, return focus to the cart summary.',
+  },
+  'quick-access-menu': {
+    usage: 'Collect shortcuts to common tasks. Use links for destinations and buttons for actions on the current page.',
+    accessibility: 'Open the list with Enter or Space, then Tab through enabled shortcuts. Enter follows a link; Enter or Space activates a button.',
+  },
+  'notification-menu': {
+    usage: 'Show recent notifications and an unread count. Update read status in your app when someone selects a message or marks all as read.',
+    accessibility: 'Identify unread messages in text. If “Mark all as read” disappears after activation, return focus to the notification summary.',
+  },
+  'global-search': {
+    usage: 'Group results by type, such as products and suppliers. Your app filters or fetches matches and opens the selected result.',
+    accessibility: 'Tab through the search controls to the results. Enter or Space activates a result. When Escape dismisses the list, return focus to the search field.',
+  },
+  'smart-guide-assistant': {
+    usage: 'Offer suggested actions or guide someone through a task one step at a time. Your app handles commands; the example runs locally.',
+    accessibility: 'Tab moves through the nonmodal panel and Enter submits a command. Keep Close visible and return focus to the opener when the panel closes.',
+  },
+  'workspace-menu': {
+    usage: 'Wrap workspace options to show or hide them by permission. This wrapper does not build a menu or enforce authorization; check access separately.',
+    accessibility: 'Only visible links and buttons should be reachable with Tab. If permissions change, move focus away from any control that becomes hidden.',
+  },
+  'theme-toggle': {
+    usage: 'Offer Light, Dark, and System. Save the choice, not the current theme, so System can follow changes to the device setting.',
+    accessibility: 'Name the group and each option, including in icon-only mode. Tab to the selected option and use the arrow keys to change it.',
+  },
+  'app-shell': {
+    usage: 'Keep the top bar and main navigation consistent around the current route. Update the active link when the route changes.',
+    accessibility: 'Use the skip link to bypass navigation. On narrow screens, Escape inside the open navigation closes it and returns focus to its toggle.',
+  },
+  'platform-admin-page-shell': {
+    usage: 'Group an admin page’s title, description, and actions above its content. Place it inside the app shell rather than replacing the main navigation.',
+    accessibility: 'Use one clear page heading. Order header actions before the content controls so the Tab sequence follows the task.',
+  },
+  splash: {
+    usage: 'Show a splash screen while the app starts, not for every data request. Switch to a local loading state once the page is usable.',
+    accessibility: 'Explain what is starting. The splash screen is not modal, so your app must manage focus and prevent interaction with any unavailable content behind it.',
+  },
+  'loading-bar': {
+    usage: 'Provide only the operation name when the total is unknown. For measurable progress, use the same unit for both values, such as 2 of 5 packages.',
+    accessibility: 'Keep the operation label stable as progress changes. State the outcome in text so completion is clear without seeing the bar.',
+  },
+  skeleton: {
+    usage: 'Match the placeholder to the content: a circle for an avatar, lines for a description. Replace it in place once the content loads.',
+    accessibility: 'Skeletons are decorative. Announce loading separately in a status region outside the part of the page marked as busy.',
+  },
+  'busy-indicator': {
+    usage: 'Temporarily block a section when using it again could repeat an operation, such as submitting an order twice. Leave unrelated controls available.',
+    accessibility: 'Keep the status message outside the blocked section. If a control inside had focus, give the user a logical place to resume when processing ends.',
+  },
+  'data-state': {
+    usage: 'Distinguish loading, no data, and a failed request. Show the content itself when ready, and offer Retry only for recoverable errors.',
+    accessibility: 'Give each state a short, descriptive heading. If retrying removes the focused button, move focus to a stable part of the same section.',
+  },
+  'error-summary': {
+    usage: 'After a failed submission, list the problems together so people can jump straight to each field that needs attention.',
+    accessibility: 'Pass the target input’s ID with each field error so the summary can move focus there. Keep the error message beside the input too.',
+  },
+  notification: {
+    usage: 'Use a short notification for routine feedback such as “Draft saved.” Keep essential instructions on the page.',
+    accessibility: 'Explain the outcome without relying on color. A standalone notification is not a live region; use an outlet or a status message for announcements.',
+  },
+  'notification-outlet': {
+    usage: 'Show queued notifications in one place. If a message requires action, keep it available until the user responds.',
+    accessibility: 'The outlet announces messages politely without taking focus. Timers pause on hover or focus and resume with the remaining time once both leave.',
+  },
+  dialog: {
+    usage: 'Use a modal dialog for a task that must be finished or dismissed before work can continue. Handle the close request in your app.',
+    accessibility: 'Give the dialog a title and a visible way to close it. Tab stays within the dialog, and Escape requests dismissal. Return focus to the opener on close.',
+  },
+  'message-box': {
+    usage: 'Ask for a brief acknowledgment or a choice that needs immediate attention. Use an inline message or notification for less urgent news.',
+    accessibility: 'Label each button with the outcome of choosing it. Make dismissal distinct from choosing an option, and return focus when the box closes.',
+  },
+  'confirm-dialog': {
+    usage: 'Explain what will change before asking for confirmation. Perform the action only on explicit approval, never on cancellation or dismissal.',
+    accessibility: 'Use “Delete draft” rather than “Yes” to name the action. Make Cancel easy to identify without relying on color.',
+  },
+  'notification-details-dialog': {
+    usage: 'Let people open a notification to read the full message and its context. Offer a route to the related record when one is available.',
+    accessibility: 'Use the notification title to name the dialog. Distinguish “View order 1028” from “Close” so the next step is clear.',
+  },
+  'setup-prerequisite-dialog': {
+    usage: 'Explain what must happen before the task can start, such as choosing a warehouse before shipping an order. Offer to start setup now or defer it.',
+    accessibility: 'Name the missing step in the title and describe why it matters. Use a specific action label such as “Choose shipping warehouse.”',
+  },
+  'select-public-product-dialog': {
+    usage: 'Pick a supplier, then choose a product from that supplier’s catalog. Your app provides the catalog and handles the selected product.',
+    accessibility: 'Label supplier and product searches separately. Make both sets of options keyboard accessible and distinguish no matches from a loading error in text.',
+  },
+} satisfies Record<CatalogComponent['id'], {usage: string; accessibility: string}>;
