@@ -40,11 +40,6 @@ export const demos = bilingualDemos(english => {
   const entries: AuditLogEntry[] = [{id: 1, actorDisplayName: t('کاربر نمونه'), action: t('ویرایش مرسوله'), httpMethod: 'PATCH', route: '/shipments/1',
     occurredAt: '2026-02-18T08:30:00Z', level: 'info', workspaceName: t('ارسال'), statusCode: 204, durationMilliseconds: 180}];
 
-  const formatPrice = new Intl.NumberFormat('en-US').format;
-  const formatDate = (value: string) => new Intl.DateTimeFormat('en-US', {
-    dateStyle: 'short', timeStyle: 'short', timeZone: 'Asia/Tehran',
-  }).format(new Date(value));
-
   return {
     'data-grid': {
       component: defineComponent({setup: () => () => h(BaftDataGrid<RecordRow>, {
@@ -128,18 +123,18 @@ const saved = ref<CrudValues>()
 </template>`),
     },
     'price-tier-display': {
-      component: defineComponent({setup: () => () => h(PriceTierDisplay, {lang, dir, tiers, unitName: t('بسته'), formatPrice: english ? formatPrice : undefined})}),
+      component: defineComponent({setup: () => () => h(PriceTierDisplay, {lang, dir, locale: lang, tiers, unitName: t('بسته')})}),
       code: t(`<script setup lang="ts">
 import { PriceTierDisplay } from '../baft-ui/vue'
 import '../baft-ui/styles/vue.css'
-const tiers = [{ minQuantity: 5, unitPrice: 20000 }, { minQuantity: 10, unitPrice: 18000 }, { minQuantity: 20, unitPrice: 15000 }]${english ? "\nconst formatPrice = new Intl.NumberFormat('en-US').format" : ''}
+const tiers = [{ minQuantity: 5, unitPrice: 20000 }, { minQuantity: 10, unitPrice: 18000 }, { minQuantity: 20, unitPrice: 15000 }]
 </script>
 <template>
-  <PriceTierDisplay :tiers="tiers" lang="${lang}" dir="${dir}" unit-name="بسته"${english ? ' :format-price="formatPrice"' : ''} />
+  <PriceTierDisplay :tiers="tiers" lang="${lang}" dir="${dir}" locale="${lang}" unit-name="بسته" />
 </template>`),
     },
     'audit-log-table': {
-      component: defineComponent({setup: () => () => h(AuditLogTable, {lang, dir, entries, showLevel: true, managementMode: true, formatDate: english ? formatDate : undefined})}),
+      component: defineComponent({setup: () => () => h(AuditLogTable, {lang, dir, locale: lang, entries, showLevel: true, managementMode: true})}),
       code: t(`<script setup lang="ts">
 import { AuditLogTable, type AuditLogEntry } from '../baft-ui/vue'
 import '../baft-ui/styles/vue.css'
@@ -147,11 +142,10 @@ const entries: AuditLogEntry[] = [{
   id: 1, actorDisplayName: 'کاربر نمونه', action: 'ویرایش مرسوله', httpMethod: 'PATCH',
   route: '/shipments/1', occurredAt: '2026-02-18T08:30:00Z', level: 'info',
   workspaceName: 'ارسال', statusCode: 204, durationMilliseconds: 180,
-}]${english ? `
-const formatDate = (value: string) => new Intl.DateTimeFormat('en-US', {dateStyle: 'short', timeStyle: 'short', timeZone: 'Asia/Tehran'}).format(new Date(value))` : ''}
+}]
 </script>
 <template>
-  <AuditLogTable lang="${lang}" dir="${dir}" :entries="entries" show-level management-mode${english ? ' :format-date="formatDate"' : ''} />
+  <AuditLogTable lang="${lang}" dir="${dir}" locale="${lang}" :entries="entries" show-level management-mode />
 </template>`),
     },
   };
