@@ -154,9 +154,8 @@ export function DocsComponent({component, search, english = false}: DocsProps & 
       items={[docsCrumb(english), categoryCrumb(component.category, english), {label: english ? component.nameEn : component.nameFa}]} />
     <DocsSearchContent key={component.id} search={search}>
       {!english && <p className="ref-lead ref-docs-component-name"><bdi lang="en" dir="ltr">{component.nameEn}</bdi></p>}
-      {english && guide && <p className="ref-lead ref-docs-component-name">The detailed guide is in Persian.</p>}
       {guide ? <Suspense fallback={<p role="status">{english ? 'Loading guide…' : 'در حال بارگیری راهنما…'}</p>}>
-        <div lang="fa" dir="rtl">
+        <div lang={english ? 'en' : 'fa'} dir={english ? 'ltr' : 'rtl'}>
           <DocsVueComponentContext.Provider value={component}>{guide}</DocsVueComponentContext.Provider>
         </div>
       </Suspense> : english ?
