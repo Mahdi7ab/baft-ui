@@ -1,5 +1,6 @@
 import {expect, test} from '../helpers/pages-fixture';
 import type {Locator} from '@playwright/test';
+import {componentCatalog} from '../../examples/component-catalog';
 
 // Keep a real local image so the measured row includes a loaded thumbnail.
 const image = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=', 'base64');
@@ -46,8 +47,18 @@ for (const framework of ['Angular', 'React', 'Vue']) for (const language of ['en
     await fitsPreview(option);
     expect((await option.boundingBox())!.height).toBeGreaterThanOrEqual(40);
 
+    await page.goto(route('tabs'));
+    const tabs = preview.getByRole('tab');
+    await fitsPreview(tabs.last());
+    await tabs.first().press('End');
+    await expect(preview.locator('[role=tab]:enabled').last()).toBeFocused();
+    await fitsPreview(tabs.first());
+
     for (const id of ['cart-menu', 'quick-access-menu', 'notification-menu']) {
       await page.goto(route(id));
+      // All three menus have the same selector. Wait for the new route before using it.
+      const entry = componentCatalog.find(component => component.id === id)!;
+      await expect(page.locator('main h1')).toHaveText(language === 'en' ? entry.nameEn : entry.nameFa);
       const menu = preview.locator('details.ui-nav');
       const trigger = menu.locator('summary');
       await expect(trigger).toBeVisible();

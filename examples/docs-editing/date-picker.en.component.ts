@@ -20,7 +20,7 @@ import {BaftDatePicker, UiSelectDirective, type BaftCalendar, type BaftDatePicke
         </label>
         <label>Calendar presentation
           <select app-select #mode [value]="presentation()" (change)="setPresentation(mode.value)">
-            <option value="responsive">Responsive (modal on narrow screens)</option>
+            <option value="responsive">Responsive</option>
             <option value="dropdown">Dropdown</option>
             <option value="modal">Modal</option>
             <option value="inline">Inline</option>

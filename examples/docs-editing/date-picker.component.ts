@@ -20,7 +20,7 @@ import {BaftDatePicker, UiSelectDirective, type BaftCalendar, type BaftDatePicke
         </label>
         <label>نحوهٔ باز شدن تقویم
           <select app-select #mode [value]="presentation()" (change)="setPresentation(mode.value)">
-            <option value="responsive">واکنش‌گرا (مودال در عرض کم)</option>
+            <option value="responsive">واکنش‌گرا</option>
             <option value="dropdown">بازشو کنار فیلد</option>
             <option value="modal">مودال</option>
             <option value="inline">داخل صفحه</option>
