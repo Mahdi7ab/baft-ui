@@ -7,8 +7,16 @@ import {
 import type {BaftChartPoint, BaftChartType} from '../../vue/display';
 import type {CatalogComponent} from '../component-catalog';
 
+const profileSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">
+  <path fill="#dbeafe" d="M0 0h48v48H0z"/>
+  <path fill="#1e40af" d="M0 0h48L0 48z"/>
+  <circle fill="#2563eb" cx="32" cy="32" r="8"/>
+</svg>`;
+const profileImage = `data:image/svg+xml,${encodeURIComponent(profileSvg)}`;
+
 const translations = {
   'سارا احمدی': 'Sara Ahmadi',
+  'نسترن رضایی': 'Nastaran Rezaei',
   'ارسال امروز': 'Shipping today',
   'زمان تحویل': 'Delivery time',
   'سه‌شنبه، ساعت ۹ تا ۱۲': 'Tuesday, 9 AM to noon',
@@ -40,8 +48,10 @@ const translations = {
   'ارسال‌شده': 'Shipped',
   'ذخیرهٔ سفارش': 'Save order',
   'فضای اشغال‌شدهٔ انبار (پالت)': 'Warehouse space used (pallets)',
-  'مسئول پیگیری تحویل سفارش‌ها': 'Tracks order deliveries.',
-  'برای دیدن مسئولیت سارا، آواتار را انتخاب کنید.': 'Select the avatar to see what Sara does.',
+  'سارا عکس نمایه ندارد. برای دیدن مسئولیت نسترن در تیم ارسال، تصویر او را انتخاب کنید.': 'Sara has no profile picture. Select Nastaran’s avatar to see what she does on the shipping team.',
+  'پشتیبانی سفارش‌ها': 'Order support',
+  'نمایش مسئولیت': 'View team role',
+  'زمان تحویل سفارش‌های آمادهٔ فروشگاه آبان را با پیک شیفت عصر هماهنگ می‌کند.': 'coordinates pickup times for Aban Store orders with the afternoon courier.',
   'اعلان‌های خوانده‌نشده:': 'Unread notifications:',
   'فیلترها:': 'Filters:',
   'انبار تهران': 'Tehran Warehouse',
@@ -82,7 +92,10 @@ const translations = {
 export const demos = bilingualDemos(english => {
   const {t, lang, dir} = demoLocale(english, translations);
   const chord = ['Ctrl', 'S'];
-  const profile = t('سارا احمدی');
+  const supportName = t('سارا احمدی');
+  const memberName = t('نسترن رضایی');
+  const avatarHint = t('سارا عکس نمایه ندارد. برای دیدن مسئولیت نسترن در تیم ارسال، تصویر او را انتخاب کنید.');
+  const memberRole = t('زمان تحویل سفارش‌های آمادهٔ فروشگاه آبان را با پیک شیفت عصر هماهنگ می‌کند.');
   const chip = t('ارسال امروز');
   const details = [
     {id: 'delivery', label: t('زمان تحویل'), content: t('سه‌شنبه، ساعت ۹ تا ۱۲')},
@@ -145,14 +158,33 @@ import '../baft-ui/styles/vue.css';${script ? `\n\n${script}` : ''}
         name: 'AvatarDemo',
         setup() {
           const shown = ref(false);
-          return () => local([
-            h('p', [h(BaftAvatar, {name: profile, onAvatarClick: () => { shown.value = !shown.value; }}), ` ${profile}`]),
-            message(shown.value ? t('مسئول پیگیری تحویل سفارش‌ها') : t('برای دیدن مسئولیت سارا، آواتار را انتخاب کنید.')),
+          return () => h('div', {dir, lang, 'data-example': 'avatar'}, [
+            h('p', avatarHint),
+            h('div', {class: 'avatar-member'}, [
+              h(BaftAvatar, {name: supportName}), h('span', `${supportName} — ${t('پشتیبانی سفارش‌ها')}`),
+            ]),
+            h('div', {class: 'avatar-member'}, [
+              h(BaftAvatar, {name: memberName, imageUrl: profileImage, onAvatarClick: () => { shown.value = true; }}),
+              h('span', `${memberName} — ${t('نمایش مسئولیت')}`),
+            ]),
+            h('p', {role: 'status', 'data-example-status': 'avatar-profile'}, shown.value ? `${memberName} ${memberRole}` : ''),
           ]);
         },
       }),
-      code: t(sfc('BaftAvatar', `<p><BaftAvatar name="${profile}" @avatar-click="shown = !shown" /> ${profile}</p>
-    <p role="status">{{ shown ? 'مسئول پیگیری تحویل سفارش‌ها' : 'برای دیدن مسئولیت سارا، آواتار را انتخاب کنید.' }}</p>`, 'const shown = ref(false);', true)),
+      code: sfc('BaftAvatar', `<div data-example="avatar">
+      <p>${avatarHint}</p>
+      <div class="avatar-member">
+        <BaftAvatar name="${supportName}" />
+        <span>${supportName} — ${t('پشتیبانی سفارش‌ها')}</span>
+      </div>
+      <div class="avatar-member">
+        <BaftAvatar :name="memberName" :image-url="profileImage" @avatar-click="shown = true" />
+        <span>{{ memberName }} — ${t('نمایش مسئولیت')}</span>
+      </div>
+      <p role="status" data-example-status="avatar-profile"><template v-if="shown">{{ memberName }} ${memberRole}</template></p>
+    </div>`, `const shown = ref(false);
+const memberName = '${memberName}';
+const profileImage = 'data:image/svg+xml,' + encodeURIComponent(\`${profileSvg}\`);`, true),
     },
     'count-badge': {
       component: staticDemo('CountBadgeDemo', () => h('p', [t('اعلان‌های خوانده‌نشده: '), h(BaftCountBadge, {count: 123})])),
