@@ -5,6 +5,7 @@ import { defaultQuery, nextSort, toggleKey, columnValue, type BaftGridQuery, typ
 import { resolveGridColumns, setGridColumnVisible, clampGridWidth, type GridColumnPreferences, type GridLayoutColumn, type GridPin } from '../../grid/columns';
 import { LazyChildren, type TreeRow } from '../../grid/tree';
 import { viewportWindow, type ViewportOptions } from '../../grid/virtual';
+import { gridLabels } from '../../grid/labels';
 import { gridIcons } from '../../grid/icons';
 import { gridPage, selectPage, type UiGridTree } from './grid-page';
 import { UiGridColumnDirective, UiGridDetailRowDirective } from './ui-grid-templates.directive';
@@ -30,6 +31,8 @@ export class UiDataGridComponent<T extends object> {
   readonly variant = input<'default' | 'list'>('default');
   readonly locale = input<'fa' | 'en'>('fa');
   readonly rowActions = input<TemplateRef<{ $implicit: T }>>();
+  protected readonly labels = computed(() => gridLabels(this.locale()));
+  protected readonly hasToolbar = computed(() => this.selectable() || this.configurable() || this.exportable() || !!this.toolbar());
   protected readonly list = computed(() => this.variant() === 'list');
   protected readonly hasSelection = computed(() => this.selection().all || this.selection().keys.length > 0);
   protected readonly selectionText = computed(() => {
@@ -50,7 +53,7 @@ export class UiDataGridComponent<T extends object> {
     this.toggle(key);
   }
   readonly label = input<string>();
-  protected readonly tableLabel = computed(() => this.label() ?? this.text('جدول داده‌ها', 'Data table'));
+  protected readonly tableLabel = computed(() => this.label() ?? this.labels().table);
   readonly loading = input(false, {transform:booleanAttribute});
   readonly loadError = input<string | null>(null);
   readonly loadingText = input<string>();
@@ -104,7 +107,7 @@ export class UiDataGridComponent<T extends object> {
       expandedKeys:this.expandedKeys(), tree:tree && {...tree, hasChildren:r => cache.state(this.rowKey()(r)).status !== 'loaded' && !!tree.hasChildren?.(r)}});
   });
   protected readonly pageCount = computed(() => Math.max(1, Math.ceil(this.page().total / Math.max(1,this.query().pageSize))));
-  protected readonly state = computed(() => this.loadError() || (this.loading() ? (this.loadingText() ?? this.text('در حال دریافت اطلاعات', 'Loading data')) : !this.page().items.length ? (this.emptyText() ?? this.text('هنوز اطلاعاتی وجود ندارد', 'No data yet')) : null));
+  protected readonly state = computed(() => this.loadError() || (this.loading() ? (this.loadingText() ?? this.labels().loading) : !this.page().items.length ? (this.emptyText() ?? this.labels().empty) : null));
   protected readonly window = computed(() => { const v = this.virtual(); return viewportWindow(this.page().items.length,
     v && {...v, scrollTop:this.scrollTop(), variableHeight:!!this.detail() && this.expandedRow() !== null}); });
   protected readonly items = computed(() => this.page().items.slice(this.window().start, this.window().end));

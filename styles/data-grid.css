@@ -1,4 +1,5 @@
 .ui-data-grid {
+  box-sizing: border-box;
   max-inline-size: 100%;
   overflow: auto;
   color: var(--ui-text);
@@ -79,15 +80,70 @@
 }
 .bf-grid-icon[data-directional]:dir(rtl) { transform: scaleX(-1); }
 :is(.bf-grid-toolbar, .bf-grid-pager) .bf-grid-icon { margin-inline-end: var(--ui-space-1); }
-.bf-grid-sort .bf-grid-icon { margin-inline-start: var(--ui-space-1); }
-.bf-grid-sort { color: inherit; font: inherit; background: transparent; border: 0; padding: 0; }
+.bf-grid-sort {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ui-space-1);
+  max-inline-size: 100%;
+  min-block-size: var(--ui-control-compact);
+  text-align: start;
+  overflow-wrap: anywhere;
+  font: inherit;
+  color: inherit;
+  background: transparent;
+  border: 0;
+  padding: 0;
+}
+.bf-grid-sort .bf-grid-icon { flex: none; }
+.bf-grid-sort:enabled:hover, [aria-sort] > .bf-grid-sort { color: var(--ui-primary); }
+.ui-data-grid > table > :is(thead, tbody) > tr > :is(th, td):has(> input[type=checkbox]:only-child) {
+  padding-inline: 0;
+  text-align: center;
+}
+:is(.ui-data-grid, .bf-grid-settings) input[type=checkbox] {
+  inline-size: 1.125rem;
+  block-size: 1.125rem;
+  margin: 0;
+  vertical-align: middle;
+  accent-color: var(--ui-primary);
+}
+:is(.ui-data-grid, .bf-grid-settings) input[type=checkbox]:enabled { cursor: pointer; }
 .bf-grid-filter { display: block; inline-size: 8rem; max-inline-size: 100%; min-inline-size: 4rem; margin-block-start: var(--ui-space-1); }
 :is(.bf-grid-toolbar, .bf-grid-pager, .bf-grid-settings, .ui-data-grid) :is(button, summary):not(:disabled) { cursor: pointer; }
 :is(.bf-grid-toolbar, .bf-grid-pager, .bf-grid-settings, .ui-data-grid) :focus-visible {
   outline: var(--ui-focus-width, 2px) solid var(--ui-primary); outline-offset: calc(-1 * var(--ui-focus-offset, 2px));
 }
-.bf-grid-settings { max-inline-size: 100%; }
-.bf-grid-settings label { display: inline-flex; align-items: center; gap: var(--ui-space-1); }
+:is(.bf-grid-toolbar, .bf-grid-pager, .bf-grid-selection) > *,
+.bf-grid-settings :is(fieldset, legend, label, input, select),
+:is(.bf-grid-toolbar, .bf-grid-pager) label > select {
+  box-sizing: border-box;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  overflow-wrap: anywhere;
+}
+:is(.bf-grid-toolbar, .bf-grid-pager) button:enabled:hover { background: var(--ui-surface-muted); }
+:is(.bf-grid-toolbar, .bf-grid-pager) :is(button, input, select):disabled {
+  color: var(--ui-text-muted);
+  background: var(--ui-surface-muted);
+  cursor: not-allowed;
+}
+.bf-grid-settings summary { padding-block: var(--ui-space-2); }
+.bf-grid-settings fieldset {
+  margin: 0;
+  padding: var(--ui-space-2);
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius-sm);
+}
+.bf-grid-settings fieldset + fieldset { margin-block-start: var(--ui-space-2); }
+.bf-grid-settings label {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ui-space-1);
+  min-block-size: var(--ui-control-compact);
+  margin-inline-end: var(--ui-space-2);
+}
+.bf-grid-settings input[type=number] { inline-size: 6rem; }
 .ui-data-grid > table > tfoot { background: var(--ui-surface-muted); font-weight: 600; }
 .ui-data-grid .bf-grid-spacer, .ui-data-grid .bf-grid-spacer > td { min-block-size: 0; padding: 0; border: 0; }
 
@@ -164,7 +220,6 @@
   margin-block-end: var(--ui-space-1);
   padding-inline: var(--ui-space-3);
 }
-.bf-grid-list .ui-data-grid input[type=checkbox] { accent-color: var(--ui-primary); }
 .ui-data-grid > table > :is(thead, tbody) > tr > .bf-grid-action-cell { padding: 0; text-align: center; }
 .bf-grid-list .ui-data-grid > table > :is(thead, tbody) > tr:not(.bf-grid-spacer) > .bf-grid-action-cell { padding: 0; }
 .bf-grid-list .ui-data-grid > table > tbody > .bf-grid-record-virtual > td { min-block-size: 0; }

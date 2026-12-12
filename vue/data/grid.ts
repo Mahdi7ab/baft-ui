@@ -2,6 +2,7 @@ import {
   computed, defineComponent, Fragment, h, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, vModelText,
   watch, withDirectives, type AllowedComponentProps, type CSSProperties, type PropType, type SetupContext, type VNodeChild, type VNodeProps,
 } from 'vue';
+import {gridLabels, type GridLabels} from '../../grid/labels';
 import {gridIcons} from '../../grid/icons';
 import {useBaftId} from '../ids';
 import {columnValue, compareValues, defaultQuery, isSelected, nextSort, queryRows, toggleKey,
@@ -38,6 +39,8 @@ export interface DataGridProps<T extends object> {
   columns: readonly DataGridColumn<T>[];
   rowKey: (row: T) => BaftGridKey;
   label?: string;
+  /** Language of built-in controls; the host supplies column labels and custom content. */
+  locale?: 'fa' | 'en';
   loading?: boolean;
   loadError?: string | null;
   emptyText?: string;
@@ -223,8 +226,9 @@ function setupGrid<T extends object>(props: DataGridProps<T>, {attrs, slots, emi
     props.onExpandedRowChange?.(next);
   }
   function closeDetail() { detailToggle.value?.focus(); setDetail(null); }
-  const state = computed(() => props.loadError || (props.loading ? props.loadingText ?? 'در حال دریافت اطلاعات'
-    : !pageRows.value.length ? props.emptyText ?? 'هنوز اطلاعاتی وجود ندارد' : null));
+  const labels = computed(() => gridLabels(props.locale));
+  const state = computed(() => props.loadError || (props.loading ? props.loadingText ?? labels.value.loading
+    : !pageRows.value.length ? props.emptyText ?? labels.value.empty : null));
   const detailItem = computed(() => {
     const row = detail.value;
     if (!row || state.value !== null || !props.renderDetail) return;
@@ -233,8 +237,8 @@ function setupGrid<T extends object>(props: DataGridProps<T>, {attrs, slots, emi
   });
   watch([detail, detailItem], ([row, item]) => { if (row && !item) setDetail(null); });
 
-  function columnSettings() {
-    return h('details', {class: 'bf-grid-settings'}, [h('summary', [gridIcon('columns'), 'تنظیم ستون‌ها']), ...props.columns.map(c => {
+  function columnSettings(t: GridLabels) {
+    return h('details', {class: 'bf-grid-settings'}, [h('summary', [gridIcon('columns'), t.columns]), ...props.columns.map(c => {
       const shown = visible.value.find(v => v.field === c.field);
       const name = title(c);
       return h('fieldset', {key: c.field}, [h('legend', name),
@@ -243,8 +247,8 @@ function setupGrid<T extends object>(props: DataGridProps<T>, {attrs, slots, emi
             const input = event.currentTarget as HTMLInputElement;
             setPrefs(setGridColumnVisible(props.columns, prefs.value, c.field, input.checked));
             void nextTick(() => { input.checked = visible.value.some(v => v.field === c.field); });
-          }}), ` نمایش ${name}`]),
-        h('label', [`عرض ${name}`, h('input', {type: 'number', min: c.minWidth ?? 1, max: c.maxWidth, value: shown?.width ?? '', disabled: !shown,
+          }}), ` ${t.show} ${name}`]),
+        h('label', [`${t.width} ${name}`, h('input', {type: 'number', min: c.minWidth ?? 1, max: c.maxWidth, value: shown?.width ?? '', disabled: !shown,
           onChange: (event: Event) => {
             const input = event.currentTarget as HTMLInputElement;
             const widths = {...prefs.value.widths};
@@ -253,35 +257,36 @@ function setupGrid<T extends object>(props: DataGridProps<T>, {attrs, slots, emi
             setPrefs({...prefs.value, widths});
             void nextTick(() => { input.value = String(visible.value.find(v => v.field === c.field)?.width ?? ''); });
           }})]),
-        h('label', [`سنجاق ${name}`, h('select', {disabled: !shown, value: shown?.pinned ?? '',
+        h('label', [`${t.pin} ${name}`, h('select', {disabled: !shown, value: shown?.pinned ?? '',
           onChange: (event: Event) => {
             const input = event.currentTarget as HTMLSelectElement;
             setPrefs({...prefs.value, pinned: {...prefs.value.pinned, [c.field]: (input.value || null) as GridPin | null}});
             void nextTick(() => { input.value = visible.value.find(v => v.field === c.field)?.pinned ?? ''; });
           }},
-          [option('', 'آزاد'), option('start', 'ابتدا'), option('end', 'انتها')])]),
+          [option('', t.unpinned), option('start', t.start), option('end', t.end)])]),
       ]);
     })]);
   }
-  function exportControls(disabled: boolean) {
+  function exportControls(t: GridLabels, disabled: boolean) {
     const choices = props.exportFormats ?? formats;
     const format = choices.includes(formatChoice.value) ? formatChoice.value : choices[0];
     const scope = scopeChoice.value === 'selected' && !props.selectable ? 'page' : scopeChoice.value;
     return [
-      h('label', ['محدوده خروجی ', h('select', {value: scope, onChange: (e: Event) => {scopeChoice.value = value(e) as typeof scope;}},
-        [option('page', 'این صفحه'), props.selectable ? option('selected', 'ردیف‌های انتخابی') : null, option('all', 'همه نتایج')])]),
-      h('label', ['قالب خروجی ', h('select', {value: format ?? '', onChange: (e: Event) => {formatChoice.value = value(e);}}, choices.map(f => option(f, f.toUpperCase())))]),
+      h('label', [t.scope + ' ', h('select', {value: scope, onChange: (e: Event) => {scopeChoice.value = value(e) as typeof scope;}},
+        [option('page', t.thisPage), props.selectable ? option('selected', t.selected) : null, option('all', t.all)])]),
+      h('label', [t.format + ' ', h('select', {value: format ?? '', onChange: (e: Event) => {formatChoice.value = value(e);}}, choices.map(f => option(f, f.toUpperCase())))]),
       h('button', {type: 'button', disabled: disabled || !format, onClick: () => {
         if (!format) return;
         const rows = scope === 'page' ? pageRows.value : scope === 'all' ? grid.matches.value
           : grid.matches.value.filter(row => isSelected(selection.value, props.rowKey(row)));
         props.onExport?.({scope, format, query: query.value, selection: selection.value, rows, fields: visible.value.map(c => c.field)});
-      }}, [gridIcon('download'), 'دریافت خروجی']),
+      }}, [gridIcon('download'), t.download]),
     ];
   }
 
   return () => {
-    const label = props.label ?? 'جدول داده‌ها';
+    const t = labels.value;
+    const label = props.label ?? t.table;
     const blocked = state.value !== null;
     const utilityCount = Number(!!props.selectable) + Number(!!props.renderDetail);
     const span = Math.max(1, visible.value.length + utilityCount);
@@ -299,38 +304,37 @@ function setupGrid<T extends object>(props: DataGridProps<T>, {attrs, slots, emi
         const open = detailItem.value?.key === key;
         const status = props.tree && item.expanded ? grid.cache.value.state(key).status : undefined;
         return h(Fragment, {key}, [h('tr', {role: 'row', style: fixed && {height: fixed.height}, 'aria-rowindex': fixed ? scrollWindow.start + index + 2 : undefined}, [
-          props.selectable ? h('td', {role: 'cell', style: fixed}, [h('input', {type: 'checkbox', 'aria-label': `انتخاب ردیف ${key}`,
+          props.selectable ? h('td', {role: 'cell', style: fixed}, [h('input', {type: 'checkbox', 'aria-label': `${t.selectRow} ${key}`,
             checked: isSelected(selection.value, key), onChange: (e: Event) => {
               const input = e.currentTarget as HTMLInputElement;
               select(toggleKey(selection.value, key));
               void nextTick(() => { input.checked = isSelected(selection.value, key); });
             }})]) : null,
           props.renderDetail ? h('td', {role: 'cell', class: 'ui-grid-toggle-cell', style: fixed}, props.detailRowDisabled?.(row) ? [] : [h('button', {
-            ref: open ? detailToggle : undefined, type: 'button', 'aria-label': `${open ? 'بستن جزئیات' : 'باز کردن جزئیات'} ${props.detailRowLabel?.(row) ?? key}`,
+            ref: open ? detailToggle : undefined, type: 'button', 'aria-label': `${open ? t.closeDetails : t.openDetails} ${props.detailRowLabel?.(row) ?? key}`,
             'aria-expanded': open, 'aria-controls': open ? detailId : undefined, onClick: () => setDetail(open ? null : row),
           }, [gridIcon(open ? 'collapse' : 'expand')])]) : null,
           ...visible.value.map((c, i) => {
             const text = c.render ? c.render(row) : String(columnValue(row, c) ?? '');
             return h('td', {role: 'cell', key: c.field, style: {...fixed, ...sticky(c)}}, props.tree && i === 0
               ? [h('div', {style: {paddingInlineStart: `${item.depth}rem`}}, [
-                item.hasChildren ? h('button', {type: 'button', 'aria-expanded': item.expanded, 'aria-label': `زیرردیف‌های ${key}`,
+                item.hasChildren ? h('button', {type: 'button', 'aria-expanded': item.expanded, 'aria-label': `${t.children} ${key}`,
                   onClick: () => grid.toggle(key, item.expanded), style: {marginInlineEnd: '.375rem'}}, [gridIcon(item.expanded ? 'collapse' : 'expand')]) : null,
-                text, status === 'loading' ? h('small', {role: 'status'}, props.loadingText ?? 'در حال دریافت اطلاعات') : null,
-                status === 'error' ? h('div', [h('small', {role: 'alert'}, 'دریافت زیرردیف‌ها ناموفق بود'),
-                  h('button', {type: 'button', onClick: () => void grid.load(row)}, 'تلاش دوباره')]) : null,
+                text, status === 'loading' ? h('small', {role: 'status'}, props.loadingText ?? t.loading) : null,
+                status === 'error' ? h('div', [h('small', {role: 'alert'}, t.childrenError),
+                  h('button', {type: 'button', onClick: () => void grid.load(row)}, t.retry)]) : null,
               ])] : [text]);
           }),
         ]), open && props.renderDetail ? h('tr', {role: 'row'}, [h('td', {id: detailId, role: 'cell', class: 'ui-grid-span ui-grid-detail', colspan: span},
           [props.renderDetail(row, {close: closeDetail})])]) : null]);
       }), spacer(scrollWindow.after)];
     return h('div', {...attrs, ...anchor}, [
-      props.selectable || props.configurable || props.onExport || slots.toolbar ? h('div', {class: 'bf-grid-toolbar', role: 'group', 'aria-label': `${label}: ابزارها`}, [
-        ...(props.selectable ? [h('span', {role: 'status'}, selection.value.all
-          ? `همه نتایج انتخاب شده‌اند${selection.value.keys.length ? ` به‌جز ${selection.value.keys.length} ردیف` : ''}` : `${selection.value.keys.length} ردیف انتخاب شده`),
-        h('button', {type: 'button', disabled: blocked || (selection.value.all && !selection.value.keys.length), onClick: () => select({all: true, keys: []})}, 'انتخاب همه نتایج'),
-        h('button', {type: 'button', disabled: !selection.value.all && !selection.value.keys.length, onClick: () => select(emptySelection)}, 'لغو انتخاب')] : []),
-        props.configurable ? columnSettings() : null, slots.toolbar?.({selection: selection.value}),
-        ...(props.onExport ? exportControls(blocked) : []),
+      props.selectable || props.configurable || props.onExport || slots.toolbar ? h('div', {class: 'bf-grid-toolbar', role: 'group', 'aria-label': `${label}: ${t.tools}`}, [
+        ...(props.selectable ? [h('span', {role: 'status'}, t.selection(selection.value)),
+        h('button', {type: 'button', disabled: blocked || (selection.value.all && !selection.value.keys.length), onClick: () => select({all: true, keys: []})}, t.selectAll),
+        h('button', {type: 'button', disabled: !selection.value.all && !selection.value.keys.length, onClick: () => select(emptySelection)}, t.clear)] : []),
+        props.configurable ? columnSettings(t) : null, slots.toolbar?.({selection: selection.value}),
+        ...(props.onExport ? exportControls(t, blocked) : []),
       ]) : null,
       h('div', {class: 'ui-data-grid', ref: scroll, style: props.virtual && {maxBlockSize: `${props.virtual.viewportHeight}px`}, onScroll: props.virtual ? (e: Event) => {
         const el = e.currentTarget as HTMLDivElement;
@@ -339,21 +343,21 @@ function setupGrid<T extends object>(props: DataGridProps<T>, {attrs, slots, emi
         'aria-rowcount': fixed ? grid.items.value.length + 1 + Number(hasFooter) : undefined, style: {gridTemplateColumns: tracks}}, [
         h('thead', {role: 'rowgroup'}, [h('tr', {role: 'row'}, [
           props.selectable ? h('th', {role: 'columnheader', scope: 'col'}, [h('input', {ref: pageCheckbox, type: 'checkbox',
-            'aria-label': 'انتخاب ردیف‌های این صفحه', checked: !blocked && allOnPage(),
+            'aria-label': t.selectPage, checked: !blocked && allOnPage(),
             disabled: blocked, onChange: (e: Event) => {
               const input = e.currentTarget as HTMLInputElement;
               selectPage();
               void nextTick(() => { input.checked = allOnPage(); input.indeterminate = mixed.value; });
             }})]) : null,
-          props.renderDetail ? h('th', {role: 'columnheader', scope: 'col', 'aria-label': 'جزئیات'}) : null,
+          props.renderDetail ? h('th', {role: 'columnheader', scope: 'col', 'aria-label': t.details}) : null,
           ...visible.value.map(c => {
             const sort = query.value.sort?.field === c.field ? query.value.sort.direction : undefined;
             const filter = () => Object.hasOwn(query.value.filters, c.field) ? query.value.filters[c.field] : '';
             return h('th', {key: c.field, role: 'columnheader', scope: 'col', style: sticky(c, true),
               'aria-sort': sort ? sort === 'asc' ? 'ascending' : 'descending' : undefined}, [
-              props.sortable && c.sortable !== false ? h('button', {type: 'button', class: 'bf-grid-sort', 'aria-label': `مرتب‌سازی ${title(c)}`,
+              props.sortable && c.sortable !== false ? h('button', {type: 'button', class: 'bf-grid-sort', 'aria-label': `${t.sort} ${title(c)}`,
                 onClick: () => changeQuery(nextSort(query.value, c.field))}, [title(c), gridIcon(sort ?? 'sort')]) : title(c),
-              props.filterable && c.filterable !== false ? withDirectives(h('input', {type: 'search', class: 'bf-grid-filter', 'aria-label': `فیلتر ${title(c)}`,
+              props.filterable && c.filterable !== false ? withDirectives(h('input', {type: 'search', class: 'bf-grid-filter', 'aria-label': `${t.filter} ${title(c)}`,
                 'onUpdate:modelValue': (text: string) => changeQuery({...query.value, page: 0, filters: {...query.value.filters, [c.field]: text}}),
                 onInput: (e: Event) => {
                   const input = e.currentTarget as HTMLInputElement & {composing?: boolean};
@@ -368,11 +372,11 @@ function setupGrid<T extends object>(props: DataGridProps<T>, {attrs, slots, emi
           : [...Array.from({length: utilityCount}, (_, i) => h('td', {role: 'cell', key: i})), ...visible.value.map(c => h('td', {role: 'cell',
             key: c.field, style: sticky(c, true)}, [typeof c.footer === 'function' ? c.footer(pageRows.value) : c.footer]))])]) : null,
       ])]),
-      props.paginated ? h('nav', {class: 'bf-grid-pager', 'aria-label': `${label}: صفحه‌بندی`}, [
-        h('button', {type: 'button', disabled: !!props.loading || grid.page.value === 0, onClick: () => changeQuery({...query.value, page: grid.page.value - 1})}, [gridIcon('previous'), 'صفحه قبل']),
-        h('span', {role: 'status'}, `صفحه ${grid.page.value + 1} از ${grid.pages.value} (${grid.count.value} ردیف)`),
-        h('button', {type: 'button', disabled: !!props.loading || grid.page.value + 1 >= grid.pages.value, onClick: () => changeQuery({...query.value, page: grid.page.value + 1})}, [gridIcon('next'), 'صفحه بعد']),
-        h('label', ['تعداد در صفحه ', h('select', {value: query.value.pageSize, disabled: props.loading, onChange: (e: Event) => {
+      props.paginated ? h('nav', {class: 'bf-grid-pager', 'aria-label': `${label}: ${t.pagination}`}, [
+        h('button', {type: 'button', disabled: !!props.loading || grid.page.value === 0, onClick: () => changeQuery({...query.value, page: grid.page.value - 1})}, [gridIcon('previous'), t.previous]),
+        h('span', {role: 'status'}, t.page(grid.page.value + 1, grid.pages.value, grid.count.value)),
+        h('button', {type: 'button', disabled: !!props.loading || grid.page.value + 1 >= grid.pages.value, onClick: () => changeQuery({...query.value, page: grid.page.value + 1})}, [gridIcon('next'), t.next]),
+        h('label', [t.pageSize + ' ', h('select', {value: query.value.pageSize, disabled: props.loading, onChange: (e: Event) => {
           const input = e.currentTarget as HTMLSelectElement;
           changeQuery({...query.value, page: 0, pageSize: Number(input.value)});
           void nextTick(() => { input.value = String(query.value.pageSize); });
@@ -392,7 +396,7 @@ const Grid = defineComponent({
     rows: {type: Array as PropType<readonly object[]>, required: true},
     columns: {type: Array as PropType<readonly DataGridColumn<object>[]>, required: true},
     rowKey: {type: Function as PropType<BaseGrid['rowKey']>, required: true},
-    label: String, loading: Boolean, loadError: String, emptyText: String, loadingText: String,
+    locale: String as PropType<BaseGrid['locale']>, label: String, loading: Boolean, loadError: String, emptyText: String, loadingText: String,
     sortable: Boolean, filterable: Boolean, selectable: Boolean, paginated: Boolean, mode: String as PropType<NonNullable<BaseGrid['mode']>>,
     pageSize: Number,
     totalRows: Number,

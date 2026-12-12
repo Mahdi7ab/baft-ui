@@ -10,6 +10,18 @@ test('Angular list keeps selection, row actions, sorting and filters independent
   const checkbox = tehran.getByRole('checkbox', {name: 'Select 1', exact: true});
   const details = tehran.getByRole('button', {name: 'Shipment details for Tehran'});
 
+  const tools = preview.getByRole('group', {name: 'Sample shipments: Tools'});
+  const clear = tools.getByRole('button', {name: 'Clear selection'});
+  const all = tools.getByRole('button', {name: 'Select all results'});
+  await expect(clear).toBeDisabled();
+  await all.press('Enter');
+  await expect(all).toBeDisabled();
+  await expect(clear).toBeEnabled();
+  await expect(checkbox).toBeChecked();
+  await clear.press('Space');
+  await expect(checkbox).not.toBeChecked();
+  await expect(all).toBeEnabled();
+
   await tehran.getByRole('cell', {name: 'Tehran', exact: true}).click();
   await expect(checkbox).toBeChecked();
   await expect(selection).toHaveText('1 row selected');

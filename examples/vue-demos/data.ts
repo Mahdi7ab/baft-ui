@@ -43,7 +43,7 @@ export const demos = bilingualDemos(english => {
   return {
     'data-grid': {
       component: defineComponent({setup: () => () => h(BaftDataGrid<RecordRow>, {
-        lang, dir, label: english ? t('جدول مقصدها') : undefined, rows, columns: gridColumns, rowKey, sortable: true, filterable: true, paginated: true, selectable: true, pageSize: 2,
+        lang, dir, locale: lang, label: english ? t('جدول مقصدها') : undefined, rows, columns: gridColumns, rowKey, sortable: true, filterable: true, paginated: true, selectable: true, pageSize: 2,
       })}),
       code: t(`<script setup lang="ts">
 import { BaftDataGrid } from '../baft-ui/vue'
@@ -52,7 +52,7 @@ const rows = [{ id: 1, city: 'تهران' }, { id: 2, city: 'رشت' }, { id: 3,
 const columns = [{ field: 'city', header: 'شهر مقصد' }]
 </script>
 <template>
-  <BaftDataGrid lang="${lang}" dir="${dir}"${english ? ' label="جدول مقصدها"' : ''} :rows="rows" :columns="columns" :row-key="row => row.id"
+  <BaftDataGrid lang="${lang}" dir="${dir}" locale="${lang}"${english ? ' label="جدول مقصدها"' : ''} :rows="rows" :columns="columns" :row-key="row => row.id"
     sortable filterable paginated selectable :page-size="2" />
 </template>`),
     },
