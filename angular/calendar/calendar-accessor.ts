@@ -28,6 +28,9 @@ export abstract class CalendarAccessor implements ControlValueAccessor, Validato
   readonly canClear = computed(() => (this.model() != null && this.model() !== '') || this.parts().some(part => part != null));
   readonly title = computed(() => pickerTitle(this.kind, this.locale()));
   readonly clearLabel = computed(() => pickerClearLabel(this.kind, this.locale()));
+  protected get triggerLabel(): string | null { return null; }
+  protected get ariaInvalid(): string | null { return this.invalid() || this.error() ? 'true' : null; }
+  protected get describedBy(): string | null { return this.error() ? this.errorId : null; }
   readonly options = options;
   readonly fieldText = fieldText;
   private change: (value: CalendarValue | null) => void = () => {};
@@ -46,12 +49,16 @@ export abstract class CalendarAccessor implements ControlValueAccessor, Validato
   validate(control: AbstractControl) { return validation(this.kind, control.value, this.bounds()); }
   select(index: number, raw: string) {
     if (this.disabled() || this.formDisabled()) return;
+    if (raw === '') { this.commitValue(null); return; }
     const parts = this.parts();
-    const bounds = this.bounds();
-    const next = edit(this.kind, parts, index, raw, bounds);
+    const next = edit(this.kind, parts, index, raw, this.bounds());
     if (next === parts) return;
+    this.acceptParts(next);
+  }
+  protected acceptParts(next: Parts) {
+    const bounds = this.bounds();
     const result = encode(this.kind, next, bounds.calendar);
-    if (raw && (!result || validation(this.kind, result, bounds))) { this.draft.set(next); return; }
+    if (!result || validation(this.kind, result, bounds)) { this.draft.set(next); return; }
     this.commitValue(result);
   }
   protected commitValue(value: CalendarValue | null) {
@@ -71,20 +78,31 @@ export abstract class CalendarAccessor implements ControlValueAccessor, Validato
 }
 
 export const template = `
-  <fieldset class="bf-calendar" [disabled]="disabled() || formDisabled()" [attr.lang]="locale()" [attr.aria-invalid]="invalid() || error() ? 'true' : null" (focusout)="leave($event)">
+  <fieldset class="bf-calendar" [disabled]="disabled() || formDisabled()" [attr.lang]="locale()" [attr.aria-invalid]="ariaInvalid" (focusout)="leave($event)">
     <legend>{{ label() ?? title() }}</legend>
-    <div class="bf-calendar-parts">
-      @for (field of fields(); track $index; let i = $index) {
-        @let available = options(kind, parts(), field, bounds());
-        <label>{{ field.label }}<select #control [attr.id]="i === 0 ? firstControlId() : null"
-          [attr.aria-invalid]="invalid() || error() ? 'true' : null" [attr.aria-describedby]="error() ? errorId : null" [disabled]="!available.length" (change)="selectNative(i, control)">
-          <option value="" [selected]="parts()[i] == null">—</option>
-          @for (n of available; track n) {
-            <option [value]="n" [selected]="parts()[i] === n">{{ fieldText(field, n, bounds().calendar, locale()) }}</option>
-          }
-        </select></label>
-      }
-    </div>
+    @if (showCalendar()) {
+      <div class="bf-calendar-range__pickers">
+        @for (end of endpoints(); track end.offset) {
+          <baft-range-endpoint [label]="end.label" [locale]="locale()" [calendar]="calendar()" [presentation]="presentation()"
+            [firstControlId]="end.offset === 0 ? firstControlId() : undefined"
+            [disabled]="disabled() || formDisabled()" [min]="end.min" [max]="end.max" [value]="end.value" [anchor]="end.other"
+            [rangeInvalid]="ariaInvalid" [rangeErrorId]="describedBy" (picked)="pick(end.offset, $event)" />
+        }
+      </div>
+    } @else {
+      <div class="bf-calendar-parts">
+        @for (field of fields(); track $index; let i = $index) {
+          @let available = options(kind, parts(), field, bounds());
+          <label>{{ field.label }}<select #control [attr.id]="i === 0 ? firstControlId() : null"
+            [attr.aria-invalid]="ariaInvalid" [attr.aria-describedby]="describedBy" [disabled]="!available.length" (change)="selectNative(i, control)">
+            <option value="" [selected]="parts()[i] == null">—</option>
+            @for (n of available; track n) {
+              <option [value]="n" [selected]="parts()[i] === n">{{ fieldText(field, n, bounds().calendar, locale()) }}</option>
+            }
+          </select></label>
+        }
+      </div>
+    }
     @if (clearable()) {
       <button class="bf-calendar-clear" type="button" [attr.aria-disabled]="canClear() ? null : 'true'"
         (click)="canClear() && select(0, '')">{{ clearLabel() }}</button>
