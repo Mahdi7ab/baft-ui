@@ -1,0 +1,14 @@
+.baft-receipt-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ui-space-3); }
+.baft-receipt-actions p { flex-basis: 100%; margin: 0; }
+.baft-receipt-actions p:empty { flex-basis: 0; }
+.baft-receipt-actions label { display: grid; gap: var(--ui-space-1); min-inline-size: 0; }
+
+@media print {
+  /* Only while a receipt is open: flatten its ancestor chain (including clipped shells)
+     and drop siblings at every level. Hidden grids must not reserve extra paper. */
+  body :has(.baft-admin-receipt) { display: contents !important; }
+  :is(body, body *):has(.baft-admin-receipt) > :not(.baft-admin-receipt, :has(.baft-admin-receipt)) {
+    display: none !important;
+  }
+  .baft-admin-receipt { font-size: 12pt; line-height: 1.6; overflow-wrap: anywhere; }
+}

@@ -1,0 +1,25 @@
+<div class="baft-admin-receipt bf-print-document bf-print-keep">
+  <ng-content select="h2" />
+  <p><strong lang="en">BaftAdmin</strong> · {{ t('Simulation only. No money was transferred.', 'رسید آزمایشی است. پولی جابه‌جا نشده است.') }}</p>
+  <ng-content select="dl" />
+</div>
+<div class="baft-receipt-actions bf-no-print">
+  @let status = copyState().status;
+  <button app-button type="button" (click)="copy()" [attr.aria-disabled]="status === 'copying' ? 'true' : null">
+    {{ t('Copy tracking ID', 'کپی شناسه پیگیری') }}
+  </button>
+  <button app-button type="button" variant="secondary" (click)="print()">{{ t('Print receipt', 'چاپ رسید') }}</button>
+  <ng-content select="button" />
+  <p role="status" aria-atomic="true" id="admin-receipt-copy-status">
+    @switch (status) {
+      @case ('copying') { {{ t('Copying tracking ID…', 'در حال کپی شناسه پیگیری…') }} }
+      @case ('copied') { {{ t('Tracking ID copied.', 'شناسه پیگیری کپی شد.') }} }
+      @case ('manual') { {{ t('Automatic copy failed. Select and copy the tracking ID below.', 'کپی خودکار انجام نشد. شناسه پیگیری زیر را انتخاب و دستی کپی کنید.') }} }
+    }
+  </p>
+  @if (status === 'manual') {
+    <label>{{ t('Tracking ID for manual copy', 'شناسه پیگیری برای کپی دستی') }}
+      <input app-input #manual readonly dir="ltr" [value]="trackingId()" aria-describedby="admin-receipt-copy-status">
+    </label>
+  }
+</div>

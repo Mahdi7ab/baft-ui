@@ -3,7 +3,7 @@ import {resolve} from 'node:path';
 import test from 'node:test';
 import {formatDiagnostics, performCompilation, readConfiguration} from '@angular/compiler-cli';
 import {AdminStore} from '../examples/baft-admin/store';
-import {compareDiscrepancy, emptyLedgerFilters, filterLedger, ledgerCsv, receiptMask} from '../examples/baft-admin/ledger/ledger-model';
+import {compareDiscrepancy, emptyLedgerFilters, filterLedger, ledgerCsv, ledgerReceipt, receiptMask} from '../examples/baft-admin/ledger/ledger-model';
 import {parseExactAmount} from '../shared/money/exact-amount';
 
 const sampleId = 'DEMO-1007';
@@ -58,6 +58,16 @@ test('receipt displays a conforming mask and does not fall back to a raw destina
   assert.equal(receiptMask(store.destinations()[0]?.masked), '•••• 0042');
   assert.equal(receiptMask('123456780042'), '—');
   assert.equal(receiptMask(undefined), '—');
+});
+
+test('screen and print share only the exact, date-only demo receipt fields', () => {
+  const store = new AdminStore();
+  const minorUnits = '90071992547409930000000000000000000001';
+  const row = {...store.transactions().find(item => item.id === sampleId)!, minorUnits, alias: 'Private alias'};
+  assert.deepEqual(ledgerReceipt(row, '•••• 0042'), {
+    id: sampleId, date: '2026-12-07', status: 'review', minorUnits, destination: '•••• 0042',
+  });
+  assert.equal(ledgerReceipt(row, '000000000042').destination, '—');
 });
 
 test('settlement compares exact expected, recorded and signed difference in whole IRR', () => {

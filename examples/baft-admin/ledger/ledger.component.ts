@@ -4,14 +4,15 @@ import {FormControl, FormGroup, ReactiveFormsModule, Validators} from '@angular/
 import {BaftDataGridComponent, ExactAmountDirective, UiButtonComponent, UiGridColumnDirective, UiGridDetailRowDirective, UiInputComponent, UiSelectDirective, defaultQuery, type BaftGridQuery, type ExactAmount, type ExactAmountPolicy} from '../../../angular';
 import {AdminStore, type AdminTransaction} from '../store';
 import {adminHref} from '../navigation';
-import {compareDiscrepancy, emptyLedgerFilters, filterLedger, ledgerCsv, receiptMask, type LedgerFilters} from './ledger-model';
+import {compareDiscrepancy, emptyLedgerFilters, filterLedger, ledgerCsv, ledgerReceipt, receiptMask, type LedgerFilters} from './ledger-model';
+import {AdminReceiptComponent} from './receipt.component';
 
 type Transfer = {customerId: string; destinationId: string; minorUnits: string};
 type TransferStep = {kind: 'input'} | {kind: 'review'; transfer: Transfer} | {kind: 'result'; id: string};
 
 @Component({
   selector: 'admin-ledger', standalone: true, changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [BaftDataGridComponent, ExactAmountDirective, NgTemplateOutlet, ReactiveFormsModule,
+  imports: [AdminReceiptComponent, BaftDataGridComponent, ExactAmountDirective, NgTemplateOutlet, ReactiveFormsModule,
     UiButtonComponent, UiGridColumnDirective, UiGridDetailRowDirective, UiInputComponent, UiSelectDirective],
   templateUrl: './ledger.component.html', styleUrl: './ledger.component.css',
 })
@@ -39,7 +40,10 @@ export class AdminLedgerComponent implements OnChanges {
   protected readonly compareDiscrepancy = compareDiscrepancy;
   protected readonly rowKey = (row: AdminTransaction) => row.id;
   protected readonly receiptId = linkedSignal({source: () => ({query: this.query(), rows: this.rows()}), computation: (): string | null => null});
-  protected readonly receipt = computed(() => this.rows().find(row => row.id === this.receiptId()));
+  protected readonly receipt = computed(() => {
+    const row = this.rows().find(row => row.id === this.receiptId());
+    return row && ledgerReceipt(row, this.destination(row.destinationId)?.masked);
+  });
   protected readonly status = linkedSignal({source: () => this.view(), computation: () => ''});
   protected readonly policy: ExactAmountPolicy = {unit: 'IRR', scale: 0};
   protected readonly form = new FormGroup({
@@ -72,8 +76,9 @@ export class AdminLedgerComponent implements OnChanges {
     return status === 'settled' ? this.t('Settled', 'تسویه‌شده') : this.t('Needs review', 'نیازمند بررسی');
   }
   protected customerLabel(id: string) { return this.store.customers().find(row => row.id === id)?.label ?? '—'; }
-  protected destinationLabel(id: string) { return this.store.destinations().find(row => row.id === id)?.label ?? '—'; }
-  protected mask(id: string) { return receiptMask(this.store.destinations().find(row => row.id === id)?.masked); }
+  private destination(id: string) { return this.store.destinations().find(row => row.id === id); }
+  protected destinationLabel(id: string) { return this.destination(id)?.label ?? '—'; }
+  protected mask(id: string) { return receiptMask(this.destination(id)?.masked); }
   protected filter(field: keyof LedgerFilters, value: string) {
     if (field === 'tracking' && this.view() === 'transactions') {
       this.store.tracking.set(value);

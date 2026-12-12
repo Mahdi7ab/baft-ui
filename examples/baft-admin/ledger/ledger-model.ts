@@ -24,6 +24,11 @@ export function receiptMask(masked: string | undefined) {
   return masked && /^•••• [0-9]{1,4}$/.test(masked) ? masked : '—';
 }
 
+/** The on-screen and printed receipt share this allowlist. Dates are civil dates, not timestamps. */
+export function ledgerReceipt({id, date, status, minorUnits}: AdminTransaction, masked: string | undefined) {
+  return {id, date, status, minorUnits, destination: receiptMask(masked)};
+}
+
 /** Export the filtered dataset, not the current page; no customer or destination details. */
 export function ledgerCsv(rows: readonly AdminTransaction[]) {
   return toCsv(rows, [

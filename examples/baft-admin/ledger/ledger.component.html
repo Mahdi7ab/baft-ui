@@ -134,16 +134,17 @@
       }
     </baft-data-grid>
     @if (receipt(); as row) {
-      <section class="ledger-panel" aria-labelledby="admin-ledger-receipt-heading" data-testid="ledger-receipt-panel">
+      <section adminReceipt class="ledger-panel" aria-labelledby="admin-ledger-receipt-heading" data-testid="ledger-receipt-panel"
+        [trackingId]="row.id" [english]="english()">
         <h2 tabindex="-1" #receiptHeading id="admin-ledger-receipt-heading">{{ t('Sample receipt', 'رسید نمونه') }}</h2>
         <dl class="ledger-details">
           <dt>{{ t('Tracking ID', 'شناسه پیگیری') }}</dt><dd><bdi dir="ltr">{{ row.id }}</bdi></dd>
           <dt>{{ t('Date', 'تاریخ') }}</dt><dd><bdi dir="ltr">{{ row.date }}</bdi></dd>
           <dt>{{ t('Status', 'وضعیت') }}</dt><dd>{{ statusLabel(row.status) }}</dd>
-          <dt>{{ t('Destination', 'مقصد') }}</dt><dd data-testid="ledger-receipt-mask"><bdi dir="ltr">{{ mask(row.destinationId) }}</bdi></dd>
+          <dt>{{ t('Masked destination', 'مقصد پوشیده') }}</dt><dd data-testid="ledger-receipt-mask"><bdi dir="ltr">{{ row.destination }}</bdi></dd>
           <dt>{{ t('Amount (IRR)', 'مبلغ (ریال)') }}</dt><dd><bdi dir="ltr">{{ row.minorUnits }}</bdi></dd>
         </dl>
-        <button app-button type="button" variant="secondary" (click)="closeReceipt()">{{ t('Close receipt', 'بستن رسید') }}</button>
+        <button app-button type="button" variant="ghost" (click)="closeReceipt()">{{ t('Close receipt', 'بستن رسید') }}</button>
       </section>
     }
   }
