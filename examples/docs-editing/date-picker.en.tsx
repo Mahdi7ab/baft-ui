@@ -9,7 +9,7 @@ export default function DatePickerExample() {
   return (
     <div lang="en" dir="ltr">
       <p>Choose a delivery date in the Solar Hijri calendar. The model stores the complete date in Gregorian format. To clear it, select the blank option in any list.</p>
-      <BaftDatePicker label="Delivery date" value={date} onChange={setDate} />
+      <BaftDatePicker locale="en" label="Delivery date" value={date} onChange={setDate} />
       <p role="status">
         {date === null ? <>No complete date selected (<code dir="ltr">null</code>).</> : (
           <>Model value: <bdi dir="ltr">{date}</bdi></>

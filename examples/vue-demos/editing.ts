@@ -29,6 +29,9 @@ export const demos = bilingualDemos(english => {
   const date = '2025-03-21';
   const time = '09:30';
   const startCalendar = english ? 'gregorian' : 'jalali';
+  const locale = english ? 'en' : undefined;
+  const localeAttr = locale ? ` locale="${locale}"` : '';
+  const dateAttrs = english ? ` calendar="${startCalendar}"${localeAttr}` : '';
   const dateTime = `${date}T${time}`;
   const range: BaftDateRange = {from: date, to: '2025-03-25'};
   const initialHtml = t('<p>تحویل در <strong>نوبت صبح</strong> انجام می‌شود.</p>');
@@ -54,7 +57,7 @@ export const demos = bilingualDemos(english => {
   return {
     'date-picker': {
       component: pickerDemo<string>('DatePickerDemo', date, (modelValue, update) =>
-        h(BaftDatePicker, {label: t('تاریخ تحویل'), calendar: startCalendar, modelValue, 'onUpdate:modelValue': update})),
+        h(BaftDatePicker, {label: t('تاریخ تحویل'), calendar: startCalendar, locale, modelValue, 'onUpdate:modelValue': update})),
       code: t(`<script setup lang="ts">
 import {ref} from 'vue';
 import {BaftDatePicker} from '../baft-ui/vue';
@@ -65,14 +68,14 @@ const date = ref<string | null>('${date}');
 
 <template>
   <div dir="${dir}" lang="${lang}">
-    <BaftDatePicker v-model="date" label="تاریخ تحویل"${english ? ' calendar="gregorian"' : ''} />
+    <BaftDatePicker v-model="date" label="تاریخ تحویل"${dateAttrs} />
     <p role="status">مقدار مدل: <bdi dir="ltr">{{ date ?? 'null' }}</bdi></p>
   </div>
 </template>`),
     },
     'time-picker': {
       component: pickerDemo<string>('TimePickerDemo', time, (modelValue, update) =>
-        h(BaftTimePicker, {label: t('ساعت تحویل'), modelValue, 'onUpdate:modelValue': update})),
+        h(BaftTimePicker, {label: t('ساعت تحویل'), locale, modelValue, 'onUpdate:modelValue': update})),
       code: t(`<script setup lang="ts">
 import {ref} from 'vue';
 import {BaftTimePicker} from '../baft-ui/vue';
@@ -83,7 +86,7 @@ const time = ref<string | null>('${time}');
 
 <template>
   <div dir="${dir}" lang="${lang}">
-    <BaftTimePicker v-model="time" label="ساعت تحویل" />
+    <BaftTimePicker v-model="time" label="ساعت تحویل"${localeAttr} />
     <p role="status">مقدار مدل: <bdi dir="ltr">{{ time ?? 'null' }}</bdi></p>
   </div>
 </template>`),
@@ -105,7 +108,7 @@ const time = ref<string | null>('${time}');
               ]}),
             })),
             h(BaftDateTimePicker, {label: t('تاریخ و ساعت تحویل'), calendar: calendar.value,
-              locale: english ? 'en' : undefined, clearable: true, modelValue: value.value,
+              locale, clearable: true, modelValue: value.value,
               'onUpdate:modelValue': next => { value.value = next; }}),
             h('p', {role: 'status'}, [t('مقدار مدل: '), h('bdi', {dir: 'ltr'}, value.value ?? 'null')]),
           ]);
@@ -129,14 +132,14 @@ const dateTime = ref<string | null>('${dateTime}');
         <option value="islamic-civil">هجری قمری (محاسباتی)</option>
       </Select>
     </FormField>
-    <BaftDateTimePicker v-model="dateTime" :calendar="calendar" label="تاریخ و ساعت تحویل"${english ? ' locale="en"' : ''} clearable />
+    <BaftDateTimePicker v-model="dateTime" :calendar="calendar" label="تاریخ و ساعت تحویل"${localeAttr} clearable />
     <p role="status">مقدار مدل: <bdi dir="ltr">{{ dateTime ?? 'null' }}</bdi></p>
   </div>
 </template>`),
     },
     'date-range-picker': {
       component: pickerDemo('DateRangePickerDemo', range, (modelValue, update) =>
-        h(BaftDateRangePicker, {label: t('بازهٔ تاریخ گزارش'), calendar: startCalendar, modelValue, 'onUpdate:modelValue': update})),
+        h(BaftDateRangePicker, {label: t('بازهٔ تاریخ گزارش'), calendar: startCalendar, locale, modelValue, 'onUpdate:modelValue': update})),
       code: t(`<script setup lang="ts">
 import {ref} from 'vue';
 import {BaftDateRangePicker, type BaftDateRange} from '../baft-ui/vue';
@@ -147,7 +150,7 @@ const range = ref<BaftDateRange | null>({from: '${range.from}', to: '${range.to}
 
 <template>
   <div dir="${dir}" lang="${lang}">
-    <BaftDateRangePicker v-model="range" label="بازهٔ تاریخ گزارش"${english ? ' calendar="gregorian"' : ''} />
+    <BaftDateRangePicker v-model="range" label="بازهٔ تاریخ گزارش"${dateAttrs} />
     <p role="status">
       مقدار مدل:
       <template v-if="range">آغاز <bdi dir="ltr">{{ range.from }}</bdi>؛ پایان <bdi dir="ltr">{{ range.to }}</bdi></template>
