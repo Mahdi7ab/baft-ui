@@ -48,6 +48,7 @@ test('CRUD wizards keep their step identity through conditional changes in all a
           ref.instance.saved.subscribe(onSave);
           app.attachView(ref.hostView);
           return {update: state => { for (const [k,v] of Object.entries(state)) ref.setInput(k,v); app.tick(); },
+            draft: () => ref.instance.draft(),
             sync: () => app.tick(), destroy: () => { app.destroy(); element.remove(); }};
         };
         const mountVue = onSave => {
@@ -119,6 +120,25 @@ test('CRUD wizards keep their step identity through conditional changes in all a
             step(1,2,'First');
             wizard.destroy();
           }
+          // Without a valuesChange binding the host has not accepted an edit.
+          // A replacement input, including a reset, must also override pending edits.
+          const controlled = await mountAngular(() => { throw Error('unexpected save'); });
+          controlled.update({fields: [{key:'name', required:true}], values:{name:'Original'}});
+          const edit = value => {
+            const input = q('input');
+            input.value = value;
+            input.dispatchEvent(new Event('input', {bubbles:true}));
+          };
+          edit('Ignored');
+          controlled.sync();
+          if (controlled.draft().name !== 'Original') throw Error('Angular retained a rejected edit');
+          edit('Pending');
+          controlled.update({values: {name:'Normalized'}});
+          if (controlled.draft().name !== 'Normalized' || q('input').value !== 'Normalized') throw Error('Angular ignored the host replacement');
+          edit('Pending');
+          controlled.update({values: {}});
+          if (controlled.draft().name !== null || q('input').value !== '') throw Error('Angular ignored the host reset');
+          controlled.destroy();
           document.querySelector('output').textContent = 'PASSED';
         })().catch(error => document.querySelector('output').textContent = error.stack);
       `}, nodePaths: [resolve('node_modules')], bundle: true, outfile: join(dir, 'app.js'),

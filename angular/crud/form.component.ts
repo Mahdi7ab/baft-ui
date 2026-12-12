@@ -24,7 +24,9 @@ abstract class CrudEditor {
   readonly valuesChange = output<CrudValues>();
   readonly saved = output<CrudValues>();
   readonly canceled = output<void>();
-  readonly draft = computed(() => formValues(this.fields(), this.values()));
+  private readonly hostDraft = computed(() => formValues(this.fields(), this.values()));
+  private readonly currentDraft = linkedSignal(this.hostDraft);
+  readonly draft = this.currentDraft.asReadonly();
   readonly pages = computed(() => formPages(this.fields(), this.draft(), this.wizard));
   private position = linkedSignal({
     source: this.pages,
@@ -41,7 +43,17 @@ abstract class CrudEditor {
   helpId(f: CrudField) { return `${this.id}-help-${encodeURIComponent(f.key)}`; }
   fieldIssue(f: CrudField) { return this.position().errors ? fieldIssue(f, this.draft()[f.key]) : undefined; }
   issueText(issue: ReturnType<typeof fieldIssue>) { return crudFieldIssueMessage(issue, this.copy()); }
-  change(f: CrudField, value: CrudValue) { this.valuesChange.emit({...this.draft(), [f.key]: value}); }
+  change(f: CrudField, value: CrudValue) {
+    if (this.busy() || f.readonly) return;
+    // More edits or a submit can arrive before Angular rebinds the host's values.
+    const next = {...this.draft(), [f.key]: value};
+    this.currentDraft.set(next);
+    afterNextRender({write: () => {
+      // A new input wins via linkedSignal. Revert only an edit the host ignored.
+      if (this.draft() === next) this.currentDraft.set(this.hostDraft());
+    }}, {injector: this.injector});
+    this.valuesChange.emit(next);
+  }
   back() {
     const index = this.index();
     if (this.busy() || index === 0) return;
