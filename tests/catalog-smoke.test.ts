@@ -1,0 +1,120 @@
+import assert from 'node:assert/strict';
+import {createRequire} from 'node:module';
+import test from 'node:test';
+import {chromium, type Page} from '@playwright/test';
+import type axe from 'axe-core';
+import {componentCatalog} from '../examples/component-catalog';
+import {assertPagesRevision} from './helpers/pages-revision';
+import {startPagesServer} from './helpers/pages-server';
+import {luminance} from './helpers/form-danger';
+import {browser} from './helpers/reference-browser';
+
+const axeSource = createRequire(import.meta.url).resolve('axe-core/axe.min.js');
+const frameworks = ['Angular', 'React', 'Vue'] as const;
+const variants = [
+  {lang: 'en', dir: 'ltr', theme: 'light', heading: 'Accessibility'},
+  {lang: 'fa', dir: 'rtl', theme: 'dark', heading: 'دسترس‌پذیری'},
+] as const;
+const panel = '.ref-docs-example > [role=tabpanel]:not([hidden])';
+
+/** Inspect the rendered component, not a lazy-loading notice or an inactive tab. */
+async function inspectPreview(page: Page, lang: 'en' | 'fa') {
+  return page.locator(panel).evaluate(async (preview, lang) => {
+    await document.fonts.ready;
+    const docs = preview.closest<HTMLElement>('.ref-docs')!;
+    const previewBox = preview.getBoundingClientRect();
+    const outside = Array.from(preview.querySelectorAll('*')).filter(node => {
+      const box = node.getBoundingClientRect();
+      if (box.width <= 1 || box.height <= 1 || (box.left >= previewBox.left - 1 && box.right <= previewBox.right + 1)) return false;
+      // A wide grid or code block may scroll inside its own viewport.
+      for (let parent = node.parentElement; parent && parent !== preview.parentElement; parent = parent.parentElement) {
+        if (getComputedStyle(parent).overflowX !== 'visible') return false;
+      }
+      return true;
+    }).map(node => node.tagName + '.' + node.className).slice(0, 3);
+    const messages = [docs.innerText, ...Array.from(docs.querySelectorAll('[aria-label],[placeholder]'),
+      node => `${node.getAttribute('aria-label') ?? ''} ${node.getAttribute('placeholder') ?? ''}`)];
+    const unexpected = lang === 'en' ? messages.join('\n').split('\n').filter(line => /\p{Script=Arabic}/u.test(line)) : [];
+    const audit = await (window as Window & {axe: typeof axe}).axe.run(preview, {
+      runOnly: {type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']},
+      resultTypes: ['violations', 'incomplete'],
+    });
+    return {
+      overflow: Math.max(document.documentElement.scrollWidth - innerWidth, preview.scrollWidth - preview.clientWidth),
+      outside,
+      unexpected: unexpected.slice(0, 3).map(text => text.trim().slice(0, 120)),
+      missingCopy: Array.from(docs.querySelectorAll('.ref-docs-usage, .ref-docs-api dd p')).some(node => !node.textContent?.trim()),
+      violations: audit.violations.map(({id, nodes}) => ({id, first: nodes[0].html.slice(0, 140), reason: nodes[0].failureSummary})),
+      incomplete: audit.incomplete.map(({id}) => id),
+    };
+  }, lang);
+}
+
+// axe may not resolve the background behind a wrapped label next to a remove icon.
+// Check the actual solid fill and text pair independently, in every framework and theme.
+async function checkChip(page: Page) {
+  const colors = await page.locator(panel).locator('.bf-chip:has(> button)').first().evaluate(chip => {
+    const text = chip.querySelector('span')!;
+    const remove = chip.querySelector('button')!;
+    const label = text.getBoundingClientRect();
+    const icon = remove.getBoundingClientRect();
+    return {foreground: getComputedStyle(text).color, background: getComputedStyle(chip).backgroundColor,
+      overlap: Math.min(label.right, icon.right) - Math.max(label.left, icon.left),
+      removeName: remove.getAttribute('aria-label'), label: text.textContent!.trim()};
+  });
+  assert.ok(colors.label && colors.removeName?.includes(colors.label), JSON.stringify(colors));
+  assert.ok(colors.overlap <= 0, 'Remove control must not cover the chip label');
+  assert.match(colors.background, /^rgb\(/, 'Expected a solid chip background');
+  const [low, high] = [colors.foreground, colors.background].map(luminance).sort((a, b) => a - b);
+  const ratio = (high + 0.05) / (low + 0.05);
+  assert.ok(ratio >= 4.5, 'Chip contrast: ' + ratio);
+  return ratio;
+}
+
+test('built component guides at 320px: language, layout and automated accessibility checks', {timeout: 300_000}, async t => {
+  assert.ok(browser, 'Set CHROME_BIN to an installed Chrome or Chromium executable');
+  const pages = await startPagesServer();
+  t.after(() => pages.close());
+  if (process.env.BAFT_REQUIRE_PAGES_REVISION === '1') await assertPagesRevision(pages.base);
+  const chrome = await chromium.launch({executablePath: browser});
+  t.after(() => chrome.close());
+  for (const framework of frameworks) for (const {lang, dir, theme, heading} of variants) {
+    await t.test(`${framework} ${lang} ${theme}: ${componentCatalog.length} previews`, async t => {
+      const page = await chrome.newPage({viewport: {width: 320, height: 810}, reducedMotion: 'reduce'});
+      t.after(() => page.close());
+      const failures: string[] = [];
+      const incomplete = new Map<string, string[]>();
+      page.on('pageerror', error => failures.push(`${page.url()}: ${error.message}`));
+      await page.addInitScript(({framework, theme}) => {
+        localStorage.setItem('baft.docs.framework', framework);
+        localStorage.setItem('baft.workbench.theme', theme);
+      }, {framework, theme});
+      await page.goto(`${pages.base}?lang=${lang}#/docs/components/button`);
+      await page.addScriptTag({path: axeSource});
+      await page.locator(`.ref-app[lang=${lang}][dir=${dir}] > .bf-shell[data-theme=${theme}]`).waitFor();
+      assert.equal(await page.locator('header select[name=docs-framework]').inputValue(), framework);
+      for (const {id, nameEn, nameFa} of componentCatalog) {
+        await page.evaluate(id => { location.hash = `#/docs/components/${id}`; }, id);
+        const ready = framework === 'Angular' ? `[data-angular-component="${id}"]:not(:has(> [role=status])) > div > div > *`
+          : framework === 'Vue' ? `[data-vue-component="${id}"] .ref-vue-mount[data-v-app] > *` : ':scope > *';
+        await page.waitForFunction(({panel, ready, title}) => {
+          return document.querySelector('main h1')?.textContent?.trim() === title && !!document.querySelector(panel)?.querySelector(ready);
+        }, {panel, ready, title: lang === 'en' ? nameEn : nameFa}, {timeout: 10_000}).catch(error => {
+          throw new Error(`${id}: ${framework} preview failed to mount`, {cause: error});
+        });
+        assert.equal(await page.locator('.ref-docs h2').last().textContent(), heading, id);
+        if (id === 'chip') t.diagnostic('Removable chip contrast: ' + (await checkChip(page)).toFixed(2) + ':1');
+        const {incomplete: uncertain, ...result} = await inspectPreview(page, lang);
+        for (const rule of uncertain) {
+          if (!incomplete.has(rule)) incomplete.set(rule, []);
+          incomplete.get(rule)!.push(id);
+        }
+        if (result.overflow > 1 || result.outside.length || result.missingCopy || result.unexpected.length || result.violations.length) {
+          failures.push(`${id}: ${JSON.stringify(result)}`);
+        }
+      }
+      for (const [rule, ids] of incomplete) t.diagnostic(`Manual review (${rule}): ${ids.join(', ')}`);
+      assert.deepEqual(failures, []);
+    });
+  }
+});

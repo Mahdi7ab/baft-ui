@@ -43,6 +43,10 @@ jobs:
         env:
           BAFT_REQUIRE_PAGES_REVISION: '1'
         run: npm run smoke:pages
+      - name: Check every narrow component preview in English and Persian
+        env:
+          BAFT_REQUIRE_PAGES_REVISION: '1'
+        run: npm run smoke:catalog
       - run: npm run test:hosts
       - name: Record the rehearsal build attempt
         id: rehearsal-build
