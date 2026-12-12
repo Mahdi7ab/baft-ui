@@ -1,6 +1,7 @@
 /* Opt-in native controls only. No selectors apply to unmarked table/grid controls. */
 select[app-select] {
   display: block;
+  box-sizing: border-box;
   width: 100%;
   min-width: 0;
   min-height: var(--ui-control-main);

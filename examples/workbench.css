@@ -194,10 +194,7 @@ body { margin: 0; font-size: 1rem; line-height: 1.65; }
 .ref-docs-form-example { padding: var(--ui-space-4); overflow-wrap: anywhere; }
 .ref-docs-form-example [role='status'] { color: var(--ui-text-muted); }
 .ref-docs-form-example > * { max-inline-size: 34rem; min-inline-size: 0; }
-.ref-docs-form-example .bf-option-field { grid-template-columns: minmax(0, 1fr); }
-.ref-docs-form-example input[type="file"] { inline-size: 100%; }
-.ref-docs-form-example .bf-file-list li > * { min-inline-size: 0; }
-.ref-docs-form-example .bf-file-list img { flex: none; }
+.ref-docs-example .bf-option-field { max-inline-size: min(100%, 34rem); }
 .ref-docs-editing-example { padding: var(--ui-space-4); overflow-wrap: anywhere; }
 .ref-docs-editing-example [role='status'] { color: var(--ui-text-muted); }
 .ref-docs-editing-example .bf-calendar legend { margin-block-end: var(--ui-space-1); }
@@ -218,7 +215,7 @@ body { margin: 0; font-size: 1rem; line-height: 1.65; }
 .ref-docs-navigation-example :is(.bf-stepbar button, .bf-breadcrumb a) { min-block-size: var(--ui-control-touch); }
 .ref-docs-navigation-example .bf-breadcrumb a { display: inline-flex; align-items: center; }
 .ref-docs-navigation-example .bf-breadcrumb li { align-items: center; }
-.ref-docs-navigation-example .ui-nav > .ui-nav-panel {
+.ref-docs-example .ui-nav > .ui-nav-panel {
   /* Keep an open example in flow so it cannot overlap the article or leave the mobile preview. */
   position: static;
   inline-size: min(100%, 26rem);
@@ -227,9 +224,9 @@ body { margin: 0; font-size: 1rem; line-height: 1.65; }
   margin-block-start: var(--ui-space-2);
   box-shadow: none;
 }
-.ref-docs-navigation-example .ui-nav :is(button, input, summary, a) { min-block-size: var(--ui-control-touch); }
-.ref-docs-navigation-example .ui-nav :is(summary, a) { align-content: center; }
-.ref-docs-navigation-example .ui-nav button:disabled { cursor: default; }
+.ref-docs-example .ui-nav :is(button, input, summary, a) { min-block-size: var(--ui-control-touch); }
+.ref-docs-example .ui-nav :is(summary, a) { align-content: center; }
+.ref-docs-example .ui-nav button:disabled { cursor: default; }
 .ref-docs-shell-frame { display: block; inline-size: 100%; block-size: 15rem; border: 0; }
 .ref-docs-navigation-example [role='status'] { color: var(--ui-text-muted); }
 .ref-docs-display-example { padding: var(--ui-space-4); min-inline-size: 0; overflow-wrap: anywhere; }

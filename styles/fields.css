@@ -1,6 +1,6 @@
 .bf-chip {
   --chip-ink: var(--ui-info); --chip-fill: var(--ui-info-surface);
-  display: inline-flex; align-items: center; gap: var(--ui-space-1); max-inline-size: 100%;
+  display: inline-flex; align-items: center; gap: var(--ui-space-1); box-sizing: border-box; max-inline-size: 100%; min-inline-size: 0;
   padding-inline: var(--ui-space-2); border: 1px solid transparent; border-radius: 2em;
   color: var(--chip-ink); background: var(--chip-fill); overflow-wrap: anywhere;
 }
@@ -9,31 +9,71 @@
 .bf-chip[data-tone="warning"] { --chip-ink: var(--ui-warning); --chip-fill: var(--ui-warning-surface); }
 .bf-chip[data-tone="danger"] { --chip-ink: var(--ui-danger); --chip-fill: var(--ui-danger-surface); }
 .bf-chip[data-appearance="outlined"] { border-color: currentColor; background: transparent; }
-.bf-chip button { border: 0; background: transparent; color: inherit; font: inherit; min-inline-size: 24px; min-block-size: 24px; }
-.bf-chip button:focus-visible, .bf-option-field :focus-visible { outline: var(--ui-focus-width, 2px) solid var(--ui-primary); outline-offset: var(--ui-focus-offset, 2px); }
-.bf-option-field { display: grid; gap: var(--ui-space-2); min-inline-size: 0; margin: 0; padding: var(--ui-space-3); border: 1px solid var(--ui-border-strong); border-radius: var(--ui-radius-sm); color: var(--ui-text); }
-.bf-option-field fieldset { display: grid; min-inline-size: 0; border: 0; padding-inline: 0; }
-.bf-option-field legend { font-weight: 600; }
-.bf-option-field label { min-block-size: 24px; overflow-wrap: anywhere; }
-.bf-option-field :is(button,input,select) { font: inherit; max-inline-size: 100%; box-sizing: border-box; }
-.bf-option-field button { justify-self: start; min-block-size: var(--ui-control-compact); }
-.bf-file-list { list-style: none; display: grid; gap: var(--ui-space-2); margin: 0; padding: 0; }
-.bf-file-list li { display: flex; align-items: center; gap: var(--ui-space-2); }
-.bf-file-list img { object-fit: contain; }
-.bf-option-field :is(input:not([type=checkbox]):not([type=file]),select,button) {
-  border: 1px solid var(--ui-control-border, var(--ui-border-strong)); border-radius: var(--ui-radius-sm);
-  color: var(--ui-text); background: var(--ui-surface); min-block-size: var(--ui-control-compact);
-  padding-inline: var(--ui-space-2);
+.bf-chip > span { min-inline-size: 0; }
+.bf-chip button {
+  flex: none; display: inline-grid; place-items: center;
+  min-inline-size: var(--ui-control-compact); min-block-size: var(--ui-control-compact);
+  border: 0; border-radius: 50%; background: transparent; color: inherit; font: inherit;
 }
-.bf-option-field input[type=checkbox] { accent-color: var(--ui-primary); }
-.bf-option-field button:enabled { cursor: pointer; }
-.bf-option-field button:enabled:hover { background: var(--ui-surface-muted); }
-.bf-option-field :is(input,button,select):disabled { opacity: .65; }
+.bf-chip button:enabled { cursor: pointer; }
+.bf-chip button:enabled:hover { background: color-mix(in srgb, currentColor 12%, transparent); }
+.bf-chip button:disabled { cursor: not-allowed; opacity: .65; }
+.bf-chip button:focus-visible, .bf-option-field :focus-visible { outline: var(--ui-focus-width, 2px) solid var(--ui-primary); outline-offset: var(--ui-focus-offset, 2px); }
+
+/* A file input and a long option both have a large intrinsic width. Keep the
+   group within its host, even without an application-wide box-sizing reset. */
+.bf-option-field, .bf-option-field fieldset, .bf-option-field > label, .bf-file-list {
+  display: grid; grid-template-columns: minmax(0, 1fr); min-inline-size: 0; margin: 0;
+}
+.bf-option-field {
+  box-sizing: border-box; max-inline-size: 100%; gap: var(--ui-space-3); padding: var(--ui-space-4);
+  border: 1px solid var(--ui-border-strong); border-radius: var(--ui-radius-md);
+  color: var(--ui-text); overflow-wrap: anywhere;
+}
+.bf-option-field legend { box-sizing: border-box; max-inline-size: 100%; padding: 0; font-weight: 600; }
+.bf-option-field > legend { padding-inline: var(--ui-space-1); }
+.bf-option-field > label { gap: var(--ui-space-1); }
+.bf-option-field :is(button,input,select) { font: inherit; max-inline-size: 100%; box-sizing: border-box; }
+.bf-option-field :is(input[type=search],input[type=file],select) { inline-size: 100%; min-inline-size: 0; }
+.bf-option-field :is(input[type=search],select), .bf-option-field > button,
+.bf-option-field input::file-selector-button {
+  min-block-size: var(--ui-control-main); padding-inline: var(--ui-space-3);
+  border: 1px solid var(--ui-control-border, var(--ui-border-strong)); border-radius: var(--ui-radius-sm);
+  color: var(--ui-text); background: var(--ui-surface); font: inherit;
+}
+.bf-option-field > button { justify-self: start; }
+.bf-option-field input::file-selector-button { margin-inline-end: var(--ui-space-2); }
+.bf-option-field :is(button,select):enabled, .bf-option-field input:enabled::file-selector-button { cursor: pointer; }
+.bf-option-field > button:enabled:hover, .bf-option-field input:enabled::file-selector-button:hover { background: var(--ui-surface-muted); }
+.bf-option-field fieldset { border: 0; padding: 0; }
+.bf-option-field fieldset legend { color: var(--ui-text-muted); font-size: var(--ui-font-sm); }
+.bf-option-field fieldset label {
+  display: flex; align-items: center; gap: var(--ui-space-2); padding-inline: var(--ui-space-2);
+  min-block-size: var(--ui-control-main); border-radius: var(--ui-radius-sm); cursor: pointer;
+}
+.bf-option-field fieldset label:has(:enabled):is(:hover,:focus-within) { background: var(--ui-surface-muted); }
+.bf-option-field fieldset label:has(:disabled) { color: var(--ui-text-muted); cursor: not-allowed; }
+.bf-option-field input[type=checkbox] {
+  flex: none; margin: 0; inline-size: 1.125rem; block-size: 1.125rem; accent-color: var(--ui-primary); cursor: inherit;
+}
+.bf-option-field :is(input,button,select):disabled { opacity: .65; cursor: not-allowed; }
+.bf-file-list { list-style: none; gap: var(--ui-space-2); padding: 0; }
+.bf-file-list:empty { display: none; }
+.bf-file-list li { display: flex; align-items: center; gap: var(--ui-space-2); min-inline-size: 0; }
+.bf-file-list :is(img,baft-file-preview) { flex: none; }
+.bf-file-list img { display: block; object-fit: contain; border-radius: var(--ui-radius-sm); }
+.bf-file-list baft-chip { min-inline-size: 0; display: flex; }
+.bf-file-list .bf-chip { border-radius: var(--ui-radius-sm); padding-block: var(--ui-space-1); }
+@media (pointer: coarse) {
+  .bf-option-field :is(input[type=search],select), .bf-option-field > button,
+  .bf-option-field input::file-selector-button, .bf-option-field fieldset label { min-block-size: var(--ui-control-touch); }
+  .bf-chip button { min-block-size: var(--ui-control-touch); min-inline-size: var(--ui-control-touch); }
+}
 
 @media screen and (forced-colors: active) {
   .bf-chip, .bf-chip[data-appearance="outlined"] { color: CanvasText; border-color: CanvasText; }
   .bf-chip button:focus-visible, .bf-option-field :focus-visible { outline-style: dashed; outline-color: Highlight; }
-  .bf-option-field :is(input, button, select):disabled { color: GrayText; opacity: 1; }
+  .bf-chip button:disabled, .bf-option-field :is(input, button, select):disabled { color: GrayText; opacity: 1; }
   .bf-option-field :is(input:not([type=checkbox]):not([type=file]), select, button):disabled {
     color: GrayText;
     border-color: GrayText;

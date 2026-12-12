@@ -1,5 +1,6 @@
 :host {
   display: block;
+  box-sizing: border-box;
   width: 100%;
   min-width: 0;
   min-height: var(--ui-control-main);
@@ -15,7 +16,7 @@
 }
 :host::placeholder { color: var(--ui-text-muted); opacity: 1; }
 :host(:hover:not(:disabled)) { border-color: var(--ui-text-muted); }
-:host(:focus-visible) { outline: 2px solid var(--ui-primary); outline-offset: 2px; border-color: var(--ui-primary); }
+:host(:focus-visible) { outline: var(--ui-focus-width, 2px) solid var(--ui-primary); outline-offset: var(--ui-focus-offset, 2px); border-color: var(--ui-primary); }
 :host([data-size='sm']) { min-height: var(--ui-control-compact); padding-block: var(--ui-space-1); }
 :host([data-size='lg']) { min-height: var(--ui-control-touch); padding-block: var(--ui-space-3); }
 :host(:disabled), :host([readonly]) { background: var(--ui-surface-muted); color: var(--ui-text-muted); }
