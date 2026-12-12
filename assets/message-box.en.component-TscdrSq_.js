@@ -1,0 +1,13 @@
+import{b as f,v as x,E as n,s as d,e as v,f as h,c as y,h as r,n as m,k as p,m as o,o as M,p as c,t as w,u as C,w as D,x as k,a as B,y as S,z as N,O as j,F as u,H as O,P as R,Q as E,A as Q}from"./_dom_renderer-chunk-Xs1qB9r1.js";import{a6 as g,U as _}from"./exact-amount.directive-C3dV1G-S.js";const T=["opener"];function V(i,a){if(i&1){const e=j();r(0,"baft-message-box",5),m("result",function(l){R(e);const b=u();return E(b.handleResult(l))}),o()}if(i&2){const e=u();O("actions",e.actions)}}class s{injector=f(y);opener=x.required("opener",{read:n});open=d(!1,...ngDevMode?[{debugName:"open"}]:[]);actions=[{value:"ok",label:"OK"}];status=d("No response yet.",...ngDevMode?[{debugName:"status"}]:[]);handleResult(a){this.status.set(a===null?"Message closed without acknowledgment.":"Message acknowledged."),this.open.set(!1),v(()=>this.opener().nativeElement.focus(),{injector:this.injector})}static ɵfac=function(e){return new(e||s)};static ɵcmp=h({type:s,selectors:[["app-docs-message-box-demo"]],viewQuery:function(e,t){e&1&&D(t.opener,T,5,n),e&2&&k()},decls:7,vars:2,consts:[["opener",""],["lang","en","dir","ltr","data-example","message-box"],["app-button","","size","lg","type","button","aria-haspopup","dialog","data-dialog-trigger","message-box",3,"click"],["role","status",2,"color","var(--ui-text-muted)"],["heading","Order placed","message","Sample order tracking number: 1042.",3,"actions"],["heading","Order placed","message","Sample order tracking number: 1042.",3,"result","actions"]],template:function(e,t){e&1&&(r(0,"div",1)(1,"button",2,0),m("click",function(){return t.open.set(!0)}),p(3," Show order confirmation "),o(),r(4,"p",3),p(5),o(),M(6,V,1,1,"baft-message-box",4),o()),e&2&&(c(5),w(t.status()),c(),C(t.open()?6:-1))},dependencies:[g,_],encapsulation:2})}(typeof ngDevMode>"u"||ngDevMode)&&B(s,[{type:S,args:[{selector:"app-docs-message-box-demo",standalone:!0,imports:[g,_],template:`
+    <div lang="en" dir="ltr" data-example="message-box">
+      <button #opener app-button size="lg" type="button" aria-haspopup="dialog"
+        data-dialog-trigger="message-box" (click)="open.set(true)">
+        Show order confirmation
+      </button>
+      <p role="status" style="color: var(--ui-text-muted)">{{ status() }}</p>
+      @if (open()) {
+        <baft-message-box heading="Order placed" message="Sample order tracking number: 1042."
+          [actions]="actions" (result)="handleResult($event)" />
+      }
+    </div>
+  `}]}],null,{opener:[{type:Q,args:["opener",{read:n,isSignal:!0}]}]});(typeof ngDevMode>"u"||ngDevMode)&&N(s,{className:"MessageBoxDemo",filePath:"examples/docs-feedback/message-box.en.component.ts",lineNumber:23});export{s as MessageBoxDemo};

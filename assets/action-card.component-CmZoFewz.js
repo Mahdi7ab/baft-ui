@@ -1,0 +1,11 @@
+import{s as o,J as c,f as C,h as n,n as r,m as s,k as d,p as l,t as p,a as m,y as v,z as A}from"./_dom_renderer-chunk-Xs1qB9r1.js";import{z as i}from"./exact-amount.directive-C3dV1G-S.js";const _=new Intl.NumberFormat("fa-IR");class u{checks=o(0,...ngDevMode?[{debugName:"checks"}]:[]);status=c(()=>this.checks()===0?"هنوز بررسی انجام نشده است.":`هر سه بسته آماده‌اند. تعداد بررسی‌ها: ${_.format(this.checks())}`,...ngDevMode?[{debugName:"status"}]:[]);activate(){this.checks.update(t=>t+1)}static ɵfac=function(e){return new(e||u)};static ɵcmp=C({type:u,selectors:[["app-docs-action-card-demo"]],decls:4,vars:1,consts:[["lang","fa","dir","rtl","data-example","action-card",2,"min-inline-size","0","overflow-wrap","anywhere","line-height","1.65"],["title","بررسی آمادگی بسته‌های سفارش ۱۰۴۲ برای تحویل به پیک در نوبت بعدازظهر","description","با انتخاب این کارت، نتیجهٔ بررسی سه بستهٔ کاغذ را در همین صفحه ببینید. این کار فقط روی دادهٔ نمونه انجام می‌شود و نه پیکی رزرو می‌کند و نه وضعیت سفارش را تغییر می‌دهد.","icon","",3,"activated"],["role","status",2,"margin","var(--ui-space-3) 0 0","color","var(--ui-text-muted)"]],template:function(e,a){e&1&&(n(0,"div",0)(1,"app-action-card",1),r("activated",function(){return a.activate()}),s(),n(2,"p",2),d(3),s()()),e&2&&(l(3),p(a.status()))},dependencies:[i],encapsulation:2})}(typeof ngDevMode>"u"||ngDevMode)&&m(u,[{type:v,args:[{selector:"app-docs-action-card-demo",standalone:!0,imports:[i],template:`
+    <div lang="fa" dir="rtl" data-example="action-card" style="min-inline-size: 0; overflow-wrap: anywhere; line-height: 1.65">
+      <app-action-card
+        title="بررسی آمادگی بسته‌های سفارش ۱۰۴۲ برای تحویل به پیک در نوبت بعدازظهر"
+        description="با انتخاب این کارت، نتیجهٔ بررسی سه بستهٔ کاغذ را در همین صفحه ببینید. این کار فقط روی دادهٔ نمونه انجام می‌شود و نه پیکی رزرو می‌کند و نه وضعیت سفارش را تغییر می‌دهد."
+        icon=""
+        (activated)="activate()"
+      />
+      <p role="status" style="margin: var(--ui-space-3) 0 0; color: var(--ui-text-muted)">{{ status() }}</p>
+    </div>
+  `}]}],null,null);(typeof ngDevMode>"u"||ngDevMode)&&A(u,{className:"ActionCardDemo",filePath:"examples/docs-display/action-card.component.ts",lineNumber:23});export{u as ActionCardDemo};

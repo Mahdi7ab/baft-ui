@@ -1,1 +1,0 @@
-import{j as a}from"./index-PhTTJ1Sp.js";function e({text:n,tone:t="primary",appearance:i="filled",disabled:s,onRemove:r}){return a.jsxs("span",{className:"bf-chip","data-tone":t,"data-appearance":i,children:[a.jsx("span",{children:n}),r&&a.jsx("button",{type:"button",disabled:s,"aria-label":`حذف ${n}`,onClick:r,children:"×"})]})}export{e as B};

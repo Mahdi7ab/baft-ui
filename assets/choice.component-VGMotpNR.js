@@ -1,7 +1,0 @@
-import{af as o}from"./exact-amount.directive-By-NOZIr.js";import{s as i,f as d,z as h,h as u,B as _,k as c,A as s,n,O as m,P as f,a as g,r as k,t as C,F as x,X as b,G as v}from"./_dom_renderer-chunk-CbJWs_D5.js";class e{checked=i(!1,...ngDevMode?[{debugName:"checked"}]:[]);static ɵfac=function(t){return new(t||e)};static ɵcmp=d({type:e,selectors:[["app-docs-choice-example"]],hostAttrs:["lang","fa","dir","rtl"],decls:6,vars:2,consts:[["alerts",""],["app-choice","","type","checkbox",3,"change","checked"],["role","status"]],template:function(t,a){if(t&1){const p=h();u(0,"label")(1,"input",1,0),_("change",function(){x(p);const r=b(2);return v(a.checked.set(r.checked))}),c(),s(3," دریافت اعلان سفارش "),c(),u(4,"p",2),s(5),c()}t&2&&(n(),m("checked",a.checked()),n(4),f(a.checked()?"اعلان سفارش روشن است.":"اعلان سفارش خاموش است."))},dependencies:[o],encapsulation:2})}(typeof ngDevMode>"u"||ngDevMode)&&g(e,[{type:k,args:[{selector:"app-docs-choice-example",standalone:!0,imports:[o],host:{lang:"fa",dir:"rtl"},template:`
-    <label>
-      <input #alerts app-choice type="checkbox" [checked]="checked()" (change)="checked.set(alerts.checked)" />
-      دریافت اعلان سفارش
-    </label>
-    <p role="status">{{ checked() ? 'اعلان سفارش روشن است.' : 'اعلان سفارش خاموش است.' }}</p>
-  `}]}],null,null);(typeof ngDevMode>"u"||ngDevMode)&&C(e,{className:"ChoiceExampleComponent",filePath:"examples/docs-forms/choice.component.ts",lineNumber:19});export{e as ChoiceExampleComponent};
