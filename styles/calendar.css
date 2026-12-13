@@ -66,9 +66,33 @@
   padding: var(--ui-space-2); background: var(--ui-surface);
   border: 1px solid var(--ui-border-strong); border-radius: var(--ui-radius-md);
 }
-.bf-date-picker__nav { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: var(--ui-space-2); margin-block-end: var(--ui-space-2); }
-.bf-date-picker__nav label { display: grid; gap: var(--ui-space-1); font-size: var(--ui-font-sm); }
-.bf-date-picker__nav select { inline-size: 100%; }
+.bf-date-picker__nav {
+  display: flex; flex-wrap: wrap; align-items: center; gap: var(--ui-space-1);
+  margin-block-end: var(--ui-space-2);
+}
+.bf-date-picker__period-label,
+.bf-date-picker__period-options button {
+  min-block-size: var(--ui-control-main, 2.5rem); padding-inline: var(--ui-space-2);
+  border: 1px solid transparent; border-radius: var(--ui-radius-sm);
+  background: transparent; color: inherit; font: inherit; overflow-wrap: anywhere;
+}
+.bf-date-picker__period-label { display: inline-flex; gap: var(--ui-space-2); align-items: center; font-weight: 600; }
+.bf-date-picker__period-label::after {
+  content: ''; inline-size: .35em; block-size: .35em; border: solid currentColor; border-width: 0 1.5px 1.5px 0;
+  transform: translateY(-.1em) rotate(45deg);
+}
+.bf-date-picker__period-label[aria-expanded='true']::after { transform: translateY(.1em) rotate(225deg); }
+.bf-date-picker__period-label:hover,
+.bf-date-picker__period-label[aria-expanded='true'],
+.bf-date-picker__period-options button:hover { background: var(--ui-surface-muted); }
+.bf-date-picker__period-options {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--ui-space-1);
+  max-block-size: min(14rem, 42vh); padding: 4px; overflow: auto; overscroll-behavior: contain;
+}
+.bf-date-picker__period-options button { min-inline-size: 0; font-size: var(--ui-font-sm); }
+.bf-date-picker__period-options button[aria-pressed='true'] {
+  border-color: var(--ui-primary); background: var(--ui-primary); color: var(--ui-on-primary);
+}
 .bf-date-picker__days { inline-size: 100%; border-collapse: separate; border-spacing: 0; table-layout: fixed; }
 .bf-date-picker__days th { font-size: var(--ui-font-sm); font-weight: 500; color: var(--ui-text-muted); padding-block: var(--ui-space-1); }
 .bf-date-picker__days td { padding: 2px; text-align: center; }
@@ -85,7 +109,8 @@
 @media (forced-colors: active) {
   .bf-date-picker button:focus-visible { outline-color: Highlight; }
   .bf-calendar-range__pickers .bf-date-picker__trigger[aria-invalid='true'] { border-style: dashed; }
-  .bf-date-picker__days button[aria-pressed='true'] { border-color: Highlight; }
+  .bf-date-picker__days button[aria-pressed='true'],
+  .bf-date-picker__period-options button[aria-pressed='true'] { border-color: Highlight; }
   .bf-date-picker__days button:disabled { color: GrayText; opacity: 1; }
 }
 

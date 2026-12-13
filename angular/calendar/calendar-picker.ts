@@ -7,6 +7,8 @@ import { CalendarAccessor } from './calendar-accessor';
 export type BaftDatePickerPresentation = 'responsive' | 'dropdown' | 'modal' | 'inline';
 type CalendarSurface = Exclude<BaftDatePickerPresentation, 'responsive'>;
 
+type CalendarPeriod = 'month' | 'year';
+
 const DAY = 86_400_000;
 const stamp = (iso: string) => Date.parse(`${iso}T00:00:00Z`);
 const isoAt = (ms: number) => new Date(ms).toISOString().slice(0, 10);
@@ -33,6 +35,11 @@ export abstract class CalendarPicker extends CalendarAccessor {
   protected readonly surface = signal<CalendarSurface>('inline');
   private readonly trigger = viewChild<ElementRef<HTMLButtonElement>>('trigger');
   private readonly daysTable = viewChild<ElementRef<HTMLTableElement>>('daysTable');
+  private readonly monthButton = viewChild<ElementRef<HTMLButtonElement>>('monthButton');
+  private readonly yearButton = viewChild<ElementRef<HTMLButtonElement>>('yearButton');
+  private readonly periodPicker = viewChild<ElementRef<HTMLElement>>('periodPicker');
+  protected readonly period = signal<CalendarPeriod | null>(null);
+  protected readonly periodFocus = signal(0);
   protected readonly open = signal(false);
   private readonly pending = signal<Parts>([]);
   protected get hasDate() { return this.kind !== 'time'; }
@@ -124,7 +131,9 @@ export abstract class CalendarPicker extends CalendarAccessor {
       const dropdown = this.dropdown()?.nativeElement;
       if (dropdown) {
         dropdown.showPopover();
-        const position = () => this.positionDropdown(trigger, dropdown, win);
+        const position = (event?: Event) => {
+          if (!event?.composedPath().includes(dropdown)) this.positionDropdown(trigger, dropdown, win);
+        };
         position();
         if (!this.open()) return;
         win.addEventListener('resize', position);
@@ -167,11 +176,13 @@ export abstract class CalendarPicker extends CalendarAccessor {
     if (!this.open()) return;
     event.preventDefault();
     event.stopPropagation();
-    this.close();
+    if (this.period()) this.dismissPeriod();
+    else this.close();
   }
   protected close(restoreFocus = true) {
     if (!this.open()) return;
     this.open.set(false);
+    this.period.set(null);
     this.stopPositioning?.();
     this.stopPositioning = undefined;
     const dropdown = this.dropdown()?.nativeElement;
@@ -186,6 +197,7 @@ export abstract class CalendarPicker extends CalendarAccessor {
     if (this.open() && (changes['calendar'] || changes['min'] || changes['max'])) {
       if (this.bounds().invalid) this.close(false);
       else {
+        this.dismissPeriod(false);
         this.pending.set(this.parts());
         if (this.kind !== 'time') this.active.set(this.clamp(this.selected() ?? today()));
       }
@@ -194,6 +206,7 @@ export abstract class CalendarPicker extends CalendarAccessor {
   override writeValue(value: unknown) {
     super.writeValue(value);
     if (!this.open()) return;
+    this.dismissPeriod(false);
     const table = this.daysTable()?.nativeElement;
     this.pending.set(this.parts());
     if (this.kind !== 'time') this.active.set(this.clamp(this.selected() ?? today()));
@@ -246,12 +259,69 @@ export abstract class CalendarPicker extends CalendarAccessor {
     else (this.dropdown()?.nativeElement ?? this.dialog()?.nativeElement ?? this.host?.nativeElement)
       ?.querySelector<HTMLSelectElement>('.bf-calendar-time-fields select')?.focus({preventScroll: true});
   }
-  protected changePage(year: number, month: number) {
+  protected togglePeriod(period: CalendarPeriod) {
+    if (this.period() === period) { this.dismissPeriod(); return; }
+    this.periodButton(period)?.focus({preventScroll: true});
+    this.periodFocus.set(this.month()[period === 'year' ? 0 : 1]);
+    this.period.set(period);
+    this.afterPeriodRender(() => { if (this.period() === period) this.focusPeriodOption(); });
+  }
+  protected selectPeriod(value: number) {
+    if (this.period() === 'year') this.changeYear(value);
+    else if (this.period() === 'month') this.changePage(this.month()[0], value);
+    this.dismissPeriod();
+  }
+  protected movePeriod(event: KeyboardEvent) {
+    const period = this.period();
+    if (!period) return;
+    const options = period === 'year' ? this.years() : this.months();
+    const rtl = getComputedStyle(event.currentTarget as HTMLElement).direction === 'rtl';
+    const delta = ({ArrowLeft: rtl ? 1 : -1, ArrowRight: rtl ? -1 : 1, ArrowUp: -3, ArrowDown: 3} as Record<string, number>)[event.key];
+    const current = options.indexOf(this.periodFocus());
+    const next = event.key === 'Home' ? 0 : event.key === 'End' ? options.length - 1
+      : delta === undefined ? undefined : Math.max(0, Math.min(options.length - 1, current + delta));
+    if (next === undefined) return;
+    event.preventDefault();
+    this.periodFocus.set(options[next]);
+    this.focusPeriodOption();
+  }
+  private periodButton(period: CalendarPeriod) {
+    return (period === 'month' ? this.monthButton() : this.yearButton())?.nativeElement;
+  }
+  private dismissPeriod(restoreFocus = true) {
+    const period = this.period();
+    if (!period) return;
+    const picker = this.periodPicker()?.nativeElement;
+    if (restoreFocus || picker?.contains(picker.ownerDocument.activeElement)) {
+      this.periodButton(period)?.focus({preventScroll: true});
+    }
+    this.period.set(null);
+    this.afterPeriodRender();
+  }
+  private afterPeriodRender(focus?: () => void) {
+    afterNextRender(() => {
+      const dropdown = this.dropdown()?.nativeElement;
+      const trigger = this.trigger()?.nativeElement;
+      const win = trigger?.ownerDocument.defaultView;
+      if (dropdown && trigger && win && this.open()) this.positionDropdown(trigger, dropdown, win);
+      if (this.open()) focus?.();
+    }, {injector: this.injector});
+  }
+  private focusPeriodOption() {
+    const list = this.periodPicker()?.nativeElement;
+    const option = list?.querySelector<HTMLButtonElement>('button[data-period="' + this.periodFocus() + '"]');
+    if (!list || !option) return;
+    option.focus({preventScroll: true});
+    this.revealFocusedControl(option, list);
+    const panel = this.dropdown()?.nativeElement ?? this.dialog()?.nativeElement;
+    if (panel) this.revealFocusedControl(option, panel);
+  }
+  private changePage(year: number, month: number) {
     const day = Math.min(this.month()[2], dateMonthLength(this.system(), year, month));
     const iso = writeDate(this.system(), year, month, day);
     this.active.set(iso ? this.clamp(iso) : year === this.first()[0] && month === this.first()[1] ? this.lower() : this.upper());
   }
-  protected changeYear(year: number) {
+  private changeYear(year: number) {
     const month = Math.min(year === this.last()[0] ? this.last()[1] : 12,
       Math.max(year === this.first()[0] ? this.first()[1] : 1, this.month()[1]));
     this.changePage(year, month);
@@ -268,11 +338,13 @@ export abstract class CalendarPicker extends CalendarAccessor {
     const day = this.daysTable()?.nativeElement.querySelector<HTMLButtonElement>('button[tabindex="0"]');
     day?.focus({preventScroll: true});
     const panel = this.dropdown()?.nativeElement ?? this.dialog()?.nativeElement;
-    if (!day || !panel) return;
-    const dayRect = day.getBoundingClientRect();
+    if (day && panel) this.revealFocusedControl(day, panel);
+  }
+  private revealFocusedControl(control: HTMLElement, panel: HTMLElement) {
+    const rect = control.getBoundingClientRect();
     const panelRect = panel.getBoundingClientRect();
-    if (dayRect.bottom > panelRect.bottom - 4) panel.scrollTop += dayRect.bottom - panelRect.bottom + 4;
-    else if (dayRect.top < panelRect.top + 4) panel.scrollTop -= panelRect.top + 4 - dayRect.top;
+    if (rect.bottom > panelRect.bottom - 4) panel.scrollTop += rect.bottom - panelRect.bottom + 4;
+    else if (rect.top < panelRect.top + 4) panel.scrollTop -= panelRect.top + 4 - rect.top;
   }
   private focusDay() { afterNextRender(() => this.focusActiveDay(), {injector: this.injector}); }
 }

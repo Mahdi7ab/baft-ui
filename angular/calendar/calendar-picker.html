@@ -43,29 +43,48 @@
   }
   <ng-template #calendarContent>
     @if (hasDate) {
+      @let activePeriod = period();
+      @let monthLabel = english() ? 'Month' : 'ماه';
+      @let yearLabel = english() ? 'Year' : 'سال';
       <div class="bf-date-picker__nav">
-        <label><span [id]="panelId + '-label'">{{ english() ? 'Month' : 'ماه' }}</span><select #monthSelect [attr.aria-labelledby]="panelId + '-label'" (change)="changePage(month()[0], +monthSelect.value)">
-          @for (m of months(); track m) { <option [value]="m" [selected]="m === month()[1]">{{ monthName(m) }}</option> }
-        </select></label>
-        <label><span [id]="panelId + '-year'">{{ english() ? 'Year' : 'سال' }}</span><select #yearSelect [attr.aria-labelledby]="panelId + '-year'" (change)="changeYear(+yearSelect.value)">
-          @for (y of years(); track y) { <option [value]="y" [selected]="y === month()[0]">{{ number(y) }}</option> }
-        </select></label>
+        <button #monthButton type="button" class="bf-date-picker__period-label"
+          [attr.aria-label]="monthLabel + ': ' + monthName(month()[1])" [attr.aria-expanded]="activePeriod === 'month'"
+          [attr.aria-controls]="activePeriod === 'month' ? panelId + '-period' : null" (click)="togglePeriod('month')">
+          {{ monthName(month()[1]) }}
+        </button>
+        <button #yearButton type="button" class="bf-date-picker__period-label"
+          [attr.aria-label]="yearLabel + ': ' + number(month()[0])" [attr.aria-expanded]="activePeriod === 'year'"
+          [attr.aria-controls]="activePeriod === 'year' ? panelId + '-period' : null" (click)="togglePeriod('year')">
+          {{ number(month()[0]) }}
+        </button>
       </div>
-      <table #daysTable class="bf-date-picker__days" [attr.aria-label]="monthName(month()[1]) + ' ' + number(month()[0])" (keydown)="moveDay($event)">
-        <thead><tr>@for (day of week(); track day.name) { <th scope="col" [attr.aria-label]="day.name">{{ day.short }}</th> }</tr></thead>
-        <tbody>
-          @for (row of rows(); track $index) {
-            <tr>@for (day of row; track $index) {
-              <td>
-                @if (day) {
-                  <button type="button" [tabIndex]="day.iso === active() ? 0 : -1" [disabled]="day.disabled"
-                    [attr.aria-label]="day.name" [attr.aria-pressed]="day.iso === calendarSelection()" (click)="choose(day.iso)">{{ day.value }}</button>
-                }
-              </td>
-            }</tr>
+      @if (activePeriod) {
+        @let isYear = activePeriod === 'year';
+        <div #periodPicker class="bf-date-picker__period-options" [id]="panelId + '-period'"
+          role="group" [attr.aria-label]="isYear ? yearLabel : monthLabel" (keydown)="movePeriod($event)">
+          @for (value of isYear ? years() : months(); track value) {
+            <button type="button" [attr.data-period]="value" [tabIndex]="value === periodFocus() ? 0 : -1"
+              [attr.aria-pressed]="value === month()[isYear ? 0 : 1]" (focus)="periodFocus.set(value)"
+              (click)="selectPeriod(value)">{{ isYear ? number(value) : monthName(value) }}</button>
           }
-        </tbody>
-      </table>
+        </div>
+      } @else {
+        <table #daysTable class="bf-date-picker__days" [attr.aria-label]="monthName(month()[1]) + ' ' + number(month()[0])" (keydown)="moveDay($event)">
+          <thead><tr>@for (day of week(); track day.name) { <th scope="col" [attr.aria-label]="day.name">{{ day.short }}</th> }</tr></thead>
+          <tbody>
+            @for (row of rows(); track $index) {
+              <tr>@for (day of row; track $index) {
+                <td>
+                  @if (day) {
+                    <button type="button" [tabIndex]="day.iso === active() ? 0 : -1" [disabled]="day.disabled"
+                      [attr.aria-label]="day.name" [attr.aria-pressed]="day.iso === calendarSelection()" (click)="choose(day.iso)">{{ day.value }}</button>
+                  }
+                </td>
+              }</tr>
+            }
+          </tbody>
+        </table>
+      }
     }
     @if (hasTime) {
       <div class="bf-calendar-time-fields bf-calendar-parts" [class.bf-calendar-time-fields--combined]="hasDate">
