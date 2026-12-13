@@ -161,7 +161,7 @@ export function Gallery({english = false, search}: {english?: boolean; search?: 
   const query = search?.query ?? localQuery;
   const setQuery = search?.setQuery ?? setLocalQuery;
   const [category, setCategory] = useState<ComponentCategory | 'all'>('all');
-  const [view, setView] = useState<'list' | 'grid'>('list');
+  const [view, setView] = useState<'list' | 'grid'>('grid');
   const poster = new URLSearchParams(location.search).has('poster');
   const matches = (query.trim() ? searchDocs(query) : componentCatalog)
     .filter(component => category === 'all' || component.category === category);

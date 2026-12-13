@@ -8,7 +8,8 @@ test('Drive palette and the browsable library work on a narrow RTL viewport', {
   await send('Emulation.setDeviceMetricsOverride', {width: 390, height: 844, deviceScaleFactor: 1, mobile: false});
   await send('Page.navigate', {url: base + '#/gallery'});
   const until = (label: string, expression: string) => waitFor(label, async () => await evaluate(expression) || undefined);
-  await until('library ready', '!!document.querySelector(".ref-library-items")');
+  await until('grid is the default with live previews', `!!document.querySelector('.ref-library-items[data-view="grid"] details[open] button')`);
+  assert.equal(await evaluate(`document.querySelector('.ref-library-view button:last-child').getAttribute('aria-pressed')`), 'true');
   await evaluate(`document.querySelector('.ref-appearance-trigger').click()`);
   await until('appearance settings', `!!document.querySelector('dialog[open] select[name="palette"]')`);
   await evaluate(`for (const [name, value] of [['palette', 'drive'], ['theme', 'light']]) {
@@ -23,6 +24,8 @@ test('Drive palette and the browsable library work on a narrow RTL viewport', {
   await send('Input.insertText', {text: 'Button'});
   await until('matching row', `document.querySelectorAll('.ref-library-items > li').length === 1`);
   assert.equal(await evaluate(`document.querySelector('.ref-library-name').getAttribute('href')`), '#/docs/components/button');
+  await evaluate(`document.querySelector('.ref-library-view button:first-child').click()`);
+  await until('list view with collapsed preview', `!!document.querySelector('.ref-library-items[data-view="list"] details:not([open])')`);
   await evaluate(`document.querySelector('.ref-library-view button:last-child').click()`);
   await until('grid and live preview', `!!document.querySelector('.ref-library-items[data-view="grid"] details[open] button')`);
   await evaluate(`document.querySelector('.ref-library-filters button:last-child').click()`);
