@@ -229,10 +229,13 @@ for (const forced of [false, true]) {
 test('accessible journey: narrow the grid, show an empty source and restore the announced results', opts, () => withReferenceBrowser(async session => {
   const {send, evaluate} = session;
   const preview = '.ref-docs-example [role="tabpanel"]:not([hidden])';
-  const filter = `${preview} .bf-grid-filter`, source = `${preview} .list-source-toggle`;
-  await open(session, 'docs/components/data-grid', filter);
+  const filter = `${preview} input[aria-label="فیلتر شهر مقصد"]`, source = `${preview} .list-source-toggle`;
+  const filterToggle = `${preview} .bf-grid-filters summary`;
+  await open(session, 'docs/components/data-grid', filterToggle);
   await prepareColors(session, false);
   await scan(session, preview, 'data-grid: initial source');
+  await tabTo(session, filterToggle);
+  await pressReferenceKey(send, 'Enter');
   await tabTo(session, filter);
   await send('Input.insertText', {text: 'رشت'});
   await waitFor('matching grid row', async () => await evaluate(`document.querySelector('${preview} tbody').textContent.includes('رشت') && !document.querySelector('${preview} tbody').textContent.includes('تهران')`) || undefined);

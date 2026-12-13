@@ -14,7 +14,7 @@ const sampleRows: readonly Shipment[] = [
 const emptyRows: readonly Shipment[] = [];
 const columns: readonly DataGridColumn<Shipment>[] = [
   {field: 'city', header: 'شهر مقصد', width: 118},
-  {field: 'status', header: 'وضعیت', width: 90, filterable: false},
+  {field: 'status', header: 'وضعیت', width: 90},
 ];
 const rowKey = (row: Shipment) => row.id;
 
@@ -33,12 +33,11 @@ export default function DataGridExample() {
 
   return (
     <div lang="fa" dir="rtl" style={{minInlineSize: 0}}>
-      <p>داده‌ها ساختگی‌اند. در فیلتر شهر مقصد، «رشت» را برای دیدن یک نتیجه و «تبریز» را برای دیدن حالت بی‌نتیجه وارد کنید.</p>
+      <p>داده‌ها ساختگی‌اند. «فیلتر» را باز کنید و در شهر مقصد، «رشت» را برای دیدن یک نتیجه و «تبریز» را برای دیدن حالت بی‌نتیجه وارد کنید.</p>
       <div style={{display: 'flex', flexWrap: 'wrap', gap: 'var(--ui-space-2)'}}>
         <Button variant="secondary" onClick={toggleSource}>
           {sourceEmpty ? 'بازگرداندن داده‌های نمونه' : 'نمایش منبع خالی'}
         </Button>
-        <Button variant="ghost" onClick={() => setQuery(defaultQuery())}>پاک‌کردن فیلتر</Button>
       </div>
       <p role="status">تعداد ردیف‌های منبع: {rows.length.toLocaleString('fa')}</p>
       <BaftDataGrid
@@ -46,7 +45,7 @@ export default function DataGridExample() {
         rows={rows}
         columns={columns}
         rowKey={rowKey}
-        filterable
+        configurable filterable
         query={query}
         onQueryChange={setQuery}
         emptyText={emptyText}

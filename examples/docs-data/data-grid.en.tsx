@@ -14,7 +14,7 @@ const sampleRows: readonly Shipment[] = [
 const emptyRows: readonly Shipment[] = [];
 const columns: readonly DataGridColumn<Shipment>[] = [
   {field: 'city', header: 'Destination city', width: 118},
-  {field: 'status', header: 'Status', width: 90, filterable: false},
+  {field: 'status', header: 'Status', width: 90},
 ];
 const rowKey = (row: Shipment) => row.id;
 
@@ -33,12 +33,11 @@ export default function DataGridExample() {
 
   return (
     <div lang="en" dir="ltr" style={{minInlineSize: 0}}>
-      <p>In the destination city filter, enter “Rasht” for one result or “Tabriz” for no results.</p>
+      <p>Open Filter and, in Destination city, enter “Rasht” for one result or “Tabriz” for no results.</p>
       <div style={{display: 'flex', flexWrap: 'wrap', gap: 'var(--ui-space-2)'}}>
         <Button variant="secondary" onClick={toggleSource}>
           {sourceEmpty ? 'Restore sample data' : 'Show empty source'}
         </Button>
-        <Button variant="ghost" onClick={() => setQuery(defaultQuery())}>Clear filter</Button>
       </div>
       <p role="status">Source rows: {rows.length.toLocaleString('en')}</p>
       <BaftDataGrid
@@ -46,7 +45,7 @@ export default function DataGridExample() {
         rows={rows}
         columns={columns}
         rowKey={rowKey}
-        filterable
+        configurable filterable
         query={query}
         onQueryChange={setQuery}
         emptyText={emptyText}

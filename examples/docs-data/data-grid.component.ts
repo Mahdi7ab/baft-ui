@@ -17,9 +17,6 @@ const emptyRows: readonly Shipment[] = [];
   imports: [BaftDataGridComponent, UiButtonComponent, UiGridColumnDirective],
   styles: [`
     .list-filters { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ui-space-2); }
-    .list-filters select { font: inherit; color: var(--ui-text); background: var(--ui-surface);
-      border: 1px solid var(--ui-control-border); border-radius: 999px; min-block-size: var(--ui-control-compact); padding-inline: var(--ui-space-2); }
-    .list-filters select:focus-visible { outline: var(--ui-focus-width) solid var(--ui-primary); }
     .list-identity { display: flex; align-items: center; gap: var(--ui-space-2); }
     .list-identity svg { color: var(--ui-text-muted); flex: none; }
     .list-action { display: grid; place-items: center; margin-inline: auto; inline-size: var(--ui-control-touch); block-size: var(--ui-control-touch);
@@ -29,18 +26,11 @@ const emptyRows: readonly Shipment[] = [];
   `],
   template: `
     <div lang="fa" dir="rtl" style="min-inline-size: 0">
-      <p>داده‌ها ساختگی‌اند. در فیلتر شهر مقصد، «رشت» را برای دیدن یک نتیجه و «تبریز» را برای دیدن حالت بی‌نتیجه وارد کنید.</p>
+      <p>داده‌ها ساختگی‌اند. «فیلتر» را باز کنید و در شهر مقصد، «رشت» را برای دیدن یک نتیجه و «تبریز» را برای دیدن حالت بی‌نتیجه وارد کنید.</p>
       <div class="list-filters">
-        <label>وضعیت
-          <select #status [value]="query().filters['status'] || ''" (change)="filterStatus(status.value)">
-            <option value="">همه وضعیت‌ها</option>
-            @for (option of statuses; track option) { <option [value]="option">{{ option }}</option> }
-          </select>
-        </label>
         <button app-button class="list-source-toggle" variant="secondary" (click)="toggleSource()">
           {{ sourceEmpty() ? 'بازگرداندن داده‌های نمونه' : 'نمایش منبع خالی' }}
         </button>
-        <button app-button variant="ghost" (click)="clearFilter()">پاک‌کردن فیلتر</button>
       </div>
       <p role="status">تعداد ردیف‌های منبع: {{ rows().length.toLocaleString('fa') }}</p>
       <ng-template #actions let-row>
@@ -54,7 +44,7 @@ const emptyRows: readonly Shipment[] = [];
         label="مرسوله‌های نمونه"
         [rows]="rows()"
         [rowKey]="rowKey"
-        filterable
+        configurable filterable
         [(query)]="query"
         [emptyText]="emptyText()"
       >
@@ -64,7 +54,7 @@ const emptyRows: readonly Shipment[] = [];
             {{ row.city }}
           </span>
         </ng-template>
-        <ng-template uiGridColumn="status" header="وضعیت" [width]="120" [filterable]="false" let-row>{{ row.status }}</ng-template>
+        <ng-template uiGridColumn="status" header="وضعیت" [width]="120" let-row>{{ row.status }}</ng-template>
       </baft-data-grid>
       <div class="list-details" role="status" [id]="detailsId">@if (details(); as row) {
         <strong>مرسوله {{ row.id }}:</strong> {{ row.city }} · {{ row.status }}
@@ -75,17 +65,12 @@ const emptyRows: readonly Shipment[] = [];
 export class DataGridExampleComponent {
   private static nextId = 0;
   readonly detailsId = `baft-grid-example-details-${DataGridExampleComponent.nextId++}`;
-  readonly statuses = sampleRows.map(row => row.status);
   readonly details = signal<Shipment | null>(null);
 
   toggleDetails(row: Shipment) {
     this.details.update(current => current === row ? null : row);
   }
 
-  filterStatus(status: string) {
-    this.details.set(null);
-    this.query.update(query => ({...query, page: 0, filters: {...query.filters, status}}));
-  }
   readonly rowKey = (row: Shipment) => row.id;
   readonly sourceEmpty = signal(false);
   readonly rows = computed(() => this.sourceEmpty() ? emptyRows : sampleRows);

@@ -2,6 +2,7 @@ import {
   computed, defineComponent, Fragment, h, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, vModelText,
   watch, withDirectives, type AllowedComponentProps, type CSSProperties, type PropType, type SetupContext, type VNodeChild, type VNodeProps,
 } from 'vue';
+import {activeGridFilterCount, clearGridFilters, closeGridDisclosureOnEscape} from '../../grid/filter-tools';
 import {gridLabels, type GridLabels} from '../../grid/labels';
 import {gridIcons} from '../../grid/icons';
 import {useBaftId} from '../ids';
@@ -238,7 +239,7 @@ function setupGrid<T extends object>(props: DataGridProps<T>, {attrs, slots, emi
   watch([detail, detailItem], ([row, item]) => { if (row && !item) setDetail(null); });
 
   function columnSettings(t: GridLabels) {
-    return h('details', {class: 'bf-grid-settings'}, [h('summary', [gridIcon('columns'), t.columns]), ...props.columns.map(c => {
+    return h('details', {class: 'bf-grid-settings bf-grid-disclosure', onKeydown: closeGridDisclosureOnEscape}, [h('summary', [gridIcon('columns'), t.columns]), h('div', {class: 'bf-grid-tool-panel'}, props.columns.map(c => {
       const shown = visible.value.find(v => v.field === c.field);
       const name = title(c);
       return h('fieldset', {key: c.field}, [h('legend', name),
@@ -265,7 +266,7 @@ function setupGrid<T extends object>(props: DataGridProps<T>, {attrs, slots, emi
           }},
           [option('', t.unpinned), option('start', t.start), option('end', t.end)])]),
       ]);
-    })]);
+    }))]);
   }
   function exportControls(t: GridLabels, disabled: boolean) {
     const choices = props.exportFormats ?? formats;
@@ -282,6 +283,29 @@ function setupGrid<T extends object>(props: DataGridProps<T>, {attrs, slots, emi
         props.onExport?.({scope, format, query: query.value, selection: selection.value, rows, fields: visible.value.map(c => c.field)});
       }}, [gridIcon('download'), t.download]),
     ];
+  }
+
+  const filterColumns = computed(() => props.filterable ? props.columns.filter(c => c.filterable !== false) : []);
+  function filterSettings(t: GridLabels) {
+    const count = activeGridFilterCount(query.value, filterColumns.value);
+    return h('details', {class: 'bf-grid-disclosure bf-grid-filters', onKeydown: closeGridDisclosureOnEscape}, [
+      h('summary', [gridIcon('filter'), t.filter, count ? h('span', {class: 'bf-grid-filter-count'}, count.toLocaleString(props.locale ?? 'fa')) : null]),
+      h('div', {class: 'bf-grid-tool-panel'}, [
+        ...filterColumns.value.map(c => {
+          const filter = () => Object.hasOwn(query.value.filters, c.field) ? query.value.filters[c.field] : '';
+          return h('label', {key: c.field}, [title(c),
+              withDirectives(h('input', {type: 'search', class: 'bf-grid-filter', 'aria-label': `${t.filter} ${title(c)}`,
+                'onUpdate:modelValue': (text: string) => changeQuery({...query.value, page: 0, filters: {...query.value.filters, [c.field]: text}}),
+                onInput: (e: Event) => {
+                  const input = e.currentTarget as HTMLInputElement & {composing?: boolean};
+                  if (!input.composing) void nextTick(() => { if (input.value !== filter()) input.value = filter(); });
+                },
+              }), [[vModelText, filter()]]),
+          ]);
+        }),
+        h('button', {type: 'button', 'aria-disabled': !count, onClick: () => { if (count) changeQuery(clearGridFilters(query.value, filterColumns.value)); }}, t.clearFilters),
+      ]),
+    ]);
   }
 
   return () => {
@@ -329,11 +353,11 @@ function setupGrid<T extends object>(props: DataGridProps<T>, {attrs, slots, emi
           [props.renderDetail(row, {close: closeDetail})])]) : null]);
       }), spacer(scrollWindow.after)];
     return h('div', {...attrs, ...anchor}, [
-      props.selectable || props.configurable || props.onExport || slots.toolbar ? h('div', {class: 'bf-grid-toolbar', role: 'group', 'aria-label': `${label}: ${t.tools}`}, [
+      props.selectable || props.configurable || filterColumns.value.length || props.onExport || slots.toolbar ? h('div', {class: 'bf-grid-toolbar', role: 'group', 'aria-label': `${label}: ${t.tools}`}, [
         ...(props.selectable ? [h('span', {role: 'status'}, t.selection(selection.value)),
         h('button', {type: 'button', disabled: blocked || (selection.value.all && !selection.value.keys.length), onClick: () => select({all: true, keys: []})}, t.selectAll),
         h('button', {type: 'button', disabled: !selection.value.all && !selection.value.keys.length, onClick: () => select(emptySelection)}, t.clear)] : []),
-        props.configurable ? columnSettings(t) : null, slots.toolbar?.({selection: selection.value}),
+        props.configurable ? columnSettings(t) : null, filterColumns.value.length ? filterSettings(t) : null, slots.toolbar?.({selection: selection.value}),
         ...(props.onExport ? exportControls(t, blocked) : []),
       ]) : null,
       h('div', {class: 'ui-data-grid', ref: scroll, style: props.virtual && {maxBlockSize: `${props.virtual.viewportHeight}px`}, onScroll: props.virtual ? (e: Event) => {
@@ -352,18 +376,10 @@ function setupGrid<T extends object>(props: DataGridProps<T>, {attrs, slots, emi
           props.renderDetail ? h('th', {role: 'columnheader', scope: 'col', 'aria-label': t.details}) : null,
           ...visible.value.map(c => {
             const sort = query.value.sort?.field === c.field ? query.value.sort.direction : undefined;
-            const filter = () => Object.hasOwn(query.value.filters, c.field) ? query.value.filters[c.field] : '';
             return h('th', {key: c.field, role: 'columnheader', scope: 'col', style: sticky(c, true),
               'aria-sort': sort ? sort === 'asc' ? 'ascending' : 'descending' : undefined}, [
               props.sortable && c.sortable !== false ? h('button', {type: 'button', class: 'bf-grid-sort', 'aria-label': `${t.sort} ${title(c)}`,
                 onClick: () => changeQuery(nextSort(query.value, c.field))}, [title(c), gridIcon(sort ?? 'sort')]) : title(c),
-              props.filterable && c.filterable !== false ? withDirectives(h('input', {type: 'search', class: 'bf-grid-filter', 'aria-label': `${t.filter} ${title(c)}`,
-                'onUpdate:modelValue': (text: string) => changeQuery({...query.value, page: 0, filters: {...query.value.filters, [c.field]: text}}),
-                onInput: (e: Event) => {
-                  const input = e.currentTarget as HTMLInputElement & {composing?: boolean};
-                  if (!input.composing) void nextTick(() => { if (input.value !== filter()) input.value = filter(); });
-                },
-              }), [[vModelText, filter()]]) : null,
             ]);
           }),
         ])]), h('tbody', {role: 'rowgroup'}, body),

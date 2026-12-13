@@ -290,6 +290,7 @@ test('reference app restores deep links and history and displays consistent demo
         await expectPage(filteredOrdersHref, 'پیگیری سفارش‌ها', true);
         assert.equal(await evaluate(`document.querySelector(${JSON.stringify(numberInput)}).value`), '');
         await filterOrdersBy(numberInput, '۱۰۲');
+        await evaluate(`document.querySelector('.order-grid .bf-grid-filters summary').click()`);
         await filterOrdersBy(recipientInput, 'آبان');
         const markedInput = 'input[name="marked-orders"]';
         await evaluate(`document.querySelector(${JSON.stringify(markedInput)}).click()`);
@@ -1338,7 +1339,8 @@ test('reference app restores deep links and history and displays consistent demo
           await expectExampleTab(0, false);
           switch (component.id) {
             case 'data-grid': {
-              const filter = '.bf-grid-filter';
+              const filter = 'input[aria-label="فیلتر شهر مقصد"]';
+              await evaluate(`document.querySelector(${dataSelector('.bf-grid-filters summary')}).click()`);
               const sourceCount = 'div > p[role="status"]';
               const gridState = 'tbody [role="status"]';
               assert.equal(await dataCount('tbody tr'), 3);
@@ -1348,7 +1350,7 @@ test('reference app restores deep links and history and displays consistent demo
               await typeData(filter, 'تبریز');
               assert.match(await dataText(gridState), /با این فیلتر پیدا نشد/);
               assert.match(await dataText(sourceCount), /۳/);
-              await triggerDataButton('پاک‌کردن فیلتر');
+              await triggerDataButton('پاک‌کردن فیلترها');
               assert.equal(await dataCount('tbody tr'), 3);
               await triggerDataButton('نمایش منبع خالی');
               assert.match(await dataText(gridState), /در منبع نیست/);

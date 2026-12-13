@@ -9,7 +9,8 @@ test('narrow RTL grid announces source changes without moving keyboard focus', a
   const preview = page.locator('.ref-docs-example').getByRole('tabpanel', {name: 'پیش‌نمایش', exact: true});
   const table = preview.getByRole('table', {name: 'مرسوله‌های نمونه', exact: true});
   const rows = table.locator('tbody').getByRole('row');
-  const filter = table.getByRole('searchbox', {name: 'فیلتر شهر مقصد', exact: true});
+  const filterTool = preview.locator('.bf-grid-filters summary');
+  const filter = preview.getByRole('searchbox', {name: 'فیلتر شهر مقصد', exact: true});
   const showEmpty = preview.getByRole('button', {name: 'نمایش منبع خالی', exact: true});
   const restore = preview.getByRole('button', {name: 'بازگرداندن داده‌های نمونه', exact: true});
   // The empty table has its own status; keep the persistent source count separate.
@@ -30,6 +31,8 @@ test('narrow RTL grid announces source changes without moving keyboard focus', a
   }
 
   await test.step('Reach and filter the named table by keyboard', async () => {
+    await expect(filter).toBeHidden();
+    await filterTool.press('Enter');
     await expect(filter).toBeVisible();
     for (let i = 0; i < 90 && !(await filter.evaluate(node => node === document.activeElement)); i++) {
       await page.keyboard.press('Tab');

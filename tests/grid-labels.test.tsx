@@ -23,11 +23,11 @@ for (const adapter of ['React', 'Vue']) {
 
   test(`${adapter} grid localizes controls, names, page size and selection without changing row IDs`, async () => {
     const defaults = await render();
-    for (const text of ['ابزارها', 'تنظیم ستون‌ها', 'صفحه‌بندی', 'دریافت خروجی', 'انتخاب ردیف 001']) assert.ok(defaults.includes(text), text);
+    for (const text of ['ابزارها', 'ستون‌ها', 'صفحه‌بندی', 'دریافت خروجی', 'انتخاب ردیف 001']) assert.ok(defaults.includes(text), text);
     const en = await render('en', {selection: {all: false, keys: ['001']}});
     assert.doesNotMatch(en, /\p{Script=Arabic}/u);
-    for (const text of ['Data table: Tools', '1 row selected', 'Column settings', 'Width', 'Pin', 'Export scope', 'Download export',
-      'Select rows on this page', 'Select row 001', 'Sort by Destination', 'Filter Destination', 'Open details for 001',
+    for (const text of ['Data table: Tools', '1 row selected', 'Columns', 'Width', 'Pin', 'Export scope', 'Download export',
+      'Select rows on this page', 'Select row 001', 'Sort by Destination', 'Filter Destination', 'Clear filters', 'Open details for 001',
       'Data table: Pagination', 'Page 1 of 1 (1 row)', 'Rows per page']) assert.ok(en.includes(text), text);
     assert.match(await render('en', {selection: {all: true, keys: ['001','002']}}), /All results selected except 2 rows/);
     assert.match(await render('en', {selection: {all: true, keys: []}}), />All results selected</);

@@ -88,6 +88,7 @@ test('Vue DATA interactions in an actual DOM', {skip: !browser && 'Set CHROME_BI
         await click(q('.bf-grid-sort'));
         await click(q('.bf-grid-sort'));
         check(ids()==='3,2' && q('[aria-sort]').getAttribute('aria-sort')==='descending','descending and page reset');
+        await click(q('.bf-grid-filters summary'));
         await input(all('.bf-grid-filter')[1],'تهران');
         check(ids()==='2' && selections.at(-1).keys.length===0 && !selections.at(-1).all,'filter and selection reset');
 
@@ -98,10 +99,12 @@ test('Vue DATA interactions in an actual DOM', {skip: !browser && 'Set CHROME_BI
         check(ids()==='3,1','server rows must not be queried or paged again');
         await click(button('صفحه بعد'));
         check(requests.at(-1).page===2 && ids()==='3,1','server page request');
+        await click(q('.bf-grid-filters summary'));
         const serverFilter=all('.bf-grid-filter')[1];
         await input(serverFilter,'not accepted');
         check(requests.at(-1).filters.name==='not accepted' && serverFilter.value==='server-only','controlled filter rejection');
         check(hasIcon(q('.bf-grid-settings summary')),'column settings icon');
+        await click(q('.bf-grid-settings summary'));
         await click(q('.bf-grid-settings input[type=checkbox]'));
         check(prefs.at(-1).hidden.includes('id') && q('.bf-grid-settings input[type=checkbox]').checked,'controlled visibility rejection');
 

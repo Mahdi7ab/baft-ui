@@ -1,5 +1,6 @@
 import React, {useEffect, useRef, useState} from 'react';
 import {clampGridWidth, resolveGridColumns, setGridColumnVisible, type GridColumnPreferences, type GridPin} from '../../grid/columns';
+import {closeGridDisclosureOnEscape} from '../../grid/filter-tools';
 import type {GridLabels} from '../../grid/labels';
 import {GridIcon} from './icon';
 import type {DataGridColumn, GridExportRequest} from './types';
@@ -12,7 +13,7 @@ export function PageCheckbox({label, checked, mixed, disabled, onChange}: {label
 
 export function ColumnSettings<T>({t, columns, prefs, change}: {t: GridLabels; columns: readonly DataGridColumn<T>[]; prefs: GridColumnPreferences; change(p: GridColumnPreferences): void}) {
   const visible = resolveGridColumns(columns, prefs);
-  return <details className="bf-grid-settings"><summary><GridIcon name="columns" />{t.columns}</summary>{columns.map(c => {
+  return <details className="bf-grid-settings bf-grid-disclosure" onKeyDown={closeGridDisclosureOnEscape}><summary><GridIcon name="columns" />{t.columns}</summary><div className="bf-grid-tool-panel">{columns.map(c => {
     const resolved = visible.find(v => v.field === c.field);
     const title = c.header || c.field;
     return <fieldset key={c.field}><legend>{title}</legend>
@@ -26,7 +27,7 @@ export function ColumnSettings<T>({t, columns, prefs, change}: {t: GridLabels; c
       <label>{t.pin} {title}<select disabled={!resolved} value={resolved?.pinned ?? ''} onChange={e => change({...prefs, pinned: {...prefs.pinned, [c.field]: (e.target.value || null) as GridPin | null}})}>
         <option value="">{t.unpinned}</option><option value="start">{t.start}</option><option value="end">{t.end}</option>
       </select></label></fieldset>;
-  })}</details>;
+  })}</div></details>;
 }
 
 type Scope = GridExportRequest<unknown>['scope'];

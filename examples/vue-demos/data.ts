@@ -9,6 +9,7 @@ const translations = {
   'رشت': 'Rasht',
   'شیراز': 'Shiraz',
   'جدول مقصدها': 'Destinations table',
+  'شناسه': 'ID',
   'شهر مقصد': 'Destination city',
   'ویرایش': 'Edit',
   'مقصد': 'Destination',
@@ -27,7 +28,7 @@ const translations = {
 export const demos = bilingualDemos(english => {
   const {t, lang, dir} = demoLocale(english, translations);
   const rows = [{id: 1, city: t('تهران')}, {id: 2, city: t('رشت')}, {id: 3, city: t('شیراز')}];
-  const gridColumns: DataGridColumn<RecordRow>[] = [{field: 'city', header: t('شهر مقصد')}];
+  const gridColumns: DataGridColumn<RecordRow>[] = [{field: 'id', header: t('شناسه')}, {field: 'city', header: t('شهر مقصد')}];
   const crudColumns: CrudColumn<RecordRow>[] = [{key: 'city', header: t('شهر مقصد')}];
   const actions: CrudAction<RecordRow>[] = [{id: 'edit', label: t('ویرایش')}];
   const rowKey = (row: RecordRow) => row.id;
@@ -43,17 +44,17 @@ export const demos = bilingualDemos(english => {
   return {
     'data-grid': {
       component: defineComponent({setup: () => () => h(BaftDataGrid<RecordRow>, {
-        lang, dir, locale: lang, label: english ? t('جدول مقصدها') : undefined, rows, columns: gridColumns, rowKey, sortable: true, filterable: true, paginated: true, selectable: true, pageSize: 2,
+        lang, dir, locale: lang, label: english ? t('جدول مقصدها') : undefined, rows, columns: gridColumns, rowKey, sortable: true, filterable: true, configurable: true, paginated: true, selectable: true, pageSize: 2,
       })}),
       code: t(`<script setup lang="ts">
 import { BaftDataGrid } from '../baft-ui/vue'
 import '../baft-ui/styles/vue.css'
 const rows = [{ id: 1, city: 'تهران' }, { id: 2, city: 'رشت' }, { id: 3, city: 'شیراز' }]
-const columns = [{ field: 'city', header: 'شهر مقصد' }]
+const columns = [{ field: 'id', header: 'شناسه' }, { field: 'city', header: 'شهر مقصد' }]
 </script>
 <template>
   <BaftDataGrid lang="${lang}" dir="${dir}" locale="${lang}"${english ? ' label="جدول مقصدها"' : ''} :rows="rows" :columns="columns" :row-key="row => row.id"
-    sortable filterable paginated selectable :page-size="2" />
+    sortable filterable configurable paginated selectable :page-size="2" />
 </template>`),
     },
     'crud-table': {

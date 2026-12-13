@@ -37,10 +37,12 @@ test('Angular list keeps selection, row actions, sorting and filters independent
   await table.getByRole('button', {name: 'Destination city'}).click();
   await expect(table.getByRole('columnheader').filter({hasText: 'Destination city'})).toHaveAttribute('aria-sort', 'ascending');
   await expect(rows.first()).toContainText('Rasht');
-  await preview.getByRole('combobox', {name: 'Status'}).selectOption('Delivered');
+  await tools.locator('.bf-grid-filters summary').press('Enter');
+  const statusFilter = tools.getByRole('searchbox', {name: 'Filter Status', exact: true});
+  await statusFilter.fill('Delivered');
   await expect(rows).toHaveCount(1);
   await expect(rows.first()).toContainText('Shiraz');
-  await preview.getByRole('button', {name: 'Clear filter'}).click();
+  await preview.getByRole('button', {name: 'Clear filters', exact: true}).click();
   await expect(rows).toHaveCount(3);
-  await expect(preview.getByRole('combobox', {name: 'Status'})).toHaveValue('');
+  await expect(statusFilter).toHaveValue('');
 });

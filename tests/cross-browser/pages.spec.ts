@@ -19,7 +19,8 @@ test('loads the built grid docs under the Pages prefix', async ({page, docsUrl, 
   const example = page.locator('.ref-docs-example');
   const table = example.getByRole('table', {name: 'مرسوله‌های نمونه'});
   await expect(table).toContainText('تهران');
-  await example.locator('.bf-grid-filter').fill('رشت');
+  await example.locator('.bf-grid-filters summary').click();
+  await example.getByRole('searchbox', {name: 'فیلتر شهر مقصد', exact: true}).fill('رشت');
   await expect(table).toContainText('رشت');
   await expect(table).not.toContainText('تهران');
   expect(assetFailures).toEqual([]);

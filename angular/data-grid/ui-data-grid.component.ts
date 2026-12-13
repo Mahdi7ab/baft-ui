@@ -6,6 +6,7 @@ import { resolveGridColumns, setGridColumnVisible, clampGridWidth, type GridColu
 import { LazyChildren, type TreeRow } from '../../grid/tree';
 import { viewportWindow, type ViewportOptions } from '../../grid/virtual';
 import { gridLabels } from '../../grid/labels';
+import { activeGridFilterCount, clearGridFilters, closeGridDisclosureOnEscape } from '../../grid/filter-tools';
 import { gridIcons } from '../../grid/icons';
 import { gridPage, selectPage, type UiGridTree } from './grid-page';
 import { UiGridColumnDirective, UiGridDetailRowDirective } from './ui-grid-templates.directive';
@@ -32,7 +33,7 @@ export class UiDataGridComponent<T extends object> {
   readonly locale = input<'fa' | 'en'>('fa');
   readonly rowActions = input<TemplateRef<{ $implicit: T }>>();
   protected readonly labels = computed(() => gridLabels(this.locale()));
-  protected readonly hasToolbar = computed(() => this.selectable() || this.configurable() || this.exportable() || !!this.toolbar());
+  protected readonly hasToolbar = computed(() => this.selectable() || !!this.filterColumns().length || this.configurable() || this.exportable() || !!this.toolbar());
   protected readonly list = computed(() => this.variant() === 'list');
   protected readonly hasSelection = computed(() => this.selection().all || this.selection().keys.length > 0);
   protected readonly selectionText = computed(() => {
@@ -89,6 +90,14 @@ export class UiDataGridComponent<T extends object> {
     ...this.projected().map(c => ({field:c.uiGridColumn(), header:c.header(), width:c.width(), fixed:c.fixed(), filterable:c.filterable(), template:c.template})),
   ]);
   protected readonly resolved = computed(() => resolveGridColumns(this.schema(), this.columnPreferences()));
+  protected readonly filterColumns = computed(() => this.filterable() ? this.schema().filter(c => c.filterable !== false) : []);
+  protected readonly activeFilters = computed(() => activeGridFilterCount(this.query(), this.filterColumns()));
+  protected readonly closeDisclosure = closeGridDisclosureOnEscape;
+  protected filterValue(field: string) {
+    const filters = this.query().filters;
+    return Object.hasOwn(filters, field) ? filters[field] : '';
+  }
+  protected clearFilters() { this.query.update(q => clearGridFilters(q, this.filterColumns())); }
   protected readonly layout = computed(() => new Map(this.resolved().map(c=>[c.field,c])));
   protected readonly hasFooters = computed(() => this.resolved().some(c=>c.footer !== undefined));
   protected readonly pageRows = computed(() => this.page().items.map(i=>i.row));

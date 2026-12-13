@@ -1,4 +1,5 @@
 import React, {Fragment, useEffect, useId, useMemo, useRef, useState, type CSSProperties} from 'react';
+import {activeGridFilterCount, clearGridFilters, closeGridDisclosureOnEscape} from '../grid/filter-tools';
 import {gridLabels} from '../grid/labels';
 import {GridIcon} from './grid/icon';
 import {columnValue, defaultQuery, isSelected, nextSort, toggleKey, type BaftGridQuery, type BaftGridSelection} from '../grid/core';
@@ -80,7 +81,9 @@ export function BaftDataGrid<T extends object>(props: DataGridProps<T>) {
   const window = viewportWindow(grid.items.length, virtual && {...virtual, scrollTop, variableHeight: expanded !== null && !stale});
   const fixed: CSSProperties | undefined = window.virtualized ? {height: virtual!.rowHeight, minBlockSize: 0, overflow: 'hidden', paddingBlock: 0} : undefined;
   const spacer = (height: number) => height > 0 && <tr aria-hidden="true" className="bf-grid-spacer"><td className="ui-grid-span" colSpan={span} style={{height, minBlockSize: 0, padding: 0, border: 0}}/></tr>;
-  const hasToolbar = selectable || configurable || toolbar || onExport;
+  const filterColumns = props.filterable ? columns.filter(c => c.filterable !== false) : [];
+  const filterCount = activeGridFilterCount(query, filterColumns);
+  const hasToolbar = selectable || configurable || !!filterColumns.length || toolbar || onExport;
   return <>{hasToolbar && <div className="bf-grid-toolbar" role="group" aria-label={`${label}: ${t.tools}`}>
     {selectable && <><span role="status">{t.selection(selection)}</span>
       <button type="button" disabled={!!state || (selection.all && !selection.keys.length)} onClick={() => select({all: true, keys: []})}>{t.selectAll}</button>
@@ -88,6 +91,13 @@ export function BaftDataGrid<T extends object>(props: DataGridProps<T>) {
     {configurable && <ColumnSettings t={t} columns={columns} prefs={prefs} change={next => {
       if (!props.columnPreferences) setPrefs(next); props.onColumnPreferencesChange?.(next);
     }}/>}
+    {!!filterColumns.length && <details className="bf-grid-disclosure bf-grid-filters" onKeyDown={closeGridDisclosureOnEscape}>
+      <summary><GridIcon name="filter" />{t.filter}{!!filterCount && <span className="bf-grid-filter-count">{filterCount.toLocaleString(props.language ?? 'fa')}</span>}</summary>
+      <div className="bf-grid-tool-panel">{filterColumns.map(c => <label key={c.field}>{c.header || c.field}
+        <input className="bf-grid-filter" type="search" aria-label={`${t.filter} ${c.header || c.field}`} value={Object.hasOwn(query.filters,c.field) ? query.filters[c.field] : ''}
+          onChange={e => change({...query, page: 0, filters: {...query.filters, [c.field]: e.target.value}})}/>
+      </label>)}<button type="button" aria-disabled={!filterCount} onClick={() => {if (filterCount) change(clearGridFilters(query, filterColumns));}}>{t.clearFilters}</button></div>
+    </details>}
     {typeof toolbar === 'function' ? toolbar(selection) : toolbar}
     {onExport && <ExportControls t={t} selectable={!!selectable} disabled={!!state} formats={props.exportFormats ?? ['csv', 'xlsx']} run={(scope, format) => onExport({scope, format, query, selection,
       fields: visible.map(c => c.field), rows: scope === 'page' ? pageRows : scope === 'all' ? grid.matches : grid.matches.filter(r => selection.all !== selectionKeys.has(rowKey(r)))})}/>}
@@ -102,7 +112,6 @@ export function BaftDataGrid<T extends object>(props: DataGridProps<T>) {
       {visible.map(c => { const sort = query.sort?.field === c.field ? query.sort.direction : null;
         return <th role="columnheader" scope="col" key={c.field} style={sticky(c, true)} aria-sort={sort ? sort === 'asc' ? 'ascending' : 'descending' : undefined}>
           {props.sortable && c.sortable !== false ? <button className="bf-grid-sort" type="button" aria-label={`${t.sort} ${c.header || c.field}`} onClick={() => change(nextSort(query,c.field))}>{c.header}<GridIcon name={sort ?? 'sort'} /></button> : c.header}
-          {props.filterable && c.filterable !== false && <input className="bf-grid-filter" type="search" aria-label={`${t.filter} ${c.header || c.field}`} value={query.filters[c.field] ?? ''} onChange={e => change({...query, page: 0, filters: {...query.filters, [c.field]: e.target.value}})}/>}
         </th>;
       })}</tr></thead>
     <tbody role="rowgroup">{state !== null ? <tr role="row"><td role="cell" colSpan={span} className="ui-grid-span"><div role={loadError ? 'alert' : 'status'}>{state}</div></td></tr> : <>{spacer(window.before)}{grid.items.slice(window.start, window.end).map((item,index) => {

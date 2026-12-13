@@ -2,6 +2,7 @@ import {baftMenuIcons} from '../shared/menu/icons';
 
 export const gridIcons = {
   columns: baftMenuIcons.table,
+  filter: 'M4 5h16l-6 7v5l-4 2v-7z',
   download: baftMenuIcons.download,
   previous: 'm15 6-6 6 6 6',
   next: 'm9 6 6 6-6 6',

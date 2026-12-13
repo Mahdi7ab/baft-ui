@@ -126,7 +126,7 @@ export const englishGuides = {
     accessibility: 'Pair each readable date with a machine-readable value. The list order and dates should convey the sequence without the connecting line.',
   },
   'data-grid': {
-    usage: 'Use the grid for rows people need to sort or filter. Distinguish “No records yet” from “No matches for these filters.”',
+    usage: 'Open Columns or Filter above the grid to change what it shows. Closing Filter keeps applied filters. Distinguish “No records yet” from “No matches for these filters.”',
     accessibility: 'Give the grid and columns clear names. Explain the empty state in text and offer the relevant next step, such as adding a record or clearing filters.',
   },
   'crud-table': {

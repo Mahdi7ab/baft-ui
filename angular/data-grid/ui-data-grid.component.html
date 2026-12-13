@@ -8,7 +8,8 @@
       <button type="button" [disabled]="!hasSelection()" (click)="selection.set({all:false,keys:[]})">{{ text('پاک کردن انتخاب', 'Clear selection') }}</button></div>
     }
     @if (configurable()) {
-      <details class="bf-grid-settings"><summary><svg class="bf-grid-icon" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path [attr.d]="icons.columns" /></svg>{{ text('تنظیم ستون‌ها', 'Columns') }}</summary>
+      <details class="bf-grid-settings bf-grid-disclosure" (keydown)="closeDisclosure($event)"><summary><svg class="bf-grid-icon" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path [attr.d]="icons.columns" /></svg>{{ labels().columns }}</summary>
+        <div class="bf-grid-tool-panel">
         @for (c of schema(); track c.field) { @let v = layout().get(c.field);
           <fieldset><legend>{{ c.header || c.field }}</legend>
             <label><input #showCol type="checkbox" [checked]="!!v" [disabled]="!!v && resolved().length === 1" (change)="show(c.field,showCol.checked)">{{ labels().show }}</label>
@@ -18,6 +19,18 @@
             </select></label>
           </fieldset>
         }
+        </div>
+      </details>
+    }
+    @if (filterColumns().length) {
+      <details class="bf-grid-disclosure bf-grid-filters" (keydown)="closeDisclosure($event)">
+        <summary><svg class="bf-grid-icon" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path [attr.d]="icons.filter" /></svg>{{ labels().filter }}@if (activeFilters()) { <span class="bf-grid-filter-count">{{ activeFilters().toLocaleString(locale()) }}</span> }</summary>
+        <div class="bf-grid-tool-panel">
+          @for (c of filterColumns(); track c.field) {
+            <label>{{ c.header || c.field }}<input #term type="search" class="bf-grid-filter" [attr.aria-label]="labels().filter + ' ' + (c.header || c.field)" [value]="filterValue(c.field)" (input)="filter(c.field,term.value)"></label>
+          }
+          <button type="button" [attr.aria-disabled]="!activeFilters()" (click)="activeFilters() && clearFilters()">{{ labels().clearFilters }}</button>
+        </div>
       </details>
     }
     @if (exportable()) {
@@ -38,7 +51,6 @@
         <th role="columnheader" scope="col" [style.position]="c.pinned ? 'sticky' : null" [style.inset-inline-start.px]="c.pinned === 'start' ? c.pinnedOffset : null" [style.inset-inline-end.px]="c.pinned === 'end' ? c.pinnedOffset : null" [style.z-index]="c.pinned ? 2 : null"
           [attr.aria-sort]="sortable() && c.sortable !== false && query().sort?.field === c.field ? (query().sort?.direction === 'asc' ? 'ascending' : 'descending') : null">
           @if (sortable() && c.sortable !== false) { <button type="button" class="bf-grid-sort" (click)="sort(c.field)">{{ c.header || c.field }}<svg class="bf-grid-icon" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path [attr.d]="query().sort?.field === c.field ? (query().sort?.direction === 'asc' ? icons.asc : icons.desc) : icons.sort" /></svg></button> } @else { {{ c.header }} }
-          @if (filterable() && c.filterable !== false) { <input #term type="search" class="bf-grid-filter" [attr.aria-label]="labels().filter + ' ' + (c.header || c.field)" [value]="query().filters[c.field] || ''" (input)="filter(c.field,term.value)"> }
         </th>
       }
       @if (rowActions()) { <th role="columnheader" scope="col" class="bf-grid-action-cell" [attr.aria-label]="text('عملیات', 'Actions')"></th> }
