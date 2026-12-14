@@ -64,7 +64,7 @@
     @else if (item.kind === 'folder') {
       <a class="drive-open" [href]="folderHref(item)" (click)="open(item)"><bdi>{{ item.name }}</bdi></a>
     } @else {
-      <button class="drive-open" type="button" aria-controls="drive-details" [attr.aria-expanded]="selected()?.id === item.id" (click)="open(item)"><bdi>{{ item.name }}</bdi></button>
+      <button #fileButton class="drive-open" type="button" aria-haspopup="dialog" (click)="open(item, fileButton)"><bdi>{{ item.name }}</bdi></button>
     }
     @if (item.starred) { <svg class="drive-star" viewBox="0 0 24 24" role="img" [attr.aria-label]="t('Starred', 'ستاره‌دار')"><path [attr.d]="icons.star" /></svg> }
   </span>
@@ -111,38 +111,49 @@
     </button>
   }
 </div>
-<section id="drive-details" class="drive-details" [hidden]="!selected()" aria-labelledby="drive-detail-title">
-  @if (selected(); as item) {
-    <h2 #detailHeading id="drive-detail-title" tabindex="-1"><bdi>{{ item.name }}</bdi></h2>
-    <p>{{ kindName(item.kind) }} · {{ item.owner }} · {{ date(item.modified) }}</p>
-    @if (previewId() === item.id && !item.state) {
-      <h3>{{ t('Sample preview', 'پیش‌نمایش نمونه') }}</h3>
-      @switch (item.kind) {
-        @case ('document') { <p>{{ t('Agenda: review the draft, collect feedback, and confirm the next milestone.', 'دستور جلسه: مرور پیش‌نویس، جمع‌آوری بازخورد و تأیید گام بعدی.') }}</p> }
-        @case ('sheet') { <p>{{ t('Sample rows: planning (3 items), review (2 items), delivery (1 item).', 'ردیف‌های نمونه: برنامه‌ریزی (۳ مورد)، بازبینی (۲ مورد)، تحویل (۱ مورد).') }}</p> }
-        @case ('pdf') { <p>{{ t('Page 1 · Sample handoff: review the checklist before publication.', 'صفحهٔ ۱ · تحویل نمونه: پیش از انتشار، چک‌لیست را مرور کنید.') }}</p> }
+@if (dialog(); as current) {
+  <baft-dialog [heading]="dialogHeading()" [showClose]="false" (dismissed)="dismissDriveDialog()">
+    @if (current.kind === 'result') {
+      <p>{{ current.text }}</p>
+    } @else if (dialogItem(); as item) {
+      @if (current.kind === 'delete') {
+        <p><bdi>{{ name(item, english()) }}</bdi></p>
+        <p>{{ t('Delete this sample and any contents? Reset demo can recover the original samples.', 'این نمونه و محتویات آن حذف شوند؟ بازنشانی دمو نمونه‌های اولیه را برمی‌گرداند.') }}</p>
+      } @else {
+        <p>{{ kindName(item.kind) }} · {{ owner(item) }} · {{ date(item.modified) }}</p>
+        @if (current.kind === 'preview') {
+          <h3>{{ t('Sample preview', 'پیش‌نمایش نمونه') }}</h3>
+          @switch (item.kind) {
+            @case ('document') { <p>{{ t('Agenda: review the draft, collect feedback, and confirm the next milestone.', 'دستور جلسه: مرور پیش‌نویس، جمع‌آوری بازخورد و تأیید گام بعدی.') }}</p> }
+            @case ('sheet') { <p>{{ t('Sample rows: planning (3 items), review (2 items), delivery (1 item).', 'ردیف‌های نمونه: برنامه‌ریزی (۳ مورد)، بازبینی (۲ مورد)، تحویل (۱ مورد).') }}</p> }
+            @case ('pdf') { <p>{{ t('Page 1 · Sample handoff: review the checklist before publication.', 'صفحهٔ ۱ · تحویل نمونه: پیش از انتشار، چک‌لیست را مرور کنید.') }}</p> }
+          }
+        }
       }
     }
-    <div class="drive-toolbar">
-      @if (item.state) {
-        <button app-button type="button" (click)="move(item)">{{ item.state === 'spam' ? t('Not spam', 'هرزنامه نیست') : t('Restore', 'بازگردانی') }}</button>
-        <button app-button type="button" variant="secondary" (click)="confirmingDelete.set(!confirmingDelete())" [attr.aria-expanded]="confirmingDelete()" aria-controls="drive-delete">{{ t('Delete forever', 'حذف برای همیشه') }}</button>
-      } @else {
-        <button app-button type="button" variant="secondary" (click)="toggleStar(item)">{{ item.starred ? t('Remove star', 'برداشتن ستاره') : t('Add star', 'ستاره‌دار کردن') }}</button>
-        @if (item.location === 'shared') {
-          <button app-button type="button" variant="secondary" (click)="move(item, 'spam')">{{ t('Report spam', 'گزارش هرزنامه') }}</button>
+    <footer>
+      <button #dismissDialogButton type="button" autofocus (click)="dismissDriveDialog()">
+        {{ current.kind === 'delete' ? t('Cancel', 'انصراف') : t('Close', 'بستن') }}
+      </button>
+      @if (dialogItem(); as item) {
+        @if (current.kind === 'delete') {
+          <button type="button" class="danger" (click)="deleteSample(item)">{{ t('Confirm deletion', 'تأیید حذف') }}</button>
+        } @else if (current.kind === 'details') {
+          @if (item.state) {
+            <button type="button" (click)="move(item)">{{ item.state === 'spam' ? t('Not spam', 'هرزنامه نیست') : t('Restore', 'بازگردانی') }}</button>
+            <button type="button" class="danger" (click)="confirmDelete(item)">{{ t('Delete forever', 'حذف برای همیشه') }}</button>
+          } @else {
+            <button type="button" (click)="toggleStar(item)">{{ item.starred ? t('Remove star', 'برداشتن ستاره') : t('Add star', 'ستاره‌دار کردن') }}</button>
+            @if (item.location === 'shared') {
+              <button type="button" (click)="move(item, 'spam')">{{ t('Report spam', 'گزارش هرزنامه') }}</button>
+            }
+            <button type="button" class="danger" (click)="move(item, 'trash')">{{ t('Move to Trash', 'انتقال به زباله‌دان') }}</button>
+          }
         }
-        <button app-button type="button" variant="secondary" (click)="move(item, 'trash')">{{ t('Move to Trash', 'انتقال به زباله‌دان') }}</button>
       }
-    </div>
-    <div id="drive-delete" [hidden]="!confirmingDelete()">
-      @if (confirmingDelete()) {
-        <p>{{ t('Delete this sample and any contents? Reset demo can recover the original samples.', 'این نمونه و محتویات آن حذف شوند؟ بازنشانی دمو نمونه‌های اولیه را برمی‌گرداند.') }}</p>
-        <button #confirmDeleteButton app-button type="button" (click)="deleteSample(item)">{{ t('Confirm deletion', 'تأیید حذف') }}</button>
-      }
-    </div>
-  }
-</section>
+    </footer>
+  </baft-dialog>
+}
 
 @if (desktopSupported && alertChoice() === 'ask') {
   <aside id="drive-notification-prompt" class="drive-notification-prompt" aria-labelledby="drive-notification-title">

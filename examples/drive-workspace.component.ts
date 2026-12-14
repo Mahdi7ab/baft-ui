@@ -1,10 +1,11 @@
 import {NgTemplateOutlet} from '@angular/common';
 import {afterNextRender, Component, computed, effect, ElementRef, inject, Injector, input, linkedSignal, output, signal, untracked, viewChild} from '@angular/core';
-import {BaftDataGridComponent, UiButtonComponent, UiGridColumnDirective, defaultQuery, type BaftGridSelection} from '../angular';
+import {BaftDataGridComponent, BaftDialogComponent, UiButtonComponent, UiGridColumnDirective, defaultQuery, type BaftGridSelection} from '../angular';
 import {baftMenuIcons as icon} from '../shared/menu/icons';
 import {activeDriveItems, driveAncestors, driveFolderHref, driveHref, driveItemsFor, driveName, driveTitle, sampleDriveItems, type DriveItem, type DriveKind, type DriveView} from './drive-model';
 
 const alertsKey = 'baft.drive.desktop-alerts';
+type DriveDialog = {kind: 'details' | 'preview' | 'delete'; id: string} | {kind: 'result'; text: string};
 type AlertChoice = 'ask' | 'off' | 'on';
 
 function initialAlertChoice(): AlertChoice {
@@ -22,7 +23,7 @@ const kinds: Record<DriveKind, readonly [string, string, string]> = {
 
 @Component({
   selector: 'app-drive-workspace',
-  host: {'(document:pointerdown)': 'dismissOutside($event)', '(window:resize)': 'closeActions(true)'}, imports: [NgTemplateOutlet, BaftDataGridComponent, UiButtonComponent, UiGridColumnDirective],
+  host: {'(document:pointerdown)': 'dismissOutside($event)', '(window:resize)': 'closeActions(true)'}, imports: [NgTemplateOutlet, BaftDataGridComponent, BaftDialogComponent, UiButtonComponent, UiGridColumnDirective],
   templateUrl: './drive-workspace.component.html', styleUrl: './drive-workspace.component.css',
 })
 export class DriveWorkspaceComponent {
@@ -36,9 +37,9 @@ export class DriveWorkspaceComponent {
   protected readonly layout = signal<'list' | 'grid'>('list');
   protected readonly items = signal<readonly DriveItem[]>(sampleDriveItems);
   protected readonly scope = computed(() => ({view:this.view(), folder:this.folder()}));
-  protected readonly detailId = linkedSignal({source: this.scope, computation: (): string | null => null});
-  protected readonly previewId = linkedSignal({source: this.scope, computation: (): string | null => null});
-  protected readonly confirmingDelete = linkedSignal({source: this.detailId, computation: () => false});
+  protected readonly dialog = linkedSignal({source: this.scope, computation: (): DriveDialog | null => null});
+  private dialogOpener: HTMLElement | null = null;
+  private readonly dismissDialogButton = viewChild<ElementRef<HTMLButtonElement>>('dismissDialogButton');
   protected readonly query = linkedSignal({source: this.scope, computation: () => defaultQuery()});
   protected readonly selection = linkedSignal<{view: DriveView; folder?: string; search: string; kind: string}, BaftGridSelection>({
     source: () => ({...this.scope(), search: this.search(), kind: this.kind()}), computation: () => ({all:false, keys:[]})});
@@ -80,15 +81,14 @@ export class DriveWorkspaceComponent {
   private readonly menuAnchor = signal<{id: string; trigger: HTMLButtonElement} | null>(null);
   protected readonly menuId = computed(() => this.menuAnchor()?.id);
   protected readonly actionMenu = viewChild<ElementRef<HTMLElement>>('actionMenu');
-  private readonly confirmDeleteButton = viewChild<ElementRef<HTMLButtonElement>>('confirmDeleteButton');
   protected readonly menuActions = computed(() => {
     const item = this.rows().find(row => row.id === this.menuId());
     if (!item) return [];
     const trash = 'M4 7h16M9 7V4h6v3m3 0-1 13H7L6 7m4 3v7m4-7v7';
-    const details = {label: this.t('View details', 'نمایش جزئیات'), icon: icon.info, run: () => this.revealDetails(item.id)};
+    const details = {label: this.t('View details', 'نمایش جزئیات'), icon: icon.info, run: () => this.showDriveDialog({kind:'details', id:item.id})};
     if (item.state) return [details,
       {label: item.state === 'spam' ? this.t('Not spam', 'هرزنامه نیست') : this.t('Restore', 'بازگردانی'), icon: icon.reset, run: () => this.move(item)},
-      {label: this.t('Delete forever', 'حذف برای همیشه'), icon: trash, run: () => this.revealDetails(item.id, true)},
+      {label: this.t('Delete forever', 'حذف برای همیشه'), icon: trash, run: () => this.confirmDelete(item)},
     ];
     return [
       {label: this.t('Open', 'باز کردن'), icon: icon.play, run: () => {
@@ -101,13 +101,22 @@ export class DriveWorkspaceComponent {
       {label: this.t('Move to Trash', 'انتقال به زباله‌دان'), icon: trash, run: () => this.move(item, 'trash')},
     ];
   });
-  protected readonly selected = computed(() => this.rows().find(item => item.id === this.detailId()));
+  protected readonly dialogItem = computed(() => {
+    const dialog = this.dialog();
+    return dialog && 'id' in dialog ? this.items().find(item => item.id === dialog.id) : undefined;
+  });
+  protected readonly dialogHeading = computed(() => {
+    const dialog = this.dialog();
+    if (dialog?.kind === 'result') return this.t('File action completed', 'عملیات فایل انجام شد');
+    if (dialog?.kind === 'delete') return this.t('Delete sample forever?', 'نمونه برای همیشه حذف شود؟');
+    const item = this.dialogItem();
+    return item ? driveName(item, this.english()) : '';
+  });
   protected readonly used = computed(() => this.items().reduce((sum, item) => sum + item.size, 0));
   protected readonly quota = 15 * 1024;
   protected readonly rowKey = (row: DriveItem) => row.id;
   protected readonly href = driveHref;
   protected readonly showCreate = computed(() => !this.term() && !this.unavailable() && (this.view() === 'home' || this.view() === 'my-drive'));
-  protected readonly detailHeading = viewChild<ElementRef<HTMLHeadingElement>>('detailHeading');
   private readonly injector = inject(Injector);
   private nextId = 0;
 
@@ -187,44 +196,46 @@ export class DriveWorkspaceComponent {
   protected size(value: number) { return `${(value / 1024).toLocaleString(this.locale(), {maximumFractionDigits:2})} ${this.t('MB', 'مگابایت')}`; }
   protected toggleCreate() { this.creating.update(open => !open); }
   protected setKind(value: string) { this.filters.update(filters => ({...filters, [this.view()]: value as DriveKind | ''})); }
-  protected open(item: DriveItem) {
+  protected open(item: DriveItem, opener?: HTMLButtonElement) {
     if (item.kind === 'folder') { this.resetSearch.emit(); return; }
-    this.detailId.set(item.id);
-    this.previewId.set(item.id);
-    afterNextRender(() => this.detailHeading()?.nativeElement.focus(), {injector:this.injector});
+    this.showDriveDialog({kind:'preview', id:item.id}, opener);
     this.update(item.id, {openedAt: new Date().toISOString()});
-    this.message.set(this.t('Sample preview opened. Added to Recent.', 'پیش‌نمایش نمونه باز شد و به موارد اخیر اضافه شد.'));
   }
-  protected deleteSample(item: DriveItem) {
-    if (!item.state || !this.confirmingDelete()) return;
-    this.typeControl()?.nativeElement.focus();
-    this.items.update(items => items.filter(entry => entry.id !== item.id && !driveAncestors(entry, items).some(parent => parent.id === item.id)));
-    this.detailId.set(null);
-    this.previewId.set(null);
-    this.selection.set({all:false, keys:[]});
-    this.message.set(this.t('Sample permanently deleted.', 'نمونه برای همیشه حذف شد.'));
+  private showDriveDialog(dialog: DriveDialog, opener?: HTMLElement) {
+    const replacing = !!this.dialog();
+    if (!replacing) this.dialogOpener = opener ?? document.activeElement as HTMLElement | null;
+    this.dialog.set(dialog);
+    if (replacing) afterNextRender(() => this.dismissDialogButton()?.nativeElement.focus(), {injector:this.injector});
   }
-  private revealDetails(id: string, confirm = false) {
-    this.previewId.set(null);
-    this.detailId.set(id);
-    this.confirmingDelete.set(confirm);
+  protected dismissDriveDialog() {
+    const opener = this.dialogOpener;
+    this.dialogOpener = null;
+    this.dialog.set(null);
     afterNextRender(() => {
-      const target = confirm ? this.confirmDeleteButton() : this.detailHeading();
-      target?.nativeElement.focus();
+      if (!this.dialog()) (opener?.isConnected ? opener : this.typeControl()?.nativeElement)?.focus({preventScroll:true});
     }, {injector:this.injector});
   }
+  protected confirmDelete(item: DriveItem) {
+    if (item.state) this.showDriveDialog({kind:'delete', id:item.id});
+  }
+  protected deleteSample(item: DriveItem) {
+    const dialog = this.dialog();
+    if (!item.state || dialog?.kind !== 'delete' || dialog.id !== item.id) return;
+    this.items.update(items => items.filter(entry => entry.id !== item.id && !driveAncestors(entry, items).some(parent => parent.id === item.id)));
+    this.selection.set({all:false, keys:[]});
+    this.showDriveDialog({kind:'result', text:this.t('Sample permanently deleted.', 'نمونه برای همیشه حذف شد.')});
+  }
   protected toggleStar(item: DriveItem) {
-    if (item.starred && this.view() === 'starred') this.typeControl()?.nativeElement.focus();
     this.update(item.id, {starred: !item.starred});
-    this.message.set(item.starred ? this.t('Star removed.', 'ستاره برداشته شد.') : this.t('Added to Starred.', 'به ستاره‌دارها اضافه شد.'));
+    this.showDriveDialog({kind:'result', text:item.starred ? this.t('Star removed.', 'ستاره برداشته شد.') : this.t('Added to Starred.', 'به ستاره‌دارها اضافه شد.')});
   }
   protected move(item: DriveItem, state?: DriveItem['state']) {
-    this.typeControl()?.nativeElement.focus();
     this.update(item.id, {state});
     this.selection.set({all:false, keys:[]});
-    this.detailId.set(null);
-    this.previewId.set(null);
-    this.notify(state === 'trash' ? this.t('Moved to Trash.', 'به زباله‌دان منتقل شد.') : state === 'spam' ? this.t('Reported as spam.', 'به هرزنامه منتقل شد.') : this.t('Restored.', 'بازگردانده شد.'));
+    const text = state === 'trash' ? this.t('Moved to Trash.', 'به زباله‌دان منتقل شد.') : state === 'spam'
+      ? this.t('Reported as spam.', 'به هرزنامه منتقل شد.') : this.t('Restored.', 'بازگردانده شد.');
+    this.showDriveDialog({kind:'result', text});
+    this.notifyDesktop(text);
   }
   protected createFolder(event: SubmitEvent, rawName: string) {
     event.preventDefault();
@@ -240,7 +251,7 @@ export class DriveWorkspaceComponent {
   protected reset() {
     this.closeActions();
     this.resetSearch.emit();
-    this.items.set(sampleDriveItems); this.filters.set({}); this.query.set(defaultQuery()); this.selection.set({all:false, keys:[]}); this.layout.set('list'); this.detailId.set(null); this.previewId.set(null); this.creating.set(false);
+    this.items.set(sampleDriveItems); this.filters.set({}); this.query.set(defaultQuery()); this.selection.set({all:false, keys:[]}); this.layout.set('list'); this.dialog.set(null); this.creating.set(false);
     this.message.set(this.t('Sample files restored.', 'فایل‌های آزمایشی بازنشانی شدند.'));
   }
   protected dismissAlerts() { this.setAlertChoice('off'); this.focusAlertSettings(); }
@@ -283,10 +294,13 @@ export class DriveWorkspaceComponent {
   }
   private notify(text: string) {
     this.message.set(text);
+    this.notifyDesktop(text);
+  }
+  private notifyDesktop(text: string) {
     if (!this.desktopSupported || this.alertChoice() !== 'on' || window.Notification.permission !== 'granted') return;
     try {
       new window.Notification(this.t('Baft Drive demo', 'دموی درایو بافت'), {body:text, lang:this.locale(), dir:this.english() ? 'ltr' : 'rtl', tag:'baft-drive-demo'});
-    } catch { /* Keep the same update available in the live region if desktop delivery fails. */ }
+    } catch { /* Keep the same update available in the web UI if desktop delivery fails. */ }
   }
   private update(id: string, patch: Partial<DriveItem>) {
     this.items.update(items => items.map(item => item.id === id ? {...item, ...patch} : item));

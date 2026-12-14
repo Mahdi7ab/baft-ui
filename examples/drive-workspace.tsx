@@ -1,3 +1,4 @@
+import '../styles/pattern-dialog.css';
 import {useEffect, useRef, useState} from 'react';
 import type {DriveView} from './drive-model';
 

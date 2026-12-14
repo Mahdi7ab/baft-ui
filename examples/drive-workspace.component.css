@@ -31,13 +31,13 @@
   /* Keep the same tracks when a folder or filtered result has fewer items. */
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr));
 }
-.drive-card-grid li, .drive-storage, .drive-details { border: 1px solid var(--ui-border); border-radius: var(--ui-radius-md); padding: var(--ui-space-3); overflow-wrap: anywhere; }
+.drive-card-grid li, .drive-storage { border: 1px solid var(--ui-border); border-radius: var(--ui-radius-md); padding: var(--ui-space-3); overflow-wrap: anywhere; }
 .drive-card-title { justify-content: space-between; }
 .drive-card-title .drive-more { flex: none; margin: 0; }
 .drive-card-grid small, .drive-storage p { color: var(--ui-text-muted); }
-.drive-storage h2, .drive-details h2 { margin-block: 0 var(--ui-space-2); }
+.drive-storage h2 { margin-block: 0 var(--ui-space-2); }
 .drive-storage meter { width: min(100%, 28rem); }
-.drive-details { margin-block: var(--ui-space-3); background: var(--ui-surface-muted); }
+baft-dialog { overflow-wrap: anywhere; }
 :where(button, select, input, a):focus-visible { outline: var(--ui-focus-width) solid var(--ui-primary); outline-offset: -2px; }
 @media (forced-colors: active) { .drive-layout button[aria-pressed=true] { outline: 1px solid Highlight; outline-offset: -2px; } }
 

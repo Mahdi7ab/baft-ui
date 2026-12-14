@@ -1,5 +1,12 @@
 import {expect, test} from '../helpers/pages-fixture';
 
+async function dismissResult(page: import('@playwright/test').Page, message: string) {
+  const dialog = page.getByRole('dialog', {name:'File action completed'});
+  await expect(dialog).toContainText(message);
+  await dialog.getByRole('button', {name:'Close', exact:true}).click();
+  await expect(dialog).toHaveCount(0);
+}
+
 const views = [
   ['Home', 'Release plan'], ['My Drive', 'Design library'], ['Computers', 'Studio laptop backup'],
   ['Shared with me', 'Launch checklist'], ['Recent', 'Workshop budget'], ['Starred', 'Release plan'],
@@ -32,12 +39,15 @@ test('Drive shares temporary state between views and resets sample changes', asy
   await page.getByRole('button', {name:'Create folder'}).click();
   await more('Test folder').click();
   await page.getByRole('menuitem', {name:'Add star'}).click();
+  await dismissResult(page, 'Added to Starred.');
   await menu.getByRole('link', {name:'Starred', exact:true}).click();
   await more('Test folder').click();
   await page.getByRole('menuitem', {name:'Move to Trash'}).click();
+  await dismissResult(page, 'Moved to Trash.');
   await menu.getByRole('link', {name:'Trash', exact:true}).click();
   await more('Test folder').click();
   await page.getByRole('menuitem', {name:'Restore', exact:true}).click();
+  await dismissResult(page, 'Restored.');
   await menu.getByRole('link', {name:'My Drive', exact:true}).click();
   await page.getByRole('button', {name:'Grid', exact:true}).click();
   await expect(page.getByRole('table')).toHaveCount(0);
@@ -95,7 +105,9 @@ test('computer contents appear in cross-location search and update Recent, not H
   await search.fill('press kit');
   await expect(page.getByRole('heading', {name:'Search results'})).toBeVisible();
   await page.getByRole('button', {name:'Press kit archive', exact:true}).click();
-  await expect(page.getByRole('heading', {name:'Sample preview'})).toBeVisible();
+  const preview = page.getByRole('dialog', {name:'Press kit archive'});
+  await expect(preview.getByRole('heading', {name:'Sample preview'})).toBeVisible();
+  await preview.getByRole('button', {name:'Close', exact:true}).click();
   await search.fill('');
   await expect(page.getByRole('button', {name:'Press kit archive', exact:true})).toHaveCount(0);
   await menu.getByRole('link', {name:'Recent', exact:true}).click();
@@ -114,18 +126,29 @@ test('Spam and Trash actions affect discoverability and Storage only releases de
   await menu.getByRole('link', {name:'Shared with me'}).click();
   await more('Workshop notes').click();
   await page.getByRole('menuitem', {name:'Report spam'}).click();
+  await dismissResult(page, 'Reported as spam.');
   await expect(more('Workshop notes')).toHaveCount(0);
   await menu.getByRole('link', {name:'Spam', exact:true}).click();
   await more('Workshop notes').click();
   await page.getByRole('menuitem', {name:'Not spam'}).click();
+  await dismissResult(page, 'Restored.');
   await expect(more('Workshop notes')).toHaveCount(0);
   await menu.getByRole('link', {name:'Storage', exact:true}).click();
   await expect(meter).toHaveAttribute('value', String(baseline));
   await menu.getByRole('link', {name:'Trash', exact:true}).click();
   await more('Previous draft').click();
   await page.getByRole('menuitem', {name:'Delete forever'}).click();
-  await expect(more('Previous draft')).toBeVisible();
-  await page.getByRole('button', {name:'Confirm deletion'}).click();
+  const confirm = page.getByRole('dialog', {name:'Delete sample forever?'});
+  await expect(confirm).toContainText('Previous draft');
+  await expect(confirm.getByRole('button', {name:'Cancel'})).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(confirm).toHaveCount(0);
+  await expect(more('Previous draft')).toBeFocused();
+  await more('Previous draft').click();
+  await page.getByRole('menuitem', {name:'Delete forever'}).click();
+  await confirm.getByRole('button', {name:'Confirm deletion'}).click();
+  await dismissResult(page, 'Sample permanently deleted.');
+  await expect(page.getByRole('combobox', {name:'Type', exact:true})).toBeFocused();
   await expect(page.getByText('No sample files in this view.')).toBeVisible();
   await menu.getByRole('link', {name:'Storage', exact:true}).click();
   await expect(meter).toHaveAttribute('value', String(baseline - 390));
@@ -231,7 +254,7 @@ for (const layout of ['List', 'Grid']) {
     const trigger = page.getByRole('button', {name:'More actions for Release plan'});
     const other = page.getByRole('button', {name:'More actions for Design library'});
     const menu = page.getByRole('menu', {name:'File actions'});
-    const details = page.getByRole('region').filter({has:page.getByRole('heading', {name:'Release plan', exact:true})});
+    const details = page.getByRole('dialog', {name:'Release plan', exact:true});
     await trigger.press('ArrowDown');
     await expect(trigger).toHaveAttribute('aria-expanded', 'true');
     await expect(menu.getByRole('menuitem', {name:'Open', exact:true})).toBeFocused();
@@ -253,8 +276,16 @@ for (const layout of ['List', 'Grid']) {
     await expect(menu).toHaveCount(0);
     await trigger.click();
     await menu.getByRole('menuitem', {name:'View details'}).click();
-    await expect(details.getByRole('heading')).toBeFocused();
-    await expect(page.getByRole('heading', {name:'Sample preview'})).toHaveCount(0);
+    await expect(details).toBeVisible();
+    await expect(details.getByRole('heading', {name:'Sample preview'})).toHaveCount(0);
+    await expect(details.getByRole('button', {name:'Close', exact:true})).toBeFocused();
+    await page.keyboard.press('Escape');
+    await expect(details).toHaveCount(0);
+    await expect(trigger).toBeFocused();
+    await trigger.click();
+    await menu.getByRole('menuitem', {name:'Open', exact:true}).click();
+    await expect(details.getByRole('heading', {name:'Sample preview'})).toBeVisible();
+    await details.getByRole('button', {name:'Close', exact:true}).click();
     await other.click();
     await menu.getByRole('menuitem', {name:'Open', exact:true}).click();
     await expect(page).toHaveURL(/my-drive\/design$/);
@@ -278,6 +309,11 @@ test('item actions stay within a narrow RTL viewport in both layouts', async ({p
     expect(bounds.x + bounds.width).toBeLessThanOrEqual(320);
     expect(bounds.y + bounds.height).toBeLessThanOrEqual(680);
     await menu.getByRole('menuitem', {name:'نمایش جزئیات'}).click();
-    await expect(page.getByRole('heading', {name:'بودجهٔ کارگاه', exact:true})).toBeFocused();
+    const modal = page.getByRole('dialog', {name:'بودجهٔ کارگاه', exact:true});
+    await expect(modal).toHaveCSS('direction', 'rtl');
+    const modalBounds = (await modal.boundingBox())!;
+    expect(modalBounds.x).toBeGreaterThanOrEqual(0);
+    expect(modalBounds.x + modalBounds.width).toBeLessThanOrEqual(320);
+    await modal.getByRole('button', {name:'بستن', exact:true}).click();
   }
 });
