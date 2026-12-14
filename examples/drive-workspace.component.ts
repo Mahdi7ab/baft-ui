@@ -4,6 +4,17 @@ import {BaftDataGridComponent, UiButtonComponent, UiGridColumnDirective, default
 import {baftMenuIcons as icon} from '../shared/menu/icons';
 import {activeDriveItems, driveAncestors, driveFolderHref, driveHref, driveItemsFor, driveName, driveTitle, sampleDriveItems, type DriveItem, type DriveKind, type DriveView} from './drive-model';
 
+const alertsKey = 'baft.drive.desktop-alerts';
+type AlertChoice = 'ask' | 'off' | 'on';
+
+function initialAlertChoice(): AlertChoice {
+  try {
+    const stored = localStorage.getItem(alertsKey);
+    if (stored === 'off' || stored === 'on') return stored;
+  } catch { /* Storage is optional. */ }
+  return 'ask';
+}
+
 const kinds: Record<DriveKind, readonly [string, string, string]> = {
   folder: ['Folder', 'پوشه', icon.folder], document: ['Document', 'سند', icon.fields],
   sheet: ['Spreadsheet', 'صفحه‌گسترده', icon.table], pdf: ['PDF', 'پی‌دی‌اف', icon.book],
@@ -31,8 +42,13 @@ export class DriveWorkspaceComponent {
   protected readonly selection = linkedSignal<{view: DriveView; folder?: string; search: string; kind: string}, BaftGridSelection>({
     source: () => ({...this.scope(), search: this.search(), kind: this.kind()}), computation: () => ({all:false, keys:[]})});
   protected readonly typeControl = viewChild<ElementRef<HTMLSelectElement>>('type');
-  protected readonly newButton = viewChild<ElementRef<HTMLButtonElement>>('newButton');
+  protected readonly newButton = viewChild('newButton', {read: ElementRef<HTMLButtonElement>});
   protected readonly creating = linkedSignal({source: this.scope, computation: () => false});
+  protected readonly desktopSupported = typeof window !== 'undefined' && window.isSecureContext && typeof window.Notification === 'function';
+  protected readonly alertChoice = signal(initialAlertChoice());
+  protected readonly requestingAlerts = signal(false);
+  protected readonly notificationSettings = viewChild('notificationSettings', {read: ElementRef<HTMLButtonElement>});
+  protected readonly enableAlertsButton = viewChild<ElementRef<HTMLButtonElement>>('enableAlertsButton');
   protected readonly message = linkedSignal({source: this.scope, computation: () => ''});
   protected readonly icons = icon;
   protected readonly shortcuts = ['my-drive', 'shared', 'starred'] as const;
@@ -108,7 +124,7 @@ export class DriveWorkspaceComponent {
     this.selection.set({all:false, keys:[]});
     this.detailId.set(null);
     this.previewId.set(null);
-    this.message.set(state === 'trash' ? this.t('Moved to Trash.', 'به زباله‌دان منتقل شد.') : state === 'spam' ? this.t('Reported as spam.', 'به هرزنامه منتقل شد.') : this.t('Restored.', 'بازگردانده شد.'));
+    this.notify(state === 'trash' ? this.t('Moved to Trash.', 'به زباله‌دان منتقل شد.') : state === 'spam' ? this.t('Reported as spam.', 'به هرزنامه منتقل شد.') : this.t('Restored.', 'بازگردانده شد.'));
   }
   protected createFolder(event: SubmitEvent, rawName: string) {
     event.preventDefault();
@@ -119,12 +135,57 @@ export class DriveWorkspaceComponent {
     this.setKind('');
     this.newButton()?.nativeElement.focus();
     this.creating.set(false);
-    this.message.set(this.t('Sample folder created.', 'پوشهٔ آزمایشی ساخته شد.'));
+    this.notify(this.t('Sample folder created.', 'پوشهٔ آزمایشی ساخته شد.'));
   }
   protected reset() {
     this.resetSearch.emit();
     this.items.set(sampleDriveItems); this.filters.set({}); this.query.set(defaultQuery()); this.selection.set({all:false, keys:[]}); this.layout.set('list'); this.detailId.set(null); this.previewId.set(null); this.creating.set(false);
     this.message.set(this.t('Sample files restored.', 'فایل‌های آزمایشی بازنشانی شدند.'));
+  }
+  protected dismissAlerts() { this.setAlertChoice('off'); this.focusAlertSettings(); }
+  protected openAlertSettings() {
+    if (this.alertChoice() === 'on') {
+      this.setAlertChoice('off');
+      this.message.set(this.t('Desktop notifications turned off for the demo.', 'اعلان‌های دسکتاپ برای دمو خاموش شد.'));
+      return;
+    }
+    if (this.alertChoice() === 'ask') {
+      this.enableAlertsButton()?.nativeElement.focus();
+      return;
+    }
+    this.alertChoice.set('ask');
+    afterNextRender(() => this.enableAlertsButton()?.nativeElement.focus(), {injector:this.injector});
+  }
+  protected async enableAlerts() {
+    if (!this.desktopSupported || this.requestingAlerts()) return;
+    this.requestingAlerts.set(true);
+    try {
+      if (await window.Notification.requestPermission() === 'granted') {
+        this.setAlertChoice('on');
+        this.notify(this.t('Desktop notifications are on for the demo.', 'اعلان‌های دسکتاپ برای دمو روشن شد.'));
+        return;
+      }
+      this.alertsUnavailable();
+    } catch { this.alertsUnavailable(); }
+    finally { this.requestingAlerts.set(false); this.focusAlertSettings(); }
+  }
+  private alertsUnavailable() {
+    this.setAlertChoice('off');
+    this.message.set(this.t('Desktop notifications are unavailable. Updates still appear here.', 'اعلان دسکتاپ در دسترس نیست؛ پیام‌ها همچنان اینجا نمایش داده می‌شوند.'));
+  }
+  private focusAlertSettings() {
+    this.notificationSettings()?.nativeElement.focus();
+  }
+  private setAlertChoice(choice: AlertChoice) {
+    this.alertChoice.set(choice);
+    try { localStorage.setItem(alertsKey, choice); } catch { /* Still usable without storage. */ }
+  }
+  private notify(text: string) {
+    this.message.set(text);
+    if (!this.desktopSupported || this.alertChoice() !== 'on' || window.Notification.permission !== 'granted') return;
+    try {
+      new window.Notification(this.t('Baft Drive demo', 'دموی درایو بافت'), {body:text, lang:this.locale(), dir:this.english() ? 'ltr' : 'rtl', tag:'baft-drive-demo'});
+    } catch { /* Keep the same update available in the live region if desktop delivery fails. */ }
   }
   private update(id: string, patch: Partial<DriveItem>) {
     this.items.update(items => items.map(item => item.id === id ? {...item, ...patch} : item));

@@ -130,3 +130,68 @@ test('Spam and Trash actions affect discoverability and Storage only releases de
   await menu.getByRole('link', {name:'Storage', exact:true}).click();
   await expect(meter).toHaveAttribute('value', String(baseline - 390));
 });
+
+test('Drive desktop alerts are opt-in and only send generic demo updates', async ({page, pagesBase}) => {
+  await page.addInitScript(() => {
+    const calls: string[] = [];
+    class DemoNotification {
+      static permission: NotificationPermission = 'default';
+      static async requestPermission() {
+        calls.push('request');
+        DemoNotification.permission = 'granted';
+        return DemoNotification.permission;
+      }
+      constructor(title: string, options: NotificationOptions) { calls.push(`${title}: ${options.body}`); }
+    }
+    Object.defineProperty(window, 'Notification', {configurable:true, value:DemoNotification});
+    Object.assign(window, {driveNotificationCalls:calls});
+  });
+  const calls = () => page.evaluate(() => (window as Window & {driveNotificationCalls?: string[]}).driveNotificationCalls);
+  await page.goto(`${pagesBase}?lang=en#/drive/my-drive`);
+  const prompt = page.getByRole('complementary', {name:'Get desktop notifications for important demo events.'});
+  await expect(prompt).toBeVisible();
+  expect(await calls()).toEqual([]);
+  await prompt.getByRole('button', {name:'Turn on', exact:true}).press('Enter');
+  const off = page.getByRole('button', {name:'Turn off desktop notifications'});
+  await expect(off).toBeFocused();
+  await expect(prompt).toHaveCount(0);
+  const create = async (name: string) => {
+    await page.getByRole('button', {name:'New folder'}).click();
+    await page.getByRole('textbox', {name:'Folder name'}).fill(name);
+    await page.getByRole('button', {name:'Create folder'}).click();
+    await expect(page.getByRole('link', {name, exact:true})).toBeVisible();
+  };
+  await create('Private sample name');
+  expect(await calls()).toEqual(['request', 'Baft Drive demo: Desktop notifications are on for the demo.', 'Baft Drive demo: Sample folder created.']);
+  await off.click();
+  await create('Another sample');
+  expect(await calls()).toHaveLength(3);
+});
+
+test('Drive notification prompt stays within narrow RTL bounds, remembers dismissal and handles denial', async ({page, pagesBase}) => {
+  await page.setViewportSize({width:320,height:680});
+  await page.addInitScript(() => {
+    Object.defineProperty(window, 'Notification', {configurable:true, value:class {
+      static permission = 'denied';
+      static async requestPermission() { return 'denied'; }
+    }});
+  });
+  await page.goto(`${pagesBase}?lang=fa#/drive/my-drive`);
+  const prompt = page.getByRole('complementary', {name:/رویدادهای مهم دمو/});
+  const settings = page.getByRole('button', {name:'اعلان‌های دسکتاپ', exact:true});
+  await expect(prompt).toBeVisible();
+  await expect(prompt).toHaveCSS('direction', 'rtl');
+  const bounds = (await prompt.boundingBox())!;
+  expect(bounds.x).toBeGreaterThanOrEqual(0);
+  expect(bounds.x + bounds.width).toBeLessThanOrEqual(320);
+  await prompt.getByRole('button', {name:'بستن پیشنهاد اعلان'}).click();
+  await expect(settings).toBeFocused();
+  await page.reload();
+  await expect(prompt).toHaveCount(0);
+  await settings.click();
+  const turnOn = prompt.getByRole('button', {name:'فعال کردن'});
+  await expect(turnOn).toBeFocused();
+  await turnOn.click();
+  await expect(page.getByText('اعلان دسکتاپ در دسترس نیست؛ پیام‌ها همچنان اینجا نمایش داده می‌شوند.')).toBeVisible();
+  await expect(settings).toBeFocused();
+});

@@ -38,6 +38,11 @@
     <button type="button" [attr.aria-pressed]="layout() === 'list'" (click)="layout.set('list')">{{ t('List', 'فهرست') }}</button>
     <button type="button" [attr.aria-pressed]="layout() === 'grid'" (click)="layout.set('grid')">{{ t('Grid', 'شبکه') }}</button>
   </div>
+  @if (desktopSupported) {
+    <button #notificationSettings app-button type="button" variant="ghost" aria-controls="drive-notification-prompt" [attr.aria-expanded]="alertChoice() === 'ask'" (click)="openAlertSettings()">
+      {{ alertChoice() === 'on' ? t('Turn off desktop notifications', 'خاموش کردن اعلان‌های دسکتاپ') : t('Desktop notifications', 'اعلان‌های دسکتاپ') }}
+    </button>
+  }
   <button app-button type="button" variant="ghost" (click)="reset()">{{ t('Reset demo', 'بازنشانی دمو') }}</button>
 </div>
 <div id="drive-new" [hidden]="!showCreate() || !creating()">
@@ -128,3 +133,17 @@
     </div>
   }
 </section>
+
+@if (desktopSupported && alertChoice() === 'ask') {
+  <aside id="drive-notification-prompt" class="drive-notification-prompt" aria-labelledby="drive-notification-title">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path [attr.d]="icons.bell" /></svg>
+    <p id="drive-notification-title">{{ t('Get desktop notifications for important demo events.', 'برای رویدادهای مهم دمو اعلان دسکتاپ بگیرید.') }}</p>
+    <button #enableAlertsButton type="button" class="drive-notification-enable" [attr.aria-disabled]="requestingAlerts() || null" (click)="enableAlerts()">
+      {{ requestingAlerts() ? t('Waiting…', 'منتظر اجازه…') : t('Turn on', 'فعال کردن') }}
+    </button>
+    <button type="button" class="drive-notification-dismiss" [attr.aria-disabled]="requestingAlerts() || null"
+      [attr.aria-label]="t('Dismiss notification prompt', 'بستن پیشنهاد اعلان')" (click)="!requestingAlerts() && dismissAlerts()">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" /></svg>
+    </button>
+  </aside>
+}

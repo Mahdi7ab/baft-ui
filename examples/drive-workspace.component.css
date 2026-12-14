@@ -39,3 +39,34 @@
 .drive-breadcrumb { display: flex; flex-wrap: wrap; gap: var(--ui-space-2); overflow-wrap: anywhere; }
 .drive-breadcrumb a, .drive-open:hover { text-decoration: underline; text-underline-offset: .15em; }
 .drive-open { font: inherit; color: inherit; background: transparent; border: 0; padding: 0 var(--ui-space-1); text-align: start; text-decoration: none; cursor: pointer; min-block-size: var(--ui-control-compact); display: inline-flex; align-items: center; overflow-wrap: anywhere; }
+
+.drive-notification-prompt {
+  position: fixed; z-index: 20; inset-inline-start: max(var(--ui-space-4), env(safe-area-inset-left));
+  inset-block-end: max(var(--ui-space-4), env(safe-area-inset-bottom));
+  box-sizing: border-box; inline-size: min(29rem, calc(100% - 2 * var(--ui-space-4)));
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; align-items: center;
+  gap: var(--ui-space-2); padding: var(--ui-space-2) var(--ui-space-3);
+  color: #f2f2f2; background: #1f1f1f; border: 1px solid transparent;
+  border-radius: var(--ui-radius-sm); box-shadow: var(--ui-shadow-md); font-size: var(--ui-font-sm);
+}
+.drive-notification-prompt:dir(rtl) { inset-inline-start: max(var(--ui-space-4), env(safe-area-inset-right)); }
+.drive-notification-prompt p { margin: 0; overflow-wrap: anywhere; }
+.drive-notification-prompt svg { inline-size: 1.25rem; block-size: 1.25rem; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+.drive-notification-prompt button {
+  min-block-size: var(--ui-control-touch); padding-inline: var(--ui-space-2); color: inherit; background: transparent;
+  border: 0; border-radius: var(--ui-radius-sm); font: inherit; cursor: pointer;
+}
+.drive-notification-prompt button:hover { background: rgb(255 255 255 / .12); }
+.drive-notification-prompt button:focus-visible { outline: 2px solid currentColor; outline-offset: -2px; }
+.drive-notification-prompt .drive-notification-enable { color: #a8c7fa; font-weight: 600; }
+.drive-notification-dismiss { display: grid; place-items: center; inline-size: var(--ui-control-touch); }
+@media (max-width: 400px) {
+  .drive-notification-prompt { grid-template-columns: auto minmax(0, 1fr) auto; }
+  .drive-notification-enable { grid-row: 2; grid-column: 2; justify-self: start; }
+  .drive-notification-dismiss { grid-row: 1; grid-column: 3; }
+}
+@media (forced-colors: active) {
+  .drive-notification-prompt { border-color: CanvasText; }
+  .drive-notification-prompt button { color: ButtonText; }
+  .drive-notification-prompt button:focus-visible { outline-color: Highlight; }
+}
