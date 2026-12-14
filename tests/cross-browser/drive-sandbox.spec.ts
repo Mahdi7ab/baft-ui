@@ -195,3 +195,30 @@ test('Drive notification prompt stays within narrow RTL bounds, remembers dismis
   await expect(page.getByText('اعلان دسکتاپ در دسترس نیست؛ پیام‌ها همچنان اینجا نمایش داده می‌شوند.')).toBeVisible();
   await expect(settings).toBeFocused();
 });
+
+test('Drive Grid responds to available space without stretching sparse results', async ({page, pagesBase}) => {
+  await page.setViewportSize({width:1920,height:900});
+  await page.goto(`${pagesBase}?lang=en#/drive/my-drive`);
+  await page.getByRole('button', {name:'Grid', exact:true}).click();
+  const grid = page.locator('.drive-card-grid');
+  const cards = grid.locator(':scope > li');
+  const tracks = () => grid.evaluate(el => getComputedStyle(el).gridTemplateColumns.split(' ').map(parseFloat));
+  const columns = [];
+  for (const width of [390, 820, 1100, 1440, 1920]) {
+    await page.setViewportSize({width,height:900});
+    const sizes = await tracks();
+    expect(sizes.every(size => size > 0 && Math.abs(size - sizes[0]) < 1)).toBe(true);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+    columns.push(sizes.length);
+  }
+  expect(columns[0]).toBe(1);
+  expect(columns[4]).toBeGreaterThanOrEqual(5);
+  expect(new Set(columns).size).toBeGreaterThanOrEqual(4);
+  expect(columns).toEqual([...columns].sort((a,b) => a - b));
+  const originalTracks = await tracks();
+  const originalCard = (await cards.first().boundingBox())!.width;
+  await page.getByRole('searchbox', {name:'Search in Drive'}).fill('Workshop budget');
+  await expect(cards).toHaveCount(1);
+  expect(await tracks()).toEqual(originalTracks);
+  expect((await cards.first().boundingBox())!.width).toBeCloseTo(originalCard);
+});
