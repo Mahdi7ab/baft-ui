@@ -1,5 +1,5 @@
 import {NgTemplateOutlet} from '@angular/common';
-import {afterNextRender, Component, computed, ElementRef, inject, Injector, input, linkedSignal, output, signal, viewChild} from '@angular/core';
+import {afterNextRender, Component, computed, effect, ElementRef, inject, Injector, input, linkedSignal, output, signal, untracked, viewChild} from '@angular/core';
 import {BaftDataGridComponent, UiButtonComponent, UiGridColumnDirective, defaultQuery, type BaftGridSelection} from '../angular';
 import {baftMenuIcons as icon} from '../shared/menu/icons';
 import {activeDriveItems, driveAncestors, driveFolderHref, driveHref, driveItemsFor, driveName, driveTitle, sampleDriveItems, type DriveItem, type DriveKind, type DriveView} from './drive-model';
@@ -21,7 +21,8 @@ const kinds: Record<DriveKind, readonly [string, string, string]> = {
 };
 
 @Component({
-  selector: 'app-drive-workspace', imports: [NgTemplateOutlet, BaftDataGridComponent, UiButtonComponent, UiGridColumnDirective],
+  selector: 'app-drive-workspace',
+  host: {'(document:pointerdown)': 'dismissOutside($event)', '(window:resize)': 'closeActions(true)'}, imports: [NgTemplateOutlet, BaftDataGridComponent, UiButtonComponent, UiGridColumnDirective],
   templateUrl: './drive-workspace.component.html', styleUrl: './drive-workspace.component.css',
 })
 export class DriveWorkspaceComponent {
@@ -76,6 +77,30 @@ export class DriveWorkspaceComponent {
       [item.en, item.fa, this.kindName(item.kind)].some(value => value.toLocaleLowerCase(this.locale()).includes(term))))
       .map(item => ({...item, name: driveName(item, this.english()), owner: this.owner(item)}));
   });
+  private readonly menuAnchor = signal<{id: string; trigger: HTMLButtonElement} | null>(null);
+  protected readonly menuId = computed(() => this.menuAnchor()?.id);
+  protected readonly actionMenu = viewChild<ElementRef<HTMLElement>>('actionMenu');
+  private readonly confirmDeleteButton = viewChild<ElementRef<HTMLButtonElement>>('confirmDeleteButton');
+  protected readonly menuActions = computed(() => {
+    const item = this.rows().find(row => row.id === this.menuId());
+    if (!item) return [];
+    const trash = 'M4 7h16M9 7V4h6v3m3 0-1 13H7L6 7m4 3v7m4-7v7';
+    const details = {label: this.t('View details', 'نمایش جزئیات'), icon: icon.info, run: () => this.revealDetails(item.id)};
+    if (item.state) return [details,
+      {label: item.state === 'spam' ? this.t('Not spam', 'هرزنامه نیست') : this.t('Restore', 'بازگردانی'), icon: icon.reset, run: () => this.move(item)},
+      {label: this.t('Delete forever', 'حذف برای همیشه'), icon: trash, run: () => this.revealDetails(item.id, true)},
+    ];
+    return [
+      {label: this.t('Open', 'باز کردن'), icon: icon.play, run: () => {
+        this.open(item);
+        if (item.kind === 'folder') window.location.hash = this.folderHref(item);
+      }},
+      {label: item.starred ? this.t('Remove star', 'برداشتن ستاره') : this.t('Add star', 'ستاره‌دار کردن'), icon: icon.star, run: () => this.toggleStar(item)},
+      details,
+      ...(item.location === 'shared' ? [{label: this.t('Report spam', 'گزارش هرزنامه'), icon: icon.warning, run: () => this.move(item, 'spam')}] : []),
+      {label: this.t('Move to Trash', 'انتقال به زباله‌دان'), icon: trash, run: () => this.move(item, 'trash')},
+    ];
+  });
   protected readonly selected = computed(() => this.rows().find(item => item.id === this.detailId()));
   protected readonly used = computed(() => this.items().reduce((sum, item) => sum + item.size, 0));
   protected readonly quota = 15 * 1024;
@@ -85,6 +110,73 @@ export class DriveWorkspaceComponent {
   protected readonly detailHeading = viewChild<ElementRef<HTMLHeadingElement>>('detailHeading');
   private readonly injector = inject(Injector);
   private nextId = 0;
+
+  constructor() {
+    effect(() => {
+      // A filter, route or layout change must not leave the menu on a stale item.
+      this.scope(); this.search(); this.kind(); this.layout(); this.english(); this.query();
+      untracked(() => this.closeActions());
+    });
+  }
+
+  protected toggleActions(item: DriveItem, trigger: HTMLButtonElement, last = false) {
+    const menu = this.actionMenu()?.nativeElement;
+    if (!menu) return;
+    const sameTrigger = this.menuAnchor()?.trigger === trigger;
+    this.closeActions();
+    if (sameTrigger) { trigger.focus(); return; }
+    const anchor = {id: item.id, trigger};
+    this.menuAnchor.set(anchor);
+    afterNextRender(() => {
+      if (this.menuAnchor() !== anchor || !trigger.isConnected) return;
+      menu.style.maxHeight = '';
+      menu.showPopover();
+      this.positionActions(menu, trigger);
+      const entries = this.actionEntries(menu);
+      entries[last ? entries.length - 1 : 0]?.focus({preventScroll:true});
+    }, {injector:this.injector});
+  }
+  private positionActions(menu: HTMLElement, trigger: HTMLButtonElement) {
+    const rect = trigger.getBoundingClientRect();
+    const {clientWidth: width, clientHeight: height} = document.documentElement;
+    const gap = 4, padding = 8;
+    const below = height - rect.bottom - gap - padding;
+    const above = rect.top - gap - padding;
+    const opensAbove = menu.offsetHeight > below && above > below;
+    menu.style.maxHeight = Math.max(0, opensAbove ? above : below) + 'px';
+    const left = this.english() ? rect.right - menu.offsetWidth : rect.left;
+    menu.style.left = Math.max(padding, Math.min(left, width - menu.offsetWidth - padding)) + 'px';
+    menu.style.top = (opensAbove ? rect.top - gap - menu.offsetHeight : rect.bottom + gap) + 'px';
+  }
+  protected dismissOutside(event: PointerEvent) {
+    const anchor = this.menuAnchor();
+    const target = event.target as Node;
+    if (anchor && !anchor.trigger.contains(target) && !this.actionMenu()?.nativeElement.contains(target)) this.closeActions();
+  }
+  protected closeActions(restoreFocus = false) {
+    const trigger = this.menuAnchor()?.trigger;
+    if (!trigger) return;
+    const menu = this.actionMenu()?.nativeElement;
+    if (menu?.matches(':popover-open')) menu.hidePopover();
+    this.menuAnchor.set(null);
+    if (restoreFocus && trigger.isConnected) trigger.focus({preventScroll:true});
+  }
+  protected actionsKey(event: KeyboardEvent, menu: HTMLElement) {
+    if (event.key === 'Escape' || event.key === 'Tab') {
+      if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); }
+      this.closeActions(true);
+      return;
+    }
+    if (!['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key)) return;
+    event.preventDefault();
+    const entries = this.actionEntries(menu);
+    const current = entries.indexOf(event.target as HTMLButtonElement);
+    const next = event.key === 'Home' ? 0 : event.key === 'End' ? entries.length - 1 :
+      (current + (event.key === 'ArrowDown' ? 1 : -1) + entries.length) % entries.length;
+    entries[next]?.focus();
+  }
+  private actionEntries(menu: HTMLElement) { return Array.from(menu.querySelectorAll<HTMLButtonElement>('[role=menuitem]')); }
+  protected runAction(run: () => void) { this.closeActions(true); run(); }
 
   protected t(en: string, fa: string) { return this.english() ? en : fa; }
   protected kindName(kind: DriveKind) { return kinds[kind][this.english() ? 0 : 1]; }
@@ -112,7 +204,15 @@ export class DriveWorkspaceComponent {
     this.selection.set({all:false, keys:[]});
     this.message.set(this.t('Sample permanently deleted.', 'نمونه برای همیشه حذف شد.'));
   }
-  protected showDetails(id: string) { this.previewId.set(null); this.detailId.update(current => current === id ? null : id); }
+  private revealDetails(id: string, confirm = false) {
+    this.previewId.set(null);
+    this.detailId.set(id);
+    this.confirmingDelete.set(confirm);
+    afterNextRender(() => {
+      const target = confirm ? this.confirmDeleteButton() : this.detailHeading();
+      target?.nativeElement.focus();
+    }, {injector:this.injector});
+  }
   protected toggleStar(item: DriveItem) {
     if (item.starred && this.view() === 'starred') this.typeControl()?.nativeElement.focus();
     this.update(item.id, {starred: !item.starred});
@@ -138,6 +238,7 @@ export class DriveWorkspaceComponent {
     this.notify(this.t('Sample folder created.', 'پوشهٔ آزمایشی ساخته شد.'));
   }
   protected reset() {
+    this.closeActions();
     this.resetSearch.emit();
     this.items.set(sampleDriveItems); this.filters.set({}); this.query.set(defaultQuery()); this.selection.set({all:false, keys:[]}); this.layout.set('list'); this.detailId.set(null); this.previewId.set(null); this.creating.set(false);
     this.message.set(this.t('Sample files restored.', 'فایل‌های آزمایشی بازنشانی شدند.'));

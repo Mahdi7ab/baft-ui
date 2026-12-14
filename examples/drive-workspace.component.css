@@ -75,3 +75,17 @@
   .drive-notification-prompt button { color: ButtonText; }
   .drive-notification-prompt button:focus-visible { outline-color: Highlight; }
 }
+
+.drive-item-actions {
+  position: fixed; inset: auto; margin: 0; box-sizing: border-box;
+  inline-size: min(15rem, calc(100vw - 16px)); overflow: auto; overscroll-behavior: contain;
+  padding: var(--ui-space-1) 0; border: 1px solid var(--ui-border); border-radius: var(--ui-radius-md);
+  background: var(--ui-surface); color: var(--ui-text); box-shadow: var(--ui-shadow-md);
+}
+.drive-item-actions button {
+  display: flex; align-items: center; gap: var(--ui-space-3); inline-size: 100%;
+  min-block-size: var(--ui-control-touch); padding: var(--ui-space-1) var(--ui-space-3);
+  border: 0; background: transparent; color: inherit; font: inherit; text-align: start; cursor: pointer;
+}
+.drive-item-actions button:is(:hover, :focus-visible) { background: var(--ui-surface-muted); }
+.drive-item-actions svg { flex: none; inline-size: 1.125rem; block-size: 1.125rem; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }

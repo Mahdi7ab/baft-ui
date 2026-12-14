@@ -26,27 +26,27 @@ test('Drive launcher opens nine populated views and deep links survive reload', 
 test('Drive shares temporary state between views and resets sample changes', async ({page, pagesBase}) => {
   await page.goto(`${pagesBase}?lang=en#/drive/my-drive`);
   const menu = page.getByRole('navigation', {name:'Drive navigation'});
-  const detail = (name: string) => page.getByRole('button', {name:`Details for ${name}`, exact:true});
+  const more = (name: string) => page.getByRole('button', {name:`More actions for ${name}`, exact:true});
   await page.getByRole('button', {name:'New folder'}).click();
   await page.getByRole('textbox', {name:'Folder name'}).fill('Test folder');
   await page.getByRole('button', {name:'Create folder'}).click();
-  await detail('Test folder').click();
-  await page.getByRole('button', {name:'Add star'}).click();
+  await more('Test folder').click();
+  await page.getByRole('menuitem', {name:'Add star'}).click();
   await menu.getByRole('link', {name:'Starred', exact:true}).click();
-  await detail('Test folder').click();
-  await page.getByRole('button', {name:'Move to Trash'}).click();
+  await more('Test folder').click();
+  await page.getByRole('menuitem', {name:'Move to Trash'}).click();
   await menu.getByRole('link', {name:'Trash', exact:true}).click();
-  await detail('Test folder').click();
-  await page.getByRole('button', {name:'Restore', exact:true}).click();
+  await more('Test folder').click();
+  await page.getByRole('menuitem', {name:'Restore', exact:true}).click();
   await menu.getByRole('link', {name:'My Drive', exact:true}).click();
   await page.getByRole('button', {name:'Grid', exact:true}).click();
   await expect(page.getByRole('table')).toHaveCount(0);
-  await expect(detail('Test folder')).toBeVisible();
+  await expect(more('Test folder')).toBeVisible();
   await page.getByRole('searchbox', {name:'Search in Drive'}).fill('workshop');
-  await expect(detail('Workshop budget')).toBeVisible();
-  await expect(detail('Test folder')).toHaveCount(0);
+  await expect(more('Workshop budget')).toBeVisible();
+  await expect(more('Test folder')).toHaveCount(0);
   await page.getByRole('button', {name:'Reset demo'}).click();
-  await expect(detail('Test folder')).toHaveCount(0);
+  await expect(more('Test folder')).toHaveCount(0);
   await expect(page.getByRole('searchbox', {name:'Search in Drive'})).toHaveValue('');
   await expect(page.getByRole('table', {name:'My Drive'})).toContainText('Release plan');
 });
@@ -57,7 +57,7 @@ test('Drive list and cards stay usable on mobile in Persian', async ({page, page
   const table = page.getByRole('table', {name:'درایو من'});
   await expect(table).toHaveCSS('direction','rtl');
   await page.getByRole('button', {name:'شبکه', exact:true}).click();
-  await expect(page.getByRole('button', {name:'جزئیات بودجهٔ کارگاه'})).toBeVisible();
+  await expect(page.getByRole('button', {name:'عملیات بیشتر برای بودجهٔ کارگاه'})).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
 });
 
@@ -109,22 +109,22 @@ test('Spam and Trash actions affect discoverability and Storage only releases de
   const menu = page.getByRole('navigation', {name:'Drive navigation'});
   const meter = page.getByRole('meter');
   const baseline = Number(await meter.getAttribute('value'));
-  const detail = (name: string) => page.getByRole('button', {name: 'Details for ' + name, exact:true});
+  const more = (name: string) => page.getByRole('button', {name: 'More actions for ' + name, exact:true});
   await expect(page.getByRole('table', {name:'Storage'}).getByRole('row').nth(1)).toContainText('Press kit archive');
   await menu.getByRole('link', {name:'Shared with me'}).click();
-  await detail('Workshop notes').click();
-  await page.getByRole('button', {name:'Report spam'}).click();
-  await expect(detail('Workshop notes')).toHaveCount(0);
+  await more('Workshop notes').click();
+  await page.getByRole('menuitem', {name:'Report spam'}).click();
+  await expect(more('Workshop notes')).toHaveCount(0);
   await menu.getByRole('link', {name:'Spam', exact:true}).click();
-  await detail('Workshop notes').click();
-  await page.getByRole('button', {name:'Not spam'}).click();
-  await expect(detail('Workshop notes')).toHaveCount(0);
+  await more('Workshop notes').click();
+  await page.getByRole('menuitem', {name:'Not spam'}).click();
+  await expect(more('Workshop notes')).toHaveCount(0);
   await menu.getByRole('link', {name:'Storage', exact:true}).click();
   await expect(meter).toHaveAttribute('value', String(baseline));
   await menu.getByRole('link', {name:'Trash', exact:true}).click();
-  await detail('Previous draft').click();
-  await page.getByRole('button', {name:'Delete forever'}).click();
-  await expect(detail('Previous draft')).toBeVisible();
+  await more('Previous draft').click();
+  await page.getByRole('menuitem', {name:'Delete forever'}).click();
+  await expect(more('Previous draft')).toBeVisible();
   await page.getByRole('button', {name:'Confirm deletion'}).click();
   await expect(page.getByText('No sample files in this view.')).toBeVisible();
   await menu.getByRole('link', {name:'Storage', exact:true}).click();
@@ -221,4 +221,63 @@ test('Drive Grid responds to available space without stretching sparse results',
   await expect(cards).toHaveCount(1);
   expect(await tracks()).toEqual(originalTracks);
   expect((await cards.first().boundingBox())!.width).toBeCloseTo(originalCard);
+});
+
+
+for (const layout of ['List', 'Grid']) {
+  test(`Drive ${layout} actions are anchored, dismissible and independent of preview`, async ({page, pagesBase}) => {
+    await page.goto(`${pagesBase}?lang=en#/drive/my-drive`);
+    await page.getByRole('button', {name:layout, exact:true}).click();
+    const trigger = page.getByRole('button', {name:'More actions for Release plan'});
+    const other = page.getByRole('button', {name:'More actions for Design library'});
+    const menu = page.getByRole('menu', {name:'File actions'});
+    const details = page.getByRole('region').filter({has:page.getByRole('heading', {name:'Release plan', exact:true})});
+    await trigger.press('ArrowDown');
+    await expect(trigger).toHaveAttribute('aria-expanded', 'true');
+    await expect(menu.getByRole('menuitem', {name:'Open', exact:true})).toBeFocused();
+    await expect(details).toHaveCount(0);
+    await page.keyboard.press('End');
+    await expect(menu.getByRole('menuitem', {name:'Move to Trash'})).toBeFocused();
+    await page.keyboard.press('Escape');
+    await expect(menu).toHaveCount(0);
+    await expect(trigger).toBeFocused();
+    await trigger.click();
+    await expect(menu).toBeVisible();
+    await other.click();
+    await expect(trigger).toHaveAttribute('aria-expanded', 'false');
+    await expect(other).toHaveAttribute('aria-expanded', 'true');
+    await page.getByRole('heading', {name:'My Drive', level:1}).click();
+    await expect(menu).toHaveCount(0);
+    await other.click();
+    await other.click();
+    await expect(menu).toHaveCount(0);
+    await trigger.click();
+    await menu.getByRole('menuitem', {name:'View details'}).click();
+    await expect(details.getByRole('heading')).toBeFocused();
+    await expect(page.getByRole('heading', {name:'Sample preview'})).toHaveCount(0);
+    await other.click();
+    await menu.getByRole('menuitem', {name:'Open', exact:true}).click();
+    await expect(page).toHaveURL(/my-drive\/design$/);
+  });
+}
+
+test('item actions stay within a narrow RTL viewport in both layouts', async ({page, pagesBase}) => {
+  await page.setViewportSize({width:320,height:680});
+  // Isolate the file menu from the unrelated fixed notification prompt.
+  await page.addInitScript(() => localStorage.setItem('baft.drive.desktop-alerts', 'off'));
+  await page.goto(`${pagesBase}?lang=fa#/drive/my-drive`);
+  for (const layout of ['فهرست', 'شبکه']) {
+    await page.getByRole('button', {name:layout, exact:true}).click();
+    const trigger = page.getByRole('button', {name:'عملیات بیشتر برای بودجهٔ کارگاه'});
+    await trigger.click();
+    const menu = page.getByRole('menu', {name:'عملیات فایل'});
+    await expect(menu).toHaveCSS('direction', 'rtl');
+    const bounds = (await menu.boundingBox())!;
+    expect(bounds.x).toBeGreaterThanOrEqual(0);
+    expect(bounds.y).toBeGreaterThanOrEqual(0);
+    expect(bounds.x + bounds.width).toBeLessThanOrEqual(320);
+    expect(bounds.y + bounds.height).toBeLessThanOrEqual(680);
+    await menu.getByRole('menuitem', {name:'نمایش جزئیات'}).click();
+    await expect(page.getByRole('heading', {name:'بودجهٔ کارگاه', exact:true})).toBeFocused();
+  }
 });

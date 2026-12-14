@@ -70,8 +70,9 @@
   </span>
 </ng-template>
 <ng-template #actions let-item>
-  <button class="drive-more" type="button" aria-controls="drive-details" [attr.aria-expanded]="selected()?.id === item.id"
-    [attr.aria-label]="t('Details for ', 'جزئیات ') + item.name" (click)="showDetails(item.id)">
+  <button #trigger class="drive-more" type="button" aria-haspopup="menu" aria-controls="drive-item-actions" [attr.aria-expanded]="menuId() === item.id"
+    [attr.aria-label]="t('More actions for ', 'عملیات بیشتر برای ') + item.name" (click)="toggleActions(item, trigger)"
+    (keydown.arrowdown)="$event.preventDefault(); toggleActions(item, trigger)" (keydown.arrowup)="$event.preventDefault(); toggleActions(item, trigger, true)">
     <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="12" cy="19" r="1.7"/></svg>
   </button>
 </ng-template>
@@ -101,6 +102,15 @@
     }
   </ul>
 }
+<div #actionMenu id="drive-item-actions" class="drive-item-actions" popover="manual" role="menu"
+  [attr.aria-label]="t('File actions', 'عملیات فایل')" (keydown)="actionsKey($event, actionMenu)">
+  @for (action of menuActions(); track action.label) {
+    <button type="button" role="menuitem" tabindex="-1" (click)="runAction(action.run)">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path [attr.d]="action.icon" /></svg>
+      {{ action.label }}
+    </button>
+  }
+</div>
 <section id="drive-details" class="drive-details" [hidden]="!selected()" aria-labelledby="drive-detail-title">
   @if (selected(); as item) {
     <h2 #detailHeading id="drive-detail-title" tabindex="-1"><bdi>{{ item.name }}</bdi></h2>
@@ -128,7 +138,7 @@
     <div id="drive-delete" [hidden]="!confirmingDelete()">
       @if (confirmingDelete()) {
         <p>{{ t('Delete this sample and any contents? Reset demo can recover the original samples.', 'این نمونه و محتویات آن حذف شوند؟ بازنشانی دمو نمونه‌های اولیه را برمی‌گرداند.') }}</p>
-        <button app-button type="button" (click)="deleteSample(item)">{{ t('Confirm deletion', 'تأیید حذف') }}</button>
+        <button #confirmDeleteButton app-button type="button" (click)="deleteSample(item)">{{ t('Confirm deletion', 'تأیید حذف') }}</button>
       }
     </div>
   }
