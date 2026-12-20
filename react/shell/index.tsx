@@ -35,7 +35,7 @@ export interface BaftAppShellProps {
   groups?: readonly BaftShellGroup[];
   /** Exact link href supplied by the host router. Changing it closes the mobile navigation. */
   currentRoute?: string;
-  brand?: ReactNode; toolbar?: ReactNode; accountActions?: ReactNode; notifications?: ReactNode; children?: ReactNode;
+  sidebarTop?: ReactNode; brand?: ReactNode; toolbar?: ReactNode; accountActions?: ReactNode; notifications?: ReactNode; children?: ReactNode;
   palette?: string; theme?: BaftThemeMode; onThemeChange?: (theme: BaftThemeMode) => void;
   loading?: boolean; showSplash?: boolean; splash?: ReactNode;
   /** Adds a three-state sidebar without changing the default disclosure behavior. */
@@ -45,7 +45,7 @@ export interface BaftAppShellProps {
   navigationModeLabels?: Readonly<Record<BaftMenuMode, string>>;
   navigationLabel?: string; themeLabel?: string; themeModeLabels?: BaftThemeModeLabels; loadingLabel?: string; skipLabel?: string;
 }
-export function BaftAppShell({groups = [], currentRoute, brand, toolbar, accountActions, notifications, children,
+export function BaftAppShell({groups = [], currentRoute, sidebarTop, brand, toolbar, accountActions, notifications, children,
   palette, theme, onThemeChange, loading, showSplash, splash, navigationLabel = 'ناوبری', themeLabel = 'حالت نمایش', themeModeLabels,
   collapsibleNavigation = false, desktopNavigationControl = 'header', navigationModeLabels = defaultNavigationModeLabels, loadingLabel = 'در حال بارگذاری', skipLabel = 'رفتن به محتوا'}: BaftAppShellProps) {
   const id = useId(), trigger = useRef<HTMLButtonElement>(null), main = useRef<HTMLElement>(null);
@@ -104,6 +104,7 @@ export function BaftAppShell({groups = [], currentRoute, brand, toolbar, account
             <ShellNavigationIcon path={menuModeIcons.icons} />
           </button>}
         </div>
+        {sidebarTop}
         <BaftMenu id={id+'-nav'} label={navigationLabel} data-expanded={expanded} mode={sideMode} groups={groups} currentHref={currentRoute}
           onLinkClick={(_, event) => {
             if (event.button === 0 && !event.defaultPrevented && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) close(main.current);

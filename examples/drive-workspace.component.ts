@@ -31,9 +31,23 @@ export class DriveWorkspaceComponent {
   readonly folder = input<string>();
   readonly english = input(true);
   readonly search = input('');
+  readonly createRequest = input(0);
+  private lastCreateRequest = 0;
   readonly resetSearch = output<void>();
-  protected readonly filters = signal<Partial<Record<DriveView, DriveKind | ''>>>({});
-  protected readonly kind = computed(() => this.filters()[this.view()] ?? '');
+  protected readonly filters = linkedSignal({source: () => this.view(), computation: (): Record<string, string[]> => ({})});
+  protected readonly hasFilters = computed(() => Object.values(this.filters()).some(values => values.length));
+  protected readonly filterGroups = computed(() => [
+    {key:'type', label:this.t('Type','نوع'), options:this.kindKeys.map(value => ({value, label:this.kindName(value)}))},
+    {key:'people', label:this.t('People','افراد'), options:[{value:'me',label:this.t('Me','من')},{value:'team',label:this.t('Studio team','تیم استودیو')}]},
+    {key:'modified', label:this.t('Modified','آخرین تغییر'), options:[...new Set(this.viewItems().map(item => item.modified))].sort().reverse().map(value => ({value,label:this.date(value)}))},
+    {key:'source', label:this.t('Source','منبع'), options:[{value:'mine',label:this.t('My Drive','درایو من')},{value:'shared',label:this.t('Shared with me','هم‌رسانی‌شده با من')},{value:'computer',label:this.t('Computers','رایانه‌ها')}]},
+  ]);
+  protected toggleFilter(key: string, value: string) {
+    this.filters.update(filters => {
+      const selected = filters[key] ?? [];
+      return {...filters, [key]:selected.includes(value) ? selected.filter(x => x !== value) : [...selected,value]};
+    });
+  }
   protected readonly layout = signal<'list' | 'grid'>('list');
   protected readonly items = signal<readonly DriveItem[]>(sampleDriveItems);
   protected readonly scope = computed(() => ({view:this.view(), folder:this.folder()}));
@@ -42,9 +56,9 @@ export class DriveWorkspaceComponent {
   private readonly dismissDialogButton = viewChild<ElementRef<HTMLButtonElement>>('dismissDialogButton');
   protected readonly query = linkedSignal({source: this.scope, computation: () => defaultQuery()});
   protected readonly selection = linkedSignal<{view: DriveView; folder?: string; search: string; kind: string}, BaftGridSelection>({
-    source: () => ({...this.scope(), search: this.search(), kind: this.kind()}), computation: () => ({all:false, keys:[]})});
-  protected readonly typeControl = viewChild<ElementRef<HTMLSelectElement>>('type');
-  protected readonly newButton = viewChild('newButton', {read: ElementRef<HTMLButtonElement>});
+    source: () => ({...this.scope(), search: this.search(), kind: JSON.stringify(this.filters())}), computation: () => ({all:false, keys:[]})});
+  protected readonly typeControl = viewChild<ElementRef<HTMLElement>>('type');
+  private readonly folderInput = viewChild<ElementRef<HTMLInputElement>>('folder');
   protected readonly creating = linkedSignal({source: this.scope, computation: () => false});
   protected readonly desktopSupported = typeof window !== 'undefined' && window.isSecureContext && typeof window.Notification === 'function';
   protected readonly alertChoice = signal(initialAlertChoice());
@@ -73,8 +87,10 @@ export class DriveWorkspaceComponent {
   });
   protected readonly rows = computed(() => {
     const term = this.term();
-    const kind = this.kind();
-    return this.viewItems().filter(item => (!kind || item.kind === kind) && (!term ||
+    const filters = this.filters();
+    const matches = (key: string, value: string) => !filters[key]?.length || filters[key].includes(value);
+    return this.viewItems().filter(item => matches('type', item.kind) && matches('source', item.location) &&
+      matches('people', item.location === 'shared' ? 'team' : 'me') && matches('modified', item.modified) && (!term ||
       [item.en, item.fa, this.kindName(item.kind)].some(value => value.toLocaleLowerCase(this.locale()).includes(term))))
       .map(item => ({...item, name: driveName(item, this.english()), owner: this.owner(item)}));
   });
@@ -122,8 +138,14 @@ export class DriveWorkspaceComponent {
 
   constructor() {
     effect(() => {
+      const request = this.createRequest();
+      if (request === this.lastCreateRequest) return;
+      this.lastCreateRequest = request;
+      untracked(() => { if (this.showCreate()) this.toggleCreate(); });
+    });
+    effect(() => {
       // A filter, route or layout change must not leave the menu on a stale item.
-      this.scope(); this.search(); this.kind(); this.layout(); this.english(); this.query();
+      this.scope(); this.search(); this.filters(); this.layout(); this.english(); this.query();
       untracked(() => this.closeActions());
     });
   }
@@ -194,8 +216,10 @@ export class DriveWorkspaceComponent {
   protected owner(item: DriveItem) { return item.location === 'shared' ? this.t('Studio team', 'تیم استودیو') : this.t('Me', 'من'); }
   protected date(value?: string) { if (!value) return ''; return new Intl.DateTimeFormat(this.locale(), {dateStyle:'medium', timeZone:'UTC'}).format(new Date(value)); }
   protected size(value: number) { return `${(value / 1024).toLocaleString(this.locale(), {maximumFractionDigits:2})} ${this.t('MB', 'مگابایت')}`; }
-  protected toggleCreate() { this.creating.update(open => !open); }
-  protected setKind(value: string) { this.filters.update(filters => ({...filters, [this.view()]: value as DriveKind | ''})); }
+  protected toggleCreate() {
+    this.creating.update(open => !open);
+    if (this.creating()) afterNextRender(() => this.folderInput()?.nativeElement.focus(), {injector:this.injector});
+  }
   protected open(item: DriveItem, opener?: HTMLButtonElement) {
     if (item.kind === 'folder') { this.resetSearch.emit(); return; }
     this.showDriveDialog({kind:'preview', id:item.id}, opener);
@@ -243,8 +267,8 @@ export class DriveWorkspaceComponent {
     if (!name) return;
     this.items.update(items => [...items, {id:`folder-${++this.nextId}`, en:name, fa:name,
       kind:'folder', location:'mine', parent:this.currentFolder()?.id, modified:new Date().toISOString().slice(0,10), size:0}]);
-    this.setKind('');
-    this.newButton()?.nativeElement.focus();
+    this.filters.set({});
+    this.typeControl()?.nativeElement.focus();
     this.creating.set(false);
     this.notify(this.t('Sample folder created.', 'پوشهٔ آزمایشی ساخته شد.'));
   }

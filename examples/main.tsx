@@ -85,6 +85,7 @@ const defaultNote = (english: boolean) => english ? '<p>Write your delivery note
 
 function ReferenceApp() {
   const [componentQuery, setComponentQuery] = useState('');
+  const [driveCreateRequest, requestDriveCreate] = useState(0);
   const [driveQuery, setDriveQuery] = useState('');
   const [queueQuery, setQueueQuery] = useState('');
   const workspaceSearch = useRef<HTMLInputElement>(null);
@@ -188,6 +189,10 @@ function ReferenceApp() {
         themeModeLabels={english ? {light: 'Light', dark: 'Dark', system: 'System'} : undefined}
         navigationModeLabels={english ? {open: 'Open navigation', icons: 'Show navigation icons', closed: 'Close navigation'} : undefined}
         theme={theme} onThemeChange={value => updateAppearance('theme', value)}
+        sidebarTop={route.page === 'drive' && (route.view === 'home' || route.view === 'my-drive') && !driveQuery.trim() &&
+          <button type="button" className="ref-drive-new" aria-label={t('New folder', 'پوشهٔ جدید')} onClick={() => requestDriveCreate(n => n + 1)}>
+            <span aria-hidden="true">+</span><span>{t('New', 'جدید')}</span>
+          </button>}
         brand={<strong className="ref-brand">
           <img className="ref-brand-mark" src={baftMark} alt="" width={32} height={32} />
           {page === 'baft-admin' ? <span lang="en">BaftAdmin</span> : english ? <span>Baft UI</span> : <span dir="rtl">بافت <bdi lang="en">UI</bdi></span>}
@@ -201,11 +206,13 @@ function ReferenceApp() {
               placeholder={page === 'gallery' ? 'Search in components' : 'Search shipping queue'}
               onChange={event => (page === 'gallery' ? setComponentQuery : setQueueQuery)(event.target.value)} />
           </label>}
-          {route.page === 'drive' && <label className="ref-library-search ref-drive-header-search">
+          {route.page === 'drive' && <div className="ref-library-search ref-drive-header-search ref-drive-search">
             <RefIcon name="search" /><span className="bf-visually-hidden">{t('Search in Drive', 'جست‌وجو در درایو')}</span>
-            <Input type="search" value={driveQuery} placeholder={t('Search in Drive', 'جست‌وجو در درایو')}
+            <Input aria-label={t('Search in Drive', 'جست‌وجو در درایو')} type="search" value={driveQuery} placeholder={t('Search in Drive', 'جست‌وجو در درایو')}
               onChange={event => setDriveQuery(event.target.value)} />
-          </label>}
+            <button type="button" onClick={() => { const chip = document.querySelector<HTMLElement>('#drive-filters summary'); chip?.focus(); chip?.click(); }}
+              aria-label={t('Search filters', 'فیلترهای جست‌وجو')}><RefIcon path="M3 6h18M3 12h18M3 18h18M8 3v6m8 0v6m-6 0v6" /></button>
+          </div>}
           {page === 'baft-admin' && <strong>{t('Simulation only', 'محیط آزمایشی')}</strong>}
           {hasDocsSearch && docsSearch.field}
         </>}
@@ -248,7 +255,7 @@ function ReferenceApp() {
             {page === 'docs/tokens' && <div lang="fa" dir="rtl"><DocsTokens /></div>}
             {page === 'docs/layout' && <div lang="fa" dir="rtl"><DocsLayout /></div>}
             {route.page === 'baft-admin' && <AdminWorkspace view={route.view} english={english} />}
-            {route.page === 'drive' && <DriveWorkspace view={route.view} folder={route.folder} english={english} search={driveQuery} onReset={() => setDriveQuery('')} />}
+            {route.page === 'drive' && <DriveWorkspace view={route.view} folder={route.folder} english={english} search={driveQuery} createRequest={driveCreateRequest} onReset={() => setDriveQuery('')} />}
             {page === 'gallery' && <Gallery english={english} search={showWorkspaceSearch ? {query: componentQuery, setQuery: setComponentQuery, focus: () => workspaceSearch.current?.focus()} : undefined} />}
             {page === 'editor' && <TextEditor label={t('Order note', 'یادداشت سفارش')} labels={english ? englishEditorLabels : undefined} value={note ?? defaultNote(english)} onChange={setNote} showCharacterCount />}
           </Suspense>

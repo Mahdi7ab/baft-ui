@@ -25,15 +25,21 @@
   </section>
 }
 <div class="drive-toolbar">
-  @if (showCreate()) {
-    <button #newButton app-button type="button" aria-controls="drive-new" [attr.aria-expanded]="creating()" (click)="toggleCreate()">{{ t('New folder', 'پوشهٔ جدید') }}</button>
-  }
-  <label>{{ t('Type', 'نوع') }}
-    <select #type (change)="setKind(type.value)">
-      <option value="" [selected]="!kind()">{{ t('All types', 'همهٔ نوع‌ها') }}</option>
-      @for (key of kindKeys; track key) { <option [value]="key" [selected]="kind() === key">{{ kindName(key) }}</option> }
-    </select>
-  </label>
+  <div id="drive-filters" class="drive-filters" role="group" [attr.aria-label]="t('Search filters','فیلترهای جست‌وجو')">
+    @for (group of filterGroups(); track group.key) {
+      <details name="drive-filter">
+        <summary #type [class.active]="filters()[group.key]?.length">{{ group.label }}
+          @if (filters()[group.key]?.length; as count) { <span>({{ count }})</span> }
+        </summary>
+        <div class="drive-filter-options" role="group" [attr.aria-label]="group.label">
+          @for (option of group.options; track option.value) {
+            <label><input type="checkbox" [checked]="filters()[group.key]?.includes(option.value) ?? false" (change)="toggleFilter(group.key,option.value)" />{{ option.label }}</label>
+          }
+        </div>
+      </details>
+    }
+    @if (hasFilters()) { <button type="button" app-button variant="ghost" (click)="filters.set({})">{{ t('Clear filters','پاک کردن فیلترها') }}</button> }
+  </div>
   <div class="drive-layout" role="group" [attr.aria-label]="t('File layout', 'چیدمان فایل‌ها')">
     <button type="button" [attr.aria-pressed]="layout() === 'list'" (click)="layout.set('list')">{{ t('List', 'فهرست') }}</button>
     <button type="button" [attr.aria-pressed]="layout() === 'grid'" (click)="layout.set('grid')">{{ t('Grid', 'شبکه') }}</button>
@@ -56,7 +62,7 @@
 <p class="drive-note" role="status">{{ message() }}</p>
 @if (term()) { <h2>{{ t('Search results', 'نتیجه‌های جست‌وجو') }}</h2> }
 @else if (view() === 'home') { <h2>{{ t('Suggested files', 'فایل‌های پیشنهادی') }}</h2> }
-@let empty = unavailable() ? t('This sample folder is unavailable. Use the folder path to return.', 'این پوشه در دسترس نیست. از مسیر پوشه برگردید.') : term() || kind() ? t('No files match your filters.', 'فایلی با این فیلترها پیدا نشد.') : t('No sample files in this view.', 'در این نما فایل نمونه‌ای نیست.');
+@let empty = unavailable() ? t('This sample folder is unavailable. Use the folder path to return.', 'این پوشه در دسترس نیست. از مسیر پوشه برگردید.') : term() || hasFilters() ? t('No files match your filters.', 'فایلی با این فیلترها پیدا نشد.') : t('No sample files in this view.', 'در این نما فایل نمونه‌ای نیست.');
 <ng-template #fileName let-item>
   <span class="drive-file-name">
     <svg viewBox="0 0 24 24" [attr.data-kind]="item.kind" aria-hidden="true"><path [attr.d]="kindIcon(item.kind)" /></svg>
@@ -82,7 +88,9 @@
     <ng-template uiGridColumn="name" [header]="t('Name', 'نام')" [width]="180" let-item>
       <ng-container [ngTemplateOutlet]="fileName" [ngTemplateOutletContext]="{$implicit:item}" />
     </ng-template>
-    <ng-template uiGridColumn="owner" [header]="t('Owner', 'مالک')" [width]="100" let-item>{{ item.owner }}</ng-template>
+    @if (view() !== 'my-drive' || term()) {
+      <ng-template uiGridColumn="owner" [header]="t('Owner', 'مالک')" [width]="100" let-item>{{ item.owner }}</ng-template>
+    }
     <ng-template uiGridColumn="modified" [header]="t('Date modified', 'آخرین تغییر')" [width]="124" let-item>{{ date(item.modified) }}</ng-template>
     @if (view() === 'recent' && !term()) {
       <ng-template uiGridColumn="openedAt" [header]="t('Last opened', 'آخرین باز شدن')" [width]="124" let-item>{{ date(item.openedAt) }}</ng-template>

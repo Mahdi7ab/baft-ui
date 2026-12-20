@@ -148,7 +148,7 @@ test('Spam and Trash actions affect discoverability and Storage only releases de
   await page.getByRole('menuitem', {name:'Delete forever'}).click();
   await confirm.getByRole('button', {name:'Confirm deletion'}).click();
   await dismissResult(page, 'Sample permanently deleted.');
-  await expect(page.getByRole('combobox', {name:'Type', exact:true})).toBeFocused();
+  await expect(page.locator('#drive-filters summary').first()).toBeFocused();
   await expect(page.getByText('No sample files in this view.')).toBeVisible();
   await menu.getByRole('link', {name:'Storage', exact:true}).click();
   await expect(meter).toHaveAttribute('value', String(baseline - 390));
@@ -316,4 +316,26 @@ test('item actions stay within a narrow RTL viewport in both layouts', async ({p
     expect(modalBounds.x + modalBounds.width).toBeLessThanOrEqual(320);
     await modal.getByRole('button', {name:'بستن', exact:true}).click();
   }
+});
+
+
+test('Drive header search opens chips that combine multiple types with source', async ({page, pagesBase}) => {
+  await page.goto(`${pagesBase}?lang=en#/drive/my-drive`);
+  const table = page.getByRole('table', {name:'My Drive'});
+  await expect(table.getByRole('columnheader', {name:'Owner'})).toHaveCount(0);
+  await table.getByRole('button', {name:'Name', exact:true}).click();
+  await expect(table.getByRole('columnheader', {name:'Name', exact:true})).toHaveAttribute('aria-sort','ascending');
+  await page.getByRole('button', {name:'Search filters', exact:true}).click();
+  await page.getByRole('checkbox', {name:'Document', exact:true}).check();
+  await page.getByRole('checkbox', {name:'Spreadsheet', exact:true}).check();
+  await expect(table).toContainText('Release plan');
+  await expect(table).toContainText('Workshop budget');
+  await expect(table).not.toContainText('Design library');
+  await page.locator('#drive-filters summary').filter({hasText:'Source'}).click();
+  await page.getByRole('checkbox', {name:'Computers', exact:true}).check();
+  await expect(table).toContainText('No files match your filters.');
+  await page.getByRole('button', {name:'Clear filters'}).click();
+  await expect(table).toContainText('Design library');
+  await page.getByRole('navigation', {name:'Drive navigation'}).locator('..').getByRole('button', {name:'New folder'}).click();
+  await expect(page.getByRole('textbox', {name:'Folder name'})).toBeFocused();
 });

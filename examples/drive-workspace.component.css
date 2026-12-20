@@ -89,3 +89,20 @@ baft-dialog { overflow-wrap: anywhere; }
 }
 .drive-item-actions button:is(:hover, :focus-visible) { background: var(--ui-surface-muted); }
 .drive-item-actions svg { flex: none; inline-size: 1.125rem; block-size: 1.125rem; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+
+.drive-filters { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ui-space-2); }
+.drive-filters summary {
+  display: flex; align-items: center; gap: .65rem; cursor: pointer; list-style: none;
+  border: 1px solid var(--ui-control-border); border-radius: .5rem; padding: .3rem .75rem;
+  font-size: var(--ui-font-sm); background: var(--ui-surface); color: var(--ui-text);
+}
+.drive-filters summary::-webkit-details-marker { display: none; }
+.drive-filters summary::after { content: ''; border: .25rem solid transparent; border-block-start-color: currentColor; translate: 0 .12rem; }
+.drive-filters summary.active { background: var(--ui-info-surface); color: var(--ui-info); }
+.drive-filter-options {
+  position: absolute; z-index: 4; min-inline-size: 9rem; max-inline-size: min(16rem, 75vw); max-block-size: 14rem; overflow: auto;
+  padding: .4rem; border: 1px solid var(--ui-border); border-radius: .5rem;
+  background: var(--ui-surface); color: var(--ui-text); box-shadow: var(--ui-shadow-md);
+}
+.drive-filter-options label { display: flex; min-block-size: 2rem; padding-inline: .35rem; cursor: pointer; }
+.drive-filter-options label:hover { background: var(--ui-surface-muted); }
