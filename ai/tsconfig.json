@@ -1,0 +1,13 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "jsx": "react-jsx",
+    "strict": true,
+    "skipLibCheck": true,
+    "noEmit": true,
+    "types": ["node"]
+  },
+  "files": ["agent.ts", "actions.ts", "host-tools.ts", "tools.ts", "vite-middleware.ts", "../react/ai.tsx", "../vue/ai.ts", "../angular/ai.ts"]
+}

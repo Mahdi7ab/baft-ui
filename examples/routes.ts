@@ -9,6 +9,7 @@ export const landingHeading = {lead: 'از کد تا', accent: 'رابط فار�
 
 export const pages = {
   home: `${landingHeading.lead} ${landingHeading.accent}`,
+  'ai-studio': 'فضای کار هوش مصنوعی',
   'get-started': 'شروع کار',
   'get-started/react': 'شروع کار با React',
   'get-started/angular': 'شروع کار با Angular',
@@ -27,6 +28,7 @@ export const pages = {
 
 type Page = keyof typeof pages;
 const englishPages: Record<Page, string> = {
+  'ai-studio': 'AI workspace',
   home: 'From code to Persian interfaces', 'get-started': 'Get started',
   'get-started/react': 'Get started with React', 'get-started/angular': 'Get started with Angular', 'get-started/vue': 'Get started with Vue',
   demo: 'Order workspace', orders: 'Orders', dispatch: 'Shipping', settings: 'Settings', gallery: 'Component library',

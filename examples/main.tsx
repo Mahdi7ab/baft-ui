@@ -55,6 +55,7 @@ import {AppLauncher, WorkspaceProfile} from './app-launcher';
 import {driveHref} from './drive-model';
 
 const AdminWorkspace = lazy(() => import('./admin-workspace'));
+const AiWorkspace = lazy(() => import('./ai-workspace'));
 const DriveWorkspace = lazy(() => import('./drive-workspace'));
 const DocsLayout = lazy(() => import('./docs-layout'));
 const DocsTokens = lazy(() => import('./docs-tokens'));
@@ -249,6 +250,7 @@ function ReferenceApp() {
               <a className="ref-icon-label" href={pageHref('docs')}><RefIcon name="book" />{t('Documentation', 'مستندات')}</a></p>
           </>}
           <Suspense fallback={<p role="status">{t('Loading page…', 'در حال بارگیری صفحه…')}</p>}>
+            {page === 'ai-studio' && <AiWorkspace english={english} />}
             {page === 'get-started/react' && <div lang="fa" dir="rtl"><ReactQuickStart /></div>}
             {page === 'get-started/vue' && <div lang="fa" dir="rtl"><VueQuickStart /></div>}
             {page === 'docs/icons' && <div lang="fa" dir="rtl"><DocsMaterialIcons /></div>}
@@ -267,6 +269,7 @@ function ReferenceApp() {
               onStart={scenario.start} onReset={resetDemo} />
             {state === 'ready' && <OrderDashboard english={english} filter={english ? queueQuery : undefined} data={operations} />}
             <p><a className="bf-button" data-variant="secondary" href="#/baft-admin">{t('Open BaftAdmin', 'ورود به BaftAdmin')}</a></p>
+            <p className="ref-docs-resources"><a className="ref-icon-label" href={pageHref('ai-studio')}><RefIcon name="chat" />{t('Open AI workspace', 'باز کردن فضای کار هوش مصنوعی')}</a></p>
           </>}
           {isOrderDemo && state !== 'ready' && <DemoDataState english={english} state={state} onRecover={recoverDemo} />}
           {page === 'settings' && <div className="ref-settings">
