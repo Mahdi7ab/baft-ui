@@ -1,4 +1,5 @@
 import React from 'react';
+import {dismissNavDisclosure} from '../../shared/navigation/keyboard';
 export interface QuickAccessItem { id: string; label: string; icon?: string; href?: string; disabled?: boolean; }
 export interface QuickAccessMenuProps {
   items?: readonly QuickAccessItem[];
@@ -14,7 +15,7 @@ export function QuickAccessMenu({
   onAction,
 }: QuickAccessMenuProps) {
   return (
-    <details className="ui-nav"><summary>{title}</summary>
+    <details className="ui-nav" onKeyDown={event => dismissNavDisclosure(event, event.currentTarget)}><summary>{title}</summary>
       <div className="ui-nav-panel ui-nav-shortcuts">{items.map(item => {
         const content = <>{item.icon && <span aria-hidden="true">{item.icon} </span>}{item.label}</>;
         return item.href && !item.disabled ? <a key={item.id} href={item.href}>{content}</a> :

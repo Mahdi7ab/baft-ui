@@ -1,5 +1,6 @@
-import {computed, defineComponent, h, nextTick, ref, vModelText, withDirectives, type PropType} from 'vue';
+import {computed, defineComponent, h, nextTick, onBeforeUnmount, onMounted, ref, vModelText, withDirectives, type PropType} from 'vue';
 import {useBaftId} from '../ids';
+import {navigateSearchResults, trackSearchPointer} from '../../shared/navigation/keyboard';
 
 export interface SearchResult { id: string; label: string; detail?: string; value?: string }
 export interface SearchGroup { id: string; label: string; results: readonly SearchResult[] }
@@ -26,7 +27,10 @@ export const GlobalSearch = defineComponent({
     const {id, anchor} = useBaftId();
     const panelId = `${id}-results`;
     const input = ref<HTMLInputElement>();
-    const panel = ref<HTMLElement>();
+    const root = ref<HTMLElement>();
+    let pointer: ReturnType<typeof trackSearchPointer> | undefined;
+    onMounted(() => { if (root.value) pointer = trackSearchPointer(root.value); });
+    onBeforeUnmount(() => pointer?.dispose());
     const localQuery = ref('');
     const localOpen = ref(true);
     const query = computed(() => props.query ?? localQuery.value);
@@ -48,34 +52,14 @@ export const GlobalSearch = defineComponent({
         if (input.value && input.value.value !== query.value) input.value.value = query.value;
       });
     }
-    async function onKeydown(event: KeyboardEvent) {
-      if (event.defaultPrevented || event.isComposing) return;
-      if (event.key === 'Escape' && open.value) {
-        event.preventDefault();
-        input.value?.focus();
-        setOpen(false);
-      } else if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
-        const fromInput = event.target === input.value;
-        if (fromInput && event.key === 'ArrowUp') return;
-        if (fromInput && !open.value) {
-          event.preventDefault();
-          setOpen(true);
-          await nextTick();
-        }
-        const buttons = Array.from(panel.value?.querySelectorAll('button:not(:disabled)') ?? []) as HTMLButtonElement[];
-        const index = buttons.indexOf(event.target as HTMLButtonElement);
-        if (!fromInput && index < 0) return;
-        const next = fromInput ? buttons[0] : event.key === 'ArrowDown' ? buttons[index + 1] : buttons[index - 1] ?? input.value;
-        if (!next) return;
-        event.preventDefault();
-        next.focus();
-      }
+    function onKeydown(event: KeyboardEvent) {
+      navigateSearchResults(event, event.currentTarget as HTMLElement, open.value, setOpen);
     }
 
     return () => h('section', {
-      ...anchor, role: 'search', class: 'ui-nav', 'aria-label': props.label, onKeydown,
+      ...anchor, ref: root, role: 'search', class: 'ui-nav', 'aria-label': props.label, onKeydown,
       onFocusout: (event: FocusEvent) => {
-        if (!(event.currentTarget as HTMLElement).contains(event.relatedTarget as Node | null)) setOpen(false);
+        pointer?.onBlur(event.relatedTarget, () => setOpen(false));
       },
     }, [
       h('div', {class: 'ui-nav-row'}, [
@@ -86,13 +70,13 @@ export const GlobalSearch = defineComponent({
         query.value ? h('button', {type: 'button', onClick: () => { input.value?.focus(); setQuery(''); }}, props.clearLabel) : null,
       ]),
       // Keep the aria-controls target mounted while the result panel is closed.
-      h('div', {id: panelId, ref: panel, hidden: !open.value, class: open.value ? 'ui-nav-panel ui-nav-stack' : undefined},
+      h('div', {id: panelId, hidden: !open.value, class: open.value ? 'ui-nav-panel ui-nav-stack' : undefined},
         !open.value ? [] : props.loading ? [h('p', {role: 'status'}, props.loadingLabel)] : !query.value.trim() ? [h('p', props.prompt)] :
           props.groups.some(group => group.results.length) ? props.groups.filter(group => group.results.length).map(group =>
             h('section', {key: group.id, class: 'ui-nav-stack', 'aria-label': group.label}, [
               h('strong', group.label), ...group.results.map(result => h('button', {
                 key: result.id, type: 'button', disabled: !props.onSelectResult,
-                onClick: () => props.onSelectResult?.({groupId: group.id, result}),
+                onClick: () => { input.value?.focus(); props.onSelectResult?.({groupId: group.id, result}); },
               }, [result.label, result.detail || result.value ? h('small', [result.detail, result.value].filter(Boolean).join(' ')) : null])),
             ])) : [h('p', {role: 'status'}, props.emptyLabel)]),
     ]);

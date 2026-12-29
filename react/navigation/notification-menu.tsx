@@ -1,4 +1,5 @@
 import React from 'react';
+import {dismissNavDisclosure, focusNavDisclosure} from '../../shared/navigation/keyboard';
 export interface NotificationItem {
   id: string; title: string; message: string; isRead: boolean;
   workspaceName?: string; time?: string; targetUrl?: string;
@@ -29,9 +30,11 @@ export function NotificationMenu({
   onMarkAllRead,
 }: NotificationMenuProps) {
   return (
-    <details className="ui-nav"><summary>{title} {unreadCount > 0 && <strong>{unreadCount > 99 ? '۹۹+' : unreadCount}</strong>}</summary>
+    <details className="ui-nav" onKeyDown={event => dismissNavDisclosure(event, event.currentTarget)}><summary>{title} {unreadCount > 0 && <strong>{unreadCount > 99 ? '۹۹+' : unreadCount}</strong>}</summary>
       <div className="ui-nav-panel ui-nav-stack">
-        {unreadCount > 0 && <button type="button" disabled={!onMarkAllRead} onClick={onMarkAllRead}>{markAllLabel}</button>}
+        {unreadCount > 0 && <button type="button" disabled={!onMarkAllRead} onClick={event => {
+          focusNavDisclosure(event.currentTarget); onMarkAllRead?.();
+        }}>{markAllLabel}</button>}
         {loading ? <p role="status">{loadingLabel}</p> : items.length ? items.map(item =>
           <button type="button" disabled={!onSelectItem} className="ui-nav-notice" key={item.id} onClick={() => onSelectItem?.(item)}>
             <small>{item.workspaceName} {item.time}</small><strong>{item.title}</strong>

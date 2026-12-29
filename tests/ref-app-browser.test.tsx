@@ -1527,7 +1527,10 @@ test('reference app restores deep links and history and displays consistent demo
               await press('Tab');
               assert.equal(await navFocused(`${disclosure} .ui-nav-panel :is(button, a)`), true);
               await press('Escape');
-              assert.equal(await isOpen(), true, `${component.id} is a disclosure, not an ARIA menu`);
+              assert.equal(await isOpen(), false, `${component.id} closes on Escape`);
+              assert.equal(await navFocused(`${disclosure} > summary`), true, `${component.id} restores summary focus`);
+              await press(' ');
+              await press('Tab');
               if (component.id === 'quick-access-menu') {
                 assert.equal(await navFocused(`${disclosure} .ui-nav-panel a`), true);
                 await press('Enter');

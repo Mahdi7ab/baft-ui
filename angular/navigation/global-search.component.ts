@@ -1,4 +1,5 @@
-import { ChangeDetectionStrategy, Component, input, output, computed } from '@angular/core';
+import {AfterViewInit, ChangeDetectionStrategy, Component, DestroyRef, ElementRef, inject, input, NgZone, output, computed, viewChild} from '@angular/core';
+import {navigateSearchResults, trackSearchPointer} from '../../shared/navigation/keyboard';
 export interface SearchResult { id: string; label: string; detail?: string; value?: string; }
 export interface SearchGroup { id: string; label: string; results: readonly SearchResult[]; }
 export interface SearchSelection { groupId: string; result: SearchResult; }
@@ -6,15 +7,15 @@ export interface SearchSelection { groupId: string; result: SearchResult; }
   selector: 'app-global-search', standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <section role="search" class="ui-nav" [attr.aria-label]="label()" (keydown.escape)="openChange.emit(false)" (focusout)="onBlur($event)">
+    <section #search role="search" class="ui-nav" [attr.aria-label]="label()" (keydown)="navigateSearchResults($event, search, open(), changeOpen)" (focusout)="onBlur($event)">
       <div class="ui-nav-row"><input #field type="search" [attr.aria-label]="label()" [placeholder]="label()" [value]="query()"
         (focus)="openChange.emit(true)" (input)="queryChange.emit(field.value); openChange.emit(true)">
-        @if (query()) { <button type="button" (click)="queryChange.emit('')">{{ clearLabel() }}</button> }
+        @if (query()) { <button type="button" (click)="field.focus(); queryChange.emit('')">{{ clearLabel() }}</button> }
       </div>
       @if (open()) { <div class="ui-nav-panel ui-nav-stack">
         @if (loading()) { <p role="status">{{ loadingLabel() }}</p> } @else if (!query().trim()) { <p>{{ prompt() }}</p> } @else {
           @for (g of populated(); track g.id) { <section class="ui-nav-stack"><strong>{{ g.label }}</strong>
-            @for (result of g.results; track result.id) { <button type="button" (click)="selectResult.emit({groupId:g.id, result})">
+            @for (result of g.results; track result.id) { <button type="button" (click)="field.focus(); selectResult.emit({groupId:g.id, result})">
               {{ result.label }}<small>{{ result.detail }} {{ result.value }}</small></button> }
           </section> } @empty { <p role="status">{{ emptyLabel() }}</p> }
         }
@@ -22,7 +23,13 @@ export interface SearchSelection { groupId: string; result: SearchResult; }
     </section>
   `,
 })
-export class UiGlobalSearchComponent {
+export class UiGlobalSearchComponent implements AfterViewInit {
+  protected readonly navigateSearchResults = navigateSearchResults;
+  protected readonly changeOpen = (open: boolean) => this.openChange.emit(open);
+  private readonly search = viewChild.required<ElementRef<HTMLElement>>('search');
+  private readonly destroy = inject(DestroyRef);
+  private readonly zone = inject(NgZone);
+  private pointer?: ReturnType<typeof trackSearchPointer>;
   readonly query = input<string>('');
   readonly groups = input<readonly SearchGroup[]>([]);
   readonly loading = input<boolean>(false);
@@ -36,6 +43,11 @@ export class UiGlobalSearchComponent {
   readonly openChange = output<boolean>();
   readonly selectResult = output<SearchSelection>();
   readonly populated = computed(() => this.groups().filter(group => group.results.length));
+  ngAfterViewInit() {
+    this.pointer = this.zone.runOutsideAngular(() => trackSearchPointer(this.search().nativeElement));
+    this.destroy.onDestroy(() => this.pointer?.dispose());
+  }
   onBlur(event: FocusEvent) {
-    if (!(event.currentTarget as HTMLElement).contains(event.relatedTarget as Node | null)) this.openChange.emit(false);
-  }}
+    this.pointer?.onBlur(event.relatedTarget, () => this.zone.run(() => this.openChange.emit(false)));
+  }
+}

@@ -1,4 +1,5 @@
 import {defineComponent, h, ref, type PropType, type VNodeChild} from 'vue';
+import {dismissNavDisclosure} from '../../shared/navigation/keyboard';
 
 export interface CartMenuItem { id: string; name: string; quantity: number; price: string; image?: string }
 export interface QuickAccessItem { id: string; label: string; icon?: string; href?: string; disabled?: boolean }
@@ -15,10 +16,7 @@ function useDisclosure() {
   function disclosure(title: VNodeChild, panelClass: string, children: VNodeChild[]) {
     return h('details', {
       ref: details, class: 'ui-nav', onKeydown: (event: KeyboardEvent) => {
-        if (event.key !== 'Escape' || event.defaultPrevented || !details.value?.open) return;
-        event.preventDefault();
-        details.value.open = false;
-        summary.value?.focus();
+        if (details.value) dismissNavDisclosure(event, details.value);
       },
     }, [h('summary', {ref: summary}, [title]), h('div', {class: ['ui-nav-panel', panelClass]}, children)]);
   }
