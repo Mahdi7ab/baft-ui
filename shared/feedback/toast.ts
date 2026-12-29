@@ -23,6 +23,7 @@ interface ToastTimer {
 export class ToastQueue {
   private messages: readonly ToastMessage[] = [];
   private listeners = new Set<() => void>();
+  private removalListeners = new Map<number, Set<() => void>>();
   private timers = new Map<number, ToastTimer>();
   private nextId = 1;
   readonly snapshot = () => this.messages;
@@ -30,6 +31,16 @@ export class ToastQueue {
     this.listeners.add(listener);
     return () => { this.listeners.delete(listener); };
   };
+  /** @internal Runs after removal and before subscribers render the updated queue. */
+  onRemove(id: number, listener: () => void) {
+    const listeners = this.removalListeners.get(id) ?? new Set<() => void>();
+    listeners.add(listener);
+    this.removalListeners.set(id, listeners);
+    return () => {
+      listeners.delete(listener);
+      if (!listeners.size) this.removalListeners.delete(id);
+    };
+  }
   notify(message: string, options: ToastOptions = {}): number {
     const id = this.nextId++;
     const duration = options.duration ?? (options.action ? 0 : 5000);
@@ -75,7 +86,16 @@ export class ToastQueue {
     if (this.messages.length) this.publish([]);
   }
   private publish(messages: readonly ToastMessage[]): void {
+    const previous = this.messages;
     this.messages = messages;
+    if (messages.length < previous.length) {
+      const remaining = new Set(messages.map(item => item.id));
+      for (const item of previous) if (!remaining.has(item.id)) {
+        const listeners = this.removalListeners.get(item.id);
+        this.removalListeners.delete(item.id);
+        for (const listener of listeners ?? []) listener();
+      }
+    }
     for (const listener of this.listeners) listener();
   }
 }

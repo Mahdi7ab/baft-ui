@@ -19,9 +19,9 @@ export function bindToastInteractions(element: HTMLElement, queue: ToastQueue, i
   const focusOut = (event: FocusEvent) => {
     if (!(event.relatedTarget instanceof Node && element.contains(event.relatedTarget))) queue.resume(id, focus);
   };
-  const unsubscribe = queue.subscribe(() => {
+  const unsubscribe = queue.onRemove(id, () => {
     const remaining = new Set(queue.snapshot().map(item => item.id));
-    if (remaining.has(id) || !element.contains(element.ownerDocument.activeElement)) return;
+    if (!element.contains(element.ownerDocument.activeElement)) return;
     const rendered = [...outlet.querySelectorAll<HTMLElement>('.bf-notice')];
     const index = rendered.indexOf(element);
     const neighbors = [...rendered.slice(index + 1), ...rendered.slice(0, index).reverse()];

@@ -24,6 +24,16 @@ test('outlet renders escaped content, variant and named actions', () => {
   for(const text of ['aria-live="polite"','data-variant="error"','&lt;oops&gt;','Failed','Retry','aria-label="Dismiss"']) assert.ok(html.includes(text));
 });
 
+test('removal hooks run before outlet updates and can be released independently', () => {
+  const q = new ToastQueue(), events: string[] = [];
+  const first = q.notify('First', {duration: 0}), second = q.notify('Second', {duration: 0});
+  const stop = q.onRemove(first, () => events.push(`remove first: ${q.snapshot().length}`));
+  q.onRemove(second, () => events.push(`remove second: ${q.snapshot().length}`));
+  q.subscribe(() => events.push(`update: ${q.snapshot().length}`));
+  q.dismiss(first); stop(); q.clear(); q.clear();
+  assert.deepEqual(events, ['remove first: 1', 'update: 1', 'remove second: 0', 'update: 0']);
+});
+
 test('only the final resume restarts the remaining time, independently for each toast', t => {
   t.mock.timers.enable({ apis: ['Date', 'setTimeout'] });
   const q = new ToastQueue();
