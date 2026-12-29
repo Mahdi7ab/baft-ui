@@ -1,6 +1,7 @@
 import { createVNode, defineComponent, h, type PropType, type VNodeChild } from 'vue';
 import { ModalFrame } from './dialog';
 import { useBaftId } from '../ids';
+import { feedbackLabels, feedbackNumber, type FeedbackLocale } from '../../shared/feedback/pattern-labels';
 
 export interface PriceWarning {
   id: number | string;
@@ -41,7 +42,10 @@ function previewTable<T>(caption: string, headings: string[], rows: readonly T[]
 
 export const ConfirmDialog = defineComponent({
   name: 'ConfirmDialog',
-  props: { data: { type: Object as PropType<ConfirmDialogData>, required: true } },
+  props: {
+    data: { type: Object as PropType<ConfirmDialogData>, required: true },
+    locale: { type: String as PropType<FeedbackLocale>, default: 'fa' },
+  },
   emits: { result: (_confirmed: boolean) => true },
   setup(props, { emit }) {
     const cancel = () => emit('result', false);
@@ -49,17 +53,18 @@ export const ConfirmDialog = defineComponent({
     const messageId = `${id}-confirm-message`;
     return () => {
       const data = props.data;
-      return createVNode(ModalFrame, { ...anchor, title: data.title, describedBy: messageId, onDismiss: cancel }, {
+      const l = feedbackLabels(props.locale);
+      return createVNode(ModalFrame, { ...anchor, title: data.title, lang: props.locale, describedBy: messageId, onDismiss: cancel }, {
         default: () => [
           h('p', {id: messageId}, data.message),
-          data.thresholdPercent == null ? null : h('p', `آستانهٔ هشدار افزایش قیمت: ${data.thresholdPercent}٪`),
-          data.codeChanges?.length ? previewTable('تغییر کد محصولات', ['محصول', 'کد قبلی', 'کد جدید'], data.codeChanges,
-            change => change.productId, change => [change.productName, h('bdi', change.oldCode || 'بدون کد'), h('bdi', change.newCode)]) : null,
-          data.priceWarnings?.length ? previewTable('هشدارهای افزایش قیمت', ['محصول', 'قیمت قبلی', 'قیمت جدید', 'افزایش'], data.priceWarnings,
-            warning => warning.id, warning => [warning.name, warning.oldPrice, warning.newPrice, `${warning.increasePercent.toLocaleString('fa-IR')}٪`]) : null,
+          data.thresholdPercent == null ? null : h('p', `${l.threshold}: ${feedbackNumber(data.thresholdPercent, props.locale)}${l.percent}`),
+          data.codeChanges?.length ? previewTable(l.codeChanges, [l.product, l.oldCode, l.newCode], data.codeChanges,
+            change => change.productId, change => [change.productName, h('bdi', change.oldCode || l.noCode), h('bdi', change.newCode)]) : null,
+          data.priceWarnings?.length ? previewTable(l.priceWarnings, [l.product, l.oldPrice, l.newPrice, l.increase], data.priceWarnings,
+            warning => warning.id, warning => [warning.name, warning.oldPrice, warning.newPrice, `${feedbackNumber(warning.increasePercent, props.locale)}${l.percent}`]) : null,
           h('footer', [
-            h('button', { type: 'button', autofocus: true, onClick: cancel }, data.cancelLabel || 'انصراف'),
-            h('button', { type: 'button', class: 'danger', onClick: () => emit('result', true) }, data.confirmLabel || 'حذف شود'),
+            h('button', { type: 'button', autofocus: true, onClick: cancel }, data.cancelLabel || l.cancel),
+            h('button', { type: 'button', class: 'danger', onClick: () => emit('result', true) }, data.confirmLabel || l.confirm),
           ]),
         ],
       });
@@ -112,16 +117,17 @@ export const SetupPrerequisiteDialog = defineComponent({
   name: 'SetupPrerequisiteDialog',
   props: {
     title: String,
+    locale: { type: String as PropType<FeedbackLocale>, default: 'fa' },
     detail: { type: String, required: true },
     requiredStep: { type: String, required: true },
   },
   emits: { dismiss: () => true, setup: (_step: string) => true },
   setup(props, { emit }) {
     const dismiss = () => emit('dismiss');
-    return () => createVNode(ModalFrame, { title: props.title || 'مرحله راه‌اندازی تکمیل نشده است', onDismiss: dismiss }, {
+    return () => createVNode(ModalFrame, { title: props.title || feedbackLabels(props.locale).setupTitle, lang: props.locale, onDismiss: dismiss }, {
       default: () => [h('p', props.detail), h('footer', [
-        h('button', { type: 'button', onClick: dismiss }, 'بعداً'),
-        h('button', { type: 'button', onClick: () => emit('setup', props.requiredStep) }, 'تکمیل راه‌اندازی'),
+        h('button', { type: 'button', onClick: dismiss }, feedbackLabels(props.locale).later),
+        h('button', { type: 'button', onClick: () => emit('setup', props.requiredStep) }, feedbackLabels(props.locale).completeSetup),
       ])],
     });
   },

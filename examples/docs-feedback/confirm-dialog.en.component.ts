@@ -14,7 +14,7 @@ import {ConfirmDialogComponent, UiButtonComponent, type ConfirmDialogData} from 
       </button>
       <p role="status" style="color: var(--ui-text-muted)">{{ status() }}</p>
       @if (open()) {
-        <app-confirm-dialog [data]="data" (result)="handleResult($event)" />
+        <app-confirm-dialog locale="en" [data]="data" (result)="handleResult($event)" />
       }
     </div>
   `,

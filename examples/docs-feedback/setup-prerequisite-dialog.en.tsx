@@ -26,7 +26,7 @@ export function SetupPrerequisiteDialogDemo() {
       <p role="status" style={{color: 'var(--ui-text-muted)'}}>
         {nextStep ? `Next step in this example: ${nextStep}.` : 'No shipping warehouse has been selected yet.'}
       </p>
-      {open && <SetupPrerequisiteDialog
+      {open && <SetupPrerequisiteDialog locale="en"
         title="Choose a shipping warehouse first"
         detail="To prepare order 1042, choose the warehouse that will ship the packages."
         requiredStep="Choose shipping warehouse"

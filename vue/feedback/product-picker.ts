@@ -1,10 +1,12 @@
 import { computed, createVNode, defineComponent, h, nextTick, ref, shallowRef, type PropType, type VNodeProps, type AllowedComponentProps } from 'vue';
 import { catalogView, type PublicProduct } from './catalog';
 import { ModalFrame } from './dialog';
+import { feedbackLabels, type FeedbackLocale } from '../../shared/feedback/pattern-labels';
 
 export interface SelectPublicProductDialogProps<T extends PublicProduct = PublicProduct> {
   products: readonly T[];
   title?: string;
+  locale?: FeedbackLocale;
   isLoading?: boolean;
   hasMore?: boolean;
   errorMessage?: string;
@@ -37,18 +39,20 @@ function setupProductPicker<T extends PublicProduct>(props: SelectPublicProductD
 
   return () => {
     const { supplier, suppliers, groups } = view.value;
-    return createVNode(ModalFrame, { title: props.title ?? 'انتخاب محصول', onDismiss: () => props.onDismiss() }, {
+    const locale = props.locale ?? 'fa';
+    const l = feedbackLabels(locale);
+    return createVNode(ModalFrame, { title: props.title ?? l.productTitle, lang: locale, onDismiss: () => props.onDismiss() }, {
       default: () => [
-        h('button', { type: 'button', onClick: () => props.onDismiss() }, 'بستن'),
+        h('button', { type: 'button', onClick: () => props.onDismiss() }, l.close),
         props.errorMessage ? h('p', { role: 'alert' }, [props.errorMessage,
-          props.onRetry ? h('button', { type: 'button', disabled: props.isLoading, onClick: () => props.onRetry?.() }, 'تلاش دوباره') : null,
+          props.onRetry ? h('button', { type: 'button', disabled: props.isLoading, onClick: () => props.onRetry?.() }, l.retry) : null,
         ]) : null,
-        props.isLoading ? h('p', { role: 'status' }, 'در حال دریافت محصولات…') : null,
+        props.isLoading ? h('p', { role: 'status' }, l.loading) : null,
         props.isLoading && !props.products.length ? null : supplier ? [
-          h('button', { type: 'button', onClick: () => switchVendor(null) }, 'بازگشت به تأمین‌کنندگان'),
+          h('button', { type: 'button', onClick: () => switchVendor(null) }, l.back),
           h('h3', supplier.name),
-          search('جست‌وجوی محصول', productSearch, 'product-search'),
-          groups.length ? null : h('p', { role: 'status' }, 'محصولی پیدا نشد.'),
+          search(l.productSearch, productSearch, 'product-search'),
+          groups.length ? null : h('p', { role: 'status' }, l.noProducts),
           ...groups.map(group => h('section', { key: `${typeof group.key}:${group.key}` }, [
             h('h4', `${group.name} (${group.products.length})`),
             h('div', { class: 'baft-catalog-list' }, group.products.map(product => h('button', {
@@ -60,18 +64,18 @@ function setupProductPicker<T extends PublicProduct>(props: SelectPublicProductD
             ]))),
           ])),
         ] : [
-          h('h3', 'ابتدا تأمین‌کننده را انتخاب کنید'),
-          search('جست‌وجوی تأمین‌کننده', supplierSearch, 'supplier-search'),
+          h('h3', l.chooseSupplier),
+          search(l.supplierSearch, supplierSearch, 'supplier-search'),
           h('div', { class: 'baft-catalog-list' }, suppliers.map(entry => h('button', {
             key: entry.key, type: 'button', onClick: () => switchVendor(entry.key),
           }, `${entry.name} (${entry.count})`))),
-          suppliers.length ? null : h('p', { role: 'status' }, 'تأمین‌کننده‌ای پیدا نشد.'),
+          suppliers.length ? null : h('p', { role: 'status' }, l.noSuppliers),
         ],
         h('footer', [
-          h('small', `${props.products.length} محصول دریافت‌شده${props.hasMore ? ' · جستجو و شمارش هنوز کامل نیست' : ''}`),
+          h('small', `${props.products.length} ${l.loaded}${props.hasMore ? ` · ${l.incomplete}` : ''}`),
           props.hasMore && !props.errorMessage ? h('button', {
             type: 'button', disabled: props.isLoading || !props.onLoadMore, onClick: () => props.onLoadMore?.(),
-          }, 'دریافت محصولات بیشتر') : null,
+          }, l.loadMore) : null,
         ]),
       ],
     });
@@ -81,7 +85,8 @@ function setupProductPicker<T extends PublicProduct>(props: SelectPublicProductD
 const ProductPicker = defineComponent({
   name: 'SelectPublicProductDialog',
   props: {
-    products: {type: Array as PropType<readonly PublicProduct[]>, required: true}, title: String, isLoading: Boolean, hasMore: Boolean, errorMessage: String,
+    products: {type: Array as PropType<readonly PublicProduct[]>, required: true}, title: String,
+    locale: {type: String as PropType<FeedbackLocale>, default: 'fa'}, isLoading: Boolean, hasMore: Boolean, errorMessage: String,
     onSelect: {type: Function as PropType<(product: PublicProduct) => void>, required: true},
     onDismiss: {type: Function as PropType<() => void>, required: true},
     onLoadMore: Function as PropType<() => void>, onRetry: Function as PropType<() => void>,

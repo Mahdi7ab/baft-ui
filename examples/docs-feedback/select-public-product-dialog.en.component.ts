@@ -24,7 +24,7 @@ const products: readonly PublicProduct[] = [
         } @else { No product selected yet. }
       </p>
       @if (open()) {
-        <app-select-public-product-dialog [products]="products" title="Choose a product from the public catalog"
+        <app-select-public-product-dialog locale="en" [products]="products" title="Choose a product from the public catalog"
           (dismissed)="close()" (selected)="select($event)" />
       }
     </div>

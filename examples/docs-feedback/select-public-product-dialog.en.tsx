@@ -33,7 +33,7 @@ export function SelectPublicProductDialogDemo() {
       <p role="status" style={{color: 'var(--ui-text-muted)'}}>
         {selected ? `Selected product: ${selected.name} from ${selected.vendorName}.` : 'No product selected yet.'}
       </p>
-      {open && <SelectPublicProductDialog products={products} title="Choose a product from the public catalog"
+      {open && <SelectPublicProductDialog locale="en" products={products} title="Choose a product from the public catalog"
         onDismiss={() => setOpen(false)}
         onSelect={product => { setSelected(product); setOpen(false); }}
       />}

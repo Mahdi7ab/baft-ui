@@ -36,7 +36,7 @@ export function ConfirmDialogDemo() {
         Request draft deletion
       </Button>
       <p role="status" style={{color: 'var(--ui-text-muted)'}}>{status}</p>
-      {open && <ConfirmDialog data={data} onResult={handleResult} />}
+      {open && <ConfirmDialog locale="en" data={data} onResult={handleResult} />}
     </div>
   );
 }

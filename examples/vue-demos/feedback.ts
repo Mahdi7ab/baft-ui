@@ -338,10 +338,10 @@ function notify() {
     },
     'confirm-dialog': {
       component: modalDemo('ConfirmDialogDemo', t('بررسی حذف پیش‌نویس'), finish => h(ConfirmDialog, {
-        data: confirmData, onResult: confirmed => finish(confirmed ? t('پیش‌نویس حذف شد.') : t('پیش‌نویس باقی ماند.')),
+        locale: english ? 'en' : 'fa', data: confirmData, onResult: confirmed => finish(confirmed ? t('پیش‌نویس حذف شد.') : t('پیش‌نویس باقی ماند.')),
       })),
       code: t(modalSnippet('ConfirmDialog', 'بررسی حذف پیش‌نویس', `<ConfirmDialog
-      v-if="open" :data="data" @result="confirmed => finish(confirmed ? 'پیش‌نویس حذف شد.' : 'پیش‌نویس باقی ماند.')"
+      v-if="open"${english ? ' locale="en"' : ''} :data="data" @result="confirmed => finish(confirmed ? 'پیش‌نویس حذف شد.' : 'پیش‌نویس باقی ماند.')"
     />`, `const data = ${JSON.stringify(confirmData, null, 2)};`)),
     },
     'notification-details-dialog': {
@@ -355,20 +355,20 @@ function notify() {
     },
     'setup-prerequisite-dialog': {
       component: modalDemo('SetupPrerequisiteDialogDemo', t('بررسی پیش‌نیاز ارسال'), finish => h(SetupPrerequisiteDialog, {
-        title: english ? 'Setup is incomplete' : undefined, detail: t('برای ثبت ارسال، ابتدا نشانی انبار را ثبت کنید.'), requiredStep: t('نشانی انبار'),
+        locale: english ? 'en' : 'fa', title: english ? 'Setup is incomplete' : undefined, detail: t('برای ثبت ارسال، ابتدا نشانی انبار را ثبت کنید.'), requiredStep: t('نشانی انبار'),
         onDismiss: () => finish(t('راه‌اندازی به بعد موکول شد.')), onSetup: step => finish(`${t('مرحلهٔ انتخاب‌شده: ')}${step}`),
       })),
       code: t(modalSnippet('SetupPrerequisiteDialog', 'بررسی پیش‌نیاز ارسال', `<SetupPrerequisiteDialog
-      v-if="open"${english ? ' title="Setup is incomplete"' : ''} detail="برای ثبت ارسال، ابتدا نشانی انبار را ثبت کنید." required-step="نشانی انبار"
+      v-if="open"${english ? ' locale="en" title="Setup is incomplete"' : ''} detail="برای ثبت ارسال، ابتدا نشانی انبار را ثبت کنید." required-step="نشانی انبار"
       @dismiss="finish('راه‌اندازی به بعد موکول شد.')" @setup="step => finish('مرحلهٔ انتخاب‌شده: ' + step)"
     />`)),
     },
     'select-public-product-dialog': {
       component: modalDemo('SelectPublicProductDialogDemo', t('انتخاب محصول عمومی'), finish => h(SelectPublicProductDialog, {
-        products, title: english ? 'Select a product' : undefined, onDismiss: () => finish(t('محصولی انتخاب نشد.')), onSelect: (product: PublicProduct) => finish(`${t('محصول انتخاب‌شده: ')}${product.name}`),
+        products, locale: english ? 'en' : 'fa', title: english ? 'Select a product' : undefined, onDismiss: () => finish(t('محصولی انتخاب نشد.')), onSelect: (product: PublicProduct) => finish(`${t('محصول انتخاب‌شده: ')}${product.name}`),
       })),
       code: t(modalSnippet('SelectPublicProductDialog, type PublicProduct', 'انتخاب محصول عمومی', `<SelectPublicProductDialog
-      v-if="open"${english ? ' title="Select a product"' : ''} :products="products" @dismiss="finish('محصولی انتخاب نشد.')" @select="selectProduct"
+      v-if="open"${english ? ' locale="en" title="Select a product"' : ''} :products="products" @dismiss="finish('محصولی انتخاب نشد.')" @select="selectProduct"
     />`, `const products: readonly PublicProduct[] = ${JSON.stringify(products, null, 2)};
 function selectProduct(product: PublicProduct) {
   finish('محصول انتخاب‌شده: ' + product.name);

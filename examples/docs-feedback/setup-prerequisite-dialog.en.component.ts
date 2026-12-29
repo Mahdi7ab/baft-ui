@@ -16,7 +16,7 @@ import {SetupPrerequisiteDialogComponent, UiButtonComponent} from '../../angular
         {{ nextStep() ? 'Next step in this example: ' + nextStep() + '.' : 'No shipping warehouse has been selected yet.' }}
       </p>
       @if (open()) {
-        <app-setup-prerequisite-dialog
+        <app-setup-prerequisite-dialog locale="en"
           title="Choose a shipping warehouse first"
           detail="To prepare order 1042, choose the warehouse that will ship the packages."
           requiredStep="Choose shipping warehouse"

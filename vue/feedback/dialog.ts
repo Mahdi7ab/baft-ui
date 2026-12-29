@@ -7,6 +7,7 @@ export const ModalFrame = defineComponent({
   props: {
     title: { type: String, required: true },
     describedBy: String,
+    lang: String,
     nativeDismiss: Boolean,
     frameClass: { type: String, default: 'baft-pattern-dialog' },
   },
@@ -23,6 +24,7 @@ export const ModalFrame = defineComponent({
     return () => h('dialog', {
       ref: element,
       class: props.frameClass,
+      lang: props.lang,
       'aria-label': props.title,
       'aria-describedby': props.describedBy,
       onCancel: (event: Event) => {
