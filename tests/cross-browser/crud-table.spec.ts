@@ -23,6 +23,7 @@ for (const framework of ['Angular', 'React', 'Vue']) for (const language of ['en
     expect(after.x).toBeCloseTo(before.x, 0);
 
     await expect(sort).toHaveAccessibleName(language === 'en' ? /^Sort by / : /^مرتب‌سازی بر اساس /);
+    await expect(sort).toHaveCSS('border-top-style', 'none');
     const heading = sort.locator('..');
     await sort.click();
     await expect(heading).toHaveAttribute('aria-sort', 'ascending');

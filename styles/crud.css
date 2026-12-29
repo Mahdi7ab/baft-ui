@@ -39,10 +39,11 @@
   border-block-end: 1px solid var(--ui-border); overflow-wrap: anywhere;
 }
 .baft-crud th { background: var(--ui-surface-muted); }
-.baft-crud .baft-crud-sort {
+.baft-crud th .baft-crud-sort {
   display: inline-flex; align-items: center; gap: var(--ui-space-2); text-align: start;
   border: none; background: transparent; color: inherit; font-weight: 600; padding-inline: 0;
 }
+.baft-crud th .baft-crud-sort[type=button]:enabled:hover { background: var(--ui-surface); }
 .baft-crud-sort svg { flex: none; color: var(--ui-text-muted); }
 .baft-crud [aria-sort] .baft-crud-sort, .baft-crud [aria-sort] .baft-crud-sort svg { color: var(--ui-primary); }
 .baft-crud tbody tr:hover { background: var(--ui-surface-muted); }

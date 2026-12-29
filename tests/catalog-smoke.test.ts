@@ -131,6 +131,8 @@ test('built component guides at 320px: language, layout and automated accessibil
         if (id === 'chart') await checkTextContrast(page, '.bf-chart',
           'figcaption strong, figcaption span, .bf-chart-axis-y span, .bf-chart-axis-x span, .bf-chart-legend bdi, .bf-chart-scroll-hint, summary');
         if (id === 'data-grid') await checkTextContrast(page, '.ui-data-grid', 'th, td, .bf-grid-sort');
+        if (id === 'crud-table') await checkTextContrast(page, '.baft-crud',
+          'th, td, .baft-crud-sort, .baft-crud-actions button, .baft-crud-scroll-hint');
         if (id === 'notification') {
           const dismiss = page.locator(panel).getByRole('button', {name: lang === 'en' ? 'Dismiss' : 'بستن', exact: true});
           assert.equal(await dismiss.locator('svg[aria-hidden=true][focusable=false]').count(), 1, 'Expected one named dismiss control with a decorative icon');
