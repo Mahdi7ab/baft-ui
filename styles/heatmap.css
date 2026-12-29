@@ -1,11 +1,15 @@
 .bf-heatmap { margin: 0; min-inline-size: 0; display: grid; gap: var(--ui-space-3); color: var(--ui-text); }
 .bf-heatmap figcaption { display: grid; gap: var(--ui-space-1); }
 .bf-heatmap figcaption span, .bf-heatmap-legend { color: var(--ui-text-muted); font-size: var(--ui-font-sm); }
-.bf-heatmap-scroll { overflow: auto; }
+.bf-heatmap-scroll { overflow: auto; overscroll-behavior-inline: contain; scroll-padding-inline: var(--ui-space-2); }
 .bf-heatmap-hint { margin: 0; color: var(--ui-text-muted); font-size: var(--ui-font-sm); }
 .bf-heatmap-scroll:focus-visible, .bf-heatmap button:focus-visible { outline: var(--ui-focus-width, 2px) solid var(--ui-primary); outline-offset: var(--ui-focus-offset, 2px); }
 .bf-heatmap table { border-collapse: separate; border-spacing: 3px; inline-size: 100%; text-align: center; }
-.bf-heatmap :is(th,td) { padding: var(--ui-space-2); overflow-wrap: anywhere; min-inline-size: 3rem; }
+.bf-heatmap :is(th,td) { padding: var(--ui-space-2); min-inline-size: 3rem; }
+/* Preserve whole labels in narrow previews and let the table scroll. */
+.bf-heatmap th { white-space: nowrap; }
+.bf-heatmap th bdi { display: inline-block; max-inline-size: 14rem; white-space: normal; overflow-wrap: break-word; }
+.bf-heatmap td { overflow-wrap: anywhere; }
 .bf-heatmap th:first-child { text-align: start; }
 .bf-heatmap td { border-radius: var(--ui-radius-sm); font-variant-numeric: tabular-nums; }
 .bf-heatmap [data-level='0'] { background: var(--ui-surface-muted); }
@@ -14,11 +18,14 @@
 .bf-heatmap [data-level='3'] { background: color-mix(in srgb, var(--ui-primary) 32%, var(--ui-surface)); }
 .bf-heatmap [data-level='4'] { background: color-mix(in srgb, var(--ui-primary) 44%, var(--ui-surface)); }
 .bf-heatmap td:has(button) { padding: 0; }
-.bf-heatmap button { font: inherit; color: inherit; background: transparent; border: 0; border-radius: inherit; padding: var(--ui-space-2); min-inline-size: 100%; min-block-size: 2.5rem; cursor: pointer; }
+.bf-heatmap button { box-sizing: border-box; font: inherit; color: inherit; background: transparent; border: 0; border-radius: inherit; padding: var(--ui-space-2); inline-size: 100%; min-inline-size: 100%; min-block-size: 2.5rem; cursor: pointer; }
 .bf-heatmap-legend, .bf-heatmap-scale { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ui-space-2); }
 .bf-heatmap-scale { gap: 2px; }
 .bf-heatmap-scale i { inline-size: .9rem; block-size: .9rem; border: 1px solid var(--ui-border-strong); border-radius: 2px; }
 .bf-heatmap-sr { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+@media (pointer: coarse) {
+  .bf-heatmap button { min-block-size: var(--ui-control-touch); min-inline-size: max(100%, var(--ui-control-touch)); }
+}
 @media (forced-colors: active) {
   .bf-heatmap td, .bf-heatmap-scale i { border: 1px solid CanvasText; }
   .bf-heatmap button:focus-visible { outline-color: Highlight; }

@@ -29,6 +29,30 @@ test('pagination includes the current page and endpoints with bounded gaps', () 
   }
 });
 
+test('pagination keeps compact pages ordered and represents every omitted range', () => {
+  assert.deepEqual(paginationModel(5, 20).layoutItems.filter(item => item.layout !== 'wide').map(item => item.item),
+    [1, 'start-gap', 5, 'end-gap', 20]);
+  for (let total = 1; total <= 40; total++) for (let current = 1; current <= total; current++) for (let siblings = 0; siblings <= 2; siblings++) {
+    const model = paginationModel(current, total, siblings);
+    const wide = model.layoutItems.filter(entry => entry.layout !== 'compact').map(entry => entry.item);
+    const compact = model.layoutItems.filter(entry => entry.layout !== 'wide').map(entry => entry.item);
+    assert.deepEqual(wide, model.items);
+    const pages = compact.filter((item): item is number => typeof item === 'number');
+    assert.ok(pages.includes(1) && pages.includes(current) && pages.includes(total));
+    assert.deepEqual(pages, [...new Set(pages)].sort((a, b) => a - b));
+    for (let i = 1; i < compact.length; i++) {
+      const previous = compact[i - 1], next = compact[i];
+      if (typeof previous === 'number' && typeof next === 'number') assert.equal(next - previous, 1);
+      if (typeof next === 'string') {
+        assert.equal(typeof previous, 'number');
+        const after = compact[i + 1];
+        assert.ok(typeof previous === 'number' && typeof after === 'number' && after - previous >= 3);
+      }
+    }
+    assert.equal(new Set(model.layoutItems.map(entry => entry.key)).size, model.layoutItems.length);
+  }
+});
+
 test('slider snaps to valid steps and progress handles unknown or invalid values', () => {
   assert.equal(sliderModel(.3, 0, 1, .1, 'en').value, .3);
   assert.equal(sliderModel(1000000000000001, 1000000000000000, 1000000000000005, 1).value, 1000000000000001);

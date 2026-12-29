@@ -1,6 +1,22 @@
 import {controlLocale} from './control-locale';
 
 export type PaginationItem = number | 'start-gap' | 'end-gap';
+type PaginationLayoutItem = {item: PaginationItem; key: string; layout?: 'wide' | 'compact'; edge?: boolean};
+
+/** Keep the current page and endpoints available as the navigation narrows. */
+function paginationLayout(items: PaginationItem[], current: number, total: number): PaginationLayoutItem[] {
+  return items.flatMap((item): PaginationLayoutItem[] => {
+    if (typeof item !== 'number') return [{item, key: `wide-${item}`, layout: 'wide'}];
+    const edge = item === 1 || item === total;
+    const nearEdge = (item === 2 && current === 3) || (item === total - 1 && current === total - 2);
+    const page: PaginationLayoutItem = {item, key: `page-${item}`, layout: item === current || edge || nearEdge ? undefined : 'wide',
+      edge: (edge || nearEdge) && item !== current};
+    if (item !== current) return [page];
+    const before: PaginationLayoutItem[] = current > 3 ? [{item: 'start-gap', key: 'compact-start', layout: 'compact'}] : [];
+    const after: PaginationLayoutItem[] = current < total - 2 ? [{item: 'end-gap', key: 'compact-end', layout: 'compact'}] : [];
+    return [...before, page, ...after];
+  });
+}
 
 /** Page numbers are one-based. A zero page count has no selectable pages. */
 export function paginationModel(page = 1, totalPages = 1, siblings = 1) {
@@ -18,11 +34,13 @@ export function paginationModel(page = 1, totalPages = 1, siblings = 1) {
     if (end === total - 2) items.push(total - 1); else if (end < total - 2) items.push('end-gap');
     items.push(total);
   }
-  return {current, total, items, previous: current > 1, next: current > 0 && current < total};
+  return {current, total, items, layoutItems: paginationLayout(items, current, total), previous: current > 1, next: current > 0 && current < total};
 }
 
 export function paginationLabels(locale = 'fa') {
   const {fa, format} = controlLocale(locale);
-  return fa ? {navigation: 'صفحه‌بندی', previous: 'صفحهٔ قبل', next: 'صفحهٔ بعد', page: (n: number) => `صفحهٔ ${format.format(n)}`, format}
-    : {navigation: 'Pagination', previous: 'Previous page', next: 'Next page', page: (n: number) => `Page ${format.format(n)}`, format};
+  return fa ? {navigation: 'صفحه‌بندی', previous: 'صفحهٔ قبل', next: 'صفحهٔ بعد', page: (n: number) => `صفحهٔ ${format.format(n)}`,
+      current: (n: number, total: number) => `صفحهٔ ${format.format(n)} از ${format.format(total)}`, format}
+    : {navigation: 'Pagination', previous: 'Previous page', next: 'Next page', page: (n: number) => `Page ${format.format(n)}`,
+      current: (n: number, total: number) => `Page ${format.format(n)} of ${format.format(total)}`, format};
 }

@@ -41,10 +41,11 @@ export const BaftPagination = defineComponent({name: 'BaftPagination',
       ? h('svg', {class: 'bf-page-arrow', viewBox: '0 0 24 24', 'aria-hidden': 'true'}, [h('path', {d: previous ? 'M15 5l-7 7 7 7' : 'M9 5l7 7-7 7'})])
       : h('span', {class: 'bf-page-label'}, previous ? t.previous : t.next)));
     return h('nav', {class: 'bf-pagination', 'aria-label': p.label || t.navigation}, [arrow(true),
-      ...m.items.map(item => typeof item === 'number' ? h('button', {key: item, type: 'button', disabled: p.disabled,
-        'aria-label': t.page(item), 'aria-current': item === m.current ? 'page' : undefined,
+      ...m.layoutItems.map(({item, key, layout, edge}) => typeof item === 'number' ? h('button', {key, type: 'button', disabled: p.disabled,
+        'data-page-layout': layout, 'data-page-edge': edge || undefined, 'data-page-total': item === m.current ? t.format.format(m.total) : undefined,
+        'aria-label': item === m.current ? t.current(item, m.total) : t.page(item), 'aria-current': item === m.current ? 'page' : undefined,
         onClick: () => { if (item !== m.current) emit('pageChange', item); }}, t.format.format(item))
-        : h('span', {key: item, class: 'bf-page-gap', 'aria-hidden': 'true'}, '…')), arrow(false)]);
+        : h('span', {key, class: 'bf-page-gap', 'data-page-layout': layout, 'aria-hidden': 'true'}, '…')), arrow(false)]);
   },
 });
 
