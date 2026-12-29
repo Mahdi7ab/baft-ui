@@ -151,3 +151,54 @@ test('built component guides at 320px: language, layout and automated accessibil
     });
   }
 });
+
+test('built component guides reflow at 200% text size on a short screen', {timeout: 300_000}, async t => {
+  assert.ok(browser, 'Set CHROME_BIN to an installed Chrome or Chromium executable');
+  const pages = await startPagesServer();
+  t.after(() => pages.close());
+  const chrome = await chromium.launch({executablePath: browser});
+  t.after(() => chrome.close());
+  for (const framework of frameworks) for (const {lang, theme} of variants) {
+    await t.test(`${framework} ${lang}: ${componentCatalog.length} enlarged previews`, async t => {
+      const page = await chrome.newPage({viewport: {width: 320, height: 480}, reducedMotion: 'reduce'});
+      t.after(() => page.close());
+      const failures: string[] = [];
+      page.on('pageerror', error => failures.push(`${page.url()}: ${error.message}`));
+      await page.addInitScript(({framework, theme}) => {
+        localStorage.setItem('baft.docs.framework', framework);
+        localStorage.setItem('baft.workbench.theme', theme);
+      }, {framework, theme});
+      await page.goto(`${pages.base}?lang=${lang}#/docs/components/button`);
+      await page.addStyleTag({content: 'html { font-size: 200% !important; }'});
+      for (const {id, nameEn, nameFa} of componentCatalog) {
+        await page.evaluate(id => { location.hash = `#/docs/components/${id}`; }, id);
+        const ready = framework === 'Angular' ? `[data-angular-component="${id}"]:not(:has(> [role=status])) > div > div > *`
+          : framework === 'Vue' ? `[data-vue-component="${id}"] .ref-vue-mount[data-v-app] > *` : ':scope > *';
+        await page.waitForFunction(({panel, ready, title}) => document.querySelector('main h1')?.textContent?.trim() === title &&
+          !!document.querySelector(panel)?.querySelector(ready), {panel, ready, title: lang === 'en' ? nameEn : nameFa}, {timeout: 10_000});
+        const outside = await page.locator(panel).evaluate(preview => {
+          const box = preview.getBoundingClientRect();
+          const result: string[] = [];
+          for (const node of preview.querySelectorAll('*')) {
+            const rect = node.getBoundingClientRect(), style = getComputedStyle(node);
+            if (rect.width <= 1 || rect.height <= 1 || style.visibility === 'hidden' || node.closest('[hidden],[aria-hidden=true]') ||
+              style.clipPath !== 'none' || style.position === 'absolute' || style.position === 'fixed') continue;
+            // Wide tables and code may scroll inside their own viewport.
+            let contained = false;
+            for (let parent = node.parentElement; parent && parent !== preview; parent = parent.parentElement) {
+              const parentStyle = getComputedStyle(parent);
+              if (parentStyle.overflowX !== 'visible' || parentStyle.clipPath !== 'none' || parent.hidden) { contained = true; break; }
+            }
+            if (!contained && (rect.left < box.left - 2 || rect.right > box.right + 2)) {
+              result.push(`${node.tagName}.${node.getAttribute('class') ?? ''}`);
+              if (result.length === 5) break;
+            }
+          }
+          return result;
+        });
+        if (outside.length) failures.push(`${id}: ${outside.join(', ')}`);
+      }
+      assert.deepEqual(failures, []);
+    });
+  }
+});
