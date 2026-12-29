@@ -360,7 +360,7 @@ function setupGrid<T extends object>(props: DataGridProps<T>, {attrs, slots, emi
         props.configurable ? columnSettings(t) : null, filterColumns.value.length ? filterSettings(t) : null, slots.toolbar?.({selection: selection.value}),
         ...(props.onExport ? exportControls(t, blocked) : []),
       ]) : null,
-      h('div', {class: 'ui-data-grid', ref: scroll, style: props.virtual && {maxBlockSize: `${props.virtual.viewportHeight}px`}, onScroll: props.virtual ? (e: Event) => {
+      h('div', {class: 'ui-data-grid', role: 'region', 'aria-label': label, tabindex: 0, ref: scroll, style: props.virtual && {maxBlockSize: `${props.virtual.viewportHeight}px`}, onScroll: props.virtual ? (e: Event) => {
         const el = e.currentTarget as HTMLDivElement;
         scrollTop.value = Math.max(0, el.scrollTop - (el.querySelector('thead')?.offsetHeight ?? 0));
       } : undefined}, [h('table', {role: 'table', 'aria-label': label, 'aria-busy': !!props.loading,

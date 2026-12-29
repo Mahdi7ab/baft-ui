@@ -41,7 +41,7 @@
     <ng-content select="[baftGridToolbar]" />
     @if (toolbar(); as tpl) { <ng-container [ngTemplateOutlet]="tpl" [ngTemplateOutletContext]="{$implicit:selection()}" /> }
 </div>
-<div class="ui-data-grid" #viewport [style.max-height.px]="virtual()?.viewportHeight" (scroll)="scrollTop.set(viewport.scrollTop - head.offsetHeight)">
+<div class="ui-data-grid" role="region" [attr.aria-label]="tableLabel()" tabindex="0" #viewport [style.max-height.px]="virtual()?.viewportHeight" (scroll)="scrollTop.set(viewport.scrollTop - head.offsetHeight)">
   <table role="table" [attr.aria-label]="tableLabel()" [attr.aria-busy]="loading()" [attr.aria-rowcount]="window().virtualized ? page().items.length + 1 + (hasFooters() ? 1 : 0) + (footer() ? 1 : 0) : null" [style.grid-template-columns]="tracks()">
     <thead #head role="rowgroup"><tr role="row">
       @if (selectable()) { <th role="columnheader" scope="col"><input type="checkbox" [attr.aria-label]="labels().selectPage" [checked]="allPage()" [indeterminate]="pageChecked() > 0 && !allPage()" [disabled]="state() !== null" (change)="togglePage()"></th> }

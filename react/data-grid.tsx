@@ -102,7 +102,7 @@ export function BaftDataGrid<T extends object>(props: DataGridProps<T>) {
     {onExport && <ExportControls t={t} selectable={!!selectable} disabled={!!state} formats={props.exportFormats ?? ['csv', 'xlsx']} run={(scope, format) => onExport({scope, format, query, selection,
       fields: visible.map(c => c.field), rows: scope === 'page' ? pageRows : scope === 'all' ? grid.matches : grid.matches.filter(r => selection.all !== selectionKeys.has(rowKey(r)))})}/>}
   </div>}
-  <div className="ui-data-grid" ref={scroll} style={virtual && {maxBlockSize: virtual.viewportHeight}} onScroll={virtual ? e => {
+  <div className="ui-data-grid" role="region" aria-label={label} tabIndex={0} ref={scroll} style={virtual && {maxBlockSize: virtual.viewportHeight}} onScroll={virtual ? e => {
     const el = e.currentTarget;
     setScrollTop(Math.max(0, el.scrollTop - (el.querySelector('thead')?.offsetHeight ?? 0)));
   } : undefined}>

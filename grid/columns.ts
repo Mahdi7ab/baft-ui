@@ -67,13 +67,25 @@ export function resolveGridColumns<C extends GridLayoutColumn>(columns: readonly
     return { ...c, width, pinned, pinnedOffset: undefined, track: '' };
   });
   const hasAuto = resolved.some(c => c.width === undefined);
+  const lastAuto = resolved.map(c => c.width).lastIndexOf(undefined);
   let start = 0, end = 0;
   const ends = resolved.filter(c => c.pinned === 'end');
   for (let i = ends.length - 1; i >= 0; i--) { ends[i].pinnedOffset = end; end += ends[i].width!; }
-  for (const c of resolved) {
+  for (const [index, c] of resolved.entries()) {
     if (c.pinned === 'start') { c.pinnedOffset = start; start += c.width!; }
     const resized = Number.isFinite(own(prefs.widths, c.field));
-    c.track = c.width === undefined ? 'minmax(max-content, auto)' : c.pinned || c.fixed || resized || hasAuto ? `${c.width}px` : `minmax(${c.width}px, auto)`;
+    const min = Number.isFinite(c.minWidth) ? Math.max(1, c.minWidth!) : undefined;
+    const max = Number.isFinite(c.maxWidth) ? Math.max(min ?? 1, c.maxWidth!) : undefined;
+    if (c.width === undefined) {
+      // Bound intrinsic text width, and let the last unconstrained column fill spare space.
+      c.track = max !== undefined
+        ? min !== undefined ? `minmax(${min}px, ${max}px)` : `fit-content(${max}px)`
+        : index === lastAuto ? `minmax(${min === undefined ? 'min(12rem, 100%)' : `${min}px`}, 1fr)`
+          : min !== undefined ? `minmax(${min}px, max(20rem, ${min}px))` : 'fit-content(20rem)';
+    } else {
+      c.track = c.pinned || c.fixed || resized || hasAuto ? `${c.width}px`
+        : `minmax(${c.width}px, ${max === undefined ? 'auto' : `${max}px`})`;
+    }
   }
   return [...resolved.filter(c => c.pinned === 'start'), ...resolved.filter(c => !c.pinned), ...ends];
 }

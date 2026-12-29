@@ -68,7 +68,7 @@ test('forced colors mark grid controls and keyboard focus without moving the lay
         }
         assert.deepEqual(await bounds(), normal, 'forced-color cues must not change grid geometry');
 
-        for (const selector of [sort, toggle]) {
+        for (const selector of ['.ui-data-grid', sort, toggle]) {
           await pressReferenceKey(send, 'Tab');
           const focus = await evaluate(`(() => {
             const el = document.querySelector('${selector}');
