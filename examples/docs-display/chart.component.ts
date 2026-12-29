@@ -7,7 +7,7 @@ import {BaftChartComponent, UiSelectDirective, type BaftChartPoint, type BaftCha
   standalone: true,
   imports: [BaftChartComponent, UiSelectDirective],
   template: `
-    <div lang="fa" dir="rtl" data-example="chart">
+    <div class="ref-docs-chart-example" lang="fa" dir="rtl" data-example="chart">
       <label>
         نوع نمودار
         <select app-select [value]="type()" (change)="setType($event)">
@@ -19,7 +19,7 @@ import {BaftChartComponent, UiSelectDirective, type BaftChartPoint, type BaftCha
           <option value="donut">دونات</option>
         </select>
       </label>
-      <fieldset>
+      <fieldset class="ref-docs-chart-controls">
         <legend>رفتار نمودار</legend>
         <label><input #tooltip type="checkbox" [checked]="showTooltip()" (change)="showTooltip.set(tooltip.checked)" /> نمایش جزئیات با نشانگر</label>
         <label><input #points type="checkbox" [checked]="interactive()" (change)="interactive.set(points.checked); lastPoint.set(undefined)" /> انتخاب نقطه</label>
@@ -28,7 +28,7 @@ import {BaftChartComponent, UiSelectDirective, type BaftChartPoint, type BaftCha
       <baft-chart [label]="label()" description="دادهٔ آزمایشی · تعداد سفارش"
         [categories]="categories" [series]="series" [type]="type()" [showTooltip]="showTooltip()"
         [interactive]="interactive()" [animated]="animated()" (pointClick)="lastPoint.set($event)" />
-      <p role="status">
+      <p class="ref-docs-chart-status" role="status">
         @if (lastPoint(); as point) {
           آخرین نقطهٔ فعال‌شده: <bdi>{{point.category}} · {{point.series}}: {{point.formattedValue}}</bdi>
         } @else if (interactive()) {

@@ -93,7 +93,7 @@ export const demos = bilingualDemos(english => {
   const labelSetup = (labels: object) => english ? `const labels = ${JSON.stringify(labels, null, 2)}\n` : '';
   const labelBinding = () => english ? ' v-bind="labels"' : '';
   const preview = (children: VNodeChild[]) => h('div', {lang, dir}, children);
-  const button = (text: string, onClick: () => void) => h('button', {type: 'button', onClick}, text);
+  const button = (text: string, onClick: () => void) => h('button', {type: 'button', class: 'bf-button', 'data-variant': 'secondary', onClick}, text);
   const status = (message: string) => h('p', {role: 'status'}, message);
   function demo(name: string, setup: () => () => ReturnType<typeof h>, source: string) {
     const withStyles = source.replace("from '../baft-ui/vue'", "from '../baft-ui/vue'\nimport '../baft-ui/styles/vue.css'");
@@ -149,7 +149,7 @@ ${labelSetup(stepbarLabels)}</script>
 <template>
   <BaftStepbar${labelBinding()} v-model:selected-index="selected" :steps="steps" />
   <p role="status">مرحلهٔ جاری: {{ steps[selected]?.label }}</p>
-  <button v-if="selected === 1 && !reviewed" type="button" @click="reviewed = true">تأیید بازبینی</button>
+  <button v-if="selected === 1 && !reviewed" type="button" class="bf-button" data-variant="secondary" @click="reviewed = true">تأیید بازبینی</button>
 </template>`),
 
     breadcrumb: demo('VueBreadcrumbDemo', () => {
@@ -180,7 +180,7 @@ ${labelSetup(breadcrumbLabels)}</script>
         {label: t('پیگیری'), icon: baftMenuIcons.list, defaultOpen: false, links: [pages[1]]},
       ]}];
       return () => preview([
-        h('label', [t('نمایش منو: '), h('select', {value: mode.value, onChange: (event: Event) => {
+        h('label', [t('نمایش منو: '), h('select', {class: 'bf-input', value: mode.value, onChange: (event: Event) => {
           mode.value = (event.target as HTMLSelectElement).value as BaftMenuMode;
         }}, [h('option', {value: 'open'}, t('متن و آیکن')), h('option', {value: 'icons'}, t('فقط آیکن')), h('option', {value: 'closed'}, t('بسته'))])]),
         h(BaftMenu, {label: t('ناوبری انبار'), groups: nested, mode: mode.value, currentHref: current.value,
@@ -202,7 +202,7 @@ function follow(link: BaftMenuLink, event: MouseEvent) {
 </script>
 <template>
   <label>نمایش منو
-    <select v-model="mode"><option value="open">متن و آیکن</option><option value="icons">فقط آیکن</option><option value="closed">بسته</option></select>
+    <select v-model="mode" class="bf-input"><option value="open">متن و آیکن</option><option value="icons">فقط آیکن</option><option value="closed">بسته</option></select>
   </label>
   <BaftMenu label="ناوبری انبار" :groups="groups" :mode="mode" :current-href="current" @link-click="follow" />
 </template>`),
@@ -240,7 +240,7 @@ ${labelSetup(cartLabels)}</script>
 <template>
   <CartMenu${labelBinding()} :items="cartItems" :total="total" @remove="remove" @checkout="message = 'جمع سبد نمونه: ' + total" />
   <p role="status">{{ message }}</p>
-  <button type="button" @click="reset">بازنشانی سبد</button>
+  <button type="button" class="bf-button" data-variant="secondary" @click="reset">بازنشانی سبد</button>
 </template>`),
 
     'quick-access-menu': demo('VueQuickAccessDemo', () => {
@@ -354,7 +354,7 @@ ${labelSetup(guideLabels)}</script>
     'workspace-menu': demo('VueWorkspaceMenuDemo', () => {
       const allowed = ref(false), message = ref('');
       return () => preview([
-        h('label', [h('input', {type: 'checkbox', checked: allowed.value, onChange: (event: Event) => {
+        h('label', [h('input', {type: 'checkbox', class: 'bf-choice', checked: allowed.value, onChange: (event: Event) => {
           allowed.value = (event.target as HTMLInputElement).checked;
         }}), t(' دسترسی مدیریت انبار')]),
         h(WorkspaceMenu, {allowed: allowed.value}, {default: () => button(t('مدیریت انبار'), () => { message.value = t('میان‌بر مدیریت انبار انتخاب شد.'); })}),
@@ -366,9 +366,9 @@ import { WorkspaceMenu } from '../baft-ui/vue'
 const allowed = ref(false), message = ref('')
 </script>
 <template>
-  <label><input type="checkbox" v-model="allowed" /> دسترسی مدیریت انبار</label>
+  <label><input type="checkbox" class="bf-choice" v-model="allowed" /> دسترسی مدیریت انبار</label>
   <WorkspaceMenu :allowed="allowed">
-    <button type="button" @click="message = 'میان‌بر مدیریت انبار انتخاب شد.'">مدیریت انبار</button>
+    <button type="button" class="bf-button" data-variant="secondary" @click="message = 'میان‌بر مدیریت انبار انتخاب شد.'">مدیریت انبار</button>
   </WorkspaceMenu>
   <p role="status">{{ message }}</p>
 </template>`),
@@ -469,7 +469,7 @@ const count = ref(2)
 ${labelSetup(adminLabels)}</script>
 <template>
   <PlatformAdminPageShell${labelBinding()} title="فضاهای کاری" description="فهرست فضاهای کاری پلتفرم">
-    <template #actions><button type="button" @click="count++">افزودن فضای نمونه</button></template>
+    <template #actions><button type="button" class="bf-button" data-variant="secondary" @click="count++">افزودن فضای نمونه</button></template>
     <p role="status">{{ count }} فضای کاری در این نمونه</p>
   </PlatformAdminPageShell>
 </template>`),

@@ -7,7 +7,7 @@ import {BaftChartComponent, UiSelectDirective, type BaftChartPoint, type BaftCha
   standalone: true,
   imports: [BaftChartComponent, UiSelectDirective],
   template: `
-    <div lang="en" dir="ltr" data-example="chart">
+    <div class="ref-docs-chart-example" lang="en" dir="ltr" data-example="chart">
       <label>
         Chart type
         <select app-select [value]="type()" (change)="setType($event)">
@@ -19,7 +19,7 @@ import {BaftChartComponent, UiSelectDirective, type BaftChartPoint, type BaftCha
           <option value="donut">Donut</option>
         </select>
       </label>
-      <fieldset>
+      <fieldset class="ref-docs-chart-controls">
         <legend>Chart behavior</legend>
         <label><input #tooltip type="checkbox" [checked]="showTooltip()" (change)="showTooltip.set(tooltip.checked)" /> Show tooltips</label>
         <label><input #points type="checkbox" [checked]="interactive()" (change)="interactive.set(points.checked); lastPoint.set(undefined)" /> Allow point selection</label>
@@ -28,7 +28,7 @@ import {BaftChartComponent, UiSelectDirective, type BaftChartPoint, type BaftCha
       <baft-chart [label]="label()" locale="en-US" description="Sample data · Order count"
         [categories]="categories" [series]="series" [type]="type()" [showTooltip]="showTooltip()"
         [interactive]="interactive()" [animated]="animated()" (pointClick)="lastPoint.set($event)" />
-      <p role="status">
+      <p class="ref-docs-chart-status" role="status">
         @if (lastPoint(); as point) {
           Last point activated: <bdi>{{point.category}} · {{point.series}}: {{point.formattedValue}}</bdi>
         } @else if (interactive()) {
