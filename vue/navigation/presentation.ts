@@ -1,5 +1,6 @@
-import {computed, defineComponent, h, mergeProps, ref, type PropType, type VNodeChild} from 'vue';
+import {computed, defineComponent, h, mergeProps, ref, watch, type PropType, type VNodeChild} from 'vue';
 import {useBaftId} from '../ids';
+import {observeSelectedTab} from '../../shared/tabs';
 
 export interface BaftTabItem { label: string; disabled?: boolean; content?: VNodeChild }
 
@@ -25,6 +26,11 @@ export const BaftTabs = defineComponent({
       const requested = props.selectedIndex ?? local.value;
       return enabled.value.includes(requested) ? requested : enabled.value[0];
     });
+    watch([active, tablist], (_, __, onCleanup) => {
+      const index = active.value, list = tablist.value;
+      const tab = index === undefined ? undefined : list?.children.item(index) as HTMLElement | null | undefined;
+      if (list && tab) onCleanup(observeSelectedTab(list, tab));
+    }, {flush: 'post'});
 
     function select(i: number) {
       if (props.disabled || active.value === i || !enabled.value.includes(i)) return;

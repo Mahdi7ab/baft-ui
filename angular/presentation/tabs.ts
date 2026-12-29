@@ -1,9 +1,10 @@
-import {Component, computed, ElementRef, input, model, TemplateRef, viewChildren} from '@angular/core';
+import {afterRenderEffect, Component, computed, ElementRef, input, model, TemplateRef, viewChild, viewChildren} from '@angular/core';
 import {NgTemplateOutlet} from '@angular/common';
+import {observeSelectedTab} from '../../shared/tabs';
 
 export interface BaftTabItem { label: string; disabled?: boolean; content?: string | TemplateRef<unknown> }
 @Component({selector: 'baft-tabs', standalone: true, imports: [NgTemplateOutlet], template: `
-  <div class="bf-tabs" role="tablist" [attr.aria-label]="label()">
+  <div #list class="bf-tabs" role="tablist" [attr.aria-label]="label()">
     @for (tab of tabs(); track $index; let i = $index) {
       <button #button type="button" role="tab" [id]="idPrefix()+'-tab-'+i" [attr.aria-controls]="idPrefix()+'-panel-'+i"
         [attr.aria-selected]="active() === i" [tabIndex]="!disabled() && active() === i ? 0 : -1" [disabled]="disabled() || !!tab.disabled"
@@ -21,9 +22,16 @@ export class BaftTabsComponent {
   readonly label = input('زبانه‌ها');
   readonly disabled = input(false);
   readonly selectedIndex = model(0);
+  private readonly list = viewChild<ElementRef<HTMLElement>>('list');
   private readonly buttons = viewChildren<ElementRef<HTMLButtonElement>>('button');
   private readonly enabled = computed(() => this.tabs().flatMap((tab,i) => tab.disabled ? [] : [i]));
   protected readonly active = computed(() => this.enabled().includes(this.selectedIndex()) ? this.selectedIndex() : this.enabled()[0]);
+  constructor() {
+    afterRenderEffect(onCleanup => {
+      const list = this.list()?.nativeElement, tab = this.buttons()[this.active()]?.nativeElement;
+      if (list && tab) onCleanup(observeSelectedTab(list, tab));
+    });
+  }
   protected template(content: BaftTabItem['content']) { return typeof content === 'string' ? null : content; }
   protected select(i: number) {
     if (!this.disabled() && this.enabled().includes(i) && this.active() !== i) this.selectedIndex.set(i);
