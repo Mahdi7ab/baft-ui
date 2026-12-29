@@ -106,8 +106,16 @@ export const englishGuides = {
     accessibility: 'Describe changes in words as well as color. If the value is unavailable, explain why instead of displaying zero.',
   },
   chart: {
-    usage: 'Choose columns or bars to compare categories, lines or areas to show trends, and a pie or donut chart to show shares of a whole.',
+    usage: 'Compare categories with columns or bars, stack series to show contributions, use lines or steps for trends, and use pie or donut charts for shares.',
     accessibility: 'Describe the units and reporting period. Keep the data table accessible by keyboard so reading exact values never depends on hover or color.',
+  },
+  heatmap: {
+    usage: 'Compare values across rows and columns. Missing values appear as a dash and do not affect the color scale.',
+    accessibility: 'The table provides row and column headers and exact values. Interactive cells are native buttons.',
+  },
+  rating: {
+    usage: 'Collect a whole-number rating from one to the configured maximum. A value of zero means no rating has been selected.',
+    accessibility: 'Native radio inputs support arrow keys and Space. Read-only ratings expose the value as text.',
   },
   'widget-shell': {
     usage: 'Frame a dashboard widget with its title, actions, and content. Show loading, empty, and error states within that widget rather than replacing the dashboard.',

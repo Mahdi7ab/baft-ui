@@ -27,6 +27,8 @@ import '../styles/accordion.css';
 import '../styles/skeleton.css';
 import '../styles/indicators.css';
 import '../styles/chart.css';
+import '../styles/rating.css';
+import '../styles/heatmap.css';
 import { OrderGrid } from "./order-grid";
 import {OrderPrintAction, OrderPrintReport} from './order-print';
 import {defaultQuery, type BaftGridQuery} from "../grid";

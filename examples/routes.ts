@@ -87,7 +87,7 @@ const componentIcons: Partial<Record<CatalogComponent['id'], BaftMenuIcon>> = {
   'quick-access-menu': icons.star, 'notification-menu': icons.bell, 'global-search': icons.search,
   'smart-guide-assistant': icons.chat, 'workspace-menu': icons.folder, 'theme-toggle': icons.sun, 'app-shell': icons.panel, 'platform-admin-page-shell': icons.dashboard,
   'key-hint': icons.button, 'capacity-meter': icons.steps, avatar: icons.user, 'count-badge': icons.numbers,
-  chip: icons.tag, 'status-badge': icons.check, card: icons.panel, 'action-card': icons.star, 'stat-card': icons.dashboard, chart: icons.chart,
+  chip: icons.tag, 'status-badge': icons.check, rating: icons.star, card: icons.panel, 'action-card': icons.star, 'stat-card': icons.dashboard, chart: icons.chart, heatmap: icons.grid,
   'widget-shell': icons.display, accordion: icons.select, 'record-details': icons.fields, timeline: icons.clock,
   splash: icons.star, 'loading-bar': icons.input, skeleton: icons.fields, 'busy-indicator': icons.clock, 'data-state': icons.folder,
   'error-summary': icons.list, notification: icons.bell, 'notification-outlet': icons.panel, dialog: icons.chat,
@@ -119,9 +119,9 @@ const docsTopics = {
     ['جست‌وجو و پوسته', icons.panel, ['global-search', 'smart-guide-assistant', 'theme-toggle', 'app-shell', 'platform-admin-page-shell']],
   ],
   display: [
-    ['نشان‌ها و برچسب‌ها', icons.tag, ['key-hint', 'avatar', 'count-badge', 'chip', 'status-badge']],
+    ['نشان‌ها و برچسب‌ها', icons.tag, ['key-hint', 'avatar', 'count-badge', 'chip', 'status-badge', 'rating']],
     ['کارت‌ها و جزئیات', icons.panel, ['card', 'action-card', 'widget-shell', 'accordion', 'record-details']],
-    ['آمار و روند', icons.chart, ['capacity-meter', 'stat-card', 'chart', 'timeline']],
+    ['آمار و روند', icons.chart, ['capacity-meter', 'stat-card', 'chart', 'heatmap', 'timeline']],
   ],
   feedback: [
     ['بارگذاری و وضعیت', icons.clock, ['splash', 'loading-bar', 'skeleton', 'busy-indicator', 'data-state', 'error-summary']],

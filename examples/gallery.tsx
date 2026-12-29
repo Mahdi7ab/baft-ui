@@ -86,6 +86,11 @@ function createSamples(language: PreviewLanguage) {
     BaftChart: <C.BaftChart label={t('Orders placed', 'سفارش‌های ثبت‌شده')} locale={language}
       categories={english ? ['Jan', 'Feb', 'Mar'] : ['فروردین', 'اردیبهشت', 'خرداد']}
       series={[{label: t('Order count', 'تعداد سفارش'), values: [24, 32, 28]}]}/>,
+    BaftHeatmap: <C.BaftHeatmap label={t('Orders by shift', 'سفارش‌ها بر اساس نوبت')} locale={language}
+      columns={english ? ['Sat', 'Sun', 'Mon'] : ['شنبه', 'یکشنبه', 'دوشنبه']}
+      rows={[{label: t('Morning', 'صبح'), values: [4, 8, 12]}, {label: t('Evening', 'عصر'), values: [9, 5, 15]}]}/>,
+    BaftRating: <Value initial={4} render={(value, set) => <C.BaftRating label={t('Delivery rating', 'امتیاز تحویل')}
+      value={value} locale={language} onValueChange={set}/>}/>,
     WidgetShell: <C.WidgetShell title={t('Daily report', 'گزارش روز')}>{t('4 shipments recorded.', '۴ ارسال ثبت شد.')}</C.WidgetShell>,
     BaftAccordion: <C.BaftAccordion items={[{id: 'more', label: t('Delivery details', 'جزئیات تحویل'), content: morning}]}/>,
     BaftRecordDetails: <C.BaftRecordDetails label={english ? 'Record details' : undefined} fields={[{label: t('Recipient', 'گیرنده'), value: t('Aban Store', 'فروشگاه آبان')}]}/>,

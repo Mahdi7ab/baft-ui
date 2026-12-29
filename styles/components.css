@@ -11,6 +11,8 @@
 @import './skeleton.css';
 @import './indicators.css';
 @import './chart.css';
+@import './rating.css';
+@import './heatmap.css';
 @import './layout.css';
 @import './typography.css';
 @import './accessibility.css';

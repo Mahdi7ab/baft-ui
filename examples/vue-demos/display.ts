@@ -2,9 +2,9 @@ import {bilingualDemos, demoLocale} from './bilingual';
 import {defineComponent, h, ref, type VNode} from 'vue';
 import {
   ActionCard, BaftAccordion, BaftAvatar, BaftCapacityMeter, BaftCard, BaftChart, BaftChip, BaftCountBadge, BaftKeyHint,
-  BaftRecordDetails, BaftTimeline, StatCard, StatusBadge, WidgetShell,
+  BaftRecordDetails, BaftTimeline, BaftHeatmap, BaftRating, StatCard, StatusBadge, WidgetShell,
 } from '../../vue/display';
-import type {BaftChartPoint, BaftChartType} from '../../vue/display';
+import type {BaftChartPoint, BaftChartType, BaftHeatmapCell} from '../../vue/display';
 import type {CatalogComponent} from '../component-catalog';
 
 const profileSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">
@@ -114,12 +114,19 @@ export const demos = bilingualDemos(english => {
     {id: 'packed', title: t('آمادهٔ تحویل'), dateTime: '2026-03-24T10:00:00+03:30', timeLabel: t('ساعت ۱۰:۰۰'), description: t('سه بسته به انبار ارسال منتقل شد.')},
   ];
   const chartTypes = [
-    ['column', t('ستونی')], ['bar', t('میله‌ای افقی')], ['line', t('خطی')], ['area', t('مساحتی')], ['pie', t('دایره‌ای')], ['donut', t('دونات')],
+    ['column', t('ستونی')], ['bar', t('میله‌ای افقی')], ['line', t('خطی')], ['area', t('مساحتی')],
+    ['stacked-column', english ? 'Stacked column' : 'ستونی انباشته'],
+    ['stacked-bar', english ? 'Stacked horizontal bar' : 'میله‌ای افقی انباشته'],
+    ['step', english ? 'Step line' : 'خطی پله‌ای'], ['pie', t('دایره‌ای')], ['donut', t('دونات')],
   ] as const;
   const chartMonths = [t('فروردین'), t('اردیبهشت'), t('خرداد'), t('تیر'), t('مرداد'), t('شهریور')];
   const chartSeries = [
     {label: t('ثبت‌شده'), values: [24, 32, 28, 41, 36, 48]},
     {label: t('ارسال‌شده'), values: [18, 23, 25, 31, 29, 42]},
+  ];
+  const stackedSeries = [
+    {label: english ? 'Shipped' : 'ارسال‌شده', values: [18, 23, 25, 31, 29, 42]},
+    {label: english ? 'Pending' : 'در انتظار ارسال', values: [6, 9, 3, 10, 7, 6]},
   ];
   const local = (children: VNode[]) => h('div', {dir, lang}, children);
   const message = (text: string) => h('p', {role: 'status'}, text);
@@ -274,7 +281,8 @@ const profileImage = 'data:image/svg+xml,' + encodeURIComponent(\`${profileSvg}\
                 onChange: (event: Event) => { flag.value = (event.target as HTMLInputElement).checked; if (flag === interactive) lastPoint.value = undefined; }}), label])),
             ]),
             h(BaftChart, {label: ['pie', 'donut'].includes(kind.value) ? t('سهم هر ماه از سفارش‌های ثبت‌شده') : t('سفارش‌های نیمهٔ اول سال'),
-              description: t('دادهٔ آزمایشی · تعداد سفارش'), locale: english ? 'en-US' : undefined, categories: chartMonths, series: chartSeries, type: kind.value,
+              description: t('دادهٔ آزمایشی · تعداد سفارش'), locale: english ? 'en-US' : undefined, categories: chartMonths,
+              series: kind.value === 'stacked-column' || kind.value === 'stacked-bar' ? stackedSeries : chartSeries, type: kind.value,
               showTooltip: showTooltip.value, interactive: interactive.value, animated: animated.value,
               onPointClick: (point: BaftChartPoint) => { lastPoint.value = point; }}),
             h('p', {class: 'ref-docs-chart-status', role: 'status'}, lastPoint.value
@@ -296,7 +304,8 @@ const profileImage = 'data:image/svg+xml,' + encodeURIComponent(\`${profileSvg}\
       <label><input v-model="animated" type="checkbox" /> انیمیشن</label>
     </fieldset>
     <BaftChart :label="kind === 'pie' || kind === 'donut' ? 'سهم هر ماه از سفارش‌های ثبت‌شده' : 'سفارش‌های نیمهٔ اول سال'"
-      description="دادهٔ آزمایشی · تعداد سفارش"${english ? ' locale="en-US"' : ''} :categories="categories" :series="series" :type="kind"
+      description="دادهٔ آزمایشی · تعداد سفارش"${english ? ' locale="en-US"' : ''} :categories="categories"
+      :series="kind === 'stacked-column' || kind === 'stacked-bar' ? stackedSeries : series" :type="kind"
       :show-tooltip="showTooltip" :interactive="interactive" :animated="animated" @point-click="lastPoint = $event" />
     <p role="status">
       <template v-if="lastPoint">آخرین نقطهٔ فعال‌شده: <bdi>{{ lastPoint.category }} · {{ lastPoint.series }}: {{ lastPoint.formattedValue }}</bdi></template>
@@ -308,7 +317,8 @@ const showTooltip = ref(true), interactive = ref(true), animated = ref(true);
 const lastPoint = ref<BaftChartPoint>();
 const types = ${JSON.stringify(chartTypes)};
 const categories = ${JSON.stringify(chartMonths)};
-const series = ${JSON.stringify(chartSeries, null, 2)};`, true)),
+const series = ${JSON.stringify(chartSeries, null, 2)};
+const stackedSeries = ${JSON.stringify(stackedSeries, null, 2)};`, true)),
     },
     'widget-shell': {
       component: defineComponent({
@@ -343,6 +353,36 @@ const series = ${JSON.stringify(chartSeries, null, 2)};`, true)),
       component: staticDemo('AccordionDemo', () => h(BaftAccordion, {label: t('جزئیات تحویل'), items: details, defaultOpenIds: ['delivery']})),
       code: t(sfc('BaftAccordion', `<BaftAccordion label="جزئیات تحویل" :items="items" :default-open-ids="['delivery']" />`,
         `const items = ${JSON.stringify(details, null, 2)};`)),
+    },
+    heatmap: {
+      component: defineComponent({name: 'HeatmapDemo', setup() {
+        const cell = ref<BaftHeatmapCell>();
+        return () => h('div', {dir, lang, 'data-example': 'heatmap'}, [
+          h(BaftHeatmap, {label: english ? 'Orders by shift' : 'سفارش‌ها بر اساس نوبت', locale: lang,
+            columns: english ? ['Saturday', 'Sunday', 'Monday', 'Tuesday'] : ['شنبه', 'یکشنبه', 'دوشنبه', 'سه‌شنبه'],
+            rows: [{label: english ? 'Morning' : 'صبح', values: [4, 8, 12, 7]}, {label: english ? 'Evening' : 'عصر', values: [9, 5, null, 15]}],
+            interactive: true, onCellClick: (point: BaftHeatmapCell) => { cell.value = point; }}),
+          h('p', {role: 'status'}, cell.value ? `${cell.value.row} · ${cell.value.column}: ${cell.value.formattedValue}`
+            : english ? 'Select a cell.' : 'یک خانه را انتخاب کنید.'),
+        ]);
+      }}),
+      code: sfc('BaftHeatmap, type BaftHeatmapCell', `<BaftHeatmap label="${english ? 'Orders by shift' : 'سفارش‌ها بر اساس نوبت'}" locale="${lang}"
+      :columns="columns" :rows="rows" interactive @cell-click="cell = $event" />
+    <p role="status">{{ cell ? cell.row + ' · ' + cell.column + ': ' + cell.formattedValue : '${english ? 'Select a cell.' : 'یک خانه را انتخاب کنید.'}' }}</p>`,
+        `const columns = ${JSON.stringify(english ? ['Saturday', 'Sunday', 'Monday', 'Tuesday'] : ['شنبه', 'یکشنبه', 'دوشنبه', 'سه‌شنبه'])};
+const rows = ${JSON.stringify([{label: english ? 'Morning' : 'صبح', values: [4, 8, 12, 7]}, {label: english ? 'Evening' : 'عصر', values: [9, 5, null, 15]}])};
+const cell = ref<BaftHeatmapCell>();`, true),
+    },
+    rating: {
+      component: defineComponent({name: 'RatingDemo', setup() {
+        const value = ref(4);
+        return () => h('div', {dir, lang, 'data-example': 'rating'}, [h(BaftRating, {
+          label: english ? 'Delivery rating' : 'امتیاز تحویل', locale: lang, value: value.value,
+          'onUpdate:value': (next: number) => { value.value = next; },
+        })]);
+      }}),
+      code: sfc('BaftRating', `<BaftRating label="${english ? 'Delivery rating' : 'امتیاز تحویل'}" locale="${lang}" v-model:value="value" />`,
+        'const value = ref(4);', true),
     },
     'record-details': {
       component: staticDemo('RecordDetailsDemo', () => h(BaftRecordDetails, {label: t('جزئیات سفارش'), fields, missingValue: english ? 'Not available' : undefined})),

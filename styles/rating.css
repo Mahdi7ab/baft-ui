@@ -1,0 +1,16 @@
+.bf-rating { margin: 0; padding: 0; border: 0; min-inline-size: 0; display: grid; gap: var(--ui-space-1); color: var(--ui-text); }
+.bf-rating legend, .bf-rating-label { padding: 0; font-weight: 600; }
+.bf-rating-stars { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ui-space-1); }
+.bf-rating-option { position: relative; display: inline-grid; place-items: center; min-inline-size: 2.5rem; min-block-size: 2.5rem; border-radius: var(--ui-radius-sm); cursor: pointer; }
+.bf-rating-option input { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; margin: 0; opacity: 0; cursor: inherit; }
+.bf-rating svg { display: block; inline-size: 1.5rem; block-size: 1.5rem; fill: none; stroke: var(--ui-text-muted); stroke-width: 1.6; stroke-linejoin: round; pointer-events: none; }
+.bf-rating svg[data-filled] { fill: var(--ui-primary); stroke: var(--ui-primary); }
+.bf-rating-option:focus-within { outline: var(--ui-focus-width, 2px) solid var(--ui-primary); outline-offset: var(--ui-focus-offset, 2px); }
+.bf-rating-option:has(input:disabled) { opacity: .6; cursor: not-allowed; }
+.bf-rating-value { color: var(--ui-text-muted); font-size: var(--ui-font-sm); }
+@media (pointer: coarse) { .bf-rating-option { min-inline-size: 44px; min-block-size: 44px; } }
+@media (forced-colors: active) {
+  .bf-rating svg { stroke: CanvasText; }
+  .bf-rating svg[data-filled] { fill: Highlight; stroke: CanvasText; forced-color-adjust: none; }
+  .bf-rating-option:focus-within { outline-color: Highlight; }
+}

@@ -61,6 +61,18 @@ import ChartAngular from './docs-display/chart.component.ts?raw';
 import {ChartDemo as ChartEnglishDemo} from './docs-display/chart.en';
 import ChartEnglishReact from './docs-display/chart.en.tsx?raw';
 import ChartEnglishAngular from './docs-display/chart.en.component.ts?raw';
+import {HeatmapDemo} from './docs-display/heatmap';
+import HeatmapReact from './docs-display/heatmap.tsx?raw';
+import HeatmapAngular from './docs-display/heatmap.component.ts?raw';
+import {HeatmapDemo as HeatmapEnglishDemo} from './docs-display/heatmap.en';
+import HeatmapEnglishReact from './docs-display/heatmap.en.tsx?raw';
+import HeatmapEnglishAngular from './docs-display/heatmap.en.component.ts?raw';
+import {RatingDemo} from './docs-display/rating';
+import RatingReact from './docs-display/rating.tsx?raw';
+import RatingAngular from './docs-display/rating.component.ts?raw';
+import {RatingDemo as RatingEnglishDemo} from './docs-display/rating.en';
+import RatingEnglishReact from './docs-display/rating.en.tsx?raw';
+import RatingEnglishAngular from './docs-display/rating.en.component.ts?raw';
 import {WidgetShellDemo} from './docs-display/widget-shell';
 import WidgetShellReact from './docs-display/widget-shell.tsx?raw';
 import WidgetShellAngular from './docs-display/widget-shell.component.ts?raw';
@@ -228,6 +240,43 @@ const guides = {
     ],
     accessibility: <>به رنگ تکیه نکنید؛ نام شاخص و واحد را کنار عدد بگذارید. اگر عدد در دسترس نیست، دلیل آن را با متن وضعیت توضیح دهید.</>,
   },
+  heatmap: {
+    usage: 'برای مقایسهٔ مقدارها در دو بُعد، ردیف‌ها و ستون‌ها را مشخص کنید. خانه‌های بدون داده با خط تیره نمایش داده می‌شوند.',
+    example: {...example(HeatmapDemo, HeatmapReact, HeatmapAngular),
+      english: example(HeatmapEnglishDemo, HeatmapEnglishReact, HeatmapEnglishAngular)},
+    api: [
+      {name: 'label / columns / rows', values: 'string / string[] / BaftHeatmapRow[]',
+        description: 'نام نمودار، عنوان ستون‌ها و ردیف‌های دارای label و values را بدهید.',
+        descriptionEn: 'Provide a chart label, column names and rows with label and values.'},
+      {name: 'min / max / locale', values: 'number / number / string',
+        description: 'بازهٔ رنگ و زبان قالب‌بندی عدد را تعیین کنید. بازه به‌طور پیش‌فرض از داده‌ها محاسبه می‌شود.',
+        descriptionEn: 'Set the color scale bounds and number locale. Bounds default to the data range.'},
+      {name: 'interactive / cellClick', values: 'boolean / BaftHeatmapCell',
+        description: 'با فعال کردن تعامل، خانه‌های دارای مقدار دکمه می‌شوند و رویداد اطلاعات خانه را می‌فرستد.',
+        descriptionEn: 'Enable interaction to turn populated cells into buttons that emit the cell details.'},
+    ],
+    accessibility: <>جدول عنوان ردیف و ستون و مقدار متنی دارد. رنگ تنها راه تشخیص مقدار نیست. ناحیهٔ پیمایش و خانه‌های تعاملی با صفحه‌کلید قابل دسترسی‌اند.</>,
+  },
+  rating: {
+    usage: 'برای امتیاز صحیح از صفر تا سقف، از گروه ستاره‌ها استفاده کنید. صفر یعنی هنوز امتیازی انتخاب نشده است.',
+    example: {...example(RatingDemo, RatingReact, RatingAngular),
+      english: example(RatingEnglishDemo, RatingEnglishReact, RatingEnglishAngular)},
+    api: [
+      {name: 'label / value / max', values: 'string / number / number',
+        description: 'برچسب گروه، امتیاز و سقف را بدهید. سقف بین ۱ تا ۱۰ محدود می‌شود و پیش‌فرض ۵ است.',
+        descriptionEn: 'Provide a group label, value and maximum. The maximum is limited to 1–10 and defaults to 5.'},
+      {name: 'readOnly / disabled / locale', values: 'boolean / boolean / string',
+        description: 'نمایش فقط‌خواندنی، غیرفعال‌سازی و زبان عددها را تنظیم کنید.',
+        descriptionEn: 'Configure read-only display, disabled input and number formatting.'},
+      {name: 'name', values: 'string',
+        description: 'نام گروه ورودی‌های رادیویی اختیاری است. برای ارسال فرم یا رندر سمت سرور نام پایدار و یکتا بدهید.',
+        descriptionEn: 'Optionally provide a stable, unique radio group name for form submission or server rendering.'},
+      {name: 'onValueChange / valueChange / update:value', values: 'number',
+        description: 'امتیاز انتخاب‌شده را در وضعیت برنامه ذخیره کنید.',
+        descriptionEn: 'Store the selected rating in the host state.'},
+    ],
+    accessibility: <>در حالت تعاملی، ورودی‌های رادیویی بومی با کلیدهای جهت‌دار کار می‌کنند. در حالت فقط‌خواندنی، امتیاز به‌صورت متن قابل خواندن است.</>,
+  },
   chart: {
     usage: 'نوع نمودار را با سؤال گزارش هماهنگ کنید: ستونی یا میله‌ای برای مقایسه، خطی یا مساحتی برای روند، و دایره‌ای یا دونات برای سهم از کل. همهٔ حالت‌ها با SVG خود بافت رندر می‌شوند.',
     example: {
@@ -239,7 +288,7 @@ const guides = {
       {name: 'label / description', values: 'string / string',
         description: 'عنوان و زمینهٔ گزارش؛ واحد اندازه‌گیری را در توضیح یا عنوان سری بیاورید.',
         descriptionEn: 'Provide the report title and context. Include the unit of measurement in the description or series name.'},
-      {name: 'type', values: 'column | bar | line | area | pie | donut',
+      {name: 'type', values: 'column | bar | line | area | pie | donut | stacked-column | stacked-bar | step',
         description: 'پیش‌فرض ستونی است. دایره‌ای و دونات فقط سری اول را در نظر می‌گیرند و سهم‌ها را از مقادیر مثبت محاسبه می‌کنند.',
         descriptionEn: 'Defaults to a column chart. Pie and donut charts calculate shares using only positive values in the first series.'},
       {name: 'categories / series', values: 'readonly string[] / readonly BaftChartSeries[]',

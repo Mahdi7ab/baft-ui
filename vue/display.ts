@@ -7,3 +7,6 @@ export type {BaftRecordField, BaftTimelineEvent} from '../shared/record-views';
 export type {BaftAccordionItem} from './display/accordion';
 export type {StatusBadgeTone} from './display/presentation';
 export * from './display/chart';
+export {BaftRating} from './display/rating';
+export {BaftHeatmap} from './display/heatmap';
+export type {BaftHeatmapCell, BaftHeatmapOptions, BaftHeatmapRow} from '../shared/heatmap';

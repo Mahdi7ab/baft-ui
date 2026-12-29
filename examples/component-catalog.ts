@@ -50,6 +50,8 @@ export const componentCatalog = [
   component('action-card', 'display', 'کارت اقدام', 'Action Card', 'ActionCard', 'UiActionCardComponent'),
   component('stat-card', 'display', 'کارت آمار', 'Stat Card', 'StatCard', 'UiStatCardComponent'),
   component('chart', 'display', 'نمودار داده', 'Chart', 'BaftChart', 'BaftChartComponent', ['Data Visualization', 'Column Chart', 'Bar Chart', 'Line Chart', 'Area Chart', 'Pie Chart', 'Donut Chart', 'چارت', 'دونات', 'نمودار ستونی', 'نمودار خطی', 'نمودار دایره‌ای', 'نمودار مساحتی', 'نمودار میله‌ای']),
+  component('heatmap', 'display', 'نقشهٔ حرارتی', 'Heatmap', 'BaftHeatmap', 'BaftHeatmapComponent', ['Heat Map', 'نمودار حرارتی']),
+  component('rating', 'display', 'امتیازدهی', 'Rating', 'BaftRating', 'BaftRatingComponent', ['Star Rating', 'امتیاز ستاره‌ای']),
   component('widget-shell', 'display', 'قاب ابزارک', 'Widget Shell', 'WidgetShell', 'UiWidgetShellComponent'),
   component('accordion', 'display', 'بخش بازشونده', 'Accordion', 'BaftAccordion', 'BaftAccordionComponent'),
   component('record-details', 'display', 'جزئیات رکورد', 'Record Details', 'BaftRecordDetails', 'BaftRecordDetailsComponent'),
