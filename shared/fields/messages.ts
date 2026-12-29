@@ -6,6 +6,7 @@ export const fieldMessages = {
     browse: 'مرور فهرست', selectResults: 'انتخاب نتایج', deselectResults: 'لغو انتخاب نتایج', ungrouped: 'بدون گروه',
     remove: (text: string) => `حذف ${text}`,
     chooseFile: (_multiple: boolean) => 'انتخاب فایل',
+    dropFile: (_multiple: boolean) => 'یا فایل را اینجا رها کنید',
     fileErrors: {
       duplicate: 'قبلاً انتخاب شده است', type: 'نوع فایل مجاز نیست',
       count: 'تعداد فایل‌ها بیش از حد مجاز است', size: 'حجم کل بیش از حد مجاز است',
@@ -18,6 +19,7 @@ export const fieldMessages = {
     browse: 'Browse list', selectResults: 'Select results', deselectResults: 'Deselect results', ungrouped: 'Ungrouped',
     remove: (text: string) => `Remove ${text}`,
     chooseFile: (multiple: boolean) => multiple ? 'Choose files' : 'Choose file',
+    dropFile: (multiple: boolean) => multiple ? 'Or drop files here' : 'Or drop a file here',
     fileErrors: {
       duplicate: 'Already selected', type: 'File type is not allowed',
       count: 'Too many files', size: 'Total file size exceeds the limit',

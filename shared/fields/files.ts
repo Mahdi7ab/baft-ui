@@ -14,6 +14,22 @@ export interface FileIssue {
   reason: keyof (typeof fieldMessages)[BaftOptionFieldLocale]['fileErrors'];
 }
 
+export const filePickerIconPath = 'M12 16V4m-5 5 5-5 5 5M4 16v4h16v-4';
+
+/** Leave non-file drags to the host page. File drops are handled by the picker. */
+export function acceptFileDrag(event: Pick<DragEvent, 'type' | 'dataTransfer' | 'preventDefault'>, disabled: boolean) {
+  const transfer = event.dataTransfer;
+  if (!transfer || (!Array.from(transfer.types).includes('Files') && !transfer.files.length)) return false;
+  event.preventDefault();
+  if (event.type === 'dragover') transfer.dropEffect = disabled ? 'none' : 'copy';
+  return true;
+}
+
+export function leavesFilePicker(event: {currentTarget: EventTarget | null; relatedTarget: EventTarget | null}) {
+  return !(event.currentTarget instanceof Node && event.relatedTarget instanceof Node &&
+    event.currentTarget.contains(event.relatedTarget));
+}
+
 export function selectFiles(current: readonly File[], incoming: readonly File[], limits: BaftFileLimits) {
   const files = [...current], issues: FileIssue[] = [];
   let bytes = files.reduce((n, f) => n + f.size, 0);

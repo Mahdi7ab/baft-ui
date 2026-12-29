@@ -2,7 +2,7 @@ import {cloneVNode, defineComponent, h, isVNode, mergeProps, ref, watchEffect, v
 import {useBaftId} from './ids';
 import {BaftChip} from './display/presentation';
 import {formatGroupedNumber, normalizeNumericInput, restoreNumericCaret} from '../shared/crud/numeric-format';
-import {fileStatus, selectFiles, type FileIssue} from '../shared/fields/files';
+import {acceptFileDrag, filePickerIconPath, fileStatus, leavesFilePicker, selectFiles, type FileIssue} from '../shared/fields/files';
 import {fieldMessages, type BaftOptionFieldLocale} from '../shared/fields/messages';
 import {lookupChoices, optionId} from '../shared/fields/lookup';
 import {groupOptions, setSelected, type BaftFieldKey, type BaftFieldOption} from '../shared/fields/options';
@@ -165,15 +165,33 @@ export const BaftFileUpload = defineComponent({
     maxFiles: Number, maxBytes: Number, allowedTypes: Array as PropType<readonly string[]>, accept: String, disabled: Boolean},
   emits: {'update:modelValue': (_files: File[]) => true},
   setup(p, {emit}) {
-    const issues = ref<FileIssue[]>([]);
+    const issues = ref<FileIssue[]>([]), dragging = ref(false);
+    const addFiles = (files: readonly File[]) => {
+      const result = selectFiles(p.modelValue, files, p);
+      issues.value = result.issues;
+      if (result.files.length !== p.modelValue.length) emit('update:modelValue', result.files);
+    };
+    const drag = (event: DragEvent) => {
+      if (acceptFileDrag(event, p.disabled) && !p.disabled) dragging.value = true;
+    };
     return () => h('fieldset', {class: 'bf-option-field', disabled: p.disabled}, [h('legend', p.label),
-      h('label', [fieldMessages[p.locale].chooseFile(p.maxFiles !== 1) + ' ', h('input', {type: 'file', accept: p.accept ?? p.allowedTypes?.join(','), multiple: p.maxFiles !== 1,
-        onChange(event: Event) {
-          const input = event.currentTarget as HTMLInputElement;
-          const result = selectFiles(p.modelValue, Array.from(input.files ?? []), p);
-          input.value = ''; issues.value = result.issues;
-          if (result.files.length !== p.modelValue.length) emit('update:modelValue', result.files);
-        }})]), h('span', {role: 'status'}, fileStatus(issues.value, p.locale)),
+      h('label', {class: 'bf-file-picker', 'data-dragging': dragging.value || undefined, onDragenter: drag, onDragover: drag,
+        onDragleave: (event: DragEvent) => {if (leavesFilePicker(event)) dragging.value = false;},
+        onDrop: (event: DragEvent) => {
+          dragging.value = false;
+          if (acceptFileDrag(event, p.disabled) && !p.disabled) addFiles(Array.from(event.dataTransfer?.files ?? []));
+        }}, [
+        h('span', {class: 'bf-file-picker-icon'}, [h('svg', {'aria-hidden': 'true', focusable: 'false', width: 24, height: 24, viewBox: '0 0 24 24', fill: 'none'}, [
+          h('path', {d: filePickerIconPath, stroke: 'currentColor', 'stroke-width': 1.75, 'stroke-linecap': 'round', 'stroke-linejoin': 'round'}),
+        ])]),
+        h('strong', fieldMessages[p.locale].chooseFile(p.maxFiles !== 1)),
+        h('span', {class: 'bf-file-picker-hint'}, fieldMessages[p.locale].dropFile(p.maxFiles !== 1)),
+        h('input', {type: 'file', 'aria-label': fieldMessages[p.locale].chooseFile(p.maxFiles !== 1),
+          accept: p.accept ?? p.allowedTypes?.join(','), multiple: p.maxFiles !== 1, onChange(event: Event) {
+            const input = event.currentTarget as HTMLInputElement;
+            const files = Array.from(input.files ?? []); input.value = ''; addFiles(files);
+          }}),
+      ]), h('span', {class: 'bf-file-status', role: 'status'}, fileStatus(issues.value, p.locale)),
       h('ul', {class: 'bf-file-list'}, p.modelValue.map((file, index) => h('li', {key: JSON.stringify([file.name, file.lastModified, file.size, file.type, index])}, [
         file.type.startsWith('image/') ? h(ImagePreview, {file}) : null,
         h(BaftChip, {text: file.name, locale: p.locale, disabled: p.disabled,
