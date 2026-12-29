@@ -106,6 +106,13 @@
   font-size: var(--ui-font-sm); font-weight: 500; color: var(--ui-text-muted);
   padding: var(--ui-space-1) 0; overflow-wrap: anywhere; line-height: 1.2;
 }
+.bf-date-picker__panel { container-type: inline-size; }
+.bf-weekday-narrow { display: none; }
+/* Use one-letter weekday headings when the calendar is narrow relative to its text. */
+@container (width < 17em) {
+  .bf-weekday-short { display: none; }
+  .bf-weekday-narrow { display: inline; }
+}
 .bf-date-picker__days td { padding: 2px 0; text-align: center; }
 .bf-date-picker__days button {
   box-sizing: border-box; inline-size: 100%; min-block-size: 36px; border: 1px solid transparent;

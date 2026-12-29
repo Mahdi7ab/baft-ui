@@ -28,6 +28,8 @@ for (const framework of ['Angular', 'React', 'Vue']) for (const language of ['en
       expect(geometry.right).toBeLessThanOrEqual(320);
       expect(geometry.width).toBeGreaterThanOrEqual(296);
       expect(geometry.overflow).toEqual([]);
+      await expect(dialog.locator('.bf-weekday-narrow').first()).toBeVisible();
+      await expect(dialog.locator('.bf-weekday-short').first()).toBeHidden();
       await dialog.locator('.bf-date-picker__period-label').first().press('Enter');
       await expect(dialog.locator('.bf-date-picker__period-options')).toBeVisible();
       await page.keyboard.press('Escape');

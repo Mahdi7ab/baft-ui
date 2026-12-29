@@ -89,7 +89,8 @@ export abstract class CalendarPicker extends CalendarAccessor {
   protected readonly week = computed(() => Array.from({length: 7}, (_, i) => {
     const day = (this.weekStart() + i) % 7;
     const lang = this.english() ? 'en' : 'fa';
-    return {name: weekdays[lang][day], short: shortWeekdays[lang][day]};
+    const short = shortWeekdays[lang][day];
+    return {name: weekdays[lang][day], short, narrow: short[0]};
   }));
   protected readonly rows = computed(() => {
     const [year, month] = this.month();

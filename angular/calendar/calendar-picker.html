@@ -70,7 +70,11 @@
         </div>
       } @else {
         <table #daysTable class="bf-date-picker__days" [attr.aria-label]="monthName(month()[1]) + ' ' + number(month()[0])" (keydown)="moveDay($event)">
-          <thead><tr>@for (day of week(); track day.name) { <th scope="col" [attr.aria-label]="day.name">{{ day.short }}</th> }</tr></thead>
+          <thead><tr>@for (day of week(); track day.name) {
+            <th scope="col" [attr.aria-label]="day.name">
+              <span class="bf-weekday-short">{{ day.short }}</span><span class="bf-weekday-narrow">{{ day.narrow }}</span>
+            </th>
+          }</tr></thead>
           <tbody>
             @for (row of rows(); track $index) {
               <tr>@for (day of row; track $index) {
