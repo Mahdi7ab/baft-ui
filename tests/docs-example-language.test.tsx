@@ -64,7 +64,10 @@ test('Gallery previews use the selected language without closing the open sample
     await send('Page.navigate', {url: base + '#/gallery'});
     const row = `document.querySelector('.ref-library-name[href="#/docs/components/button"]')?.closest('li')`;
     await waitFor('Button gallery row', async () => await evaluate(`!!(${row})`) || undefined);
-    await evaluate(`${row}.querySelector('summary').click()`);
+    await evaluate(`(() => {
+      const details = (${row}).querySelector('details');
+      if (!details.open) details.querySelector('summary').click();
+    })()`);
     const readSample = () => evaluate(`(() => {
       const sample = (${row}).querySelector('details[open] .ref-library-sample');
       return sample && [sample.lang, sample.dir, sample.textContent.trim()];

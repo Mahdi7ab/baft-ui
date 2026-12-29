@@ -625,8 +625,37 @@ body { margin: 0; font-size: 1rem; line-height: 1.65; }
 .ref-library-items > li > details[open] { grid-column: 1 / -1; }
 .ref-library-items > li > details > summary { cursor: pointer; min-block-size: var(--ui-control-touch); padding: var(--ui-space-2); align-content: center; font-size: var(--ui-font-sm); }
 .ref-library-items[data-view='grid'] { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: var(--ui-space-3); border: 0; }
-.ref-library-items[data-view='grid'] > li { border: 1px solid var(--ui-border); border-radius: var(--ui-radius-md); }
-.ref-library-items[data-view='grid'] .ref-library-item { display: flex; flex-wrap: wrap; }
+.ref-library-items[data-view='grid'] > li {
+  display: flex; flex-direction: column; gap: var(--ui-space-1);
+  padding: var(--ui-space-4);
+  border: 1px solid var(--ui-border); border-radius: var(--ui-radius-md);
+  background: var(--ui-surface);
+}
+.ref-library-items[data-view='grid'] > li:hover { border-color: var(--ui-border-strong); }
+.ref-library-items[data-view='grid'] .ref-library-item {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--ui-space-1) var(--ui-space-2);
+}
+.ref-library-items[data-view='grid'] .ref-library-name {
+  grid-column: 1 / -1; min-block-size: var(--ui-control-main);
+  font-size: var(--ui-font-md); font-weight: 650;
+}
+.ref-library-items[data-view='grid'] .ref-library-item :is(small, bdi) {
+  min-inline-size: 0; overflow-wrap: anywhere;
+}
+.ref-library-items[data-view='grid'] > li > details { margin-block-start: var(--ui-space-2); }
+.ref-library-items[data-view='grid'] > li > details > summary {
+  min-block-size: var(--ui-control-main); padding-inline: var(--ui-space-1);
+  color: var(--ui-text-muted);
+}
+.ref-library-items[data-view='grid'] > li > details > summary:focus-visible {
+  outline: var(--ui-focus-width, 2px) solid var(--ui-primary);
+  outline-offset: var(--ui-focus-offset, 2px);
+}
+.ref-library-items[data-view='grid'] .ref-library-sample {
+  margin-block-start: var(--ui-space-1); background: var(--ui-surface-muted);
+  border: 1px solid var(--ui-border);
+}
 .ref-library-sample { display: flow-root; overflow: auto; padding: var(--ui-space-3); background: var(--ui-page); border-radius: var(--ui-radius-sm); }
 .ref-library-sample .bf-notice-outlet { position: static; inline-size: auto; }
 .ref-library-sample :is(.bf-shell-layout,.bf-shell-splash) { min-block-size: 5rem; }
