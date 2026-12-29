@@ -1,8 +1,0 @@
-.bf-ai-workspace { display: grid; gap: 1rem; max-width: 62rem; }
-.bf-ai-panel { display: grid; gap: .8rem; padding: 1.25rem; border: 1px solid var(--ui-border, #8886); border-radius: .8rem; }
-.bf-ai-panel label, .bf-ai-panel form { display: grid; gap: .45rem; }
-.bf-ai-panel .bf-ai-switch { display: flex; align-items: center; gap: .6rem; }
-.bf-ai-panel .bf-button { justify-self: start; }
-.bf-agent-select-content { z-index: 20; padding: .35rem; background: var(--ui-surface, Canvas); color: CanvasText; border: 1px solid #8886; border-radius: .5rem; }
-.bf-agent-select-item { padding: .5rem .8rem; cursor: pointer; }
-.bf-agent-select-item[data-highlighted] { background: #8883; }

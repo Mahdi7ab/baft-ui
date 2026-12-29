@@ -1,7 +1,4 @@
 import * as React from "react";
-import {Button as SDKButton} from "@ui-sdk/react/button";
-import {Input as SDKInput} from "@ui-sdk/react/input";
-import {Textarea as SDKTextarea} from "@ui-sdk/react/textarea";
 type Native<T extends keyof React.JSX.IntrinsicElements> =
   React.ComponentPropsWithRef<T>;
 type Size = "sm" | "md" | "lg";
@@ -24,7 +21,7 @@ export function Button({
   fullWidth?: boolean;
 }) {
   return (
-    <SDKButton
+    <button
       {...props}
       type={type}
       className={cx("bf-button", fullWidth && "full-width", className)}
@@ -32,11 +29,10 @@ export function Button({
       data-size={size}
       disabled={disabled || loading}
       aria-busy={loading || undefined}
-      onClick={props.onClick ? event => props.onClick?.(event as React.MouseEvent<HTMLButtonElement>) : undefined}
     >
       {loading && <span aria-hidden="true" className="bf-spinner" />}
       {children}
-    </SDKButton>
+    </button>
   );
 }
 type Control = { controlSize?: Size; invalid?: boolean };
@@ -46,14 +42,6 @@ export function Input({
   className,
   ...p
 }: Native<"input"> & Control) {
-  // Keep native specialized inputs and numeric values intact.
-  const textCompatible = (!p.type || ["text", "search", "email", "url", "tel", "password"].includes(p.type))
-    && (p.value === undefined || typeof p.value === "string")
-    && (p.defaultValue === undefined || typeof p.defaultValue === "string");
-  if (textCompatible) return <SDKInput {...p} value={p.value as string | undefined}
-    defaultValue={p.defaultValue as string | undefined} className={cx("bf-input", className)}
-    data-size={controlSize} aria-invalid={invalid ?? p["aria-invalid"]}
-    data-agent-hidden={p.type === "password" || undefined} />;
   return (
     <input
       {...p}
@@ -69,12 +57,6 @@ export function Textarea({
   className,
   ...p
 }: Native<"textarea"> & Control) {
-  const {onSubmit, ...textProps} = p;
-  if (!onSubmit && (p.value === undefined || typeof p.value === "string") &&
-      (p.defaultValue === undefined || typeof p.defaultValue === "string")) {
-    return <SDKTextarea {...textProps} value={p.value as string | undefined} defaultValue={p.defaultValue as string | undefined}
-      className={cx("bf-input", className)} data-size={controlSize} aria-invalid={invalid ?? p["aria-invalid"]} />;
-  }
   return (
     <textarea
       {...p}
