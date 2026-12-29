@@ -73,6 +73,28 @@ async function checkChip(page: Page) {
   return ratio;
 }
 
+// Scrolled labels and icon buttons can be outside axe's visible area.
+// Verify their actual foreground and solid ancestor background in both themes.
+async function checkTextContrast(page: Page, component: string, selector: string) {
+  const colors = await page.locator(panel).locator(component).evaluate((root, selector) =>
+    [...root.querySelectorAll(selector)]
+      .filter(el => el.textContent?.trim()).map(el => {
+        let parent: Element | null = el, background = '';
+        while (parent) {
+          background = getComputedStyle(parent).backgroundColor;
+          if (background !== 'rgba(0, 0, 0, 0)' && background !== 'transparent') break;
+          parent = parent.parentElement;
+        }
+        return {text: el.textContent?.trim(), foreground: getComputedStyle(el).color, background};
+      }), selector);
+  assert.ok(colors.length, `Expected text in ${component}`);
+  for (const {text, foreground, background} of colors) {
+    assert.match(background, /^rgb\(/, `Expected a solid background for ${text}`);
+    const [low, high] = [foreground, background].map(luminance).sort((a, b) => a - b);
+    assert.ok((high + .05) / (low + .05) >= 4.5, `${component} text contrast: ${text}`);
+  }
+}
+
 test('built component guides at 320px: language, layout and automated accessibility checks', {timeout: 300_000}, async t => {
   assert.ok(browser, 'Set CHROME_BIN to an installed Chrome or Chromium executable');
   const pages = await startPagesServer();
@@ -106,6 +128,9 @@ test('built component guides at 320px: language, layout and automated accessibil
         });
         assert.equal(await page.locator('.ref-docs h2').last().textContent(), heading, id);
         if (id === 'chip') t.diagnostic('Removable chip contrast: ' + (await checkChip(page)).toFixed(2) + ':1');
+        if (id === 'chart') await checkTextContrast(page, '.bf-chart',
+          'figcaption strong, figcaption span, .bf-chart-axis-y span, .bf-chart-axis-x span, .bf-chart-legend bdi, .bf-chart-scroll-hint, summary');
+        if (id === 'data-grid') await checkTextContrast(page, '.ui-data-grid', 'th, td, .bf-grid-sort');
         if (id === 'notification') {
           const dismiss = page.locator(panel).getByRole('button', {name: lang === 'en' ? 'Dismiss' : 'بستن', exact: true});
           assert.equal(await dismiss.locator('svg[aria-hidden=true][focusable=false]').count(), 1, 'Expected one named dismiss control with a decorative icon');

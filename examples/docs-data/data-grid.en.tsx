@@ -45,7 +45,7 @@ export default function DataGridExample() {
         rows={rows}
         columns={columns}
         rowKey={rowKey}
-        configurable filterable
+        configurable filterable selectable
         query={query}
         onQueryChange={setQuery}
         emptyText={emptyText}
