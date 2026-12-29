@@ -16,6 +16,10 @@
   cursor: pointer;
   text-decoration: none;
   box-sizing: border-box;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  overflow-wrap: anywhere;
+  text-align: center;
   box-shadow: var(--ui-shadow-sm);
   transition: background-color var(--ui-motion-duration-control, 150ms), border-color var(--ui-motion-duration-control, 150ms);
 }
