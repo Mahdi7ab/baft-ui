@@ -1,5 +1,6 @@
-import {ChangeDetectionStrategy, Component, computed, input, linkedSignal, output, type Signal} from '@angular/core';
-import {buildChart, chartBarMin, chartPosition, chartPointLabel, defaultChartLocale, defaultChartType, type BaftChartPoint, type BaftChartSeries, type BaftChartType} from '../../shared/chart';
+import {afterRenderEffect, ChangeDetectionStrategy, Component, computed, ElementRef, input, linkedSignal, output, signal, viewChild, type Signal} from '@angular/core';
+import {buildChart, chartBarMin, chartPlotMin, chartPosition, chartPointLabel, defaultChartLocale, defaultChartType, type BaftChartPoint, type BaftChartSeries, type BaftChartType} from '../../shared/chart';
+import {observeChartScroll} from '../../shared/chart/scroll';
 
 import {chartInteraction, handleChartInput, type ChartInteraction, type ChartInput} from '../../shared/chart/interaction';
 
@@ -21,8 +22,12 @@ export type {BaftChartOptions, BaftChartPoint, BaftChartSeries, BaftChartType} f
       @if (data.empty !== null) {
         <p class="bf-chart-empty">{{data.empty}}</p>
       } @else {
+        @if (scrollable()) { <p class="bf-chart-scroll-hint">{{data.text.scroll}}</p> }
+        <div #scroll class="bf-chart-scroll" [attr.tabindex]="scrollable() ? 0 : null"
+          [attr.role]="scrollable() ? 'region' : null" [attr.aria-label]="scrollable() ? data.text.plot : null">
         <div class="bf-chart-layout" [attr.aria-hidden]="interactive() ? null : true"
-          [style.--bf-chart-min-height]="data.horizontal ? barMin(data.categoryTicks.length) : null">
+          [style.--bf-chart-min-width]="plotMin(data)"
+          [style.--bf-chart-min-height]="data.horizontal ? barMin(data.categoryTicks.length, data.columns.length) : null">
           @if (!data.radial) {
             <div class="bf-chart-axis-y" aria-hidden="true">
               @for (tick of data.horizontal ? data.categoryTicks : data.ticks; track $index) {
@@ -86,6 +91,7 @@ export type {BaftChartOptions, BaftChartPoint, BaftChartSeries, BaftChartType} f
             </div>
           }
         </div>
+        </div>
         <ul class="bf-chart-legend" role="list">
           @for (item of data.legend; track $index) {
             <li><i aria-hidden="true" [attr.data-color]="item.color" [attr.data-dashed]="item.dashed || null"></i>
@@ -119,6 +125,15 @@ export type {BaftChartOptions, BaftChartPoint, BaftChartSeries, BaftChartType} f
   `,
 })
 export class BaftChartComponent {
+  private readonly scroll = viewChild<ElementRef<HTMLElement>>('scroll');
+  protected readonly scrollable = signal(false);
+  constructor() {
+    afterRenderEffect(onCleanup => {
+      const element = this.scroll()?.nativeElement;
+      if (element) onCleanup(observeChartScroll(element, value => this.scrollable.set(value)));
+      else this.scrollable.set(false);
+    });
+  }
   readonly label = input.required<string>();
   readonly description = input<string>();
   readonly categories = input.required<readonly string[]>();
@@ -144,6 +159,7 @@ export class BaftChartComponent {
     if (next.point) this.pointClick.emit(next.point);
   }
   protected readonly barMin = chartBarMin;
+  protected readonly plotMin = chartPlotMin;
   protected readonly position = chartPosition;
   protected readonly chart: Signal<ReturnType<typeof buildChart>> = computed(() => buildChart({label: this.label(), categories: this.categories(), series: this.series(),
     type: this.type(), locale: this.locale(), emptyMessage: this.emptyMessage()}));

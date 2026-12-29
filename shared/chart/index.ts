@@ -107,8 +107,8 @@ export function buildChart(options: BaftChartOptions) {
   const series = radial ? options.series.slice(0, 1) : options.series;
   const fmt = chartFormatters(locale);
   const text = fmt.fa
-    ? {category: 'دسته', table: 'مشاهدهٔ داده‌ها', empty: 'داده‌ای برای نمایش وجود ندارد.', radialEmpty: 'برای نمایش سهم‌ها دست‌کم یک مقدار مثبت لازم است.'}
-    : {category: 'Category', table: 'View data', empty: 'No data to display.', radialEmpty: 'At least one positive value is needed to show shares.'};
+    ? {category: 'دسته', table: 'مشاهدهٔ داده‌ها', plot: 'ناحیهٔ نمودار', scroll: 'برای دیدن ادامهٔ نمودار افقی پیمایش کنید.', empty: 'داده‌ای برای نمایش وجود ندارد.', radialEmpty: 'برای نمایش سهم‌ها دست‌کم یک مقدار مثبت لازم است.'}
+    : {category: 'Category', table: 'View data', plot: 'Chart plot', scroll: 'Scroll horizontally to see the rest of the chart.', empty: 'No data to display.', radialEmpty: 'At least one positive value is needed to show shares.'};
   const exact = (value: number) => (value !== 0 && (Math.abs(value) < 1e-6 || Math.abs(value) >= 1e15) ? fmt.scientific : fmt.exact).format(value);
   const rows = categories.map((label, index) => ({label, cells: series.map(item => {
     const input = item.values[index];
@@ -217,5 +217,12 @@ export function buildChart(options: BaftChartOptions) {
     text, empty, viewBox: radial ? '0 0 240 240' : `0 0 ${width} ${height}`};
 }
 
-export const chartBarMin = (categories: number) => `${Math.max(7, categories * 2.5)}rem`;
+export const chartBarMin = (categories: number, series = 1) =>
+  `max(7rem, calc(${categories} * max(2.5rem, ${series} * var(--bf-chart-slot))))`;
+/** Preserve space for category labels and grouped marks in narrow chart containers. */
+export function chartPlotMin(chart: ReturnType<typeof buildChart>): string | undefined {
+  if (chart.radial || chart.horizontal) return;
+  const slots = chart.type === 'column' ? Math.max(1, chart.columns.length) : 1;
+  return `calc(var(--bf-chart-axis-size) + var(--ui-space-2) + max(12rem, ${chart.categoryTicks.length * slots} * var(--bf-chart-slot)))`;
+}
 export const chartPosition = (position: number) => `${position}%`;

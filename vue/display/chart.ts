@@ -1,5 +1,6 @@
 import {computed, defineComponent, h, shallowRef, watch, type PropType} from 'vue';
-import {buildChart, chartBarMin, chartPosition, chartPointLabel, defaultChartLocale, defaultChartType, type BaftChartPoint, type BaftChartSeries, type BaftChartType} from '../../shared/chart';
+import {buildChart, chartBarMin, chartPlotMin, chartPosition, chartPointLabel, defaultChartLocale, defaultChartType, type BaftChartPoint, type BaftChartSeries, type BaftChartType} from '../../shared/chart';
+import {observeChartScroll} from '../../shared/chart/scroll';
 
 import {chartInteraction, handleChartInput, type ChartInteraction, type ChartInput} from '../../shared/chart/interaction';
 
@@ -23,6 +24,11 @@ export const BaftChart = defineComponent({
   emits: {pointClick: (_point: BaftChartPoint) => true},
   setup(props, {emit}) {
     const state = shallowRef<ChartInteraction>();
+    const scroll = shallowRef<HTMLElement | null>(null), scrollable = shallowRef(false);
+    watch(scroll, (element, _, onCleanup) => {
+      if (element) onCleanup(observeChartScroll(element, value => { scrollable.value = value; }));
+      else scrollable.value = false;
+    }, {flush: 'post'});
     watch(() => props.interactive, () => { state.value = undefined; }, {flush: 'sync'});
     const handle = (input: ChartInput) => (event: Event) => {
       const next = handleChartInput(model.value, state.value, !!props.interactive, !!props.showTooltip, input, event);
@@ -39,8 +45,12 @@ export const BaftChart = defineComponent({
       const lineStyle = (p: number) => horizontal ? {insetInlineStart: chartPosition(p)} : {insetBlockEnd: chartPosition(p)};
       return h('figure', {class: 'bf-chart', 'data-type': type, 'data-animated': props.animated || undefined, dir: props.dir}, [
         h('figcaption', {class: 'bf-chart-caption'}, [h('strong', props.label), props.description ? h('span', props.description) : null]),
-        empty !== null ? h('p', {class: 'bf-chart-empty'}, empty) : h('div', {class: 'bf-chart-layout', 'aria-hidden': interactive ? undefined : 'true',
-          style: horizontal ? {'--bf-chart-min-height': chartBarMin(categoryTicks.length)} : undefined}, [
+        empty !== null ? h('p', {class: 'bf-chart-empty'}, empty) : [
+          scrollable.value ? h('p', {class: 'bf-chart-scroll-hint'}, text.scroll) : null,
+          h('div', {ref: scroll, class: 'bf-chart-scroll', tabindex: scrollable.value ? 0 : undefined,
+            role: scrollable.value ? 'region' : undefined, 'aria-label': scrollable.value ? text.plot : undefined}, [
+          h('div', {class: 'bf-chart-layout', 'aria-hidden': interactive ? undefined : 'true',
+          style: {'--bf-chart-min-width': chartPlotMin(model.value), '--bf-chart-min-height': horizontal ? chartBarMin(categoryTicks.length, columns.length) : undefined}}, [
           !radial ? h('div', {class: 'bf-chart-axis-y', 'aria-hidden': 'true'}, (horizontal ? categoryTicks : ticks).map(({text, position}) =>
             h('span', {title: text, style: {insetBlockStart: chartPosition(horizontal ? position : 100 - position)}}, text))) : null,
           h('div', {class: 'bf-chart-plot'}, [
@@ -74,7 +84,7 @@ export const BaftChart = defineComponent({
           !radial ? h('div', {class: 'bf-chart-axis-x', 'aria-hidden': 'true'}, (horizontal ? ticks : categoryTicks).map(({text, position}) => h('span', {
             title: text, style: {insetInlineStart: chartPosition(position), maxInlineSize: horizontal ? undefined : chartPosition(100 / categoryTicks.length)},
           }, text))) : null,
-        ]),
+        ])])],
         empty !== null ? null : h('ul', {class: 'bf-chart-legend', role: 'list'}, legend.map(({label, color, detail, dashed}) => h('li', [
           h('i', {'aria-hidden': 'true', 'data-color': color, 'data-dashed': dashed || undefined}), h('bdi', label),
           detail ? h('bdi', {class: 'bf-chart-share'}, detail) : null,

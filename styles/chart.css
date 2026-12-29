@@ -6,13 +6,18 @@
   color: var(--ui-text);
   font-variant-numeric: tabular-nums;
   --bf-chart-axis-size: 3.75rem;
+  --bf-chart-slot: 3rem;
 }
 .bf-chart-caption { display: grid; gap: var(--ui-space-1); overflow-wrap: anywhere; }
 .bf-chart-caption strong { font-size: var(--ui-font-lg); }
 .bf-chart-caption span, .bf-chart-empty { color: var(--ui-text-muted); font-size: var(--ui-font-sm); }
 .bf-chart-empty { background: var(--ui-surface-muted); padding: var(--ui-space-4); margin: 0; border-radius: var(--ui-radius-sm); }
+.bf-chart-scroll { overflow-x: auto; }
+.bf-chart-scroll:focus-visible { outline: var(--ui-focus-width, 2px) solid var(--ui-primary); outline-offset: var(--ui-focus-offset, 2px); }
+.bf-chart-scroll-hint { margin: 0; font-size: var(--ui-font-sm); color: var(--ui-text-muted); }
 .bf-chart-layout {
   display: grid;
+  min-inline-size: var(--bf-chart-min-width, 0);
   grid-template-columns: var(--bf-chart-axis-size) minmax(0, 1fr);
   grid-template-rows: minmax(var(--bf-chart-min-height, 7rem), var(--bf-chart-height, 13rem)) 1.5rem;
   column-gap: var(--ui-space-2);
@@ -90,10 +95,14 @@
 .bf-chart-hit {
   fill: none;
   stroke: transparent;
-  stroke-width: 20px;
+  stroke-width: 24px;
   stroke-linecap: round;
   vector-effect: non-scaling-stroke;
   pointer-events: stroke;
+}
+@media (pointer: coarse) {
+  .bf-chart { --bf-chart-slot: 4.25rem; }
+  .bf-chart-hit { stroke-width: 44px; }
 }
 .bf-chart :is([data-mark='line'], [data-mark='area'], [data-has-hit]) { pointer-events: none; }
 .bf-chart [data-mark]:is([data-active], [data-selected]):not([data-mark='dot']) {

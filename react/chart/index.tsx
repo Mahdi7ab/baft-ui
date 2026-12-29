@@ -1,5 +1,6 @@
-import React, {useEffect, useMemo, useState, type CSSProperties} from 'react';
-import {buildChart, chartBarMin, chartPosition, chartPointLabel, type BaftChartOptions, type BaftChartPoint} from '../../shared/chart';
+import React, {useEffect, useMemo, useRef, useState, type CSSProperties} from 'react';
+import {buildChart, chartBarMin, chartPlotMin, chartPosition, chartPointLabel, type BaftChartOptions, type BaftChartPoint} from '../../shared/chart';
+import {observeChartScroll} from '../../shared/chart/scroll';
 
 import {chartInteraction, handleChartInput, type ChartInteraction, type ChartInput} from '../../shared/chart/interaction';
 
@@ -14,6 +15,12 @@ export function BaftChart({dir, showTooltip = false, interactive = false, animat
   const chart = useMemo(() => buildChart({label, categories, series, type, locale, emptyMessage}),
     [label, categories, series, type, locale, emptyMessage]);
   const [state, setState] = useState<ChartInteraction>();
+  const scroll = useRef<HTMLDivElement>(null);
+  const [scrollable, setScrollable] = useState(false);
+  useEffect(() => {
+    if (scroll.current) return observeChartScroll(scroll.current, setScrollable);
+    setScrollable(false);
+  }, [chart.empty]);
   useEffect(() => setState(undefined), [interactive]);
   const {active, selected, tabStop, tooltip} = chartInteraction(chart, state, interactive, showTooltip);
   const enabled = interactive || showTooltip;
@@ -29,8 +36,12 @@ export function BaftChart({dir, showTooltip = false, interactive = false, animat
       {description && <span>{description}</span>}
     </figcaption>
     {chart.empty !== null ? <p className="bf-chart-empty">{chart.empty}</p> : <>
+      {scrollable && <p className="bf-chart-scroll-hint">{chart.text.scroll}</p>}
+      <div ref={scroll} className="bf-chart-scroll" tabIndex={scrollable ? 0 : undefined}
+        role={scrollable ? 'region' : undefined} aria-label={scrollable ? chart.text.plot : undefined}>
       <div className="bf-chart-layout" aria-hidden={interactive ? undefined : true}
-        style={chart.horizontal ? {'--bf-chart-min-height': chartBarMin(chart.categoryTicks.length)} as CSSProperties : undefined}>
+        style={{'--bf-chart-min-width': chartPlotMin(chart), '--bf-chart-min-height': chart.horizontal
+          ? chartBarMin(chart.categoryTicks.length, chart.columns.length) : undefined} as CSSProperties}>
         {!chart.radial && <div className="bf-chart-axis-y" aria-hidden="true">
           {(chart.horizontal ? chart.categoryTicks : chart.ticks).map(({text, position}, i) =>
             <span key={i} title={text} style={{insetBlockStart: chartPosition(chart.horizontal ? position : 100 - position)}}>{text}</span>)}
@@ -79,6 +90,7 @@ export function BaftChart({dir, showTooltip = false, interactive = false, animat
             <span key={i} title={text} style={{insetInlineStart: chartPosition(position),
               maxInlineSize: chart.horizontal ? undefined : chartPosition(100 / chart.categoryTicks.length)}}>{text}</span>)}
         </div>}
+      </div>
       </div>
       <ul className="bf-chart-legend" role="list">
         {chart.legend.map(({label, color, detail, dashed}, i) => <li key={i}>

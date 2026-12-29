@@ -110,7 +110,9 @@ test('all chart adapters support pointer, touch, keyboard, reduced motion and fo
           const expectNoTip = () => waitFor(`${adapter} hidden tooltip`, async () => await tipText() === undefined || undefined);
           const move = async (x: number, y: number) => { await send('Input.dispatchMouseEvent', {type: 'mouseMoved', x, y}); };
           const position = (selector: string) => evaluate(`(() => {
-            const {x, y, width, height} = document.querySelector('${selector}').getBoundingClientRect();
+            const point = document.querySelector('${selector}');
+            point.scrollIntoView({block: 'nearest', inline: 'nearest'});
+            const {x, y, width, height} = point.getBoundingClientRect();
             return {x: x + width / 2, y: y + height / 2};
           })()`);
           const mouseClick = async (x: number, y: number) => {
@@ -121,22 +123,45 @@ test('all chart adapters support pointer, touch, keyboard, reduced motion and fo
             for (const el of document.querySelector('main').children) el.hidden = el.id !== '${adapter}';
             window.updateChart('column', {interactive: true, showTooltip: true, animated: true});`);
           await waitFor(`${adapter} point`, async () => await evaluate(`document.querySelector('${point}')?.getAttribute('role')`) || undefined);
+          const plotScroll = `${host} .bf-chart-scroll`;
+          const plotState = () => evaluate(`(() => {
+            const el = document.querySelector('${plotScroll}');
+            return {overflow: el.scrollWidth > el.clientWidth, tab: el.getAttribute('tabindex'),
+              label: el.getAttribute('aria-label'), hint: !!el.parentElement.querySelector('.bf-chart-scroll-hint'),
+              markWidth: el.querySelector('[data-mark="shape"]').getBoundingClientRect().width, left: el.scrollLeft};
+          })()`);
+          await waitFor(`${adapter} narrow plot`, async () => (await plotState()).hint || undefined);
+          let plot = await plotState();
+          assert.ok(plot.overflow && plot.markWidth >= 24, adapter);
+          assert.equal(plot.tab, '0', adapter); assert.equal(plot.label, 'Chart plot', adapter);
+          await evaluate(`document.querySelector('${plotScroll}').focus()`);
+          await pressReferenceKey(send, 'ArrowLeft');
+          await waitFor(`${adapter} keyboard plot scrolling`, async () => (await plotState()).left !== 0 || undefined);
+          await evaluate("document.querySelector('main').style.inlineSize = '600px'");
+          await waitFor(`${adapter} expanded plot`, async () => !(await plotState()).hint || undefined);
+          plot = await plotState(); assert.equal(plot.overflow, false, adapter); assert.equal(plot.tab, null, adapter);
+          await evaluate("document.activeElement.blur(); document.querySelector('main').style.inlineSize = ''");
+          await waitFor(`${adapter} narrow plot restored`, async () => (await plotState()).hint || undefined);
           assert.equal(await evaluate(`getComputedStyle(document.querySelector('${host} svg')).animationName`), 'bf-chart-reveal');
-          const a = await position(point), b = await position(other);
+          let a = await position(point);
           await move(a.x, a.y);
           await expectTip(/January.*Orders.*24/);
           assert.equal(await evaluate(`(() => {
             const plot = document.querySelector('${host} .bf-chart-plot').getBoundingClientRect();
+            const viewport = document.querySelector('${plotScroll}').getBoundingClientRect();
             const tip = document.querySelector('${tip}').getBoundingClientRect();
-            return tip.left >= plot.left - 1 && tip.right <= plot.right + 1;
+            return tip.left >= plot.left - 1 && tip.right <= plot.right + 1 &&
+              tip.top >= viewport.top - 1 && tip.bottom <= viewport.bottom + 1;
           })()`), true, `${adapter} RTL tooltip stays in the narrow plot`);
           await move(350, 1);
           await expectNoTip();
+          a = await position(point);
           await move(a.x, a.y);
           await mouseClick(a.x, a.y);
           await expectPressed('true');
           assert.deepEqual(await evaluate(`window.pointLog.${adapter}.at(-1)`),
             {categoryIndex: 0, seriesIndex: 0, category: 'January', series: 'Orders', value: 24, formattedValue: '24'});
+          const b = await position(other);
           await move(b.x, b.y);
           await expectTip(/February/);
           await move(350, 1);
@@ -163,6 +188,7 @@ test('all chart adapters support pointer, touch, keyboard, reduced motion and fo
           await expectPressed('true');
           await pressReferenceKey(send, 'Enter');
           await expectPressed('false');
+          a = await position(point);
           await send('Input.dispatchTouchEvent', {type: 'touchStart', touchPoints: [a]});
           await send('Input.dispatchTouchEvent', {type: 'touchEnd', touchPoints: []});
           await waitFor(`${adapter} touch selection`, async () => await pressed() === 'true' || undefined);
@@ -179,6 +205,7 @@ test('all chart adapters support pointer, touch, keyboard, reduced motion and fo
           await send('Emulation.setEmulatedMedia', {features: [{name: 'prefers-reduced-motion', value: 'no-preference'}]});
           await evaluate("window.updateChart('line', {interactive: false, showTooltip: true, animated: false})");
           assert.equal(await pressed(), null);
+          await move(350, 1);
           const dot = await position(point);
           await move(dot.x, dot.y);
           await expectTip(/January/);
