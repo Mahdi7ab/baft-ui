@@ -1,6 +1,7 @@
 import { afterNextRender, Directive, computed, DestroyRef, ElementRef, inject, Injector, input, signal, viewChild, type SimpleChanges } from '@angular/core';
 import { optionText, readValue, type Parts } from '../../shared/calendar';
 import { edit, encode, options, validation } from '../../shared/calendar/composition';
+import { shiftCalendarMonth } from '../../shared/calendar/navigation';
 import { dateEdges, dateMonthLength, dateMonthName, readDate, writeDate } from '../../shared/calendar/systems';
 import { CalendarAccessor } from './calendar-accessor';
 
@@ -273,7 +274,7 @@ export abstract class CalendarPicker extends CalendarAccessor {
   }
   protected movePeriod(event: KeyboardEvent) {
     const period = this.period();
-    if (!period) return;
+    if (!period || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
     const options = period === 'year' ? this.years() : this.months();
     const rtl = getComputedStyle(event.currentTarget as HTMLElement).direction === 'rtl';
     const delta = ({ArrowLeft: rtl ? 1 : -1, ArrowRight: rtl ? -1 : 1, ArrowUp: -3, ArrowDown: 3} as Record<string, number>)[event.key];
@@ -327,11 +328,22 @@ export abstract class CalendarPicker extends CalendarAccessor {
     this.changePage(year, month);
   }
   protected moveDay(event: KeyboardEvent) {
+    if (event.altKey || event.ctrlKey || event.metaKey) return;
     const rtl = getComputedStyle(event.currentTarget as HTMLElement).direction === 'rtl';
     const delta = ({ArrowLeft: rtl ? 1 : -1, ArrowRight: rtl ? -1 : 1, ArrowUp: -7, ArrowDown: 7} as Record<string, number>)[event.key];
-    if (delta === undefined) return;
+    const active = this.active();
+    let next: string | null;
+    if (event.key === 'PageUp' || event.key === 'PageDown') {
+      next = shiftCalendarMonth(this.system(), active, (event.key === 'PageUp' ? -1 : 1) * (event.shiftKey ? 12 : 1));
+    } else {
+      if (event.shiftKey) return;
+      const offset = (new Date(stamp(active)).getUTCDay() - this.weekStart() + 7) % 7;
+      const days = event.key === 'Home' ? -offset : event.key === 'End' ? 6 - offset : delta;
+      if (days === undefined) return;
+      next = isoAt(stamp(active) + days * DAY);
+    }
     event.preventDefault();
-    this.active.set(this.clamp(isoAt(stamp(this.active()) + delta * DAY)));
+    if (next) this.active.set(this.clamp(next));
     this.focusDay();
   }
   private focusActiveDay() {

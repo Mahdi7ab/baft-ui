@@ -79,7 +79,8 @@ export async function chooseDocsFramework(evaluate: BrowserSession['evaluate'], 
   })()`);
 }
 
-const keyboardCodes = {Tab: 9, Enter: 13, Escape: 27, ' ': 32, ArrowLeft: 37, ArrowDown: 40, a: 65};
+const keyboardCodes = {Tab: 9, Enter: 13, Escape: 27, ' ': 32, PageUp: 33, PageDown: 34, End: 35, Home: 36,
+  ArrowLeft: 37, ArrowUp: 38, ArrowRight: 39, ArrowDown: 40, a: 65};
 
 export async function pressReferenceKey(send: ReturnType<typeof cdp>, key: keyof typeof keyboardCodes,
   {shift = false, accelerator = false}: {shift?: boolean; accelerator?: boolean} = {}) {

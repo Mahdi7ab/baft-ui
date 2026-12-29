@@ -2,6 +2,8 @@
 
 `BaftDateRangePicker` is one Angular Forms control. Add `showCalendar` to replace the six year/month/day selects with **two calendar buttons**, one per endpoint. There are no hidden copies of the old fields. Each button opens the same day grid as `BaftDatePicker`, including its month and year navigation. Omit `showCalendar` or bind `[showCalendar]="false"` to keep the original selects.
 
+In the day grid, use the arrow keys to move by day or week, Home/End to move to the beginning/end of the week, Page Up/Down to move by month, and Shift+Page Up/Down to move by year. Movement stays within the configured bounds and keeps the day when the destination month allows it. Enter or Space selects the focused day.
+
 ## Reactive Forms example
 
 Import from your checkout's public `angular` entry. Load `styles/tokens.css` and `styles/calendar.css` globally. The live demos also use `styles/angular-controls.css` for their surrounding settings and buttons.
