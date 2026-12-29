@@ -21,3 +21,7 @@ export * from './indicators';
 export * from './chart';
 export * from './rating';
 export * from './heatmap';
+export * from './switch';
+export * from './slider';
+export * from './pagination';
+export * from './progress-ring';

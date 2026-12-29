@@ -1,4 +1,5 @@
 import type {ComponentType} from 'react';
+import {extraGuides} from './docs-extra';
 import type {CatalogComponent} from './component-catalog';
 import {DocsComponentGuide, type ComponentGuide} from './docs-component-guide';
 import {publicProductPickerApi} from './docs-workflow-api';
@@ -108,6 +109,7 @@ function Key({children}: {children: string}) {
 const dialogKeyboard = <>وقتی پنجره باز است، <Key>Tab</Key> میان کنترل‌های آن حرکت می‌کند و <Key>Escape</Key> درخواست بستن می‌دهد. پس از بستن نمونه، فوکوس به همان دکمهٔ بازکننده برمی‌گردد.</>;
 
 const guides = {
+  'progress-ring': extraGuides['progress-ring'],
   splash: {
     usage: 'صفحهٔ آغازین را برای آماده‌سازی اولیهٔ برنامه نشان دهید، نه برای هر درخواست داده. این نمونه فقط داخل قاب پیش‌نمایش نمایش داده می‌شود.',
     example: example(SplashDemo, SplashReact, SplashAngular,

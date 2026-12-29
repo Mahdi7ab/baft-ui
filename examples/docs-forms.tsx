@@ -1,4 +1,5 @@
 import type {ComponentType} from 'react';
+import {extraGuides} from './docs-extra';
 import type {CatalogComponent} from './component-catalog';
 import {DocsComponentGuide, type ComponentGuide} from './docs-component-guide';
 
@@ -86,6 +87,7 @@ function example(persian: Example, english: Example): ComponentGuide['example'] 
 
 // Keep the catalog and the available examples in sync at compile time.
 const guides = {
+  switch: extraGuides.switch, slider: extraGuides.slider,
   'input': {
     usage: 'برای دادهٔ تک‌خطی مثل نام گیرنده از ورودی متن استفاده کنید. در این نمونه، نام واردشده را بلافاصله زیر ورودی می‌بینید.',
     example: example([Input, InputReact, InputAngular], [InputEnglish, InputEnglishReact, InputEnglishAngular]),

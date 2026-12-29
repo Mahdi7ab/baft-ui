@@ -7,6 +7,7 @@ import {fieldMessages, type BaftOptionFieldLocale} from '../shared/fields/messag
 import {lookupChoices, optionId} from '../shared/fields/lookup';
 import {groupOptions, setSelected, type BaftFieldKey, type BaftFieldOption} from '../shared/fields/options';
 import {maskDigits, type BaftInputMask} from '../shared/utilities/format';
+export {BaftSwitch, BaftSlider} from './controls';
 
 export type {BaftFieldKey, BaftFieldOption, BaftInputMask, BaftOptionFieldLocale};
 export type {BaftFileLimits} from '../shared/fields/files';

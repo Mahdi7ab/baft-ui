@@ -1,0 +1,25 @@
+import {Component, computed, input, output} from '@angular/core';
+import {paginationLabels, paginationModel} from '../shared/pagination';
+
+@Component({selector: 'baft-pagination', standalone: true, template: `
+  @let m = model(); @let t = labels();
+  <nav class="bf-pagination" [attr.aria-label]="label() || t.navigation">
+    <button type="button" [disabled]="disabled() || !m.previous" [attr.aria-label]="t.previous" (click)="pageChange.emit(m.current - 1)">
+      <svg class="bf-page-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span class="bf-page-label">{{t.previous}}</span></button>
+    @for (item of m.items; track item) {
+      @if (isPage(item)) { <button type="button" [disabled]="disabled()" [attr.aria-label]="t.page(item)"
+        [attr.aria-current]="item === m.current ? 'page' : null" (click)="select(item, m.current)">{{t.format.format(item)}}</button> }
+      @else { <span class="bf-page-gap" aria-hidden="true">…</span> }
+    }
+    <button type="button" [disabled]="disabled() || !m.next" [attr.aria-label]="t.next" (click)="pageChange.emit(m.current + 1)">
+      <span class="bf-page-label">{{t.next}}</span><svg class="bf-page-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+  </nav>`})
+export class BaftPaginationComponent {
+  readonly page = input(1); readonly totalPages = input.required<number>(); readonly siblings = input(1);
+  readonly locale = input('fa'); readonly label = input(''); readonly disabled = input(false);
+  readonly pageChange = output<number>();
+  protected readonly model = computed(() => paginationModel(this.page(), this.totalPages(), this.siblings()));
+  protected readonly labels = computed(() => paginationLabels(this.locale()));
+  protected isPage(item: number | string): item is number { return typeof item === 'number'; }
+  protected select(page: number, current: number) { if (page !== current) this.pageChange.emit(page); }
+}

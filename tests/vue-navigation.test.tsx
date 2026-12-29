@@ -16,6 +16,7 @@ const render = (view: () => ReturnType<typeof h>) => renderToString(createSSRApp
 
 test('Vue navigation exports every catalog component and renders without a browser or framework adapter', async () => {
   const examples = {
+    BaftPagination: () => h(nav.BaftPagination, {page: 2, totalPages: 5}),
     BaftTabs: () => h(nav.BaftTabs, {tabs: [{label: 'Active', content: 'Tab body'}, {label: 'Other', disabled: true}]}),
     BaftStepbar: () => h(nav.BaftStepbar, {steps: [{label: 'First'}, {label: 'Second'}], selectedIndex: 0}),
     BaftBreadcrumb: () => h(nav.BaftBreadcrumb, {items: [{label: 'Root', link: '/root'}, {label: 'Page'}]}),

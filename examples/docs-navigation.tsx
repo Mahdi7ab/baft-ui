@@ -1,4 +1,5 @@
 import {useLayoutEffect, useState, type ComponentType} from 'react';
+import {extraGuides} from './docs-extra';
 import {createPortal} from 'react-dom';
 import type {CatalogComponent} from './component-catalog';
 import {DocsComponentGuide, type ComponentGuide} from './docs-component-guide';
@@ -135,6 +136,7 @@ const disclosureKeys = <>
 </>;
 
 const guides = {
+  pagination: extraGuides.pagination,
   tabs: {
     usage: 'از زبانه‌ها برای جابه‌جایی میان نماهای یک موضوع استفاده کنید. تغییر زبانه محتوای همان صفحه را عوض می‌کند، نه مسیر آن را.',
     example: example(TabsDemo, TabsReact, TabsAngular,

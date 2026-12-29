@@ -1,6 +1,10 @@
 import type {CatalogComponent} from './component-catalog';
 
 export const englishGuides = {
+  switch: {usage: 'Use a switch for a setting that takes effect immediately.', accessibility: 'Name the setting clearly. Space toggles the native control.'},
+  slider: {usage: 'Use a slider to choose a numeric value within a range.', accessibility: 'Show the label and value. Arrow keys change the value by one step.'},
+  pagination: {usage: 'Provide the current page and total page count to navigate result pages.', accessibility: 'The current page is identified with aria-current. All buttons support keyboard navigation.'},
+  'progress-ring': {usage: 'Use a ring for compact progress. A null value displays the indeterminate state.', accessibility: 'The task name and progress are exposed to assistive technology. Reduced motion is respected.'},
   button: {
     usage: 'Use a button for an action such as placing an order. For navigation to another page, use a link.',
     accessibility: 'Name the action in the button text. For an icon-only button, use aria-label. Press Enter or Space to activate it.',

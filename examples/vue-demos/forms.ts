@@ -1,4 +1,5 @@
 import {bilingualDemos, demoLocale} from './bilingual';
+import {extraDemo} from './controls-extra';
 import {defineComponent, h, shallowRef, type Component} from 'vue';
 import {BaftFileUpload, BaftLookup, BaftMaskedInput, BaftMultiSelect, Button, Choice, FormField, GroupedNumberInput, Input, PriceInput, Select, Textarea} from '../../vue/forms';
 
@@ -65,6 +66,7 @@ export const demos = bilingualDemos(english => {
   const optionsScript = `const options = ${JSON.stringify(options)};`;
 
   return {
+    switch: extraDemo('switch', english), slider: extraDemo('slider', english),
     button: {component: button, code: t(wrapCode('Button', 'const count = ref(0)', `<Button @click="count++">افزایش شمارنده</Button>
   ${statusCode('count')}`))},
     input: modelDemo('Input', Input, t('بافت'), {'aria-label': t('عنوان')}, '<Input v-model="value" aria-label="عنوان" />'),

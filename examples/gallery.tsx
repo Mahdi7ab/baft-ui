@@ -61,6 +61,8 @@ function createSamples(language: PreviewLanguage) {
     Textarea: <C.Textarea aria-label={t('Notes', 'توضیحات')} placeholder={t('Delivery note', 'یادداشت تحویل')}/>,
     Select: <C.Select aria-label={t('Warehouse', 'انبار')}><option>{warehouse}</option></C.Select>,
     Choice: <label><C.Choice defaultChecked/> {t('Active', 'فعال')}</label>,
+    BaftSwitch: <Value initial={true} render={(v, set) => <C.BaftSwitch label={t('Status notifications', 'اعلان تغییر وضعیت')} checked={v} onCheckedChange={set}/>}/>,
+    BaftSlider: <Value initial={35} render={(v, set) => <C.BaftSlider label={t('Brightness', 'درصد روشنایی')} value={v} step={5} locale={language} onValueChange={set}/>}/>,
     FormField: <C.FormField label={t('ID', 'شناسه')}>{attrs => <C.Input {...attrs} defaultValue={t('1024', '۱۰۲۴')}/>}</C.FormField>,
     BaftMaskedInput: <Value initial="0912" render={(v, set) => <C.BaftMaskedInput aria-label={t('Phone', 'تلفن')} mask="mobile" value={v} onValueChange={set}/>}/>,
     PriceInput: <Value initial={125000 as number | null} render={(v, set) => <C.PriceInput aria-label={t('Amount', 'مبلغ')} value={v} onValueChange={set}/>}/>,
@@ -104,6 +106,7 @@ function createSamples(language: PreviewLanguage) {
     BaftTabs: <C.BaftTabs idPrefix="gallery" label={english ? 'Tabs' : undefined} tabs={[
       {label: order, content: t('Order information', 'اطلاعات سفارش')}, {label: t('Shipping', 'ارسال'), content: t('Shipping information', 'اطلاعات ارسال')},
     ]}/>,
+    BaftPagination: <Value initial={5} render={(v, set) => <C.BaftPagination page={v} totalPages={20} locale={language} onPageChange={set}/>}/>,
     BaftStepbar: <Value initial={0} render={(v, set) => <C.BaftStepbar label={english ? 'Steps' : undefined}
       steps={[{label: t('Submit', 'ثبت')}, {label: t('Confirm', 'تأیید')}]} selectedIndex={v} linear={false} onSelectedIndexChange={set}/>}/>,
     BaftBreadcrumb: <C.BaftBreadcrumb label={english ? 'Breadcrumb' : undefined} items={[{label: t('Home', 'خانه'), link: '#/overview'}, {label: order}]}/>,
@@ -131,6 +134,7 @@ function createSamples(language: PreviewLanguage) {
     PlatformAdminPageShell: <C.PlatformAdminPageShell title={t('Manage orders', 'مدیریت سفارش‌ها')} eyebrow={english ? 'Platform administration' : undefined}/>,
     BaftSplash: <C.BaftSplash>{english ? 'Loading…' : undefined}</C.BaftSplash>,
     BaftLoadingBar: <C.BaftLoadingBar label={loadingLabel}/>,
+    BaftProgressRing: <C.BaftProgressRing label={t('Sync progress', 'پیشرفت همگام‌سازی')} value={65} locale={language}/>,
     BaftSkeleton: <C.BaftSkeleton/>,
     BaftBusyIndicator: <C.BaftBusyIndicator busy label={english ? 'Processing' : undefined}>{t('Request', 'درخواست')}</C.BaftBusyIndicator>,
     DataState: <C.DataState state="empty" stateTitle={english ? 'No data yet' : undefined}/>,

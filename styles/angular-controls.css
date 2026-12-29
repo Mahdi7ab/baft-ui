@@ -1,6 +1,7 @@
 @import './choice.css';
 @import './rating.css';
 @import './heatmap.css';
+@import './controls-extra.css';
 
 /* Opt-in native controls only. No selectors apply to unmarked table/grid controls. */
 input[data-baft-numeric]:not([app-input], [matInput], [matNativeControl]) {

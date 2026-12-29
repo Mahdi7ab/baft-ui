@@ -1,0 +1,32 @@
+import React from 'react';
+import {paginationLabels, paginationModel} from '../shared/pagination';
+
+export interface BaftPaginationProps {
+  page: number;
+  totalPages: number;
+  siblings?: number;
+  locale?: string;
+  label?: string;
+  disabled?: boolean;
+  onPageChange?: (page: number) => void;
+}
+
+function PageArrow({next = false}: {next?: boolean}) {
+  return <svg className="bf-page-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d={next ? 'M9 5l7 7-7 7' : 'M15 5l-7 7 7 7'}/></svg>;
+}
+
+export function BaftPagination({page, totalPages, siblings, locale, label, disabled, onPageChange}: BaftPaginationProps) {
+  const m = paginationModel(page, totalPages, siblings), t = paginationLabels(locale);
+  return <nav className="bf-pagination" aria-label={label ?? t.navigation}>
+    <button type="button" disabled={disabled || !m.previous} aria-label={t.previous} onClick={() => onPageChange?.(m.current - 1)}>
+      <PageArrow/><span className="bf-page-label">{t.previous}</span>
+    </button>
+    {m.items.map(item => typeof item === 'number'
+      ? <button type="button" key={item} disabled={disabled} aria-label={t.page(item)} aria-current={item === m.current ? 'page' : undefined}
+          onClick={() => { if (item !== m.current) onPageChange?.(item); }}>{t.format.format(item)}</button>
+      : <span className="bf-page-gap" aria-hidden="true" key={item}>…</span>)}
+    <button type="button" disabled={disabled || !m.next} aria-label={t.next} onClick={() => onPageChange?.(m.current + 1)}>
+      <span className="bf-page-label">{t.next}</span><PageArrow next/>
+    </button>
+  </nav>;
+}

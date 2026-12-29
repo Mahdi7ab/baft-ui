@@ -1,4 +1,5 @@
 import {bilingualDemos, demoLocale} from './bilingual';
+import {extraDemo} from './controls-extra';
 import {computed, defineComponent, h, onMounted, onUnmounted, ref, type VNodeChild} from 'vue';
 import type {CatalogComponent} from '../component-catalog';
 import {
@@ -111,6 +112,7 @@ export const demos = bilingualDemos(english => {
   const price = (amount: number) => `${number.format(amount)}${t(' تومان')}`;
 
   return {
+    pagination: extraDemo('pagination', english),
     tabs: demo('VueTabsDemo', () => {
       const selected = ref(0);
       const tabs = [
@@ -473,5 +475,5 @@ ${labelSetup(adminLabels)}</script>
     <p role="status">{{ count }} فضای کاری در این نمونه</p>
   </PlatformAdminPageShell>
 </template>`),
-  } satisfies Record<Extract<CatalogComponent, {category: 'navigation'}>['id'], ReturnType<typeof demo>>;
+  } satisfies Record<Extract<CatalogComponent, {category: 'navigation'}>['id'], ReturnType<typeof demo> | ReturnType<typeof extraDemo>>;
 });

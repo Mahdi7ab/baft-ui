@@ -1,0 +1,56 @@
+baft-switch, baft-slider, baft-pagination, baft-progress-ring { display: block; min-inline-size: 0; max-inline-size: 100%; }
+.bf-switch, .bf-slider, .bf-progress-ring { color: var(--ui-text); font: inherit; }
+.bf-switch { position: relative; display: inline-flex; align-items: center; gap: var(--ui-space-3); min-block-size: 2.75rem;
+  max-inline-size: 100%; box-sizing: border-box; cursor: pointer; }
+.bf-switch input { position: absolute; inline-size: 1px; block-size: 1px; opacity: 0; }
+.bf-switch-track { position: relative; flex: none; inline-size: 2.6rem; block-size: 1.55rem; box-sizing: border-box;
+  border: 1px solid var(--ui-border-strong); border-radius: 2rem; background: var(--ui-surface-muted); }
+.bf-switch-track::after { content: ''; position: absolute; inset-block-start: .2rem; inset-inline-start: .2rem;
+  inline-size: 1.05rem; block-size: 1.05rem; border-radius: 50%; background: var(--ui-text-muted); }
+.bf-switch input:checked + .bf-switch-track { background: var(--ui-primary); border-color: var(--ui-primary); }
+.bf-switch input:checked + .bf-switch-track::after { inset-inline-start: calc(100% - 1.25rem); background: var(--ui-on-primary); }
+.bf-switch input:focus-visible + .bf-switch-track, .bf-slider input:focus-visible, .bf-pagination button:focus-visible {
+  outline: var(--ui-focus-width, 2px) solid var(--ui-primary); outline-offset: var(--ui-focus-offset, 2px); }
+.bf-switch-copy, .bf-slider { display: grid; gap: var(--ui-space-1); min-inline-size: 0; overflow-wrap: anywhere; }
+.bf-switch-copy span, .bf-slider-heading bdi, .bf-ring-label { color: var(--ui-text-muted); font-size: var(--ui-font-sm); }
+.bf-switch[data-disabled] { opacity: .6; cursor: not-allowed; }
+.bf-slider { gap: var(--ui-space-2); }
+.bf-slider-heading { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: var(--ui-space-2); }
+.bf-slider input { box-sizing: border-box; inline-size: 100%; min-inline-size: 0; min-block-size: 2.75rem; margin: 0; accent-color: var(--ui-primary); cursor: pointer; }
+.bf-slider input:disabled { cursor: not-allowed; }
+.bf-pagination { position: relative; container-type: inline-size; display: flex; align-items: center; flex-wrap: wrap; gap: var(--ui-space-1); }
+.bf-pagination button { display: inline-flex; align-items: center; justify-content: center; gap: var(--ui-space-1); min-inline-size: 2.5rem;
+  min-block-size: 2.5rem; padding: var(--ui-space-1) var(--ui-space-2); font: inherit; color: var(--ui-text);
+  background: var(--ui-surface); border: 1px solid var(--ui-border-strong); border-radius: var(--ui-radius-md); cursor: pointer; }
+.bf-pagination button:hover:not(:disabled) { background: var(--ui-surface-muted); }
+.bf-pagination button[aria-current='page'] { background: var(--ui-primary); border-color: var(--ui-primary); color: var(--ui-on-primary); font-weight: 700; }
+.bf-pagination button:disabled { opacity: .55; cursor: not-allowed; }
+.bf-page-arrow { display: block; inline-size: 1.2em; block-size: 1.2em; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.bf-pagination:dir(rtl) .bf-page-arrow { transform: scaleX(-1); }
+.bf-page-gap { color: var(--ui-text-muted); padding-inline: var(--ui-space-1); }
+.bf-progress-ring { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--ui-space-3); max-inline-size: 100%; }
+.bf-ring-label { min-inline-size: 0; overflow-wrap: anywhere; }
+.bf-ring-graphic { position: relative; display: grid; place-items: center; inline-size: 4rem; block-size: 4rem; flex: none; }
+.bf-ring-graphic svg { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; transform: rotate(-90deg); }
+.bf-ring-graphic circle { fill: none; stroke-width: 4; }
+.bf-ring-track { stroke: var(--ui-border-strong); }
+.bf-ring-fill { stroke: var(--ui-primary); stroke-linecap: round; }
+.bf-ring-graphic span { font-size: var(--ui-font-sm); font-weight: 700; background: var(--ui-surface); border-radius: 50%; padding: .1rem .25rem; }
+@media (prefers-reduced-motion: no-preference) {
+  .bf-progress-ring[data-indeterminate] .bf-ring-graphic svg { animation: bf-ring-turn 1.2s linear infinite; }
+  @keyframes bf-ring-turn { from { transform: rotate(-90deg); } to { transform: rotate(270deg); } }
+}
+@media (max-width: 36rem) {
+  .bf-page-label { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); }
+}
+@container (max-width: 26rem) {
+  .bf-page-label { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); }
+}
+@media (pointer: coarse) { .bf-pagination button { min-inline-size: 2.75rem; min-block-size: 2.75rem; } }
+@media (forced-colors: active) {
+  .bf-switch-track, .bf-pagination button { border-color: ButtonText; }
+  .bf-switch-track::after, .bf-switch input:checked + .bf-switch-track::after { background: ButtonText; forced-color-adjust: none; }
+  .bf-switch input:checked + .bf-switch-track { background: Highlight; forced-color-adjust: none; }
+  .bf-pagination button[aria-current='page'] { border: 2px solid Highlight; }
+  .bf-ring-track { stroke: GrayText; } .bf-ring-fill { stroke: Highlight; }
+}

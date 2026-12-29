@@ -14,3 +14,4 @@ export { ToastQueue, ToastQueue as BaftToastQueue } from '../shared/feedback/toa
 export type { ToastMessage, ToastOptions, ToastVariant } from '../shared/feedback/toast';
 export type { ToastMessage as BaftToastMessage, ToastOptions as BaftToastOptions, ToastVariant as BaftToastVariant } from '../shared/feedback/toast';
 export type { MessageAction, MessageAction as BaftMessageAction } from '../shared/feedback/message-box';
+export {BaftProgressRing} from './controls';
