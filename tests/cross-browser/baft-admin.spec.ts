@@ -137,8 +137,10 @@ test('the validation desk distinguishes local format checks from verification an
   await field('IBAN (Sheba)').fill('IR49' + '0'.repeat(22));
   const date = desk.getByRole('group', {name: 'Date (required)', exact: true});
   await date.getByRole('button', {name: 'Choose date', exact: true}).click();
-  await date.getByRole('combobox', {name: 'Year', exact: true}).selectOption('1403');
-  await date.getByRole('combobox', {name: 'Month', exact: true}).selectOption('12');
+  await date.getByRole('button', {name: /^Year:/}).click();
+  await date.getByRole('group', {name: 'Year', exact: true}).getByRole('button', {name: '1403', exact: true}).click();
+  await date.getByRole('button', {name: /^Month:/}).click();
+  await date.getByRole('group', {name: 'Month', exact: true}).getByRole('button', {name: 'Esfand', exact: true}).click();
   const day = date.getByRole('table', {name: 'Esfand 1403', exact: true}).getByRole('button', {name: 'Esfand 30, 1403', exact: true});
   await day.click();
   await expect(date.getByRole('button', {name: 'Esfand 30, 1403', exact: true})).toHaveAttribute('aria-expanded', 'false');

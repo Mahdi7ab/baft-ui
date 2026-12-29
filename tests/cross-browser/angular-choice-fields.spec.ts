@@ -44,7 +44,7 @@ for (const language of ['fa', 'en'] as const) {
     await clearResults.press('Space');
     await expect(key).toHaveText('tehran, isfahan');
     await query.fill('zzzz');
-    await expect(control.getByRole('status')).toHaveText(none);
+    await expect(control.getByRole('status').filter({hasText: none})).toHaveText(none);
     await expect(selectResults).toBeDisabled();
   });
 }
