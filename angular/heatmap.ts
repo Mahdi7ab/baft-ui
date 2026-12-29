@@ -21,7 +21,7 @@ export type {BaftHeatmapCell, BaftHeatmapOptions, BaftHeatmapRow} from '../share
                   @if (cell) {
                     @if (interactive()) { <button type="button" [attr.aria-label]="cell.label" (click)="cellClick.emit(cell.point)"><bdi>{{cell.point.formattedValue}}</bdi></button> }
                     @else { <bdi>{{cell.point.formattedValue}}</bdi> }
-                  } @else { <span [attr.aria-label]="m.text.missing">—</span> }
+                  } @else { <span aria-hidden="true">—</span><span class="bf-heatmap-sr">{{m.text.missing}}</span> }
                 </td>
               }</tr>
             }</tbody>

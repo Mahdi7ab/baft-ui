@@ -39,6 +39,7 @@ test('React and Vue render semantic heatmaps and native rating controls', async 
     assert.match(html, /scope="col"/);
     assert.match(html, /scope="row"/);
     assert.match(html, /aria-label="Morning · A: 0"/);
+    assert.match(html, /No data/);
     assert.match(html, /type="radio"/);
     assert.match(html, /3 of 5/);
   }

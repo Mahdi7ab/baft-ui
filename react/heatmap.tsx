@@ -23,7 +23,7 @@ export function BaftHeatmap({onCellClick, ...options}: BaftHeatmapOptions & {onC
             {row.cells.map((cell, j) => <td key={j} data-level={cell?.level}>
               {cell ? options.interactive
                 ? <button type="button" aria-label={cell.label} onClick={() => onCellClick?.(cell.point)}><bdi>{cell.point.formattedValue}</bdi></button>
-                : <bdi>{cell.point.formattedValue}</bdi> : <span aria-label={model.text.missing}>—</span>}
+                : <bdi>{cell.point.formattedValue}</bdi> : <><span aria-hidden="true">—</span><span className="bf-heatmap-sr">{model.text.missing}</span></>}
             </td>)}</tr>)}</tbody>
         </table>
       </div>

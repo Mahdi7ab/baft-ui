@@ -30,7 +30,7 @@ export const BaftHeatmap = defineComponent({
               h('tbody', m.data.map(row => h('tr', [h('th', {scope: 'row'}, [h('bdi', row.label)]), ...row.cells.map(cell =>
                 h('td', {'data-level': cell?.level}, cell ? props.interactive
                   ? [h('button', {type: 'button', 'aria-label': cell.label, onClick: () => emit('cellClick', cell.point)}, [h('bdi', cell.point.formattedValue)])]
-                  : [h('bdi', cell.point.formattedValue)] : [h('span', {'aria-label': m.text.missing}, '—')]))]))),
+                  : [h('bdi', cell.point.formattedValue)] : [h('span', {'aria-hidden': 'true'}, '—'), h('span', {class: 'bf-heatmap-sr'}, m.text.missing)]))]))),
             ]),
           ]),
           h('div', {class: 'bf-heatmap-legend'}, [h('span', [m.text.low, ' ', h('bdi', m.low)]),
