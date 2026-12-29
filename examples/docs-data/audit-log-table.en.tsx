@@ -23,7 +23,7 @@ const entries: readonly AuditLogEntry[] = [
 
 const exampleStyles = `
   .docs-audit-options { display: flex; flex-wrap: wrap; gap: 0 var(--ui-space-4); margin-block-end: var(--ui-space-3); }
-  .docs-audit-options label { display: inline-flex; align-items: center; gap: var(--ui-space-2); min-block-size: var(--ui-control-touch); cursor: pointer; }
+  .docs-audit-options label { display: inline-flex; align-items: center; gap: var(--ui-space-2); min-inline-size: 0; max-inline-size: 100%; overflow-wrap: anywhere; min-block-size: var(--ui-control-touch); cursor: pointer; }
   .docs-audit-options input { margin: 0; accent-color: var(--ui-primary); }
   .docs-audit-options input:focus-visible { outline: 2px solid var(--ui-primary); outline-offset: 2px; }
   .docs-audit-scroll { max-inline-size: 100%; max-block-size: min(32rem, 65vh); overflow: auto; }

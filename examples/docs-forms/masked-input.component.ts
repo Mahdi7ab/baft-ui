@@ -16,7 +16,7 @@ import {BaftInputMaskDirective, UiFormFieldComponent, UiInputComponent} from '..
     </app-form-field>
     <p role="status">مقدار مدل: <code dir="ltr">"{{ mobile }}"</code></p>
   `,
-  styles: `input { box-sizing: border-box; }`,
+  styles: `input { box-sizing: border-box; } code { overflow-wrap: anywhere; }`,
 })
 export class MaskedInputExampleComponent {
   mobile = '09120000000';
