@@ -127,11 +127,11 @@
   cursor: pointer;
 }
 .bf-grid-checkbox:has(input:disabled) { cursor: default; }
-.bf-grid-checkbox:has(input:focus-visible) {
+.bf-grid-checkbox:has(input:focus-visible) { background: var(--ui-surface-muted); }
+.ui-data-grid .bf-grid-checkbox input:focus-visible {
   outline: var(--ui-focus-width, 2px) solid var(--ui-primary);
-  outline-offset: calc(-1 * var(--ui-focus-offset, 2px));
+  outline-offset: var(--ui-focus-offset, 2px);
 }
-.ui-data-grid .bf-grid-checkbox input:focus-visible { outline: none; }
 /* Fixed-height rows must retain the height used by the virtual window. */
 .bf-grid-record-virtual .bf-grid-checkbox { min-block-size: 0; block-size: 100%; }
 @media (pointer: coarse) {
