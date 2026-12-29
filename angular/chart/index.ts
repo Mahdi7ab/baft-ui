@@ -1,6 +1,6 @@
 import {afterRenderEffect, ChangeDetectionStrategy, Component, computed, ElementRef, input, linkedSignal, output, signal, viewChild, type Signal} from '@angular/core';
 import {buildChart, chartBarMin, chartPlotMin, chartPosition, chartPointLabel, defaultChartLocale, defaultChartType, type BaftChartPoint, type BaftChartSeries, type BaftChartType} from '../../shared/chart';
-import {observeChartScroll} from '../../shared/chart/scroll';
+import {observeScrollOverflow} from '../../shared/scroll';
 
 import {chartInteraction, handleChartInput, type ChartInteraction, type ChartInput} from '../../shared/chart/interaction';
 
@@ -130,7 +130,7 @@ export class BaftChartComponent {
   constructor() {
     afterRenderEffect(onCleanup => {
       const element = this.scroll()?.nativeElement;
-      if (element) onCleanup(observeChartScroll(element, value => this.scrollable.set(value)));
+      if (element) onCleanup(observeScrollOverflow(element, value => this.scrollable.set(value)));
       else this.scrollable.set(false);
     });
   }

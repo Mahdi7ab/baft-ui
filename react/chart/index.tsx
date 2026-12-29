@@ -1,6 +1,6 @@
 import React, {useEffect, useMemo, useRef, useState, type CSSProperties} from 'react';
 import {buildChart, chartBarMin, chartPlotMin, chartPosition, chartPointLabel, type BaftChartOptions, type BaftChartPoint} from '../../shared/chart';
-import {observeChartScroll} from '../../shared/chart/scroll';
+import {observeScrollOverflow} from '../../shared/scroll';
 
 import {chartInteraction, handleChartInput, type ChartInteraction, type ChartInput} from '../../shared/chart/interaction';
 
@@ -18,7 +18,7 @@ export function BaftChart({dir, showTooltip = false, interactive = false, animat
   const scroll = useRef<HTMLDivElement>(null);
   const [scrollable, setScrollable] = useState(false);
   useEffect(() => {
-    if (scroll.current) return observeChartScroll(scroll.current, setScrollable);
+    if (scroll.current) return observeScrollOverflow(scroll.current, setScrollable);
     setScrollable(false);
   }, [chart.empty]);
   useEffect(() => setState(undefined), [interactive]);

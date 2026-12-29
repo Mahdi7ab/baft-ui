@@ -1,4 +1,4 @@
-import {Component, signal, ViewEncapsulation} from '@angular/core';
+import {Component, signal} from '@angular/core';
 import {GenericCrudTableComponent, type CrudAction, type CrudColumn} from '../../angular';
 
 type Order = {id: number; recipient: string; status: string; city: string};
@@ -11,33 +11,18 @@ const digits = new Intl.NumberFormat('fa-IR', {useGrouping: false});
   standalone: true,
   imports: [GenericCrudTableComponent],
   host: {style: 'display: block; min-inline-size: 0'},
-  // The example-specific selectors also reach the table's own scroll wrapper.
-  encapsulation: ViewEncapsulation.None,
-  styles: [`
-    .docs-crud-scroll .baft-crud { inline-size: max-content; min-inline-size: 100%; }
-    .docs-crud-scroll .baft-crud > :is(h2, .baft-crud-tools, p) {
-      position: sticky;
-      inset-inline-start: 0;
-      inline-size: 100cqi;
-    }
-    .docs-crud-scroll .baft-crud-scroll { overflow: visible; }
-    .docs-crud-scroll table { min-inline-size: 26rem; }
-    .docs-crud-scroll { max-inline-size: 100%; overflow-x: auto; container-type: inline-size; }
-    .docs-crud-scroll:focus-visible { outline: 2px solid var(--ui-primary); outline-offset: -2px; }
-  `],
   template: `
     <div lang="fa" dir="rtl" style="min-inline-size: 0">
-      <p>شماره یا نام گیرنده را در کادر <bdi dir="ltr" lang="en">Search</bdi> جست‌وجو کنید، یا برای مرتب‌سازی روی عنوان ستون بزنید.</p>
-      <div class="docs-crud-scroll" role="region" aria-label="ناحیهٔ پیمایش سفارش‌ها" tabindex="0">
-        <baft-generic-crud-table
-          title="سفارش‌های فروشگاه"
-          [rows]="orders"
-          [columns]="columns"
-          [rowKey]="rowKey"
-          [actions]="actions"
-          (action)="selectOrder($event)"
-        />
-      </div>
+      <p>شماره یا نام گیرنده را در کادر «جست‌وجو» وارد کنید، یا برای مرتب‌سازی روی عنوان ستون بزنید.</p>
+      <baft-generic-crud-table
+        locale="fa"
+        title="سفارش‌های فروشگاه"
+        [rows]="orders"
+        [columns]="columns"
+        [rowKey]="rowKey"
+        [actions]="actions"
+        (action)="selectOrder($event)"
+      />
       <p role="status">
         @if (selected(); as order) {
           سفارش <bdi>{{ digits.format(order.id) }}</bdi> برای {{ order.recipient }}؛ مقصد ارسال: {{ order.city }}.

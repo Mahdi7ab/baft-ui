@@ -29,11 +29,23 @@
 .baft-crud button[type=submit]:enabled:hover { background: var(--ui-primary-hover); }
 .baft-crud .baft-crud-tools, .baft-crud .baft-crud-actions { display: flex; flex-wrap: wrap; align-items: end; gap: var(--ui-space-2); }
 .baft-crud .baft-crud-tools { margin-block-end: var(--ui-space-4); }
+.baft-crud-tools > label { flex: 1 1 14rem; min-inline-size: 0; max-inline-size: 22rem; }
 .baft-crud .baft-crud-scroll { max-inline-size: 100%; overflow-x: auto; }
+.baft-crud .baft-crud-scroll:focus-visible { outline-offset: calc(-1 * var(--ui-focus-offset, 2px)); }
+.baft-crud-scroll-hint { color: var(--ui-text-muted); font-size: var(--ui-font-sm); }
 .baft-crud table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
-.baft-crud :is(th,td) { text-align: start; padding: var(--ui-space-2) var(--ui-space-3); border-block-end: 1px solid var(--ui-border); }
+.baft-crud :is(th,td) {
+  min-inline-size: 7rem; text-align: start; padding: var(--ui-space-2) var(--ui-space-3);
+  border-block-end: 1px solid var(--ui-border); overflow-wrap: anywhere;
+}
 .baft-crud th { background: var(--ui-surface-muted); }
-.baft-crud th button { border: none; background: transparent; color: inherit; font-weight: inherit; padding-inline: 0; }
+.baft-crud .baft-crud-sort {
+  display: inline-flex; align-items: center; gap: var(--ui-space-2); text-align: start;
+  border: none; background: transparent; color: inherit; font-weight: 600; padding-inline: 0;
+}
+.baft-crud-sort svg { flex: none; color: var(--ui-text-muted); }
+.baft-crud [aria-sort] .baft-crud-sort, .baft-crud [aria-sort] .baft-crud-sort svg { color: var(--ui-primary); }
+.baft-crud tbody tr:hover { background: var(--ui-surface-muted); }
 .baft-crud .baft-crud-error-summary {
   margin-block-end: var(--ui-space-4);
   border: 1px solid var(--ui-danger);

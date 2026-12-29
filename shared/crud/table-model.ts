@@ -14,6 +14,15 @@ export interface CrudAction<T> {
   disabled?: (row: T) => boolean;
 }
 export interface CrudSort { key: string; descending: boolean; }
+export type CrudTableLocale = 'en' | 'fa';
+export const crudTableMessages = {
+  en: {search: 'Search', add: 'Add', loading: 'Loading…', noMatches: 'No matching records', noRecords: 'No records',
+    records: 'Records', actions: 'Actions', scroll: 'Scroll horizontally to view more columns.',
+    region: (title: string) => `Scrollable table: ${title}`, sort: (title: string) => `Sort by ${title}`},
+  fa: {search: 'جست‌وجو', add: 'افزودن', loading: 'در حال بارگذاری…', noMatches: 'رکوردی مطابق جست‌وجو یافت نشد',
+    noRecords: 'رکوردی وجود ندارد', records: 'رکوردها', actions: 'عملیات', scroll: 'برای دیدن ستون‌های بیشتر افقی پیمایش کنید.',
+    region: (title: string) => `ناحیهٔ پیمایش جدول ${title}`, sort: (title: string) => `مرتب‌سازی بر اساس ${title}`},
+} as const;
 export function cycleSort(current: CrudSort | null, key: string): CrudSort | null {
   return current?.key !== key ? {key, descending:false} : current.descending ? null : {key, descending:true};
 }

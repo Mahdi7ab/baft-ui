@@ -21,7 +21,7 @@ export { CrudSimpleFormComponent, CrudWizardComponent } from './crud/form.compon
 export {crudFormMessagesFa, type CrudFormMessages} from '../shared/crud-form-messages';
 export { GenericCrudTableComponent } from './crud/table.component';
 export type { CrudField, CrudValue, CrudValues } from './crud/form-model';
-export type { CrudColumn, CrudAction, CrudSort } from './crud/table-model';
+export type { CrudColumn, CrudAction, CrudSort, CrudTableLocale } from './crud/table-model';
 export * from '../grid';
 export * from './utilities';
 export * from './presentation';

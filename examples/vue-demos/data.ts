@@ -29,7 +29,7 @@ export const demos = bilingualDemos(english => {
   const {t, lang, dir} = demoLocale(english, translations);
   const rows = [{id: 1, city: t('تهران')}, {id: 2, city: t('رشت')}, {id: 3, city: t('شیراز')}];
   const gridColumns: DataGridColumn<RecordRow>[] = [{field: 'id', header: t('شناسه')}, {field: 'city', header: t('شهر مقصد')}];
-  const crudColumns: CrudColumn<RecordRow>[] = [{key: 'city', header: t('شهر مقصد')}];
+  const crudColumns: CrudColumn<RecordRow>[] = [{key: 'id', header: t('شناسه')}, {key: 'city', header: t('شهر مقصد')}];
   const actions: CrudAction<RecordRow>[] = [{id: 'edit', label: t('ویرایش')}];
   const rowKey = (row: RecordRow) => row.id;
   const fields: CrudField[] = [{key: 'city', header: t('شهر مقصد'), required: true}];
@@ -60,7 +60,7 @@ const columns = [{ field: 'id', header: 'شناسه' }, { field: 'city', header:
     'crud-table': {
       component: defineComponent({setup() {
         const status = ref('');
-        return () => h('div', {lang, dir}, [h(GenericCrudTable<RecordRow>, {rows, rowKey, columns: crudColumns, title: t('مقصدها'), actions,
+        return () => h('div', {lang, dir}, [h(GenericCrudTable<RecordRow>, {locale: lang, rows, rowKey, columns: crudColumns, title: t('مقصدها'), actions,
           onAction: (_id, row) => { status.value = `${t('ویرایش: ')}${row.city}`; }}), h('p', {role: 'status'}, status.value)]);
       }}),
       code: t(`<script setup lang="ts">
@@ -68,13 +68,13 @@ import { ref } from 'vue'
 import { GenericCrudTable, type CrudColumn } from '../baft-ui/vue'
 import '../baft-ui/styles/vue.css'
 const rows = [{ id: 1, city: 'تهران' }, { id: 2, city: 'رشت' }, { id: 3, city: 'شیراز' }]
-const columns: CrudColumn<(typeof rows)[number]>[] = [{ key: 'city', header: 'شهر مقصد' }]
+const columns: CrudColumn<(typeof rows)[number]>[] = [{ key: 'id', header: 'شناسه' }, { key: 'city', header: 'شهر مقصد' }]
 const actions = [{ id: 'edit', label: 'ویرایش' }]
 const status = ref('')
 </script>
 <template>
   <div lang="${lang}" dir="${dir}">
-    <GenericCrudTable :rows="rows" :columns="columns" :row-key="row => row.id"
+    <GenericCrudTable locale="${lang}" :rows="rows" :columns="columns" :row-key="row => row.id"
       title="مقصدها" :actions="actions" :on-action="(_id, row) => status = 'ویرایش: ' + row.city" />
     <p role="status">{{ status }}</p>
   </div>

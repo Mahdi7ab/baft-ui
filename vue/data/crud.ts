@@ -5,11 +5,13 @@ import {
 } from 'vue';
 import {useBaftId} from '../ids';
 import {advanceForm, fieldIssue, formPageIndex, formPages, formValues, reconcileFormPosition, type FormPosition, type CrudField, type CrudValue, type CrudValues} from '../../shared/crud/form-model';
-import {cellText, cycleSort, tableRows, type CrudAction, type CrudColumn, type CrudSort} from '../../shared/crud/table-model';
+import {cellText, crudTableMessages, cycleSort, tableRows, type CrudAction, type CrudColumn, type CrudSort, type CrudTableLocale} from '../../shared/crud/table-model';
+import {gridIcons} from '../../grid/icons';
+import {observeScrollOverflow} from '../../shared/scroll';
 import {formatGroupedNumber, normalizeNumericInput, restoreNumericCaret} from '../../shared/crud/numeric-format';
 import {focusErrorField} from '../../shared/error-summary';
 
-export type {CrudField, CrudValue, CrudValues, CrudAction, CrudColumn, CrudSort};
+export type {CrudField, CrudValue, CrudValues, CrudAction, CrudColumn, CrudSort, CrudTableLocale};
 export interface CrudFormProps {
   fields: readonly CrudField[];
   /** Omit for a local draft, or bind using v-model:values. */
@@ -157,6 +159,7 @@ export interface GenericCrudTableProps<T extends object> {
   rowKey: (row: T) => string | number;
   title?: string;
   description?: string;
+  locale?: CrudTableLocale;
   loading?: boolean;
   error?: string;
   actions?: readonly CrudAction<T>[];
@@ -166,33 +169,46 @@ export interface GenericCrudTableProps<T extends object> {
 
 function setupCrudTable<T extends object>(props: GenericCrudTableProps<T>, {slots}: {slots: Slots}) {
   const query = ref(''), sort = shallowRef<CrudSort | null>(null);
+  const scroll = shallowRef<HTMLElement | null>(null), scrollable = ref(false);
+  watch(scroll, (element, _, onCleanup) => {
+    if (element) onCleanup(observeScrollOverflow(element, value => {scrollable.value = value;}));
+    else scrollable.value = false;
+  }, {flush: 'post'});
   const visible = computed(() => props.columns.filter(c => c.showOnTable !== false));
   const data = computed(() => tableRows(props.rows, visible.value, query.value, sort.value));
   return () => {
     const actions = props.actions ?? [];
+    const messages = crudTableMessages[props.locale ?? 'en'];
     return h('section', {class: 'baft-crud', 'aria-busy': !!props.loading}, [
       props.title ? h('h2', props.title) : null,
       props.description ? h('p', props.description) : null,
       h('div', {class: 'baft-crud-tools'}, [
-        h('label', ['Search', withDirectives(h('input', {type: 'search',
+        h('label', [messages.search, withDirectives(h('input', {type: 'search',
           'onUpdate:modelValue': (text: string) => { query.value = text; }}, []), [[vModelText, query.value]])]),
         slots.toolbar?.(),
-        props.onAdd ? h('button', {type: 'button', onClick: () => props.onAdd?.()}, 'Add') : null,
+        props.onAdd ? h('button', {type: 'button', onClick: () => props.onAdd?.()}, messages.add) : null,
       ]),
-      props.error ? h('p', {role: 'alert'}, props.error) : props.loading ? h('p', {role: 'status'}, 'Loading…')
-        : !data.value.length ? h('p', {role: 'status'}, query.value.trim() ? 'No matching records' : 'No records')
-          : h('div', {class: 'baft-crud-scroll'}, [h('table', {'aria-label': props.title || 'Records'}, [
+      props.error ? h('p', {role: 'alert'}, props.error) : props.loading ? h('p', {role: 'status'}, messages.loading)
+        : !data.value.length ? h('p', {role: 'status'}, query.value.trim() ? messages.noMatches : messages.noRecords)
+          : [scrollable.value ? h('p', {class: 'baft-crud-scroll-hint'}, messages.scroll) : null,
+          h('div', {ref: scroll, class: 'baft-crud-scroll', tabindex: scrollable.value ? 0 : undefined,
+            role: scrollable.value ? 'region' : undefined,
+            'aria-label': scrollable.value ? messages.region(props.title || messages.records) : undefined},
+            [h('table', {'aria-label': props.title || messages.records}, [
             h('thead', [h('tr', [
               ...visible.value.map(c => {
                 const direction = sort.value?.key === c.key ? sort.value.descending ? 'descending' : 'ascending' : undefined;
                 return h('th', {key: c.key, scope: 'col', 'aria-sort': direction}, [
-                  h('button', {type: 'button', onClick: () => { sort.value = cycleSort(sort.value, c.key); }}, [
+                  h('button', {class: 'baft-crud-sort', type: 'button', 'aria-label': messages.sort(c.header ?? c.key),
+                    onClick: () => { sort.value = cycleSort(sort.value, c.key); }}, [
                     c.header ?? c.key,
-                    direction ? h('span', {'aria-hidden': 'true'}, direction === 'ascending' ? ' ↑' : ' ↓') : null,
+                    h('svg', {'aria-hidden': 'true', focusable: 'false', width: 16, height: 16, viewBox: '0 0 24 24', fill: 'none'},
+                      [h('path', {d: direction === 'ascending' ? gridIcons.asc : direction === 'descending' ? gridIcons.desc : gridIcons.sort,
+                        stroke: 'currentColor', 'stroke-width': 1.75, 'stroke-linecap': 'round', 'stroke-linejoin': 'round'})]),
                   ]),
                 ]);
               }),
-              actions.length ? h('th', {scope: 'col'}, 'Actions') : null,
+              actions.length ? h('th', {scope: 'col'}, messages.actions) : null,
             ])]),
             h('tbody', data.value.map(row => h('tr', {key: props.rowKey(row)}, [
               ...visible.value.map(c => h('td', {key: c.key}, cellText(row, c))),
@@ -200,7 +216,7 @@ function setupCrudTable<T extends object>(props: GenericCrudTableProps<T>, {slot
                 h('button', {key: a.id, type: 'button', disabled: !props.onAction || !!a.disabled?.(row),
                   onClick: () => props.onAction?.(a.id, row)}, a.label)))]) : null,
             ]))),
-          ])]),
+          ])])],
     ]);
   };
 }
@@ -212,7 +228,7 @@ const CrudTable = defineComponent({
     rows: {type: Array as PropType<readonly object[]>, required: true},
     columns: {type: Array as PropType<readonly CrudColumn<object>[]>, required: true},
     rowKey: {type: Function as PropType<GenericCrudTableProps<object>['rowKey']>, required: true},
-    title: String, description: String, loading: Boolean, error: String,
+    title: String, description: String, locale: String as PropType<CrudTableLocale>, loading: Boolean, error: String,
     actions: Array as PropType<readonly CrudAction<object>[]>,
     onAction: Function as PropType<NonNullable<GenericCrudTableProps<object>['onAction']>>,
     onAdd: Function as PropType<() => void>,

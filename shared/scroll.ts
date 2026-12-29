@@ -1,5 +1,5 @@
-/** Keep the scroll hint and keyboard access in sync with the plot's actual size. */
-export function observeChartScroll(element: HTMLElement, changed: (scrollable: boolean) => void) {
+/** Track horizontal overflow for a scroll region and its content. */
+export function observeScrollOverflow(element: HTMLElement, changed: (scrollable: boolean) => void) {
   const update = () => changed(element.scrollWidth > element.clientWidth + 1);
   const observer = typeof ResizeObserver === 'undefined' ? undefined : new ResizeObserver(update);
   observer?.observe(element);

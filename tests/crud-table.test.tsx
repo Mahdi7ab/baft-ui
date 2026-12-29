@@ -1,5 +1,8 @@
 import React from 'react';
 import {renderToStaticMarkup as html} from 'react-dom/server';
+import {createSSRApp, h} from 'vue';
+import {renderToString} from 'vue/server-renderer';
+import {GenericCrudTable as VueCrudTable} from '../vue/data';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {GenericCrudTable, type CrudColumn} from '../react/crud';
@@ -23,6 +26,20 @@ test('renders row-specific action permissions, suppresses hidden cells and stale
   assert.match(s,/>Add</); assert.equal(s.match(/>Edit</g)?.length,1); assert.match(s,/disabled="">Edit/); assert.doesNotMatch(s,/secret|private/);
   for (const [args,text] of [[{loading:true},'Loading'],[{error:'Offline'},'Offline'],[{rows:[]},'No records']] as const) {
     const markup = html(<GenericCrudTable {...props} {...args} />); assert.ok(markup.includes(text)); assert.doesNotMatch(markup,/Jane/);
+  }
+});
+
+test('CRUD table localizes controls, sorting and empty states in React and Vue', async () => {
+  const renderVue = (extra: object) => renderToString(createSSRApp({render: () => h(VueCrudTable, {...props, ...extra})}));
+  const renderReact = (extra: object) => html(<GenericCrudTable {...props} {...extra} />);
+  for (const render of [renderReact, renderVue]) {
+    const english = await render({});
+    assert.match(english, /Search/);
+    assert.match(english, /aria-label="Sort by id"/);
+    const localized = await render({locale: 'fa', actions: [{id: 'edit', label: 'ویرایش'}], onAdd: () => {}});
+    for (const text of ['جست‌وجو', 'افزودن', 'عملیات', 'مرتب‌سازی بر اساس id']) assert.ok(localized.includes(text), text);
+    assert.match(await render({locale: 'fa', loading: true}), /در حال بارگذاری/);
+    assert.match(await render({locale: 'fa', rows: []}), /رکوردی وجود ندارد/);
   }
 });
 

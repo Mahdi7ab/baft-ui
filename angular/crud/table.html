@@ -1,14 +1,21 @@
 <section class="baft-crud" [attr.aria-busy]="loading()">
   @if (title()) {<h2>{{title()}}</h2>} @if (description()) {<p>{{description()}}</p>}
-  <div class="baft-crud-tools"><label>Search<input type="search" [value]="query()" (input)="query.set($any($event.target).value)"></label>
-    <ng-content></ng-content>@if (showAdd()) {<button type="button" (click)="add.emit()">Add</button>}
+  <div class="baft-crud-tools"><label>{{messages().search}}<input type="search" [value]="query()" (input)="query.set($any($event.target).value)"></label>
+    <ng-content></ng-content>@if (showAdd()) {<button type="button" (click)="add.emit()">{{messages().add}}</button>}
   </div>
-  @if (error()) {<p role="alert">{{error()}}</p>} @else if (loading()) {<p role="status">Loading…</p>}
-  @else if (!data().length) {<p role="status">{{query() ? 'No matching records' : 'No records'}}</p>}
-  @else {<div class="baft-crud-scroll"><table [attr.aria-label]="title() || 'Records'"><thead><tr>
+  @if (error()) {<p role="alert">{{error()}}</p>} @else if (loading()) {<p role="status">{{messages().loading}}</p>}
+  @else if (!data().length) {<p role="status">{{query().trim() ? messages().noMatches : messages().noRecords}}</p>}
+  @else {
+  @if (scrollable()) { <p class="baft-crud-scroll-hint">{{messages().scroll}}</p> }
+  <div #scroll class="baft-crud-scroll" [attr.tabindex]="scrollable() ? 0 : null" [attr.role]="scrollable() ? 'region' : null"
+    [attr.aria-label]="scrollable() ? messages().region(title() || messages().records) : null"><table [attr.aria-label]="title() || messages().records"><thead><tr>
     @for (c of visible(); track c.key) {<th scope="col" [attr.aria-sort]="sort()?.key === c.key ? (sort()?.descending ? 'descending' : 'ascending') : null">
-      <button type="button" (click)="order(c.key)">{{c.header ?? c.key}}{{sort()?.key === c.key ? (sort()?.descending ? ' ↓' : ' ↑') : ''}}</button></th>}
-    @if (actions().length) {<th scope="col">Actions</th>}
+      <button class="baft-crud-sort" type="button" [attr.aria-label]="messages().sort(c.header ?? c.key)" (click)="order(c.key)">
+        {{c.header ?? c.key}}<svg aria-hidden="true" focusable="false" width="16" height="16" viewBox="0 0 24 24" fill="none">
+          <path [attr.d]="sort()?.key === c.key ? (sort()?.descending ? icons.desc : icons.asc) : icons.sort" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </button></th>}
+    @if (actions().length) {<th scope="col">{{messages().actions}}</th>}
   </tr></thead><tbody>@for (row of data(); track rowKey()(row)) {<tr>
     @for (c of visible(); track c.key) {<td>{{text(row,c)}}</td>}
     @if (actions().length) {<td><div class="baft-crud-actions">@for (a of actions(); track a.id) {

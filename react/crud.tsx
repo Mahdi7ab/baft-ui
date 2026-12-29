@@ -1,5 +1,5 @@
 import {crudFieldIssueMessage, resolveCrudFormMessages, type CrudFormMessages} from '../shared/crud-form-messages';
-import React, { useLayoutEffect, useRef, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import {focusErrorField} from '../shared/error-summary';
 import { formatGroupedNumber, normalizeNumericInput, restoreNumericCaret } from '../shared/crud/numeric-format';
 
@@ -91,14 +91,17 @@ function FormEditor({fields, values, onValuesChange, onSave, onCancel, busy, mes
 export function CrudSimpleForm(props: CrudFormProps) { return <FormEditor {...props} wizard={false} />; }
 export function CrudWizard(props: CrudFormProps) { return <FormEditor {...props} wizard />; }
 
-import { cellText, cycleSort, tableRows, type CrudColumn, type CrudAction, type CrudSort } from '../shared/crud/table-model';
-export type { CrudColumn, CrudAction, CrudSort };
+import { cellText, crudTableMessages, cycleSort, tableRows, type CrudColumn, type CrudAction, type CrudSort, type CrudTableLocale } from '../shared/crud/table-model';
+import {gridIcons} from '../grid/icons';
+import {observeScrollOverflow} from '../shared/scroll';
+export type { CrudColumn, CrudAction, CrudSort, CrudTableLocale };
 export interface GenericCrudTableProps<T> {
   rows: readonly T[];
   columns: readonly CrudColumn<T>[];
   rowKey: (row: T) => string | number;
   title?: string;
   description?: string;
+  locale?: CrudTableLocale;
   loading?: boolean;
   error?: string;
   actions?: readonly CrudAction<T>[];
@@ -106,15 +109,29 @@ export interface GenericCrudTableProps<T> {
   onAdd?: () => void;
   toolbar?: React.ReactNode;
 }
-export function GenericCrudTable<T>({rows, columns, rowKey, title, description, loading, error, actions = [], onAction, onAdd, toolbar}: GenericCrudTableProps<T>) {
+export function GenericCrudTable<T>({rows, columns, rowKey, title, description, locale = 'en', loading, error, actions = [], onAction, onAdd, toolbar}: GenericCrudTableProps<T>) {
   const [query, search] = useState(''), [sort, order] = useState<CrudSort | null>(null);
   const visible = columns.filter(c => c.showOnTable !== false), data = tableRows(rows, visible, query, sort);
+  const messages = crudTableMessages[locale], scroll = useRef<HTMLDivElement>(null);
+  const [scrollable, setScrollable] = useState(false), hasTable = !error && !loading && !!data.length;
+  useEffect(() => {
+    if (scroll.current) return observeScrollOverflow(scroll.current, setScrollable);
+    setScrollable(false);
+  }, [hasTable]);
   return <section className="baft-crud" aria-busy={!!loading}>
     {title && <h2>{title}</h2>}{description && <p>{description}</p>}
-    <div className="baft-crud-tools"><label>Search<input type="search" value={query} onChange={e => search(e.target.value)} /></label>{toolbar}{onAdd && <button type="button" onClick={onAdd}>Add</button>}</div>
-    {error ? <p role="alert">{error}</p> : loading ? <p role="status">Loading…</p> : !data.length ? <p role="status">{query ? 'No matching records' : 'No records'}</p> :
-    <div className="baft-crud-scroll"><table aria-label={title || 'Records'}><thead><tr>{visible.map(c => <th key={c.key} scope="col" aria-sort={sort?.key === c.key ? sort.descending ? 'descending' : 'ascending' : undefined}><button type="button" onClick={() => order(cycleSort(sort,c.key))}>{c.header ?? c.key}{sort?.key === c.key && (sort.descending ? ' ↓' : ' ↑')}</button></th>)}
-    {!!actions.length && <th scope="col">Actions</th>}</tr></thead><tbody>{data.map(row => <tr key={rowKey(row)}>{visible.map(c => <td key={c.key}>{cellText(row,c)}</td>)}
-    {!!actions.length && <td><div className="baft-crud-actions">{actions.filter(a => !a.visible || a.visible(row)).map(a => <button key={a.id} type="button" disabled={!onAction || a.disabled?.(row)} onClick={() => onAction?.(a.id,row)}>{a.label}</button>)}</div></td>}</tr>)}</tbody></table></div>}
+    <div className="baft-crud-tools"><label>{messages.search}<input type="search" value={query} onChange={e => search(e.target.value)} /></label>{toolbar}{onAdd && <button type="button" onClick={onAdd}>{messages.add}</button>}</div>
+    {error ? <p role="alert">{error}</p> : loading ? <p role="status">{messages.loading}</p> : !data.length ? <p role="status">{query.trim() ? messages.noMatches : messages.noRecords}</p> : <>
+    {scrollable && <p className="baft-crud-scroll-hint">{messages.scroll}</p>}
+    <div ref={scroll} className="baft-crud-scroll" tabIndex={scrollable ? 0 : undefined} role={scrollable ? 'region' : undefined}
+      aria-label={scrollable ? messages.region(title || messages.records) : undefined}>
+    <table aria-label={title || messages.records}><thead><tr>{visible.map(c => <th key={c.key} scope="col" aria-sort={sort?.key === c.key ? sort.descending ? 'descending' : 'ascending' : undefined}>
+      <button className="baft-crud-sort" type="button" aria-label={messages.sort(c.header ?? c.key)} onClick={() => order(cycleSort(sort,c.key))}>
+        {c.header ?? c.key}<svg aria-hidden="true" focusable="false" width="16" height="16" viewBox="0 0 24 24" fill="none">
+          <path d={sort?.key === c.key ? sort.descending ? gridIcons.desc : gridIcons.asc : gridIcons.sort} stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round"/>
+        </svg>
+      </button></th>)}
+    {!!actions.length && <th scope="col">{messages.actions}</th>}</tr></thead><tbody>{data.map(row => <tr key={rowKey(row)}>{visible.map(c => <td key={c.key}>{cellText(row,c)}</td>)}
+    {!!actions.length && <td><div className="baft-crud-actions">{actions.filter(a => !a.visible || a.visible(row)).map(a => <button key={a.id} type="button" disabled={!onAction || a.disabled?.(row)} onClick={() => onAction?.(a.id,row)}>{a.label}</button>)}</div></td>}</tr>)}</tbody></table></div></>}
   </section>;
 }

@@ -1,6 +1,6 @@
 import {computed, defineComponent, h, shallowRef, watch, type PropType} from 'vue';
 import {buildChart, chartBarMin, chartPlotMin, chartPosition, chartPointLabel, defaultChartLocale, defaultChartType, type BaftChartPoint, type BaftChartSeries, type BaftChartType} from '../../shared/chart';
-import {observeChartScroll} from '../../shared/chart/scroll';
+import {observeScrollOverflow} from '../../shared/scroll';
 
 import {chartInteraction, handleChartInput, type ChartInteraction, type ChartInput} from '../../shared/chart/interaction';
 
@@ -26,7 +26,7 @@ export const BaftChart = defineComponent({
     const state = shallowRef<ChartInteraction>();
     const scroll = shallowRef<HTMLElement | null>(null), scrollable = shallowRef(false);
     watch(scroll, (element, _, onCleanup) => {
-      if (element) onCleanup(observeChartScroll(element, value => { scrollable.value = value; }));
+      if (element) onCleanup(observeScrollOverflow(element, value => { scrollable.value = value; }));
       else scrollable.value = false;
     }, {flush: 'post'});
     watch(() => props.interactive, () => { state.value = undefined; }, {flush: 'sync'});
