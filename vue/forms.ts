@@ -172,14 +172,14 @@ export const BaftFileUpload = defineComponent({
       if (result.files.length !== p.modelValue.length) emit('update:modelValue', result.files);
     };
     const drag = (event: DragEvent) => {
-      if (acceptFileDrag(event, p.disabled) && !p.disabled) dragging.value = true;
+      if (acceptFileDrag(event, !!p.disabled) && !p.disabled) dragging.value = true;
     };
     return () => h('fieldset', {class: 'bf-option-field', disabled: p.disabled}, [h('legend', p.label),
       h('label', {class: 'bf-file-picker', 'data-dragging': dragging.value || undefined, onDragenter: drag, onDragover: drag,
         onDragleave: (event: DragEvent) => {if (leavesFilePicker(event)) dragging.value = false;},
         onDrop: (event: DragEvent) => {
           dragging.value = false;
-          if (acceptFileDrag(event, p.disabled) && !p.disabled) addFiles(Array.from(event.dataTransfer?.files ?? []));
+          if (acceptFileDrag(event, !!p.disabled) && !p.disabled) addFiles(Array.from(event.dataTransfer?.files ?? []));
         }}, [
         h('span', {class: 'bf-file-picker-icon'}, [h('svg', {'aria-hidden': 'true', focusable: 'false', width: 24, height: 24, viewBox: '0 0 24 24', fill: 'none'}, [
           h('path', {d: filePickerIconPath, stroke: 'currentColor', 'stroke-width': 1.75, 'stroke-linecap': 'round', 'stroke-linejoin': 'round'}),

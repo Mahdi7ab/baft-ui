@@ -41,7 +41,8 @@ test('Vue composite fields preserve typed choice keys, disabled options, and loc
   assert.match(markup, /value="number:0" selected/);
   assert.match(markup, /value="string:0" disabled/);
   assert.match(markup, /type="hidden" name="customer" value="0"/);
-  assert.match(markup, /type="file" accept="image\/\*"/);
+  assert.match(markup, /type="file"[^>]*accept="image\/\*"/);
+  assert.match(markup, /type="file"[^>]*aria-label="انتخاب فایل"/);
   assert.doesNotMatch(markup, /type="file"[^>]*multiple/);
   assert.match(markup, /aria-label="حذف sample.png"/);
   assert.doesNotMatch(markup, /<img/);
