@@ -96,7 +96,7 @@ test('CRUD form and wizard localize display copy without changing validation or 
             equal(saved.length, 0, 'empty copy cannot bypass validation');
             await update(crudFormMessagesFa);
             equal(text('option'), 'انتخاب کنید…', 'Persian placeholder');
-            if (mount === mountAngular) equal(text('.baft-crud-error-summary strong'), 'خطاهای زیر را برطرف کنید', 'Persian error summary');
+            equal(text('.baft-crud-error-summary strong'), 'خطاهای زیر را برطرف کنید', 'Persian error summary');
             equal(text('option:nth-child(2)'), 'پست', 'host option label');
             equal(alerts(), 'تکمیل این فیلد الزامی است | حداقل: ۲ | یکی از گزینه‌های موجود را انتخاب کنید', 'Persian validation');
             equal(description(), 'تکمیل این فیلد الزامی است', 'localized validation is associated with its field');

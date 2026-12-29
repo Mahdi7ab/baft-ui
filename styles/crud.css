@@ -2,9 +2,22 @@
 .baft-crud .baft-crud-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: var(--ui-space-4); border: 0; margin: 0; padding: 0; min-inline-size: 0; }
 .baft-crud .baft-crud-fields > div { display: grid; align-content: start; gap: var(--ui-space-1); min-inline-size: 0; }
 .baft-crud label { display: grid; gap: var(--ui-space-1); }
-.baft-crud :is(input:not([type=checkbox]), textarea, select, button) { box-sizing: border-box; min-block-size: var(--ui-control-main); border: 1px solid var(--ui-border-strong); border-radius: var(--ui-radius-sm); padding: var(--ui-space-2) var(--ui-space-3); background: var(--ui-surface); color: inherit; font: inherit; }
-.baft-crud :is(input:not([type=checkbox]), select, textarea) { width: 100%; }
+.baft-crud :is(input:not([type=checkbox]), textarea, select, button) { box-sizing: border-box; min-block-size: var(--ui-control-main); border: 1px solid var(--ui-control-border, var(--ui-border-strong)); border-radius: var(--ui-radius-sm); padding: var(--ui-space-2) var(--ui-space-3); background: var(--ui-surface); color: inherit; font: inherit; }
+.baft-crud :is(input:not([type=checkbox]), select, textarea) { inline-size: 100%; min-inline-size: 0; }
+.baft-crud .baft-crud-fields textarea { min-block-size: 6rem; resize: vertical; }
+.baft-crud .baft-crud-fields > div:has(> textarea) { grid-column: 1 / -1; }
 .baft-crud input[type=checkbox] { justify-self: start; accent-color: var(--ui-primary); }
+.baft-crud .baft-crud-toggle {
+  grid-template-columns: auto minmax(0, 1fr); align-items: center;
+  padding-inline: var(--ui-space-3); border: 1px solid var(--ui-border-strong); border-radius: var(--ui-radius-sm);
+}
+.baft-crud-toggle > label {
+  grid-column: 2; grid-row: 1; display: flex; align-items: center;
+  min-block-size: var(--ui-control-touch); overflow-wrap: anywhere; cursor: pointer;
+}
+.baft-crud-toggle > input[type=checkbox] { grid-column: 1; grid-row: 1; margin: 0; inline-size: 1.125rem; block-size: 1.125rem; }
+.baft-crud-toggle > small { grid-column: 1 / -1; padding-block-end: var(--ui-space-2); }
+.baft-crud-toggle:has(input:disabled) > label { cursor: not-allowed; }
 .baft-crud button:not(:disabled) { cursor: pointer; }
 .baft-crud :focus-visible { outline: var(--ui-focus-width, 2px) solid var(--ui-primary); outline-offset: var(--ui-focus-offset, 2px); }
 .baft-crud :is([aria-invalid=true], [role=alert], .baft-crud-field-error) { border-color: var(--ui-danger); color: var(--ui-danger); }
@@ -26,6 +39,21 @@
   border: 1px solid var(--ui-danger);
   border-radius: var(--ui-radius-sm);
   padding: var(--ui-space-3);
+  color: var(--ui-danger);
+  background: var(--ui-danger-surface);
 }
+.baft-crud :is(.baft-crud-error-summary, p[tabindex='-1']):focus { outline: var(--ui-focus-width, 2px) solid var(--ui-primary); outline-offset: var(--ui-focus-offset, 2px); }
 .baft-crud .baft-crud-error-summary ul { margin-block: var(--ui-space-1) 0; padding-inline-start: var(--ui-space-5); }
-.baft-crud .baft-crud-error-summary button { border: 0; padding-inline: var(--ui-space-1); text-align: start; text-decoration: underline; overflow-wrap: anywhere; max-inline-size: 100%; }
+.baft-crud .baft-crud-error-summary button {
+  min-block-size: var(--ui-control-compact); border: 0; padding: 0; background: transparent; color: inherit;
+  text-align: start; text-decoration: underline; text-underline-offset: .18em; overflow-wrap: anywhere; max-inline-size: 100%;
+}
+.baft-crud .baft-crud-error-summary button:enabled:hover { background: transparent; text-decoration-thickness: .14em; }
+@media (pointer: coarse) {
+  .baft-crud :is(input:not([type=checkbox]), textarea, select) { font-size: max(1rem, 16px); }
+  .baft-crud :is(button, input:not([type=checkbox]), select) { min-block-size: var(--ui-control-touch); }
+}
+@media (forced-colors: active) {
+  .baft-crud :focus-visible, .baft-crud :is(.baft-crud-error-summary, p[tabindex='-1']):focus { outline-color: Highlight; }
+  .baft-crud .baft-crud-error-summary { border-color: CanvasText; }
+}

@@ -7,6 +7,7 @@ import {useBaftId} from '../ids';
 import {advanceForm, fieldIssue, formPageIndex, formPages, formValues, reconcileFormPosition, type FormPosition, type CrudField, type CrudValue, type CrudValues} from '../../shared/crud/form-model';
 import {cellText, cycleSort, tableRows, type CrudAction, type CrudColumn, type CrudSort} from '../../shared/crud/table-model';
 import {formatGroupedNumber, normalizeNumericInput, restoreNumericCaret} from '../../shared/crud/numeric-format';
+import {focusErrorField} from '../../shared/error-summary';
 
 export type {CrudField, CrudValue, CrudValues, CrudAction, CrudColumn, CrudSort};
 export interface CrudFormProps {
@@ -62,8 +63,13 @@ function formComponent(name: string, wizard: boolean) {
       const draft = computed(() => formValues(props.fields, props.values ?? local.value));
       const pages = computed(() => formPages(props.fields, draft.value, wizard));
       const position = shallowRef<FormPosition>(reconcileFormPosition(pages.value, {step: null, errors: false}));
+      const summary = ref<HTMLElement>(), progress = ref<HTMLParagraphElement>();
+      const focus = (target: 'summary' | 'progress') => {
+        void nextTick(() => (target === 'summary' ? summary.value : progress.value)?.focus());
+      };
       watch(pages, next => { position.value = reconcileFormPosition(next, position.value); });
       const index = computed(() => formPageIndex(pages.value, position.value.step));
+      const fieldId = (key: string) => `${id}-${encodeURIComponent(key)}`;
       function change(key: string, value: CrudValue) {
         const next = {...draft.value, [key]: value};
         if (props.values === undefined) local.value = next;
@@ -72,7 +78,7 @@ function formComponent(name: string, wizard: boolean) {
       }
       function renderField(field: CrudField) {
         const value = draft.value[field.key], issue = position.value.errors ? fieldIssue(field, value) : undefined;
-        const fid = `${id}-${encodeURIComponent(field.key)}`;
+        const fid = fieldId(field.key);
         const attrs = {id: fid, disabled: field.readonly, required: field.required,
           'aria-invalid': issue ? true : undefined, 'aria-describedby': issue || field.hint ? `${fid}-help` : undefined};
         const update = (next: CrudValue) => change(field.key, next);
@@ -103,26 +109,38 @@ function formComponent(name: string, wizard: boolean) {
             },
           }), [[vModelText, value ?? '']]);
         }
-        return h('div', {key: field.key}, [
+        return h('div', {key: field.key, class: field.type === 'toggle' ? 'baft-crud-toggle' : undefined}, [
           h('label', {for: fid}, `${field.header ?? field.key}${field.required ? ' *' : ''}`), control,
-          issue || field.hint ? h('small', {id: `${fid}-help`, role: issue ? 'alert' : undefined}, issue ? crudFieldIssueMessage(issue, copy.value) : field.hint) : null,
+          issue || field.hint ? h('small', {id: `${fid}-help`, class: issue ? 'baft-crud-field-error' : undefined}, issue ? crudFieldIssueMessage(issue, copy.value) : field.hint) : null,
         ]);
       }
       return () => {
         const page = pages.value[index.value].fields;
         const title = page.find(f => f.stepTitle)?.stepTitle;
+        const issues = position.value.errors ? page.flatMap(f => {
+          const issue = fieldIssue(f, draft.value[f.key]);
+          return issue ? [{id: fieldId(f.key), label: f.header ?? f.key, message: crudFieldIssueMessage(issue, copy.value)}] : [];
+        }) : [];
         return h('form', {...anchor, class: 'baft-crud', novalidate: true, onSubmit: (e: SubmitEvent) => {
           e.preventDefault();
           if (props.busy) return;
           const next = advanceForm(pages.value, index.value, draft.value);
+          const current = index.value;
           position.value = {step: pages.value[next.index].step, errors: next.errors};
+          if (next.errors) focus('summary'); else if (!next.save && next.index !== current) focus('progress');
           if (next.save) emit('save', {...draft.value});
         }}, [
-          wizard ? h('p', {'aria-live': 'polite'}, copy.value.stepProgress(index.value + 1, pages.value.length, title)) : null,
+          wizard ? h('p', {ref: progress, tabindex: -1, 'aria-live': 'polite'}, copy.value.stepProgress(index.value + 1, pages.value.length, title)) : null,
+          issues.length && !props.busy ? h('section', {ref: summary, class: 'baft-crud-error-summary', 'aria-label': copy.value.errorSummaryHeading, tabindex: -1}, [
+            h('strong', copy.value.errorSummaryHeading), h('ul', issues.map(issue => h('li', {key: issue.id}, [
+              h('button', {type: 'button', onClick: (e: MouseEvent) => focusErrorField(e.currentTarget as HTMLElement, issue.id)},
+                issue.label + (issue.message ? ` (${issue.message})` : '')),
+            ]))),
+          ]) : null,
           h('fieldset', {class: 'baft-crud-fields', disabled: props.busy}, page.map(renderField)),
           h('footer', [
             props.onCancel ? h('button', {type: 'button', disabled: props.busy, onClick: () => props.onCancel?.()}, copy.value.cancel) : null,
-            index.value > 0 ? h('button', {type: 'button', disabled: props.busy, onClick: () => { position.value = {step: pages.value[index.value - 1].step, errors: false}; }}, copy.value.back) : null,
+            index.value > 0 ? h('button', {type: 'button', disabled: props.busy, onClick: () => { position.value = {step: pages.value[index.value - 1].step, errors: false}; focus('progress'); }}, copy.value.back) : null,
             h('button', {type: 'submit', disabled: props.busy}, index.value + 1 === pages.value.length ? copy.value.save : copy.value.next),
           ]),
         ]);

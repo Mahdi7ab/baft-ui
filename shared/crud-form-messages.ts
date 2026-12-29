@@ -6,7 +6,7 @@ export interface CrudFormMessages {
   next: string;
   save: string;
   required: string;
-  /** Heading for the Angular form’s linked validation summary. */
+  /** Heading for the form's linked validation summary. */
   errorSummaryHeading?: string;
   invalidOption: string;
   invalidNumber: string;

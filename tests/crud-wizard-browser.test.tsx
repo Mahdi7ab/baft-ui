@@ -73,8 +73,13 @@ test('CRUD wizards keep their step identity through conditional changes in all a
             step(1,3,'First');
             await submit('Next');
             step(2,3,'Middle');
+            check(document.activeElement === q('[aria-live]'), 'Next focuses the new step');
             await submit('Next');
             check(q('[role=alert], .baft-crud-field-error')?.textContent === 'Required', 'Next validates the current step');
+            const summary = q('.baft-crud-error-summary');
+            check(summary && document.activeElement === summary, 'invalid submission focuses the summary');
+            summary.querySelector('button').click(); await wizard.sync();
+            check(document.activeElement === q('[aria-invalid="true"]'), 'summary action focuses the invalid field');
             await update({showFirst:false});
             step(1,2,'Middle');
             check(q('[role=alert], .baft-crud-field-error') && !button('Back'), 'same step retains its validation and recomputes Back');
@@ -90,6 +95,7 @@ test('CRUD wizards keep their step identity through conditional changes in all a
             check(q('[role=alert], .baft-crud-field-error') && !saved.length, 'Save returns to the first invalid visible step');
             await submit('Back');
             step(1,3,'First');
+            check(document.activeElement === q('[aria-live]'), 'Back focuses the previous step');
             check(!q('[role=alert], .baft-crud-field-error'), 'Back clears validation feedback');
             await update({middle:'Ready'});
             await submit('Next');

@@ -1,5 +1,6 @@
 import {crudFieldIssueMessage, resolveCrudFormMessages, type CrudFormMessages} from '../shared/crud-form-messages';
-import React, { useState } from 'react';
+import React, { useLayoutEffect, useRef, useState } from 'react';
+import {focusErrorField} from '../shared/error-summary';
 import { formatGroupedNumber, normalizeNumericInput, restoreNumericCaret } from '../shared/crud/numeric-format';
 
 export interface NumericInputProps extends Omit<React.InputHTMLAttributes<HTMLInputElement>, 'type' | 'value' | 'defaultValue' | 'onChange'> {
@@ -42,29 +43,48 @@ function FormEditor({fields, values, onValuesChange, onSave, onCancel, busy, mes
   if (active !== position) move(active);
   const index = formPageIndex(pages, active.step), page = pages[index].fields;
   const copy = resolveCrudFormMessages(messages);
+  const summary = useRef<HTMLElement>(null), progress = useRef<HTMLParagraphElement>(null);
+  const focus = useRef<'summary' | 'progress' | null>(null);
+  useLayoutEffect(() => {
+    if (focus.current) {
+      (focus.current === 'summary' ? summary.current : progress.current)?.focus();
+      focus.current = null;
+    }
+  });
+  const fieldId = (key: string) => `${id}-${encodeURIComponent(key)}`;
+  const issues = active.errors ? page.flatMap(f => {
+    const issue = fieldIssue(f, draft[f.key]);
+    return issue ? [{id: fieldId(f.key), label: f.header ?? f.key, message: crudFieldIssueMessage(issue, copy)}] : [];
+  }) : [];
   return <form className="baft-crud" noValidate onSubmit={e => {
     e.preventDefault(); if (busy) return;
     const next = advanceForm(pages, index, draft);
+    focus.current = next.errors ? 'summary' : !next.save && next.index !== index ? 'progress' : null;
     move({step: pages[next.index].step, errors: next.errors}); if (next.save) onSave(draft);
   }}>
-    {wizard && <p aria-live="polite">{copy.stepProgress(index + 1, pages.length, page.find(f => f.stepTitle)?.stepTitle)}</p>}
+    {wizard && <p ref={progress} tabIndex={-1} aria-live="polite">{copy.stepProgress(index + 1, pages.length, page.find(f => f.stepTitle)?.stepTitle)}</p>}
+    {!!issues.length && !busy && <section ref={summary} className="baft-crud-error-summary" aria-label={copy.errorSummaryHeading} tabIndex={-1}>
+      <strong>{copy.errorSummaryHeading}</strong><ul>{issues.map(issue => <li key={issue.id}>
+        <button type="button" onClick={e => focusErrorField(e.currentTarget, issue.id)}>{issue.label}{issue.message && ` (${issue.message})`}</button>
+      </li>)}</ul>
+    </section>}
     <fieldset disabled={busy} className="baft-crud-fields">
       {page.map(f => {
         const value = draft[f.key], issue = active.errors ? fieldIssue(f, value) : undefined;
         const change = (v: CrudValue) => onValuesChange({...draft, [f.key]: v});
-        const fid = `${id}-${encodeURIComponent(f.key)}`;
+        const fid = fieldId(f.key);
         const attrs = {id: fid, disabled: f.readonly, required: f.required, 'aria-invalid': !!issue, 'aria-describedby': issue || f.hint ? `${fid}-help` : undefined};
         const Numeric = f.type === 'price' ? PriceInput : GroupedNumberInput;
-        return <div key={f.key}><label htmlFor={fid}>{f.header ?? f.key}{f.required && ' *'}</label>
+        return <div key={f.key} className={f.type === 'toggle' ? 'baft-crud-toggle' : undefined}><label htmlFor={fid}>{f.header ?? f.key}{f.required && ' *'}</label>
           {f.type === 'textarea' ? <textarea {...attrs} value={String(value ?? '')} onChange={e => change(e.target.value)} />
           : f.type === 'select' ? <select {...attrs} value={f.options?.findIndex(o => o.value === value) ?? -1} onChange={e => change(f.options?.[Number(e.target.value)]?.value ?? null)}><option value={-1}>{copy.choose}</option>{f.options?.map((o,i) => <option key={i} value={i}>{o.label}</option>)}</select>
           : f.type === 'toggle' ? <input {...attrs} type="checkbox" checked={value === true} onChange={e => change(e.target.checked)} />
           : f.type === 'number' || f.type === 'price' ? <Numeric {...attrs} value={typeof value === 'number' ? value : null} onValueChange={change} />
           : <input {...attrs} type={f.type === 'date' ? 'date' : 'text'} value={String(value ?? '')} onChange={e => change(e.target.value)} />}
-          {(issue || f.hint) && <small id={`${fid}-help`} role={issue ? 'alert' : undefined}>{issue ? crudFieldIssueMessage(issue, copy) : f.hint}</small>}</div>;
+          {(issue || f.hint) && <small id={`${fid}-help`} className={issue ? 'baft-crud-field-error' : undefined}>{issue ? crudFieldIssueMessage(issue, copy) : f.hint}</small>}</div>;
       })}
     </fieldset><footer>{onCancel && <button type="button" disabled={busy} onClick={onCancel}>{copy.cancel}</button>}
-    {index > 0 && <button type="button" disabled={busy} onClick={() => move({step: pages[index-1].step, errors: false})}>{copy.back}</button>}
+    {index > 0 && <button type="button" disabled={busy} onClick={() => { focus.current = 'progress'; move({step: pages[index-1].step, errors: false}); }}>{copy.back}</button>}
     <button type="submit" disabled={busy}>{index+1 === pages.length ? copy.save : copy.next}</button></footer>
   </form>;
 }

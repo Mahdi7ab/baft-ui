@@ -14,7 +14,7 @@
     @for (f of page(); track f.key) {
       @let issue = fieldIssue(f);
       @let description = issue || f.hint ? helpId(f) : null;
-      <div><label>{{f.header ?? f.key}}{{f.required ? ' *' : ''}}
+      <div [class.baft-crud-toggle]="f.type === 'toggle'"><label [for]="fieldId(f)">{{f.header ?? f.key}}{{f.required ? ' *' : ''}}</label>
       @switch (f.type) {
         @case ('textarea') { <textarea [id]="fieldId(f)" [disabled]="!!f.readonly" [attr.aria-required]="!!f.required" [attr.aria-invalid]="!!issue" [attr.aria-describedby]="description" [value]="draft()[f.key] ?? ''" (input)="change(f, $any($event.target).value)"></textarea> }
         @case ('select') { <select [id]="fieldId(f)" [disabled]="!!f.readonly" [attr.aria-required]="!!f.required" [attr.aria-invalid]="!!issue" [attr.aria-describedby]="description" [name]="f.key" [ngModel]="draft()[f.key]" (ngModelChange)="change(f,$event)"><option [ngValue]="null">{{copy().choose}}</option>@for (o of f.options; track $index) {<option [ngValue]="o.value">{{o.label}}</option>}</select> }
@@ -23,7 +23,7 @@
         @case ('price') { <input [id]="fieldId(f)" [disabled]="!!f.readonly" [attr.aria-required]="!!f.required" [attr.aria-invalid]="!!issue" [attr.aria-describedby]="description" appPriceInput [name]="f.key" [ngModel]="draft()[f.key]" (ngModelChange)="change(f,$event)"> }
         @default { <input [id]="fieldId(f)" [disabled]="!!f.readonly" [attr.aria-required]="!!f.required" [attr.aria-invalid]="!!issue" [attr.aria-describedby]="description" [type]="f.type === 'date' ? 'date' : 'text'" [value]="draft()[f.key] ?? ''" (input)="change(f,$any($event.target).value)"> }
       }
-      </label>@if (issue) { <small class="baft-crud-field-error" [id]="description">{{issueText(issue)}}</small> } @else if (f.hint) { <small [id]="description">{{f.hint}}</small> }</div>
+      @if (issue) { <small class="baft-crud-field-error" [id]="description">{{issueText(issue)}}</small> } @else if (f.hint) { <small [id]="description">{{f.hint}}</small> }</div>
     }
   </fieldset><footer>
     @if (showCancel()) { <button type="button" [disabled]="busy()" (click)="canceled.emit()">{{copy().cancel}}</button> }
