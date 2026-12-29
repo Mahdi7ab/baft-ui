@@ -1,6 +1,7 @@
 import {editTable, insertTable, selectedCell, tableActions} from './table';
 import {editorImage, imageToken, imagePreviews} from './images';
 import {editorLink, readEditorHtml, writeEditorHtml} from './html';
+import {toolbarKeyboard} from './toolbar-keyboard';
 
 import {BAFT_TEXT_EDITOR_DEFAULT_TOOLBAR, commandFor, defaultLabels, icons, type BaftTextEditorAction, type BaftTextEditorLabels} from './toolbar';
 
@@ -18,8 +19,9 @@ export function mountEditor(host: HTMLElement, change: (html: string) => void, t
   }
   const field = add(host,'div','bf-editor'), label = add(field,'div','bf-editor-label');
   const shell = add(field,'div','bf-editor-shell'), toolbar = add(shell,'div','bf-editor-tools');
-  toolbar.setAttribute('role','group'); toolbar.setAttribute('aria-label','ابزارهای ویرایش متن');
-  const tableTools = add(shell,'div','bf-editor-table-tools'); tableTools.setAttribute('role','group'); tableTools.hidden = true;
+  toolbar.setAttribute('role','toolbar'); toolbar.setAttribute('aria-label','ابزارهای ویرایش متن');
+  const tableTools = add(shell,'div','bf-editor-table-tools'); tableTools.setAttribute('role','toolbar'); tableTools.hidden = true;
+  const syncToolbar = toolbarKeyboard(toolbar), syncTableTools = toolbarKeyboard(tableTools);
   const panel = add(shell,'div','bf-editor-link'), urlLabel = add(panel,'label');
   const urlCaption = add(urlLabel,'span'); const url = add(urlLabel,'input'); url.dir = 'ltr'; url.type = 'url';
   const altLabel = add(panel,'label'), altCaption = add(altLabel,'span'), alt = add(altLabel,'input');
@@ -84,12 +86,16 @@ export function mountEditor(host: HTMLElement, change: (html: string) => void, t
     button.onmousedown = e => e.preventDefault();
     button.onclick = () => {
       if (locked) return;
+      const keepFocus = doc.activeElement === button;
       if (cmd === 'link' || cmd === 'image') { openResource(cmd); return; }
       if (cmd === 'table') {
         if (restore() && !selectedCell(area,localRange())) { close(); insertTable(area); updatePressed(); emit(); }
         return;
       }
-      if (restore()) { close(); doc.execCommand(cmd,false,arg); updatePressed(); emit(); }
+      if (restore()) {
+        close(); doc.execCommand(cmd,false,arg); updatePressed(); emit();
+        if (keepFocus && !button.disabled && !toolbar.hidden) button.focus();
+      }
     };
     return [action,button] as const;
   }));
@@ -97,9 +103,11 @@ export function mountEditor(host: HTMLElement, change: (html: string) => void, t
     const button = add(tableTools,'button'); button.type = 'button'; button.dataset.action = action;
     button.onmousedown = e => e.preventDefault();
     button.onclick = () => {
+      const keepFocus = doc.activeElement === button;
       if (locked || tableTools.hidden || !restore()) return;
       const cell = selectedCell(area,localRange()); if (!cell) return;
       editTable(cell,action); updatePressed(); emit();
+      if (keepFocus && !button.disabled && !tableTools.hidden) button.focus();
     };
     return {action,button};
   });
@@ -113,6 +121,7 @@ export function mountEditor(host: HTMLElement, change: (html: string) => void, t
       const cmd = button.dataset.command!;
       if (toggles.has(cmd)) button.setAttribute('aria-pressed',String(!!localRange() && doc.queryCommandState(cmd)));
     });
+    syncToolbar(); syncTableTools();
   }
   doc.addEventListener('selectionchange',updatePressed);
   updatePressed();
@@ -146,8 +155,11 @@ export function mountEditor(host: HTMLElement, change: (html: string) => void, t
       urlCaption.textContent = messages.url; apply.textContent = messages.apply; cancel.textContent = messages.cancel;
       if (error.textContent) error.textContent = messages.invalidUrl;
       const actions = [...new Set(o.toolbar ?? BAFT_TEXT_EDITOR_DEFAULT_TOOLBAR)].filter(key => buttons.has(key));
+      toolbar.hidden = o.showToolbar === false || !actions.length;
       const visible = actions.map(action => buttons.get(action)!);
-      if (visible.length !== toolbar.children.length || visible.some((b,i) => toolbar.children[i] !== b)) toolbar.replaceChildren(...visible);
+      const focusedTool = toolbar.contains(doc.activeElement) ? doc.activeElement as HTMLButtonElement : null;
+      const reorder = visible.length !== toolbar.children.length || visible.some((b,i) => toolbar.children[i] !== b);
+      if (reorder) toolbar.replaceChildren(...visible);
       if (!actions.includes(resource)) close();
       buttons.forEach((button,key) => {
         button.disabled = locked; button.title = messages[key]; button.setAttribute('aria-label',messages[key]);
@@ -155,6 +167,10 @@ export function mountEditor(host: HTMLElement, change: (html: string) => void, t
       tableTools.setAttribute('aria-label',messages.table);
       for (const {action,button} of tableButtons) { button.disabled = locked; button.textContent = messages[action]; }
       updatePressed(); count();
+      if (focusedTool && (reorder || toolbar.hidden || locked)) {
+        const next = !toolbar.hidden && !locked ? (visible.includes(focusedTool) ? focusedTool : visible.find(b => !b.disabled)) : null;
+        if (next && !next.disabled) next.focus(); else if (!o.disabled) area.focus();
+      }
     },
     write(html: string) {
       if (html !== last) { close(); saved = null; writeEditorHtml(area,html); last = readEditorHtml(area); previews(remote); }

@@ -8,6 +8,7 @@
 .bf-editor button { min-block-size: 2rem; min-inline-size: 2rem; border: 0; border-radius: .25rem; background: transparent; cursor: pointer; }
 .bf-editor button:hover:not(:disabled), .bf-editor button:focus-visible { background: var(--ui-surface-muted, #f1f5f9); }
 .bf-editor button:disabled { opacity: .5; cursor: default; }
+.bf-editor button:focus-visible { outline: var(--ui-focus-width, 2px) solid var(--ui-primary); outline-offset: 2px; }
 .bf-editor [data-command=bold] { font-weight: bold; }
 .bf-editor [data-command=italic] { font-style: italic; }
 .bf-editor [data-command=underline] { text-decoration: underline; }
