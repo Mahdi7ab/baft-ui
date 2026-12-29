@@ -15,7 +15,7 @@ export interface ConfirmDialogData {
     @let l = labels();
     <baft-dialog-frame [heading]="d.title" [lang]="locale()" [describedBy]="messageId" (dismissed)="result.emit(false)">
       <p [id]="messageId">{{d.message}}</p>
-      @if (d.thresholdPercent != null) { <p>{{l.threshold}}: {{number(d.thresholdPercent)}}{{l.percent}}</p> }
+      @if (d.thresholdPercent != null) { <p>{{l.threshold}}: {{d.thresholdPercent}}{{l.percent}}</p> }
       @if (d.codeChanges?.length) {
         <table><caption>{{l.codeChanges}}</caption><thead><tr><th scope="col">{{l.product}}</th><th scope="col">{{l.oldCode}}</th><th scope="col">{{l.newCode}}</th></tr></thead>
           <tbody>@for (c of d.codeChanges; track c.productId) { <tr><th scope="row">{{c.productName}}</th><td><bdi>{{c.oldCode || l.noCode}}</bdi></td><td><bdi>{{c.newCode}}</bdi></td></tr> }</tbody></table>

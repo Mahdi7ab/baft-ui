@@ -57,7 +57,7 @@ export const ConfirmDialog = defineComponent({
       return createVNode(ModalFrame, { ...anchor, title: data.title, lang: props.locale, describedBy: messageId, onDismiss: cancel }, {
         default: () => [
           h('p', {id: messageId}, data.message),
-          data.thresholdPercent == null ? null : h('p', `${l.threshold}: ${feedbackNumber(data.thresholdPercent, props.locale)}${l.percent}`),
+          data.thresholdPercent == null ? null : h('p', `${l.threshold}: ${data.thresholdPercent}${l.percent}`),
           data.codeChanges?.length ? previewTable(l.codeChanges, [l.product, l.oldCode, l.newCode], data.codeChanges,
             change => change.productId, change => [change.productName, h('bdi', change.oldCode || l.noCode), h('bdi', change.newCode)]) : null,
           data.priceWarnings?.length ? previewTable(l.priceWarnings, [l.product, l.oldPrice, l.newPrice, l.increase], data.priceWarnings,

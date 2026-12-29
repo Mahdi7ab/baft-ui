@@ -12,7 +12,7 @@ export function ConfirmDialog({data, locale='fa', onResult}: {data: ConfirmDialo
   const l = feedbackLabels(locale);
   return <DialogFrame title={data.title} lang={locale} describedBy={messageId} onDismiss={() => onResult(false)}>
     <p id={messageId}>{data.message}</p>
-    {data.thresholdPercent != null && <p>{l.threshold}: {feedbackNumber(data.thresholdPercent, locale)}{l.percent}</p>}
+    {data.thresholdPercent != null && <p>{l.threshold}: {data.thresholdPercent}{l.percent}</p>}
     {!!data.codeChanges?.length && <table><caption>{l.codeChanges}</caption><thead><tr><th scope="col">{l.product}</th><th scope="col">{l.oldCode}</th><th scope="col">{l.newCode}</th></tr></thead>
       <tbody>{data.codeChanges.map(c => <tr key={c.productId}><th scope="row">{c.productName}</th><td><bdi>{c.oldCode || l.noCode}</bdi></td><td><bdi>{c.newCode}</bdi></td></tr>)}</tbody></table>}
     {!!data.priceWarnings?.length && <table><caption>{l.priceWarnings}</caption><thead><tr><th scope="col">{l.product}</th><th scope="col">{l.oldPrice}</th><th scope="col">{l.newPrice}</th><th scope="col">{l.increase}</th></tr></thead>
