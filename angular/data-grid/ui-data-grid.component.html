@@ -44,7 +44,7 @@
 <div class="ui-data-grid" role="region" [attr.aria-label]="tableLabel()" tabindex="0" #viewport [style.max-height.px]="virtual()?.viewportHeight" (scroll)="scrollTop.set(viewport.scrollTop - head.offsetHeight)">
   <table role="table" [attr.aria-label]="tableLabel()" [attr.aria-busy]="loading()" [attr.aria-rowcount]="window().virtualized ? page().items.length + 1 + (hasFooters() ? 1 : 0) + (footer() ? 1 : 0) : null" [style.grid-template-columns]="tracks()">
     <thead #head role="rowgroup"><tr role="row">
-      @if (selectable()) { <th role="columnheader" scope="col"><input type="checkbox" [attr.aria-label]="labels().selectPage" [checked]="allPage()" [indeterminate]="pageChecked() > 0 && !allPage()" [disabled]="state() !== null" (change)="togglePage()"></th> }
+      @if (selectable()) { <th role="columnheader" scope="col"><label class="bf-grid-checkbox"><input type="checkbox" [attr.aria-label]="labels().selectPage" [checked]="allPage()" [indeterminate]="pageChecked() > 0 && !allPage()" [disabled]="state() !== null" (change)="togglePage()"></label></th> }
       @if (tree()) { <th role="columnheader" scope="col" [attr.aria-label]="text('زیرمجموعه', 'Children')"></th> }
       @if (detail()) { <th role="columnheader" scope="col" [attr.aria-label]="labels().details"></th> }
       @for (c of resolved(); track c.field) {
@@ -61,7 +61,7 @@
         @if (window().before) { <tr class="bf-grid-spacer" aria-hidden="true" [style.height.px]="window().before"><td class="ui-grid-span" [attr.colspan]="span()"></td></tr> }
         @for (item of items(); track item.key; let index=$index) { @let row = item.row;
           <tr role="row" class="bf-grid-record" [class.bf-grid-record-virtual]="rowHeight() !== null" [class.bf-grid-record-selectable]="selectable()" [class.bf-grid-record-selected]="selectable() && selected(item.key)" (click)="selectRow($event,item.key)" [attr.aria-rowindex]="window().virtualized ? window().start + index + 2 : null" [style.height.px]="rowHeight()" [style.grid-template-rows]="rowHeight() ? 'minmax(0,1fr)' : null" [style.overflow]="rowHeight() ? 'clip' : null">
-            @if (selectable()) { <td role="cell"><input type="checkbox" [attr.aria-label]="text('انتخاب ', 'Select ') + item.key" [checked]="selected(item.key)" (change)="toggle(item.key)"></td> }
+            @if (selectable()) { <td role="cell"><label class="bf-grid-checkbox"><input type="checkbox" [attr.aria-label]="text('انتخاب ', 'Select ') + item.key" [checked]="selected(item.key)" (change)="toggle(item.key)"></label></td> }
             @if (tree()) { <td role="cell" class="ui-grid-toggle-cell">
               @if (item.hasChildren) { <button type="button" [attr.aria-label]="text('زیرمجموعه ', 'Children of ') + item.key" [attr.aria-expanded]="item.expanded" (click)="expand(item)"><svg class="bf-grid-icon" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path [attr.d]="item.expanded ? icons.collapse : icons.expand" /></svg></button> }
             </td> }

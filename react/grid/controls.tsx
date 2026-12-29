@@ -8,7 +8,7 @@ import type {DataGridColumn, GridExportRequest} from './types';
 export function PageCheckbox({label, checked, mixed, disabled, onChange}: {label: string; checked: boolean; mixed: boolean; disabled: boolean; onChange(): void}) {
   const ref = useRef<HTMLInputElement>(null);
   useEffect(() => { if (ref.current) ref.current.indeterminate = mixed; }, [mixed]);
-  return <input ref={ref} aria-label={label} type="checkbox" checked={checked} disabled={disabled} onChange={onChange}/>;
+  return <label className="bf-grid-checkbox"><input ref={ref} aria-label={label} type="checkbox" checked={checked} disabled={disabled} onChange={onChange}/></label>;
 }
 
 export function ColumnSettings<T>({t, columns, prefs, change}: {t: GridLabels; columns: readonly DataGridColumn<T>[]; prefs: GridColumnPreferences; change(p: GridColumnPreferences): void}) {

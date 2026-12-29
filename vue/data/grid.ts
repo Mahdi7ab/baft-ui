@@ -327,13 +327,13 @@ function setupGrid<T extends object>(props: DataGridProps<T>, {attrs, slots, emi
         const {row, key} = item;
         const open = detailItem.value?.key === key;
         const status = props.tree && item.expanded ? grid.cache.value.state(key).status : undefined;
-        return h(Fragment, {key}, [h('tr', {role: 'row', style: fixed && {height: fixed.height}, 'aria-rowindex': fixed ? scrollWindow.start + index + 2 : undefined}, [
-          props.selectable ? h('td', {role: 'cell', style: fixed}, [h('input', {type: 'checkbox', 'aria-label': `${t.selectRow} ${key}`,
+        return h(Fragment, {key}, [h('tr', {role: 'row', class: fixed ? 'bf-grid-record-virtual' : undefined, style: fixed && {height: fixed.height}, 'aria-rowindex': fixed ? scrollWindow.start + index + 2 : undefined}, [
+          props.selectable ? h('td', {role: 'cell', style: fixed}, [h('label', {class: 'bf-grid-checkbox'}, [h('input', {type: 'checkbox', 'aria-label': `${t.selectRow} ${key}`,
             checked: isSelected(selection.value, key), onChange: (e: Event) => {
               const input = e.currentTarget as HTMLInputElement;
               select(toggleKey(selection.value, key));
               void nextTick(() => { input.checked = isSelected(selection.value, key); });
-            }})]) : null,
+            }})])]) : null,
           props.renderDetail ? h('td', {role: 'cell', class: 'ui-grid-toggle-cell', style: fixed}, props.detailRowDisabled?.(row) ? [] : [h('button', {
             ref: open ? detailToggle : undefined, type: 'button', 'aria-label': `${open ? t.closeDetails : t.openDetails} ${props.detailRowLabel?.(row) ?? key}`,
             'aria-expanded': open, 'aria-controls': open ? detailId : undefined, onClick: () => setDetail(open ? null : row),
@@ -366,13 +366,13 @@ function setupGrid<T extends object>(props: DataGridProps<T>, {attrs, slots, emi
       } : undefined}, [h('table', {role: 'table', 'aria-label': label, 'aria-busy': !!props.loading,
         'aria-rowcount': fixed ? grid.items.value.length + 1 + Number(hasFooter) : undefined, style: {gridTemplateColumns: tracks}}, [
         h('thead', {role: 'rowgroup'}, [h('tr', {role: 'row'}, [
-          props.selectable ? h('th', {role: 'columnheader', scope: 'col'}, [h('input', {ref: pageCheckbox, type: 'checkbox',
+          props.selectable ? h('th', {role: 'columnheader', scope: 'col'}, [h('label', {class: 'bf-grid-checkbox'}, [h('input', {ref: pageCheckbox, type: 'checkbox',
             'aria-label': t.selectPage, checked: !blocked && allOnPage(),
             disabled: blocked, onChange: (e: Event) => {
               const input = e.currentTarget as HTMLInputElement;
               selectPage();
               void nextTick(() => { input.checked = allOnPage(); input.indeterminate = mixed.value; });
-            }})]) : null,
+            }})])]) : null,
           props.renderDetail ? h('th', {role: 'columnheader', scope: 'col', 'aria-label': t.details}) : null,
           ...visible.value.map(c => {
             const sort = query.value.sort?.field === c.field ? query.value.sort.direction : undefined;

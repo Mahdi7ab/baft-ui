@@ -117,8 +117,8 @@ export function BaftDataGrid<T extends object>(props: DataGridProps<T>) {
     <tbody role="rowgroup">{state !== null ? <tr role="row"><td role="cell" colSpan={span} className="ui-grid-span"><div role={loadError ? 'alert' : 'status'}>{state}</div></td></tr> : <>{spacer(window.before)}{grid.items.slice(window.start, window.end).map((item,index) => {
       const {row, key} = item, open = expanded === row && !stale;
       const status = tree && item.expanded ? grid.cache.state(key).status : undefined;
-      return <Fragment key={`${typeof key}:${key}`}><tr role="row" aria-rowindex={window.virtualized ? window.start + index + 2 : undefined} style={window.virtualized ? {height: virtual!.rowHeight} : undefined}>
-        {selectable && <td role="cell" style={fixed}><input type="checkbox" aria-label={`${t.selectRow} ${key}`} checked={isSelected(selection,key)} onChange={() => select(toggleKey(selection,key))}/></td>}
+      return <Fragment key={`${typeof key}:${key}`}><tr role="row" className={window.virtualized ? 'bf-grid-record-virtual' : undefined} aria-rowindex={window.virtualized ? window.start + index + 2 : undefined} style={window.virtualized ? {height: virtual!.rowHeight} : undefined}>
+        {selectable && <td role="cell" style={fixed}><label className="bf-grid-checkbox"><input type="checkbox" aria-label={`${t.selectRow} ${key}`} checked={isSelected(selection,key)} onChange={() => select(toggleKey(selection,key))}/></label></td>}
         {renderDetail && <td role="cell" className="ui-grid-toggle-cell" style={fixed}>{!detailRowDisabled?.(row) && <button ref={open ? detailToggle : undefined} type="button" aria-label={`${open ? t.closeDetails : t.openDetails} ${detailRowLabel?.(row) ?? key}`} aria-expanded={open} aria-controls={open ? id : undefined}
           onClick={() => changeDetail(open ? null : row)}><GridIcon name={open ? 'collapse' : 'expand'} /></button>}</td>}
         {visible.map((c, i) => { const value = c.render ? c.render(row) : String(columnValue(row,c) ?? '');
