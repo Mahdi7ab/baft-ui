@@ -67,3 +67,36 @@ test('opens the workspace launcher and follows a destination by keyboard', async
   await expect(page.getByRole('heading', {name: 'Component library', level: 1})).toBeFocused();
   await expect(launcher).toHaveAttribute('aria-expanded', 'false');
 });
+
+for (const language of ['en', 'fa'] as const) {
+  test(`enlarged text keeps the reference shell and previews usable (${language})`, async ({page, pagesBase}) => {
+    await page.setViewportSize({width: 320, height: 480});
+    await page.addInitScript(() => {
+      localStorage.setItem('baft.docs.framework', 'Angular');
+    });
+    await page.goto(`${pagesBase}?lang=${language}#/docs/components/date-picker`);
+    await page.addStyleTag({content: 'html { font-size: 200% !important; }'});
+    await page.evaluate(() => document.fonts.ready);
+    const header = page.locator('.ref-app > .bf-shell > .bf-shell-layout > .bf-shell-header');
+    const main = page.locator('.ref-app > .bf-shell > .bf-shell-layout > main');
+    const geometry = await header.evaluate(el => {
+      const box = el.getBoundingClientRect();
+      return [...el.querySelectorAll('button, select, a')].filter(control => control.checkVisibility())
+        .map(control => { const r = control.getBoundingClientRect(); return [r.left - box.left, r.right - box.right]; });
+    });
+    for (const [left, right] of geometry) {
+      expect(left).toBeGreaterThanOrEqual(-1);
+      expect(right).toBeLessThanOrEqual(1);
+    }
+    expect((await main.boundingBox())!.height).toBeGreaterThanOrEqual(180);
+    const trigger = page.locator('.ref-docs-example .bf-date-picker__trigger');
+    await trigger.click();
+    await expect(page.locator('.bf-date-picker__dialog')).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(trigger).toBeFocused();
+    // Route changes also reveal the content when the outer shell needs to scroll.
+    await page.evaluate(() => { location.hash = '#/docs/components/button'; });
+    await expect(page.locator('main h1')).toHaveText(language === 'en' ? 'Button' : 'دکمه');
+    await expect(page.locator('main h1')).toBeInViewport();
+  });
+}

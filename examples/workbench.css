@@ -5,8 +5,10 @@ body { margin: 0; font-size: 1rem; line-height: 1.65; }
 .ref-app:not([data-poster]) > .bf-shell > .bf-shell-layout {
   block-size: 100vh;
   block-size: 100dvh;
-  grid-template-rows: auto minmax(0, 1fr);
-  overflow: clip;
+  /* Keep a usable content viewport when enlarged text makes the header tall.
+     The shell can scroll as a whole when its rows exceed the screen. */
+  grid-template-rows: auto minmax(min(12rem, 45dvh), 1fr);
+  overflow: auto;
 }
 .ref-app:not([data-poster]) > .bf-shell > .bf-shell-layout > .bf-shell-main {
   overflow: auto;
@@ -477,7 +479,7 @@ body { margin: 0; font-size: 1rem; line-height: 1.65; }
 }
 @media (max-width: 48rem) {
   .ref-app:not([data-poster]) > .bf-shell > .bf-shell-layout:has(> .bf-shell-side:not([hidden])) {
-    grid-template-rows: auto auto minmax(0, 1fr);
+    grid-template-rows: auto auto minmax(min(12rem, 45dvh), 1fr);
   }
   .ref-app > .bf-shell > .bf-shell-layout > .bf-shell-side:not([hidden]) {
     display: flex;
@@ -792,7 +794,9 @@ body { margin: 0; font-size: 1rem; line-height: 1.65; }
 /* Workspace header: service at the start; Help, Settings, Apps and Profile at the end. */
 .ref-app:not([data-poster]) > .bf-shell > .bf-shell-layout > .bf-shell-header > .bf-shell-actions {
   gap: var(--ui-space-1);
-  flex-wrap: nowrap;
+  flex-wrap: wrap;
+  min-inline-size: 0;
+  max-inline-size: 100%;
 }
 .ref-app:not([data-poster]) > .bf-shell > .bf-shell-layout > .bf-shell-header .bf-shell-theme {
   display: none;

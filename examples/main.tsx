@@ -123,7 +123,14 @@ function ReferenceApp() {
       setAppearanceDialogRoute(null);
       const target = heading.current;
       const main = target?.closest('main');
-      if (main) main.scrollTop = 0;
+      if (main) {
+        main.scrollTop = 0;
+        const layout = main.parentElement;
+        // On very short screens the shell can also scroll to keep its content usable.
+        if (layout && getComputedStyle(layout).overflowY === 'auto' && layout.scrollHeight > layout.clientHeight + 1) {
+          layout.scrollTop = main.offsetTop;
+        }
+      }
       target?.focus({preventScroll: true});
       previous.current = hash;
     }
