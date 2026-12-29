@@ -1,3 +1,5 @@
+@import './choice.css';
+
 .bf-button {
   display: inline-flex;
   align-items: center;

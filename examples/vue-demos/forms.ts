@@ -55,6 +55,13 @@ export const demos = bilingualDemos(english => {
     const n = shallowRef(0);
     return () => h('div', {lang, dir}, [h(Button, {onClick: () => n.value++}, () => t('افزایش شمارنده')), display(n.value)]);
   }});
+  const choice = defineComponent({setup() {
+    const checked = shallowRef(false);
+    return () => h('div', {lang, dir}, [h('label', [
+      h(Choice, {modelValue: checked.value, 'onUpdate:modelValue': (value: unknown) => {checked.value = value === true;}}),
+      t('ارسال پیامک'),
+    ]), display(checked.value)]);
+  }});
   const optionsScript = `const options = ${JSON.stringify(options)};`;
 
   return {
@@ -63,7 +70,8 @@ export const demos = bilingualDemos(english => {
     input: modelDemo('Input', Input, t('بافت'), {'aria-label': t('عنوان')}, '<Input v-model="value" aria-label="عنوان" />'),
     textarea: modelDemo('Textarea', Textarea, t('یادداشت'), {'aria-label': t('یادداشت'), rows: 3}, '<Textarea v-model="value" aria-label="یادداشت" :rows="3" />'),
     select: modelDemo('Select', Select, t('تهران'), {'aria-label': t('شهر')}, '<Select v-model="value" aria-label="شهر">\n    <option>تهران</option><option>شیراز</option>\n  </Select>', () => [t('تهران'), t('شیراز')].map(city => h('option', {key: city}, city))),
-    choice: modelDemo('Choice', Choice, false, {'aria-label': t('ارسال پیامک')}, '<Choice v-model="value" aria-label="ارسال پیامک" />'),
+    choice: {component: choice, code: t(wrapCode('Choice', 'const value = ref(false)',
+      '<label>\n    <Choice v-model="value" /> ارسال پیامک\n  </label>\n  ' + statusCode('value')))},
     'form-field': {component: field, code: t(wrapCode('FormField, Input', "const value = ref('')", '<FormField v-slot="field" label="شماره سفارش" hint="مثلاً ۱۰۲۴" required>\n    <Input v-bind="field" v-model="value" />\n  </FormField>'))},
     'masked-input': modelDemo('BaftMaskedInput', BaftMaskedInput, '09121234567', {mask: 'mobile', 'aria-label': t('شماره همراه')}, '<BaftMaskedInput v-model="value" mask="mobile" aria-label="شماره همراه" />'),
     'price-input': modelDemo('PriceInput', PriceInput, 12000, {'aria-label': t('قیمت')}, '<PriceInput v-model="value" aria-label="قیمت" />', undefined, 'const value = ref<number | null>(12000)'),

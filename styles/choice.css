@@ -1,0 +1,20 @@
+/* Keep native checkboxes and radios, with a larger target when a label is supplied. */
+label:has(> input:is(.bf-choice, [app-choice])) {
+  display: inline-flex; align-items: center; gap: var(--ui-space-2);
+  box-sizing: border-box; max-inline-size: 100%; min-block-size: var(--ui-control-main);
+  padding-inline: var(--ui-space-2); border: 1px solid transparent;
+  border-radius: var(--ui-radius-sm); vertical-align: middle; cursor: pointer;
+  overflow-wrap: anywhere;
+}
+label:has(> input:is(.bf-choice, [app-choice])) > input { margin: 0; flex: none; }
+label:has(> input:is(.bf-choice, [app-choice]):enabled):hover { background: var(--ui-surface-muted); }
+label:has(> input:is(.bf-choice, [app-choice]):checked) {
+  background: var(--ui-info-surface); border-color: var(--ui-info-border);
+}
+label:has(> input:is(.bf-choice, [app-choice]):disabled) { color: var(--ui-text-muted); cursor: not-allowed; }
+@media (pointer: coarse) {
+  label:has(> input:is(.bf-choice, [app-choice])) { min-block-size: var(--ui-control-touch); }
+}
+@media (forced-colors: active) {
+  label:has(> input:is(.bf-choice, [app-choice]):checked) { border-color: Highlight; }
+}
