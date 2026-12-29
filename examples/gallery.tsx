@@ -63,6 +63,9 @@ function createSamples(language: PreviewLanguage) {
     Choice: <label><C.Choice defaultChecked/> {t('Active', 'فعال')}</label>,
     BaftSwitch: <Value initial={true} render={(v, set) => <C.BaftSwitch label={t('Status notifications', 'اعلان تغییر وضعیت')} checked={v} onCheckedChange={set}/>}/>,
     BaftSlider: <Value initial={35} render={(v, set) => <C.BaftSlider label={t('Brightness', 'درصد روشنایی')} value={v} step={5} locale={language} onValueChange={set}/>}/>,
+    BaftSegmentedControl: <Value initial="day" render={(v, set) => <C.BaftSegmentedControl label={t('Report period', 'بازهٔ گزارش')} value={v} onValueChange={set}
+      options={[{value: 'day', label: t('Day', 'روز')}, {value: 'week', label: t('Week', 'هفته')}]}/>}/>,
+    BaftTagInput: <Value initial={['Baft']} render={(v, set) => <C.BaftTagInput label={t('Keywords', 'کلیدواژه‌ها')} value={v} locale={language} onValueChange={set}/>}/>,
     FormField: <C.FormField label={t('ID', 'شناسه')}>{attrs => <C.Input {...attrs} defaultValue={t('1024', '۱۰۲۴')}/>}</C.FormField>,
     BaftMaskedInput: <Value initial="0912" render={(v, set) => <C.BaftMaskedInput aria-label={t('Phone', 'تلفن')} mask="mobile" value={v} onValueChange={set}/>}/>,
     PriceInput: <Value initial={125000 as number | null} render={(v, set) => <C.PriceInput aria-label={t('Amount', 'مبلغ')} value={v} onValueChange={set}/>}/>,
@@ -93,6 +96,7 @@ function createSamples(language: PreviewLanguage) {
       rows={[{label: t('Morning', 'صبح'), values: [4, 8, 12]}, {label: t('Evening', 'عصر'), values: [9, 5, 15]}]}/>,
     BaftRating: <Value initial={4} render={(value, set) => <C.BaftRating label={t('Delivery rating', 'امتیاز تحویل')}
       value={value} locale={language} onValueChange={set}/>}/>,
+    BaftTooltip: <C.BaftTooltip label={t('About delivery time', 'دربارهٔ زمان تحویل')} text={t('Estimated arrival at the destination.', 'زمان تقریبی رسیدن به مقصد.')}/>,
     WidgetShell: <C.WidgetShell title={t('Daily report', 'گزارش روز')}>{t('4 shipments recorded.', '۴ ارسال ثبت شد.')}</C.WidgetShell>,
     BaftAccordion: <C.BaftAccordion items={[{id: 'more', label: t('Delivery details', 'جزئیات تحویل'), content: morning}]}/>,
     BaftRecordDetails: <C.BaftRecordDetails label={english ? 'Record details' : undefined} fields={[{label: t('Recipient', 'گیرنده'), value: t('Aban Store', 'فروشگاه آبان')}]}/>,
@@ -135,6 +139,7 @@ function createSamples(language: PreviewLanguage) {
     BaftSplash: <C.BaftSplash>{english ? 'Loading…' : undefined}</C.BaftSplash>,
     BaftLoadingBar: <C.BaftLoadingBar label={loadingLabel}/>,
     BaftProgressRing: <C.BaftProgressRing label={t('Sync progress', 'پیشرفت همگام‌سازی')} value={65} locale={language}/>,
+    BaftAlert: <C.BaftAlert title={t('Shipping delayed', 'ارسال با تأخیر')} message={t('The carrier will update the estimate.', 'زمان تخمینی توسط پیک به‌روز می‌شود.')} tone="warning"/>,
     BaftSkeleton: <C.BaftSkeleton/>,
     BaftBusyIndicator: <C.BaftBusyIndicator busy label={english ? 'Processing' : undefined}>{t('Request', 'درخواست')}</C.BaftBusyIndicator>,
     DataState: <C.DataState state="empty" stateTitle={english ? 'No data yet' : undefined}/>,

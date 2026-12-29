@@ -1,6 +1,10 @@
 import type {CatalogComponent} from './component-catalog';
 
 export const englishGuides = {
+  'segmented-control': {usage: 'Use a segmented control for a small set of equally important choices.', accessibility: 'Options form a native radio group. Use arrow keys to move between them.'},
+  'tag-input': {usage: 'Use tag input to enter a list of free-text tags.', accessibility: 'Press Enter to add a tag. Each remove button names its tag and issues are announced.'},
+  tooltip: {usage: 'Use a tooltip for brief supplementary information.', accessibility: 'Focus or hover reveals the tooltip and Escape dismisses it. Keep essential text visible on the page.'},
+  alert: {usage: 'Use an inline alert for a message relevant to the current page.', accessibility: 'Describe the message in text. Reserve urgent for time-sensitive announcements. Dismissal is optional.'},
   switch: {usage: 'Use a switch for a setting that takes effect immediately.', accessibility: 'Name the setting clearly. Space toggles the native control.'},
   slider: {usage: 'Use a slider to choose a numeric value within a range.', accessibility: 'Show the label and value. Arrow keys change the value by one step.'},
   pagination: {usage: 'Provide the current page and total page count to navigate result pages.', accessibility: 'The current page is identified with aria-current. All buttons support keyboard navigation.'},

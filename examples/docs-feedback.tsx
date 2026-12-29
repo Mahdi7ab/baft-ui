@@ -1,5 +1,6 @@
 import type {ComponentType} from 'react';
 import {extraGuides} from './docs-extra';
+import {moreGuides} from './docs-more';
 import type {CatalogComponent} from './component-catalog';
 import {DocsComponentGuide, type ComponentGuide} from './docs-component-guide';
 import {publicProductPickerApi} from './docs-workflow-api';
@@ -110,6 +111,7 @@ const dialogKeyboard = <>وقتی پنجره باز است، <Key>Tab</Key> می
 
 const guides = {
   'progress-ring': extraGuides['progress-ring'],
+  alert: moreGuides.alert,
   splash: {
     usage: 'صفحهٔ آغازین را برای آماده‌سازی اولیهٔ برنامه نشان دهید، نه برای هر درخواست داده. این نمونه فقط داخل قاب پیش‌نمایش نمایش داده می‌شود.',
     example: example(SplashDemo, SplashReact, SplashAngular,

@@ -1,0 +1,89 @@
+import {defineComponent, h, onBeforeUnmount, onMounted, ref, type PropType} from 'vue';
+import {useBaftId} from './ids';
+import {navigateSegments, segmentOptions, type BaftSegmentOption} from '../shared/segments';
+import {addTags, tagLabels, type TagIssue} from '../shared/tag-input';
+import type {BaftAlertTone} from '../shared/alert';
+export type {BaftAlertTone} from '../shared/alert';
+export type {BaftSegmentOption} from '../shared/segments';
+
+export const BaftAlert = defineComponent({name: 'BaftAlert',
+  props: {title: {type: String, required: true}, message: String, tone: {type: String as PropType<BaftAlertTone>, default: 'info'},
+    urgent: Boolean, dismissible: Boolean, dismissLabel: {type: String, default: 'بستن'}},
+  emits: {dismiss: () => true},
+  setup: (p, {emit, slots}) => () => h('section', {class: 'bf-alert', 'data-tone': p.tone, role: p.urgent ? 'alert' : 'status'}, [
+    h('span', {class: 'bf-alert-symbol', 'aria-hidden': 'true'}, p.tone === 'success' ? '✓' : p.tone === 'info' ? 'i' : '!'),
+    h('div', {class: 'bf-alert-content'}, [h('strong', p.title), p.message ? h('p', p.message) : null, slots.default?.()]),
+    p.dismissible ? h('button', {type: 'button', class: 'bf-alert-close', 'aria-label': p.dismissLabel, onClick: () => emit('dismiss')}, '×') : null,
+  ]),
+});
+
+export const BaftSegmentedControl = defineComponent({name: 'BaftSegmentedControl',
+  props: {label: {type: String, required: true}, options: {type: Array as PropType<readonly BaftSegmentOption[]>, required: true},
+    modelValue: {type: String as PropType<string | null>, default: null}, name: String, disabled: Boolean},
+  emits: {'update:modelValue': (_value: string) => true},
+  setup(p, {emit}) {
+    const {id, anchor} = useBaftId();
+    return () => h('fieldset', {...anchor, class: 'bf-segments', disabled: p.disabled,
+      onKeydown: (event: KeyboardEvent) => navigateSegments(event, event.currentTarget as HTMLFieldSetElement)}, [h('legend', p.label),
+      h('div', {class: 'bf-segments-options'}, segmentOptions(p.options).map(option => h('label', {key: option.value, class: 'bf-segment'}, [
+        h('input', {type: 'radio', name: p.name || id, value: option.value, checked: p.modelValue === option.value,
+          disabled: option.disabled, onChange: () => emit('update:modelValue', option.value)}), h('span', option.label),
+      ]))),
+    ]);
+  },
+});
+
+export const BaftTagInput = defineComponent({name: 'BaftTagInput',
+  props: {label: {type: String, required: true}, modelValue: {type: Array as PropType<readonly string[]>, default: () => []},
+    maxTags: {type: Number, default: 20}, locale: {type: String, default: 'fa'}, disabled: Boolean},
+  emits: {'update:modelValue': (_value: string[]) => true},
+  setup(p, {emit}) {
+    const draft = ref(''), issue = ref<TagIssue>(null), entry = ref<HTMLInputElement | null>(null);
+    function add() {
+      if (p.disabled || !draft.value.trim()) return;
+      const result = addTags(p.modelValue, draft.value, p.maxTags);
+      if (result.tags.length !== p.modelValue.length) emit('update:modelValue', result.tags);
+      draft.value = result.remainder; issue.value = result.issue; entry.value?.focus();
+    }
+    function remove(index: number) {
+      if (p.disabled) return;
+      emit('update:modelValue', p.modelValue.filter((_, i) => i !== index)); issue.value = null; entry.value?.focus();
+    }
+    function key(e: KeyboardEvent) {
+      if (e.isComposing || e.keyCode === 229) return;
+      if (['Enter', ',', '،'].includes(e.key)) { e.preventDefault(); add(); }
+      else if (e.key === 'Backspace' && !draft.value && p.modelValue.length) { e.preventDefault(); remove(p.modelValue.length - 1); }
+    }
+    return () => {
+      const t = tagLabels(p.locale);
+      return h('div', {class: 'bf-tag-input'}, [h('label', [p.label, h('input', {ref: entry, value: draft.value, disabled: p.disabled,
+        'aria-description': t.hint, onInput: (e: Event) => { draft.value = (e.target as HTMLInputElement).value; issue.value = null; }, onKeydown: key})]),
+      h('div', {class: 'bf-tag-actions'}, [h('button', {type: 'button', disabled: p.disabled || !draft.value.trim(), onClick: add}, t.add)]),
+      h('span', {class: 'bf-tag-hint'}, t.hint), h('span', {class: 'bf-tag-issue', role: 'status'}, issue.value ? t[issue.value] : ''),
+      p.modelValue.length ? h('ul', {class: 'bf-tag-list'}, p.modelValue.map((tag, index) => h('li', {key: `${tag}-${index}`}, [
+        h('bdi', tag), h('button', {type: 'button', disabled: p.disabled, 'aria-label': `${t.remove} ${tag}`, onClick: () => remove(index)}, '×'),
+      ]))) : null]);
+    };
+  },
+});
+
+export const BaftTooltip = defineComponent({name: 'BaftTooltip',
+  props: {label: {type: String, required: true}, text: {type: String, required: true},
+    placement: {type: String as PropType<'top' | 'bottom'>, default: 'bottom'}},
+  setup(p) {
+    const {id, anchor} = useBaftId(), hover = ref(false), focus = ref(false), dismissed = ref(false);
+    const open = () => (hover.value || focus.value) && !dismissed.value;
+    function escape(e: KeyboardEvent) { if (e.key === 'Escape' && open()) { e.stopPropagation(); dismissed.value = true; } }
+    onMounted(() => document.addEventListener('keydown', escape, true));
+    onBeforeUnmount(() => document.removeEventListener('keydown', escape, true));
+    return () => h('span', {...anchor, class: 'bf-tooltip', 'data-placement': p.placement,
+      onMouseenter: () => { hover.value = true; if (!focus.value) dismissed.value = false; },
+      onMouseleave: () => { hover.value = false; if (!focus.value) dismissed.value = false; }}, [
+      h('button', {type: 'button', 'aria-label': p.label, 'aria-describedby': id,
+        onClick: (event: MouseEvent) => { dismissed.value = false; (event.currentTarget as HTMLButtonElement).focus(); },
+        onFocus: () => { focus.value = true; if (!hover.value) dismissed.value = false; },
+        onBlur: () => { focus.value = false; if (!hover.value) dismissed.value = false; }}, '?'),
+      h('span', {id, class: 'bf-tooltip-text', role: 'tooltip', hidden: !open()}, p.text),
+    ]);
+  },
+});

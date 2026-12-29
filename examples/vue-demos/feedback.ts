@@ -1,5 +1,6 @@
 import {bilingualDemos, demoLocale} from './bilingual';
 import {extraDemo} from './controls-extra';
+import {moreDemo} from './controls-more';
 import { defineComponent, h, onBeforeUnmount, ref, type VNode, type VNodeChild } from 'vue';
 import {
   BaftBusyIndicator, BaftDialog, BaftErrorSummary, BaftLoadingBar, BaftMessageBox, BaftNotification,
@@ -156,6 +157,7 @@ function finish(message: string) {
 
   return {
     'progress-ring': extraDemo('progress-ring', english),
+    alert: moreDemo('alert', english),
     'splash': {
       component: demo('SplashDemo', () => () => h(BaftSplash, { style: { minBlockSize: '10rem' } }, {
         default: () => t('در حال آماده‌سازی میز کار…'),

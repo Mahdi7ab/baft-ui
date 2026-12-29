@@ -30,6 +30,7 @@ import '../styles/chart.css';
 import '../styles/rating.css';
 import '../styles/heatmap.css';
 import '../styles/controls-extra.css';
+import '../styles/extra-components.css';
 import { OrderGrid } from "./order-grid";
 import {OrderPrintAction, OrderPrintReport} from './order-print';
 import {defaultQuery, type BaftGridQuery} from "../grid";

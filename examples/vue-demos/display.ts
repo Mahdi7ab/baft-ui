@@ -1,4 +1,5 @@
 import {bilingualDemos, demoLocale} from './bilingual';
+import {moreDemo} from './controls-more';
 import {defineComponent, h, ref, type VNode} from 'vue';
 import {
   ActionCard, BaftAccordion, BaftAvatar, BaftCapacityMeter, BaftCard, BaftChart, BaftChip, BaftCountBadge, BaftKeyHint,
@@ -154,6 +155,7 @@ import '../baft-ui/styles/vue.css';${script ? `\n\n${script}` : ''}
   type DisplayId = Extract<CatalogComponent, {category: 'display'}>['id'];
 
   return {
+    tooltip: moreDemo('tooltip', english),
     'key-hint': {
       component: staticDemo('KeyHintDemo', () => h(BaftKeyHint, {label: t('ذخیرهٔ سفارش'), keys: chord})),
       code: t(sfc('BaftKeyHint', `<BaftKeyHint label="ذخیرهٔ سفارش" :keys="['Ctrl', 'S']" />`)),

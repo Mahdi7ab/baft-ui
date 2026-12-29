@@ -15,3 +15,5 @@ export type { ToastMessage, ToastOptions, ToastVariant } from '../shared/feedbac
 export type { ToastMessage as BaftToastMessage, ToastOptions as BaftToastOptions, ToastVariant as BaftToastVariant } from '../shared/feedback/toast';
 export type { MessageAction, MessageAction as BaftMessageAction } from '../shared/feedback/message-box';
 export {BaftProgressRing} from './controls';
+export {BaftAlert} from './extra';
+export type {BaftAlertTone} from '../shared/alert';

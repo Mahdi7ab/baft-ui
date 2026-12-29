@@ -8,5 +8,6 @@ export type {BaftAccordionItem} from './display/accordion';
 export type {StatusBadgeTone} from './display/presentation';
 export * from './display/chart';
 export {BaftRating} from './display/rating';
+export {BaftTooltip} from './extra';
 export {BaftHeatmap} from './display/heatmap';
 export type {BaftHeatmapCell, BaftHeatmapOptions, BaftHeatmapRow} from '../shared/heatmap';

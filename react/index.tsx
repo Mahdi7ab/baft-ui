@@ -25,3 +25,7 @@ export * from './switch';
 export * from './slider';
 export * from './pagination';
 export * from './progress-ring';
+export * from './alert';
+export * from './segmented-control';
+export * from './tag-input';
+export * from './tooltip';

@@ -1,4 +1,5 @@
 import type {ComponentType} from 'react';
+import {moreGuides} from './docs-more';
 import type {CatalogComponent} from './component-catalog';
 import {DocsComponentGuide, type ComponentGuide} from './docs-component-guide';
 import {KeyHintDemo} from './docs-display/key-hint';
@@ -108,6 +109,7 @@ function example(Preview: ComponentType, react: string, angular: string): Compon
 }
 
 const guides = {
+  tooltip: moreGuides.tooltip,
   'key-hint': {
     usage: 'ترکیب کلیدهای یک فرمان را کنار نام همان فرمان نشان دهید. راهنمای کلید فقط برای نمایش است؛ تعریف میان‌بر و اجرای فرمان بر عهدهٔ برنامه است.',
     example: {
