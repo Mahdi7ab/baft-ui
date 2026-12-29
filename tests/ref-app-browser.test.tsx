@@ -205,7 +205,7 @@ test('reference app restores deep links and history and displays consistent demo
         })()`), [320, true, filteredOrdersHref, true, true]);
         for (const selector of ['main a[href="#/drive"]', 'select[name="demo-scenario"]', '.ref-demo-scenario button[type="submit"]',
           '.ref-demo-scenario button[type="button"]', '.ref-drive-shortcuts a[href="#/orders"]',
-          '.ref-drive-shortcuts a[href="#/dispatch"]', '.ref-demo-filter-link']) {
+          '.ref-drive-shortcuts a[href="#/dispatch"]', '.ref-demo-queue .ui-data-grid', '.ref-demo-filter-link']) {
           await press('Tab');
           assert.equal(await evaluate(`document.activeElement.matches(${JSON.stringify(selector)})`), true);
         }
@@ -1372,7 +1372,7 @@ test('reference app restores deep links and history and displays consistent demo
               break;
             case 'crud-form': {
               await triggerDataButton('ذخیره');
-              assert.equal(await dataCount('form [role="alert"]'), 2);
+              assert.equal(await dataCount('form .baft-crud-field-error'), 2);
               await typeData('form input:not([inputmode])', 'دفتر بافت');
               await typeData('form input[inputmode="decimal"]', '۱۲۰۰۰۰');
               await triggerDataButton('ذخیره');
@@ -1385,7 +1385,7 @@ test('reference app restores deep links and history and displays consistent demo
             case 'crud-wizard': {
               assert.match(await dataText('form [aria-live]'), /مرحلهٔ ۱ از ۲: مشخصات سفارش/);
               await triggerDataButton('بعدی');
-              assert.equal(await dataCount('form [role="alert"]'), 2);
+              assert.equal(await dataCount('form .baft-crud-field-error'), 2);
               await typeData('form input:first-of-type', '۱۰۴۲');
               await typeData('form .baft-crud-fields > div:nth-child(2) input', 'نرگس احمدی');
               await triggerDataButton('بعدی');

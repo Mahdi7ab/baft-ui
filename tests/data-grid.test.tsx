@@ -8,9 +8,9 @@ const rows = [{ id: 1, count: 0 }, { id: 2, count: 12 }];
 const props = { rows, rowKey: (r: typeof rows[number]) => r.id,
   columns: [{ field: 'id', header: 'ID', width: 80 }, { field: 'count', header: 'Count' }] };
 
-test('intrinsic tracks share space; explicit baselines and utility columns remain distinct', () => {
+test('automatic tracks fill available space; explicit baselines and utility columns remain distinct', () => {
   const mixed = html(<DataGrid {...props} />);
-  assert.match(mixed, /grid-template-columns:80px minmax\(max-content, auto\)/);
+  assert.match(mixed, /grid-template-columns:80px minmax\(min\(12rem, 100%\), 1fr\)/);
   assert.match(mixed, />0<\/td>/);
   const configured = html(<DataGrid {...props} columns={[props.columns[0], {field: 'action', header: '', width: 44, fixed: true, render: row => <b>{row.count}</b>}]} />);
   assert.match(configured, /grid-template-columns:minmax\(80px, auto\) 44px/);

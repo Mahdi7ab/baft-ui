@@ -146,9 +146,9 @@ test('Vue DATA interactions in an actual DOM', {skip: !browser && 'Set CHROME_BI
         await mount(CrudSimpleForm,{fields:simple,'onUpdate:values':v=>draft.push(v),onSave:v=>saved.push(v)});
         check(!q('[inputmode=decimal]') && q('select').selectedIndex===2,'conditional field and typed select default');
         await click(q('input[type=checkbox]')); await click(button('Save'));
-        check(q('[role=alert]').textContent==='Required' && saved.length===0,'required price');
+        check(q('.baft-crud-field-error').textContent==='Required' && saved.length===0,'required price');
         await input(q('[inputmode=decimal]'),'۱۲۳'); await click(button('Save'));
-        check(q('[role=alert]').textContent==='Minimum: 1000','minimum validation');
+        check(q('.baft-crud-field-error').textContent==='Minimum: 1000','minimum validation');
         await input(q('[inputmode=decimal]'),'۱۲۳۴');
         check(q('[inputmode=decimal]').value==='1,234' && draft.at(-1).amount===1234,'numeric normalization and callback');
         await click(button('Save'));
@@ -159,7 +159,7 @@ test('Vue DATA interactions in an actual DOM', {skip: !browser && 'Set CHROME_BI
         view.value=()=>h(CrudWizard,{fields:wizard,values:values.value,'onUpdate:values':v=>values.value=v,onSave:v=>final.push(v)}); await nextTick();
         await click(button('Next'));
         values.value={name:'',qty:2}; await nextTick(); await click(button('Save'));
-        check(q('[aria-live]').textContent.includes('Step 1 of 2') && q('[role=alert]') && !final.length,'wizard revalidates earlier steps on save');
+        check(q('[aria-live]').textContent.includes('Step 1 of 2') && q('.baft-crud-field-error') && !final.length,'wizard revalidates earlier steps on save');
         await input(q('input'),'Ready'); await click(button('Next')); await click(button('Save'));
         check(final.at(-1).name==='Ready' && final.at(-1).qty===2,'wizard saves complete draft');
 
