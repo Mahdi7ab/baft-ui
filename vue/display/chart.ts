@@ -35,7 +35,7 @@ export const BaftChart = defineComponent({
       const {radial, horizontal, ticks, categoryTicks, zero, marks, legend, columns, rows, text, empty, type, viewBox} = model.value;
       const {interactive, showTooltip} = props;
       const enabled = showTooltip || interactive;
-      const {active, selected, tooltip} = chartInteraction(model.value, state.value, !!interactive, !!showTooltip);
+      const {active, selected, tabStop, tooltip} = chartInteraction(model.value, state.value, !!interactive, !!showTooltip);
       const lineStyle = (p: number) => horizontal ? {insetInlineStart: chartPosition(p)} : {insetBlockEnd: chartPosition(p)};
       return h('figure', {class: 'bf-chart', 'data-type': type, 'data-animated': props.animated || undefined, dir: props.dir}, [
         h('figcaption', {class: 'bf-chart-caption'}, [h('strong', props.label), props.description ? h('span', props.description) : null]),
@@ -55,7 +55,7 @@ export const BaftChart = defineComponent({
               const hit = enabled && datum && (datum.hitPath ?? (kind === 'dot' ? path : undefined));
               const target = enabled && datum ? {
                 'data-chart-point': datum.key, role: interactive ? 'button' : undefined,
-                tabindex: interactive ? 0 : undefined, 'aria-hidden': interactive ? undefined : 'true',
+                tabindex: interactive ? (tabStop === datum.key ? 0 : -1) : undefined, 'aria-hidden': interactive ? undefined : 'true',
                 'aria-label': interactive ? chartPointLabel(datum.point) : undefined,
                 'aria-pressed': interactive ? selected === datum.key : undefined,
               } : {'aria-hidden': 'true'};

@@ -140,6 +140,19 @@ test('all chart adapters support pointer, touch, keyboard, reduced motion and fo
           await evaluate(`document.activeElement.blur()`);
           assert.match(await tipText(), /January/);
           await evaluate(`document.querySelector('${point}').focus()`);
+          const focused = () => evaluate('document.activeElement?.getAttribute("data-chart-point")');
+          const expectFocus = (key: string) => waitFor(`${adapter} focus ${key}`, async () => await focused() === key || undefined);
+          const tabStops = () => evaluate(`Array.from(document.querySelectorAll('${host} [data-chart-point][tabindex="0"]'), el => el.getAttribute('data-chart-point'))`);
+          await expectFocus('0:0');
+          await pressReferenceKey(send, 'ArrowLeft'); // RTL category axis advances to February.
+          await expectFocus('0:1');
+          await pressReferenceKey(send, 'ArrowDown'); // Next series in the same category.
+          await expectFocus('1:1');
+          await waitFor(`${adapter} roving tab stop`, async () => JSON.stringify(await tabStops()) === '["1:1"]' || undefined);
+          await pressReferenceKey(send, 'End');
+          await expectFocus('1:2');
+          await pressReferenceKey(send, 'Home');
+          await expectFocus('0:0');
           await pressReferenceKey(send, 'Escape');
           await expectPressed('false');
           assert.equal(await tipText(), undefined);
@@ -153,6 +166,10 @@ test('all chart adapters support pointer, touch, keyboard, reduced motion and fo
           await evaluate("window.updateChart('donut')");
           await expectPressed('false');
           await evaluate(`document.querySelector('${point}').focus()`);
+          await pressReferenceKey(send, 'ArrowRight');
+          await expectFocus('0:1');
+          await pressReferenceKey(send, 'Home');
+          await expectFocus('0:0');
           assert.match(await tipText(), /January.*Orders.*24.*42\.9%/);
           await send('Emulation.setEmulatedMedia', {features: [{name: 'prefers-reduced-motion', value: 'reduce'}]});
           assert.equal(await evaluate(`getComputedStyle(document.querySelector('${host} svg')).animationName`), 'none');

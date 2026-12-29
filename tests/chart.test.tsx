@@ -8,6 +8,7 @@ import {renderToString} from 'vue/server-renderer';
 import {BaftChart, type BaftChartOptions, type BaftChartType} from '../react';
 import {BaftChart as VueChart} from '../vue';
 import {buildChart} from '../shared/chart';
+import {chartInteraction, chartNavigationTarget} from '../shared/chart/interaction';
 
 const sample = {label: 'Dispatches', categories: ['Jan', 'Feb', 'Mar', 'Apr'],
   series: [{label: 'Warehouse A', values: [-4, 2, null, 5]}, {label: 'Warehouse B', values: [6, 0, NaN, Infinity]}],
@@ -119,10 +120,32 @@ test('interactive marks are opt-in, and static charts retain native point titles
     for (const html of [react, vue]) {
       assert.equal((html.match(/role="button"/g) ?? []).length, props.interactive ? 5 : 0);
       assert.equal((html.match(/aria-pressed="false"/g) ?? []).length, props.interactive ? 5 : 0);
+      assert.equal((html.match(/tabindex="0"/gi) ?? []).length, props.interactive ? 1 : 0);
       assert.equal(html.includes('data-animated="true"'), !!props.animated);
       assert.equal(html.includes('<title>Jan · Warehouse A: -4</title>'), !props.showTooltip);
       assert.equal(html.includes('class="bf-chart-hit"'), !!props.showTooltip);
     }
+  }
+});
+
+test('chart navigation skips missing points, follows the category direction and keeps one tab stop', () => {
+  const model = buildChart(sample);
+  assert.deepEqual(model.pointOrder, ['0:0', '1:0', '0:1', '1:1', '0:3']);
+  assert.equal(chartNavigationTarget(model, '0:1', 'ArrowRight'), '0:3');
+  assert.equal(chartNavigationTarget(model, '0:1', 'ArrowLeft', true), '0:3');
+  assert.equal(chartNavigationTarget(model, '0:0', 'ArrowDown'), '1:0');
+  assert.equal(chartNavigationTarget(model, '1:0', 'ArrowDown'), '1:0');
+  assert.equal(chartNavigationTarget(model, '1:1', 'ArrowDown'), '1:1');
+  assert.equal(chartNavigationTarget(model, '0:1', 'Home'), '0:0');
+  assert.equal(chartNavigationTarget(model, '0:1', 'End'), '0:3');
+  assert.equal(chartNavigationTarget(model, '0:1', 'Tab'), undefined);
+  assert.equal(chartInteraction(model, {model, tabStop: '1:0'}, true, false).tabStop, '1:0');
+  assert.equal(chartInteraction(model, {model, tabStop: 'missing'}, true, false).tabStop, '0:0');
+  for (const type of ['bar', 'pie', 'donut'] as const) {
+    const chart = buildChart({...sample, type});
+    const [first, second] = chart.pointOrder;
+    assert.equal(chartNavigationTarget(chart, first, 'ArrowDown'), second);
+    assert.equal(chartNavigationTarget(chart, first, 'ArrowUp'), first);
   }
 });
 

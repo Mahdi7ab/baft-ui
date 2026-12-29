@@ -15,7 +15,7 @@ export function BaftChart({dir, showTooltip = false, interactive = false, animat
     [label, categories, series, type, locale, emptyMessage]);
   const [state, setState] = useState<ChartInteraction>();
   useEffect(() => setState(undefined), [interactive]);
-  const {active, selected, tooltip} = chartInteraction(chart, state, interactive, showTooltip);
+  const {active, selected, tabStop, tooltip} = chartInteraction(chart, state, interactive, showTooltip);
   const enabled = interactive || showTooltip;
   function handle(input: ChartInput, event: Event) {
     const next = handleChartInput(chart, state, interactive, showTooltip, input, event);
@@ -52,7 +52,7 @@ export function BaftChart({dir, showTooltip = false, interactive = false, animat
               const hit = enabled && datum && (datum.hitPath ?? (kind === 'dot' ? path : undefined));
               const target = enabled && datum ? {
                 'data-chart-point': datum.key, role: interactive ? 'button' : undefined,
-                tabIndex: interactive ? 0 : undefined, 'aria-hidden': interactive ? undefined : true,
+                tabIndex: interactive ? (tabStop === datum.key ? 0 : -1) : undefined, 'aria-hidden': interactive ? undefined : true,
                 'aria-label': interactive ? chartPointLabel(datum.point) : undefined,
                 'aria-pressed': interactive ? selected === datum.key : undefined,
               } : {'aria-hidden': true as const};

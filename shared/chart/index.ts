@@ -212,7 +212,8 @@ export function buildChart(options: BaftChartOptions) {
     }
   }
 
-  return {radial, horizontal, type, marks, points, categoryTicks, ticks, zero, legend, rows, columns: series.map(item => item.label),
+  const pointOrder = [...points.values()].sort((a, b) => a.point.categoryIndex - b.point.categoryIndex || a.point.seriesIndex - b.point.seriesIndex).map(({key}) => key);
+  return {radial, horizontal, type, marks, points, pointOrder, categoryTicks, ticks, zero, legend, rows, columns: series.map(item => item.label),
     text, empty, viewBox: radial ? '0 0 240 240' : `0 0 ${width} ${height}`};
 }
 

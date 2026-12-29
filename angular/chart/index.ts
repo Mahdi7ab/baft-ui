@@ -53,14 +53,14 @@ export type {BaftChartOptions, BaftChartPoint, BaftChartSeries, BaftChartType} f
                     [attr.data-active]="datum && view.active === datum.key ? true : null"
                     [attr.data-selected]="datum && view.selected === datum.key ? true : null"
                     [attr.data-chart-point]="direct?.key" [attr.role]="direct && interactive() ? 'button' : null"
-                    [attr.tabindex]="direct && interactive() ? 0 : null" [attr.aria-hidden]="direct && interactive() ? null : true"
+                    [attr.tabindex]="direct && interactive() ? (view.tabStop === direct.key ? 0 : -1) : null" [attr.aria-hidden]="direct && interactive() ? null : true"
                     [attr.aria-label]="direct && interactive() ? pointLabel(direct.point) : null"
                     [attr.aria-pressed]="direct && interactive() ? view.selected === direct.key : null" [attr.data-has-hit]="hit ? true : null">
                     @if (!hit && !showTooltip() && mark.datum; as nativeDatum) { <title>{{pointLabel(nativeDatum.point)}}</title> }
                   </path>
                   @if (hit && datum) {
                     <path class="bf-chart-hit" [attr.d]="hit" [attr.data-chart-point]="datum.key"
-                      [attr.role]="interactive() ? 'button' : null" [attr.tabindex]="interactive() ? 0 : null"
+                      [attr.role]="interactive() ? 'button' : null" [attr.tabindex]="interactive() ? (view.tabStop === datum.key ? 0 : -1) : null"
                       [attr.aria-hidden]="interactive() ? null : true" [attr.aria-label]="interactive() ? pointLabel(datum.point) : null"
                       [attr.aria-pressed]="interactive() ? view.selected === datum.key : null">
                       @if (!showTooltip()) { <title>{{pointLabel(datum.point)}}</title> }
