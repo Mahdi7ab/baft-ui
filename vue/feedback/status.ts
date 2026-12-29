@@ -75,7 +75,7 @@ export const DataState = defineComponent({
     retryLabel: { type: String, default: 'تلاش مجدد' },
   },
   setup(props) {
-    return () => props.state === 'ready' ? null : h('div', { class: 'bf-state', 'aria-busy': props.state === 'loading' }, [
+    return () => props.state === 'ready' ? null : h('div', { class: 'bf-state', 'data-state': props.state, 'aria-busy': props.state === 'loading' }, [
       h('strong', { role: 'status' }, props.stateTitle || stateLabels[props.state]),
       props.description ? h('p', { class: 'bf-support' }, props.description) : null,
       props.state === 'error' && props.onRetry

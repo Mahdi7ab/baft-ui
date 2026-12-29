@@ -5,7 +5,7 @@ export type UiDataState = 'ready' | 'loading' | 'empty' | 'error';
   selector: 'app-data-state', standalone: true, imports: [UiButtonComponent],
   changeDetection: ChangeDetectionStrategy.OnPush, styleUrl: './ui-widgets.css',
   template: `@if (state() !== 'ready') {
-    <div class="state" [attr.aria-busy]="state() === 'loading'">
+    <div class="state" [attr.data-state]="state()" [attr.aria-busy]="state() === 'loading'">
       <div role="status" aria-live="polite">
         <span class="material-icons" aria-hidden="true" [class.spin]="state() === 'loading'">{{ state() === 'loading' ? 'sync' : state() === 'error' ? 'error_outline' : 'inbox' }}</span>
         <p class="state-title">{{ title() || (state() === 'loading' ? 'در حال دریافت اطلاعات' : state() === 'error' ? 'دریافت اطلاعات ناموفق بود' : 'هنوز اطلاعاتی وجود ندارد') }}</p>

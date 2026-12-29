@@ -174,7 +174,7 @@ export function DataState({
 }: StateProps) {
   if (state === "ready") return null;
   return (
-    <div className="bf-state" aria-busy={state === "loading"}>
+    <div className="bf-state" data-state={state} aria-busy={state === "loading"}>
       <strong role="status">{stateTitle || labels[state]}</strong>
       {description && <p className="bf-support">{description}</p>}
       {state === "error" && onRetry && (

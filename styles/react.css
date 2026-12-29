@@ -305,10 +305,13 @@ input[app-choice] {
 .bf-state p {
   margin: 0;
 }
+.bf-widget h3 { font-size: var(--ui-font-lg); line-height: var(--ui-line-tight); }
+.bf-widget, .bf-action, .bf-state { overflow-wrap: anywhere; }
 .bf-widget > header,
 .bf-body {
   display: grid;
-  gap: 0.6rem;
+  gap: var(--ui-space-2);
+  min-inline-size: 0;
 }
 .bf-widget > footer {
   border-top: 1px solid var(--ui-border);
@@ -317,19 +320,28 @@ input[app-choice] {
   display: grid;
   justify-items: center;
   align-content: center;
-  gap: 0.6rem;
+  gap: var(--ui-space-2);
   text-align: center;
   border-style: dashed;
   min-height: 9rem;
   background: var(--ui-surface-muted);
 }
+.bf-state[data-state="error"] {
+  border-style: solid;
+  border-color: var(--ui-danger-border);
+  background: var(--ui-danger-surface);
+}
+.bf-state[data-state="error"] > strong { color: var(--ui-danger); }
+.bf-state[data-state="loading"] { border-style: solid; }
+.bf-state > strong { font-size: var(--ui-font-md); line-height: var(--ui-line-tight); }
 .bf-value {
-  font-size: 2rem;
+  font-size: clamp(1.5rem, 3vw, 2rem);
+  line-height: var(--ui-line-tight);
   font-variant-numeric: tabular-nums;
 }
 .bf-action {
   display: grid;
-  gap: 0.45rem;
+  gap: var(--ui-space-2);
   width: 100%;
   font: inherit;
   text-decoration: none;
@@ -346,7 +358,12 @@ input[app-choice] {
 }
 .bf-action:not(:disabled):hover {
   background: var(--ui-surface-muted);
-  border-color: var(--ui-control-border, var(--ui-border-strong));
+  border-color: var(--ui-primary);
+}
+.bf-action:disabled { background: var(--ui-surface-muted); border-style: dashed; }
+@media (forced-colors: active) {
+  .bf-state, .bf-state[data-state='error'] { border-color: CanvasText; }
+  .bf-state[data-state='error'] { border-inline-start-width: 4px; }
 }
 
 .bf-field-heading { display: flex; align-items: baseline; flex-wrap: wrap; gap: var(--ui-space-2); }
