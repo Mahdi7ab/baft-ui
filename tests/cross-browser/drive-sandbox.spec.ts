@@ -101,6 +101,9 @@ test('computer contents appear in cross-location search and update Recent, not H
   await expect(page.getByRole('button', {name:'Press kit archive', exact:true})).toBeVisible();
   const menu = page.getByRole('navigation', {name:'Drive navigation'});
   await menu.getByRole('link', {name:'Home', exact:true}).click();
+  await expect(page).toHaveURL(/#\/drive$/);
+  await expect(page.getByRole('heading', {name:'Home', level:1})).toBeVisible();
+  await expect(page.getByRole('heading', {name:'Suggested files'})).toBeVisible();
   const search = page.getByRole('searchbox', {name:'Search in Drive'});
   await search.fill('press kit');
   await expect(page.getByRole('heading', {name:'Search results'})).toBeVisible();
@@ -108,7 +111,10 @@ test('computer contents appear in cross-location search and update Recent, not H
   const preview = page.getByRole('dialog', {name:'Press kit archive'});
   await expect(preview.getByRole('heading', {name:'Sample preview'})).toBeVisible();
   await preview.getByRole('button', {name:'Close', exact:true}).click();
+  await search.focus();
+  await expect(search).toBeFocused();
   await search.fill('');
+  await expect(search).toHaveValue('');
   await expect(page.getByRole('button', {name:'Press kit archive', exact:true})).toHaveCount(0);
   await menu.getByRole('link', {name:'Recent', exact:true}).click();
   const recent = page.getByRole('table', {name:'Recent'});
@@ -250,7 +256,10 @@ test('Drive Grid responds to available space without stretching sparse results',
 for (const layout of ['List', 'Grid']) {
   test(`Drive ${layout} actions are anchored, dismissible and independent of preview`, async ({page, pagesBase}) => {
     await page.goto(`${pagesBase}?lang=en#/drive/my-drive`);
-    await page.getByRole('button', {name:layout, exact:true}).click();
+    const layoutButton = page.getByRole('button', {name:layout, exact:true});
+    await layoutButton.click();
+    await expect(layoutButton).toHaveAttribute('aria-pressed', 'true');
+    if (layout === 'Grid') await expect(page.locator('.drive-card-grid')).toBeVisible();
     const trigger = page.getByRole('button', {name:'More actions for Release plan'});
     const other = page.getByRole('button', {name:'More actions for Design library'});
     const menu = page.getByRole('menu', {name:'File actions'});

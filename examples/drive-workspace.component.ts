@@ -94,7 +94,7 @@ export class DriveWorkspaceComponent {
       [item.en, item.fa, this.kindName(item.kind)].some(value => value.toLocaleLowerCase(this.locale()).includes(term))))
       .map(item => ({...item, name: driveName(item, this.english()), owner: this.owner(item)}));
   });
-  private readonly menuAnchor = signal<{id: string; trigger: HTMLButtonElement} | null>(null);
+  private readonly menuAnchor = signal<{id: string; trigger: HTMLButtonElement; context: string} | null>(null);
   protected readonly menuId = computed(() => this.menuAnchor()?.id);
   protected readonly actionMenu = viewChild<ElementRef<HTMLElement>>('actionMenu');
   protected readonly menuActions = computed(() => {
@@ -145,9 +145,16 @@ export class DriveWorkspaceComponent {
     });
     effect(() => {
       // A filter, route or layout change must not leave the menu on a stale item.
-      this.scope(); this.search(); this.filters(); this.layout(); this.english(); this.query();
-      untracked(() => this.closeActions());
+      const context = this.actionContext();
+      untracked(() => {
+        const anchor = this.menuAnchor();
+        if (anchor && anchor.context !== context) this.closeActions();
+      });
     });
+  }
+
+  private actionContext() {
+    return JSON.stringify([this.view(), this.folder(), this.search(), this.filters(), this.layout(), this.english(), this.query()]);
   }
 
   protected toggleActions(item: DriveItem, trigger: HTMLButtonElement, last = false) {
@@ -156,7 +163,7 @@ export class DriveWorkspaceComponent {
     const sameTrigger = this.menuAnchor()?.trigger === trigger;
     this.closeActions();
     if (sameTrigger) { trigger.focus(); return; }
-    const anchor = {id: item.id, trigger};
+    const anchor = {id: item.id, trigger, context: this.actionContext()};
     this.menuAnchor.set(anchor);
     afterNextRender(() => {
       if (this.menuAnchor() !== anchor || !trigger.isConnected) return;
@@ -233,10 +240,17 @@ export class DriveWorkspaceComponent {
   }
   protected dismissDriveDialog() {
     const opener = this.dialogOpener;
+    const closing = this.dismissDialogButton()?.nativeElement.closest('dialog');
+    const doc = closing?.ownerDocument ?? document;
     this.dialogOpener = null;
+    // Release the native modal immediately so a subsequent interaction can receive focus.
+    closing?.close();
     this.dialog.set(null);
     afterNextRender(() => {
-      if (!this.dialog()) (opener?.isConnected ? opener : this.typeControl()?.nativeElement)?.focus({preventScroll:true});
+      const active = doc.activeElement;
+      if (!this.dialog() && (active === doc.body || active === closing || (active && closing?.contains(active)))) {
+        (opener?.isConnected ? opener : this.typeControl()?.nativeElement)?.focus({preventScroll:true});
+      }
     }, {injector:this.injector});
   }
   protected confirmDelete(item: DriveItem) {
