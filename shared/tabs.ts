@@ -16,9 +16,21 @@ export function observeSelectedTab(list: HTMLElement, tab: HTMLElement) {
   };
   const observer = typeof ResizeObserver === 'undefined' ? undefined : new ResizeObserver(reveal);
   observer?.observe(list);
-  observer?.observe(tab);
+  // A preceding label can move the selected tab without resizing the tab itself.
+  for (const child of Array.from(list.children)) observer?.observe(child);
+  const mutations = typeof MutationObserver === 'undefined' ? undefined : new MutationObserver(records => {
+    for (const record of records) {
+      for (const node of Array.from(record.removedNodes)) if (node.nodeType === 1) observer?.unobserve(node as Element);
+      for (const node of Array.from(record.addedNodes)) if (node.nodeType === 1) observer?.observe(node as Element);
+    }
+    reveal();
+  });
+  mutations?.observe(list, {childList: true});
   const view = list.ownerDocument.defaultView;
   if (!observer) view?.addEventListener('resize', reveal);
   reveal();
-  return () => { observer?.disconnect(); if (!observer) view?.removeEventListener('resize', reveal); };
+  return () => {
+    observer?.disconnect(); mutations?.disconnect();
+    if (!observer) view?.removeEventListener('resize', reveal);
+  };
 }

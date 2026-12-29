@@ -86,6 +86,9 @@ test('Tabs preserve browser keys and reveal externally selected tabs in both dir
           const results = [inspect()];
           await update(0); await frames(); results.push(inspect());
           await update(8); await frames(); results.push(inspect());
+          list.style.overflowAnchor = 'none';
+          list.querySelector('[role=tab]').style.width = '200px';
+          await frames(); results.push(inspect());
           list.scrollLeft = 0; await frames(); results.push(inspect());
           host.style.width = '150px'; await frames(); results.push(inspect());
           destroy(); host.remove();
@@ -106,9 +109,9 @@ test('Tabs preserve browser keys and reveal externally selected tabs in both dir
           awaitPromise: true, returnByValue: true});
         assert.ok(!result.exceptionDetails, result.exceptionDetails?.exception?.description);
         const states = result.result.value as {visible: boolean; scroll: number; page: number[]}[];
-        assert.deepEqual(states.map(s => s.visible), [true, true, true, false, true], `${framework} ${direction}`);
+        assert.deepEqual(states.map(s => s.visible), [true, true, true, true, false, true], `${framework} ${direction}`);
         assert.ok(Math.abs(states[0].scroll) > 0 && Math.abs(states[2].scroll) > 0, 'selected tab scrolls into view');
-        assert.equal(states[3].scroll, 0, 'manual scrolling remains available');
+        assert.equal(states[4].scroll, 0, 'manual scrolling remains available');
         for (const state of states) assert.deepEqual(state.page, states[0].page, 'only the tab list scrolls');
       }
     });

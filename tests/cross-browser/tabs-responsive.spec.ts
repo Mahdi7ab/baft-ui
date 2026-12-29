@@ -26,6 +26,12 @@ for (const framework of ['Angular', 'React', 'Vue']) for (const language of ['en
     await expect(last).toHaveAttribute('aria-selected', 'true');
     await expect.poll(selectedVisible).toBe(true);
     expect(await list.evaluate(element => Math.abs(element.scrollLeft))).toBeGreaterThan(0);
+    await list.evaluate(element => {
+      (element as HTMLElement).style.overflowAnchor = 'none';
+      (element.querySelector('[role=tab]') as HTMLElement).style.minInlineSize = '100px';
+    });
+    await frames();
+    await expect.poll(selectedVisible).toBe(true);
     await list.evaluate(element => {element.scrollLeft = 0;});
     await frames();
     expect(await selectedVisible()).toBe(false);
