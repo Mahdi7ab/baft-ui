@@ -11,7 +11,9 @@
 .baft-crud small { color: var(--ui-text-muted); }
 .baft-crud footer { display: flex; flex-wrap: wrap; justify-content: end; gap: var(--ui-space-2); margin-block-start: var(--ui-space-6); }
 .baft-crud button[type=submit] { background: var(--ui-primary); color: var(--ui-on-primary); }
-.baft-crud :disabled { opacity: .65; }
+.baft-crud :disabled { color: var(--ui-text-muted); background: var(--ui-surface-muted); cursor: not-allowed; }
+.baft-crud button:enabled:hover:not([type=submit]) { background: var(--ui-surface-muted); }
+.baft-crud button[type=submit]:enabled:hover { background: var(--ui-primary-hover); }
 .baft-crud .baft-crud-tools, .baft-crud .baft-crud-actions { display: flex; flex-wrap: wrap; align-items: end; gap: var(--ui-space-2); }
 .baft-crud .baft-crud-tools { margin-block-end: var(--ui-space-4); }
 .baft-crud .baft-crud-scroll { max-inline-size: 100%; overflow-x: auto; }

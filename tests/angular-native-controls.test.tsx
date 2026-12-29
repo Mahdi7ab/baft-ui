@@ -13,7 +13,7 @@ const fixture = `
 import {Component, Directive, signal} from '@angular/core';
 import {createApplication} from '@angular/platform-browser';
 import {FormControl, ReactiveFormsModule} from '@angular/forms';
-import {UiButtonComponent, UiDataStateComponent, UiFormFieldComponent, UiInputComponent, UiSelectDirective} from '../../../angular';
+import {ExactAmountDirective, GroupedNumberInputDirective, PriceInputDirective, UiButtonComponent, UiDataStateComponent, UiFormFieldComponent, UiInputComponent, UiSelectDirective} from '../../../angular';
 import {DateTimePickerExampleComponent} from '../../../examples/docs-editing/date-time-picker.component';
 
 // Stand-in for a host field library that also binds aria-invalid; no third-party library in the fixture.
@@ -21,7 +21,7 @@ import {DateTimePickerExampleComponent} from '../../../examples/docs-editing/dat
 class HostField {}
 
 @Component({
-  selector: 'app-test', imports: [UiButtonComponent, UiDataStateComponent, UiFormFieldComponent, UiInputComponent, UiSelectDirective, DateTimePickerExampleComponent, ReactiveFormsModule, HostField],
+  selector: 'app-test', imports: [ExactAmountDirective, GroupedNumberInputDirective, PriceInputDirective, UiButtonComponent, UiDataStateComponent, UiFormFieldComponent, UiInputComponent, UiSelectDirective, DateTimePickerExampleComponent, ReactiveFormsModule, HostField],
   template: \`
     <section id="danger-scope">
       <app-form-field label="Quantity" controlId="quantity" error="Required">
@@ -36,12 +36,17 @@ class HostField {}
     </section>
     <input id="projected-input" app-input matInput [invalid]="invalid()" />
     <select id="projected-select" app-select matNativeControl [invalid]="invalid()"></select>
+    <input id="grouped" appGroupedNumber />
+    <input id="price" appPriceInput />
+    <input id="exact" [appExactAmount]="amountPolicy" />
+    <input id="numeric-material" appPriceInput matInput />
     <section id="loading"><button app-button loading>Save</button><app-data-state state="loading" /></section>
     <app-date-time-picker-example />
   \`,
 })
 class Fixture {
   readonly invalid = signal(true);
+  readonly amountPolicy = {unit: 'USD', scale: 2};
   quantity = new FormControl<number | null>(3);
   option = {id: 1};
   choice = new FormControl<{id: number} | null>(null);
@@ -67,7 +72,8 @@ class Fixture {
   const scope = document.documentElement;
   scope.style.setProperty('--ui-control-border', 'teal');
   scope.style.setProperty('--ui-border-strong', 'purple');
-  for (const id of ['#text', '#quantity', '#choice']) expect(edge(id), 'rgb(0, 128, 128)', id + ' control edge');
+  for (const id of ['#text', '#quantity', '#choice', '#grouped', '#price', '#exact']) expect(edge(id), 'rgb(0, 128, 128)', id + ' control edge');
+  expect(getComputedStyle(q('#numeric-material')).borderInlineStartColor === 'rgb(0, 128, 128)', false, 'Material owns numeric border');
   q('#notes').removeAttribute('aria-invalid');
   expect(edge('#notes'), 'rgb(0, 128, 128)', 'textarea control edge');
   q('#notes').setAttribute('aria-invalid', 'true');

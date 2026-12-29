@@ -34,8 +34,9 @@ baft-timeline {
 }
 
 .bf-record-details-field > dd {
-  margin: 0;
+  margin: var(--ui-space-1) 0 0;
   font-weight: 600;
+  font-variant-numeric: tabular-nums;
 }
 
 .bf-timeline-events {

@@ -1,6 +1,8 @@
 .ui-nav { position: relative; color: var(--ui-text); font: inherit; }
 .ui-nav summary, .ui-nav button, .ui-nav a { cursor: pointer; font: inherit; color: inherit; }
 .ui-nav button, .ui-nav input { border: 1px solid var(--ui-border-strong); border-radius: var(--ui-radius-sm); background: var(--ui-surface); padding: .4em .75em; }
+.ui-nav :is(button, input, summary) { min-block-size: var(--ui-control-main); }
+.ui-nav :is(button, input):disabled { color: var(--ui-text-muted); background: var(--ui-surface-muted); cursor: not-allowed; }
 .ui-nav input { color: inherit; font: inherit; min-inline-size: 0; max-inline-size: 100%; box-sizing: border-box; }
 .ui-nav button:hover, .ui-nav a:hover { background: var(--ui-surface-muted); }
 .ui-nav :focus-visible { outline: var(--ui-focus-width, 2px) solid var(--ui-primary); outline-offset: var(--ui-focus-offset, 2px); }
@@ -16,3 +18,6 @@
 .ui-nav-dialog p { white-space: pre-line; }
 .ui-nav-shortcuts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(8rem, 100%), 1fr)); gap: var(--ui-space-2); align-items: stretch; }
 .ui-nav-guide > .ui-nav-panel { inset-block-end: calc(100% + var(--ui-space-2)); }
+@media (pointer: coarse) {
+  .ui-nav :is(button, input, summary) { min-block-size: var(--ui-control-touch); }
+}

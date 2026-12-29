@@ -2,7 +2,7 @@ import { Directive, ElementRef, forwardRef, inject } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { formatGroupedNumber, normalizeNumericInput, restoreNumericCaret } from './numeric-format';
 
-@Directive({host: {'inputmode': 'decimal', 'type': 'text', '(input)': 'edit()', '(blur)': 'blur()'}})
+@Directive({host: {'data-baft-numeric': '', 'inputmode': 'decimal', 'type': 'text', '(input)': 'edit()', '(blur)': 'blur()'}})
 abstract class NumericAccessor implements ControlValueAccessor {
   protected abstract allowNegative: boolean;
   private input = inject<ElementRef<HTMLInputElement>>(ElementRef).nativeElement;

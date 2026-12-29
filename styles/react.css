@@ -23,6 +23,7 @@
 }
 .bf-button:hover:not(:disabled) {
   background: var(--ui-primary-hover);
+  border-color: var(--ui-primary-hover);
 }
 .bf-button[data-variant="secondary"],
 .bf-button[data-variant="ghost"] {
@@ -37,6 +38,7 @@
 .bf-button[data-variant="secondary"]:hover:not(:disabled),
 .bf-button[data-variant="ghost"]:hover:not(:disabled) {
   background: var(--ui-surface-muted);
+  border-color: var(--ui-border-strong);
 }
 .bf-button[data-variant="danger"] {
   background: var(--ui-surface);
@@ -45,6 +47,7 @@
 }
 .bf-button[data-variant="danger"]:hover:not(:disabled) {
   background: var(--ui-surface-muted);
+  border-color: currentColor;
 }
 .bf-button[data-size="sm"] {
   min-height: var(--ui-control-compact);
@@ -56,6 +59,10 @@
 }
 .bf-button.full-width {
   width: 100%;
+}
+.bf-button {
+  max-inline-size: 100%;
+  overflow-wrap: anywhere;
 }
 .bf-button:focus-visible {
   outline: var(--ui-focus-width, 2px) solid var(--ui-primary);
@@ -229,6 +236,18 @@ textarea.bf-input {
 input[app-choice] {
   accent-color: var(--ui-primary);
 }
+.bf-choice {
+  inline-size: 1.125rem;
+  block-size: 1.125rem;
+  flex: none;
+  vertical-align: middle;
+}
+.bf-choice:enabled { cursor: pointer; }
+.bf-choice:disabled { cursor: not-allowed; }
+@media (pointer: coarse) {
+  .bf-input { font-size: max(1rem, var(--ui-font-sm)); }
+  .bf-input:not(textarea) { min-block-size: var(--ui-control-touch); }
+}
 .bf-badge {
   display: inline-flex;
   align-items: center;
@@ -243,15 +262,23 @@ input[app-choice] {
 }
 .bf-badge[data-tone="success"] {
   border-inline-start: 4px solid var(--ui-success);
+  color: var(--ui-success);
+  background: var(--ui-success-surface);
 }
 .bf-badge[data-tone="warning"] {
   border-inline-start: 4px solid var(--ui-warning);
+  color: var(--ui-warning);
+  background: var(--ui-warning-surface);
 }
 .bf-badge[data-tone="danger"] {
   border-inline-start: 4px solid var(--ui-danger);
+  color: var(--ui-danger);
+  background: var(--ui-danger-surface);
 }
 .bf-badge[data-tone="info"] {
   border-inline-start: 4px solid var(--ui-info);
+  color: var(--ui-info);
+  background: var(--ui-info-surface);
 }
 .bf-widget,
 .bf-action,
@@ -316,6 +343,10 @@ input[app-choice] {
 .bf-action:disabled {
   cursor: not-allowed;
   color: var(--ui-text-muted);
+}
+.bf-action:not(:disabled):hover {
+  background: var(--ui-surface-muted);
+  border-color: var(--ui-control-border, var(--ui-border-strong));
 }
 
 .bf-field-heading { display: flex; align-items: baseline; flex-wrap: wrap; gap: var(--ui-space-2); }

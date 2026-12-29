@@ -6,11 +6,11 @@ export interface NumericInputProps extends Omit<React.InputHTMLAttributes<HTMLIn
   value: number | null;
   onValueChange: (value: number | null) => void;
 }
-function NumericInput({value, onValueChange, allowNegative, onBlur, ...props}: NumericInputProps & {allowNegative: boolean}) {
+function NumericInput({value, onValueChange, allowNegative, onBlur, className, ...props}: NumericInputProps & {allowNegative: boolean}) {
   const [edit, setEdit] = useState<ReturnType<typeof normalizeNumericInput> | null>(null);
   // Keep intermediate text such as "1." until blur, but honor external resets.
   if (edit && edit.value !== value) setEdit(null);
-  return <input {...props} type="text" inputMode="decimal" value={edit?.value === value ? edit.display : formatGroupedNumber(value, {allowNegative})}
+  return <input {...props} className={['bf-input', className].filter(Boolean).join(' ')} type="text" inputMode="decimal" value={edit?.value === value ? edit.display : formatGroupedNumber(value, {allowNegative})}
     onBlur={e => { setEdit(null); onBlur?.(e); }} onChange={e => {
       const el = e.currentTarget, raw = el.value, caret = el.selectionStart ?? raw.length;
       const next = normalizeNumericInput(raw, {allowNegative});

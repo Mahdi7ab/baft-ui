@@ -16,8 +16,8 @@ test('grouping preserves localized digits, fractional edits, sign and null', () 
 });
 test('numeric controls expose grouped text, decimal keyboard and native attributes', () => {
   for (const Control of [GroupedNumberInput, PriceInput]) {
-    const markup = html(<Control aria-label="Quantity" disabled value={12345.5} onValueChange={() => {}} />);
-    for (const part of ['12,345.5', 'disabled', 'inputMode="decimal"', 'aria-label="Quantity"']) assert.ok(markup.includes(part));
+    const markup = html(<Control aria-label="Quantity" className="custom-field" disabled value={12345.5} onValueChange={() => {}} />);
+    for (const part of ['12,345.5', 'disabled', 'inputMode="decimal"', 'aria-label="Quantity"', 'class="bf-input custom-field"']) assert.ok(markup.includes(part));
   }
 });
 

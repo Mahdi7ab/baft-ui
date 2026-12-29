@@ -14,6 +14,7 @@
   min-block-size: var(--ui-control-touch);
   gap: var(--ui-space-2);
   padding: var(--ui-space-1) var(--ui-space-2);
+  border-inline-start: 3px solid transparent;
   border-radius: var(--ui-radius-sm);
   color: var(--ui-text);
   line-height: var(--ui-line-tight);
@@ -59,6 +60,7 @@
   font-weight: 650;
   text-decoration: underline;
   text-underline-offset: .2em;
+  border-inline-start-color: var(--ui-primary);
 }
 .bf-menu-link[aria-current="page"] { background: var(--ui-info-surface); color: var(--ui-info); }
 .bf-menu-badge {

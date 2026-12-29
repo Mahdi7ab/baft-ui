@@ -6,7 +6,7 @@ import {formatExactAmount, parseExactAmount, type ExactAmount, type ExactAmountD
 @Directive({
   selector: 'input[appExactAmount]',
   standalone: true,
-  host: {type: 'text', inputmode: 'decimal', '(input)': 'edit()', '(blur)': 'touch()'},
+  host: {'data-baft-numeric': '', type: 'text', inputmode: 'decimal', '(input)': 'edit()', '(blur)': 'touch()'},
   providers: [
     {provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => ExactAmountDirective), multi: true},
     {provide: NG_VALIDATORS, useExisting: forwardRef(() => ExactAmountDirective), multi: true},

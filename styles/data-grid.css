@@ -38,6 +38,13 @@
 }
 .ui-data-grid > table > tbody > tr > td { min-block-size: var(--ui-table-row); }
 .ui-data-grid > table > tbody > tr:last-child > td { border-block-end: 0; }
+.ui-data-grid > table > tbody > tr:not(.bf-grid-spacer):not(.ui-grid-detail):not([aria-selected="true"]):not(.bf-grid-record-selected):hover > td {
+  background: var(--ui-surface-muted);
+}
+.ui-data-grid > table > tbody > tr[aria-selected="true"] > td,
+.bf-grid-list .ui-data-grid > table > tbody > .bf-grid-record-selected > td {
+  background: var(--ui-info-surface);
+}
 .ui-data-grid .ui-grid-span {
   grid-column: 1 / -1;
   contain: inline-size; /* Long detail content must not size the master columns. */

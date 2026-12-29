@@ -58,8 +58,9 @@
   display: inline-flex; align-items: center; gap: var(--ui-space-2);
   min-block-size: var(--ui-control-main); padding-inline: var(--ui-space-3);
   background: var(--ui-surface); color: var(--ui-text); font: inherit;
-  border: 1px solid var(--ui-border-strong); border-radius: var(--ui-radius-sm);
+  border: 1px solid var(--ui-control-border, var(--ui-border-strong)); border-radius: var(--ui-radius-md);
 }
+.bf-date-picker__trigger:enabled:hover { background: var(--ui-surface-muted); }
 .bf-date-picker__trigger[aria-invalid='true'] { border-color: var(--ui-danger); }
 .bf-date-picker__panel {
   box-sizing: border-box; inline-size: min(100%, 22rem); margin-block-start: var(--ui-space-2);
@@ -97,7 +98,7 @@
 .bf-date-picker__days th { font-size: var(--ui-font-sm); font-weight: 500; color: var(--ui-text-muted); padding-block: var(--ui-space-1); }
 .bf-date-picker__days td { padding: 2px; text-align: center; }
 .bf-date-picker__days button {
-  box-sizing: border-box; inline-size: 100%; min-block-size: 32px; border: 1px solid transparent;
+  box-sizing: border-box; inline-size: 100%; min-block-size: 36px; border: 1px solid transparent;
   border-radius: var(--ui-radius-sm); padding: 0; background: transparent; color: inherit; font: inherit;
 }
 .bf-date-picker button:enabled { cursor: pointer; }
@@ -158,6 +159,10 @@
   border-radius: var(--ui-radius-sm); background: var(--ui-primary); color: var(--ui-on-primary);
 }
 .bf-calendar-apply:disabled { background: var(--ui-surface-muted); color: var(--ui-text-muted); }
+@media (pointer: coarse) {
+  .bf-date-picker__days button { min-block-size: var(--ui-control-touch); }
+  .bf-date-picker__trigger, .bf-calendar-clear, .bf-calendar-apply { min-block-size: var(--ui-control-touch); }
+}
 @media (forced-colors: active) {
   .bf-calendar-apply { border-color: ButtonText; }
   .bf-calendar-apply:disabled { border-color: GrayText; color: GrayText; }
