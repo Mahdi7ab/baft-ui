@@ -791,10 +791,27 @@ body { margin: 0; font-size: 1rem; line-height: 1.65; }
 .ref-app-launcher-panel a:is([aria-current='page'], [data-menu-section]) { background: var(--ui-info-surface); color: var(--ui-info); }
 .ref-app-launcher-panel a:hover { background: var(--ui-surface-muted); color: var(--ui-text); }
 
+/* Keep workspace menus within reach when the header fills a narrow or short screen. */
+@media (width <= 48rem), (height <= 36rem) {
+  .ref-workspace-popover {
+    position: fixed;
+    inset-block-start: auto;
+    inset-block-end: max(8px, env(safe-area-inset-bottom, 0px));
+    inset-inline-end: max(8px, env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
+    inline-size: min(20rem, calc(100vw - 16px));
+    container-type: inline-size;
+  }
+  @container (width < 12em) {
+    .ref-app-launcher-panel ul { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .ref-app-launcher-panel a { overflow-wrap: anywhere; }
+  }
+}
+
 /* Workspace header: service at the start; Help, Settings, Apps and Profile at the end. */
 .ref-app:not([data-poster]) > .bf-shell > .bf-shell-layout > .bf-shell-header > .bf-shell-actions {
   gap: var(--ui-space-1);
   flex-wrap: wrap;
+  flex: 0 0 auto;
   min-inline-size: 0;
   max-inline-size: 100%;
 }

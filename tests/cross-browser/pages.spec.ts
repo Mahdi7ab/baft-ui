@@ -89,6 +89,17 @@ for (const language of ['en', 'fa'] as const) {
       expect(right).toBeLessThanOrEqual(1);
     }
     expect((await main.boundingBox())!.height).toBeGreaterThanOrEqual(180);
+    const launcher = header.locator('.ref-app-launcher-trigger');
+    await launcher.click();
+    const apps = page.locator('.ref-app-launcher-panel');
+    await expect(apps).toBeVisible();
+    const panel = (await apps.boundingBox())!;
+    expect(panel.x).toBeGreaterThanOrEqual(0);
+    expect(panel.y).toBeGreaterThanOrEqual(0);
+    expect(panel.x + panel.width).toBeLessThanOrEqual(320);
+    expect(panel.y + panel.height).toBeLessThanOrEqual(480);
+    await page.keyboard.press('Escape');
+    await expect(launcher).toBeFocused();
     const trigger = page.locator('.ref-docs-example .bf-date-picker__trigger');
     await trigger.click();
     await expect(page.locator('.bf-date-picker__dialog')).toBeVisible();

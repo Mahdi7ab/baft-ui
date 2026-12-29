@@ -127,8 +127,9 @@ function ReferenceApp() {
         main.scrollTop = 0;
         const layout = main.parentElement;
         // On very short screens the shell can also scroll to keep its content usable.
-        if (layout && getComputedStyle(layout).overflowY === 'auto' && layout.scrollHeight > layout.clientHeight + 1) {
-          layout.scrollTop = main.offsetTop;
+        if (layout && getComputedStyle(layout).overflowY === 'auto') {
+          const contentNeedsScroll = main.offsetTop + main.offsetHeight > layout.clientHeight + 1;
+          layout.scrollTop = contentNeedsScroll ? main.offsetTop : 0;
         }
       }
       target?.focus({preventScroll: true});
