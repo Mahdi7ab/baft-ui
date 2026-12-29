@@ -1,3 +1,5 @@
+import {searchMatcher} from '../search-text';
+
 /** Keys must be unique within one field. Numeric keys are not coerced to strings. */
 export type BaftFieldKey = string | number;
 export interface BaftFieldOption {
@@ -7,8 +9,8 @@ export interface BaftFieldOption {
   disabled?: boolean;
 }
 export function matchingOptions<T extends BaftFieldOption>(options: readonly T[], search: string): T[] {
-  const query = search.trim().toLowerCase();
-  return options.filter(o => o.label.toLowerCase().includes(query) || o.group?.toLowerCase().includes(query));
+  const matches = searchMatcher(search);
+  return options.filter(o => matches(o.label) || (o.group !== undefined && matches(o.group)));
 }
 export function groupOptions(options: readonly BaftFieldOption[], search: string) {
   const groups = new Map<string, BaftFieldOption[]>();

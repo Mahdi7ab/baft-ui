@@ -198,10 +198,12 @@ export const BaftMultiSelect = defineComponent({
       const all = enabled.length > 0 && enabled.every(o => p.modelValue.includes(o.key));
       return h('fieldset', {class: 'bf-option-field', disabled: p.disabled}, [h('legend', p.label),
         h('label', [messages.search + ' ', h('input', {type: 'search', value: search.value, onInput: (e: Event) => {search.value = (e.currentTarget as HTMLInputElement).value;}})]),
+        h('span', {class: 'bf-option-count', role: 'status', 'aria-atomic': 'true'}, messages.selectedCount(p.modelValue.length)),
         h('button', {type: 'button', disabled: !enabled.length, onClick: () => change(enabled, !all)}, all ? messages.deselectResults : messages.selectResults),
-        ...groups.map(g => h('fieldset', {key: g.name}, [h('legend', g.name || messages.ungrouped), ...g.items.map(o => h('label', {key: optionId(o.key)}, [
+        groups.length ? h('div', {class: 'bf-option-results', role: 'group', 'aria-label': messages.options, tabindex: 0},
+        groups.map(g => h('fieldset', {key: g.name}, [h('legend', g.name || messages.ungrouped), ...g.items.map(o => h('label', {key: optionId(o.key)}, [
           h('input', {type: 'checkbox', disabled: o.disabled, checked: p.modelValue.includes(o.key), onChange: (e: Event) => change([o], (e.currentTarget as HTMLInputElement).checked)}), ` ${o.label}`,
-        ]))])), !visible.length ? h('span', {role: 'status'}, messages.empty) : null,
+        ]))]))) : null, !visible.length ? h('span', {role: 'status'}, messages.empty) : null,
         ...(p.name ? p.modelValue.map(key => h('input', {type: 'hidden', name: p.name, key: optionId(key), value: key})) : []),
       ]);
     };

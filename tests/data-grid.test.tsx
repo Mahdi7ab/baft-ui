@@ -51,6 +51,7 @@ test('Angular compiles a standalone consumer with typed rows, cell and detail te
     for (const file of ['core.ts','columns.ts','tree.ts','virtual.ts','icons.ts','labels.ts','filter-tools.ts']) await cp(path('grid/' + file), join(temp, 'grid',file));
     await mkdir(join(temp, 'shared/menu'), {recursive: true});
     await cp(path('shared/menu/icons.ts'), join(temp, 'shared/menu/icons.ts'));
+    await cp(path('shared/search-text.ts'), join(temp, 'shared/search-text.ts'));
     await mkdir(join(temp, 'styles'));
     await cp(path('styles/data-grid.css'), join(temp, 'styles/data-grid.css'));
     await writeFile(join(temp, 'consumer.ts'), `

@@ -44,6 +44,13 @@
   color: var(--ui-text); background: var(--ui-surface); font: inherit;
 }
 .bf-option-field > button { justify-self: start; }
+.bf-option-count { color: var(--ui-text-muted); font-size: var(--ui-font-sm); }
+.bf-option-results {
+  min-inline-size: 0; max-block-size: min(20rem, 55vh); max-block-size: min(20rem, 55dvh);
+  overflow: auto; padding: var(--ui-space-2); border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius-sm); scroll-padding-block: var(--ui-space-2);
+}
+.bf-option-results fieldset + fieldset { margin-block-start: var(--ui-space-3); }
 .bf-option-field input::file-selector-button { margin-inline-end: var(--ui-space-2); }
 .bf-option-field :is(button,select):enabled, .bf-option-field input:enabled::file-selector-button { cursor: pointer; }
 .bf-option-field > button:enabled:hover, .bf-option-field input:enabled::file-selector-button:hover { background: var(--ui-surface-muted); }

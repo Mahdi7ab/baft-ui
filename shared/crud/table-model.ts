@@ -1,4 +1,5 @@
-import { compareValues, normalizeText } from '../../grid/core';
+import { compareValues } from '../../grid/core';
+import {searchMatcher} from '../search-text';
 
 export interface CrudColumn<T> {
   key: keyof T & string;
@@ -18,8 +19,8 @@ export function cycleSort(current: CrudSort | null, key: string): CrudSort | nul
 }
 export function cellText<T>(row: T, column: CrudColumn<T>) { return column.format?.(row) ?? String(row[column.key] ?? ''); }
 export function tableRows<T>(rows: readonly T[], columns: readonly CrudColumn<T>[], search: string, sort: CrudSort | null) {
-  const visible = columns.filter(c => c.showOnTable !== false), term = normalizeText(search.trim());
-  const result = rows.filter(r => !term || visible.some(c => normalizeText(cellText(r,c)).includes(term)));
+  const visible = columns.filter(c => c.showOnTable !== false), matches = searchMatcher(search);
+  const result = rows.filter(r => !search.trim() || visible.some(c => matches(cellText(r,c))));
   const col = visible.find(c => c.key === sort?.key);
   if (col && sort) result.sort((a,b) => {
     const x = a[col.key], y = b[col.key];

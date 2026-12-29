@@ -14,9 +14,12 @@ export function BaftMultiSelect({label, options, value, onChange, disabled, name
   const all = enabled.length > 0 && enabled.every(o => value.includes(o.key));
   return <fieldset className="bf-option-field" disabled={disabled}><legend>{label}</legend>
     <label>{messages.search} <input type="search" value={search} onChange={e => setSearch(e.target.value)} /></label>
+    <span className="bf-option-count" role="status" aria-atomic="true">{messages.selectedCount(value.length)}</span>
     <button type="button" disabled={!enabled.length} onClick={() => onChange(setSelected(value, enabled, !all))}>{all ? messages.deselectResults : messages.selectResults}</button>
+    {!!groups.length && <div className="bf-option-results" role="group" aria-label={messages.options} tabIndex={0}>
     {groups.map(g => <fieldset key={g.name}><legend>{g.name || messages.ungrouped}</legend>{g.items.map(o =>
       <label key={`${typeof o.key}:${o.key}`}><input type="checkbox" disabled={o.disabled} checked={value.includes(o.key)} onChange={e => onChange(setSelected(value,[o],e.target.checked))} /> {o.label}</label>)}</fieldset>)}
+    </div>}
     {!groups.length && <span role="status">{messages.empty}</span>}
     {name && value.map(k => <input key={`${typeof k}:${k}`} type="hidden" name={name} value={k} />)}
   </fieldset>;

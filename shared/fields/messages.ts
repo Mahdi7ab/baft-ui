@@ -2,6 +2,7 @@
 export const fieldMessages = {
   fa: {
     search: 'جستجو', select: 'انتخاب', unselected: 'بدون انتخاب', empty: 'نتیجه‌ای یافت نشد',
+    options: 'گزینه‌ها', selectedCount: (count: number) => `${count.toLocaleString('fa-IR')} مورد انتخاب شده`,
     browse: 'مرور فهرست', selectResults: 'انتخاب نتایج', deselectResults: 'لغو انتخاب نتایج', ungrouped: 'بدون گروه',
     remove: (text: string) => `حذف ${text}`,
     chooseFile: (_multiple: boolean) => 'انتخاب فایل',
@@ -13,6 +14,7 @@ export const fieldMessages = {
   },
   en: {
     search: 'Search', select: 'Select', unselected: 'No selection', empty: 'No results found',
+    options: 'Options', selectedCount: (count: number) => `${count.toLocaleString('en')} selected`,
     browse: 'Browse list', selectResults: 'Select results', deselectResults: 'Deselect results', ungrouped: 'Ungrouped',
     remove: (text: string) => `Remove ${text}`,
     chooseFile: (multiple: boolean) => multiple ? 'Choose files' : 'Choose file',

@@ -1,3 +1,5 @@
+import {searchMatcher} from '../shared/search-text';
+
 export interface BaftGridQuery {
   page: number;
   pageSize: number;
@@ -44,9 +46,9 @@ export function queryRows<T>(rows: readonly T[], columns: readonly BaftGridColum
   const byField = new Map(columns.map(c => [c.field, c]));
   const filters = activeFilters(query).flatMap(({field, value}) => {
     const column = byField.get(field);
-    return column ? [{column, term: normalizeText(value)}] : [];
+    return column ? [{column, matches: searchMatcher(value)}] : [];
   });
-  const result = rows.filter(row => filters.every(({column, term}) => normalizeText(columnValue(row, column)).includes(term)));
+  const result = rows.filter(row => filters.every(({column, matches}) => matches(columnValue(row, column))));
   const sort = query.sort, column = sort && byField.get(sort.field);
   if (sort && column) {
     const direction = sort.direction === 'desc' ? -1 : 1;
