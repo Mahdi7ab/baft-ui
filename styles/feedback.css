@@ -17,7 +17,7 @@
 .bf-notice > div > :not(strong) { margin-block-start: var(--ui-space-1); }
 .bf-notice > div { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .bf-notice strong, .bf-notice span { display: block; }
-.bf-notice button { font: inherit; color: inherit; background: var(--ui-surface-muted); border: 1px solid var(--ui-border-strong); border-radius: var(--ui-radius-sm); min-inline-size: 2rem; min-block-size: 2rem; }
+.bf-notice button { font: inherit; color: inherit; background: var(--ui-surface-muted); border: 1px solid var(--ui-control-border, var(--ui-border-strong)); border-radius: var(--ui-radius-sm); min-inline-size: 2rem; min-block-size: 2rem; }
 
 .bf-notice > button:enabled { cursor: pointer; }
 .bf-notice > button[aria-label] { display: inline-grid; place-items: center; flex: none; }

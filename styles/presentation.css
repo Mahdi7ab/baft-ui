@@ -1,4 +1,4 @@
-.bf-tabs { display: flex; gap: var(--ui-space-1); overflow-x: auto; padding: .25rem; background: var(--ui-surface-muted); border-radius: var(--ui-radius-md); }
+.bf-tabs { display: flex; gap: var(--ui-space-1); overflow-x: auto; overscroll-behavior-inline: contain; scroll-padding-inline: var(--ui-space-2); padding: .25rem; background: var(--ui-surface-muted); border-radius: var(--ui-radius-md); }
 .bf-tabs button { flex: 0 0 auto; max-inline-size: 100%; box-sizing: border-box; overflow-wrap: anywhere; }
 .bf-tabs button, .bf-stepbar button { font: inherit; color: var(--ui-text); background: transparent; border: 0; border-radius: var(--ui-radius-sm); min-block-size: var(--ui-control-main); padding-inline: var(--ui-space-3); cursor: pointer; }
 .bf-tabs button[aria-selected="true"], .bf-stepbar button[aria-current="step"] {
@@ -30,6 +30,13 @@ button.bf-avatar { cursor: pointer; }
 .bf-count-value { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .bf-presentation-card { padding: var(--ui-space-4); color: var(--ui-text); background: var(--ui-surface); border: 1px solid var(--ui-border); border-radius: var(--ui-radius-md); }
 .bf-presentation-card > h2 { margin: 0 0 var(--ui-space-3); padding-inline-start: var(--ui-space-2); border-inline-start: .2rem solid var(--ui-primary); font-size: var(--ui-font-lg); }
+
+@media (pointer: coarse) {
+  .bf-tabs button, .bf-stepbar button, .bf-breadcrumb a, button.bf-avatar {
+    min-block-size: var(--ui-control-touch);
+  }
+  button.bf-avatar { min-inline-size: var(--ui-control-touch); }
+}
 
 @media (forced-colors: active) {
   .bf-tabs button[aria-selected="true"],

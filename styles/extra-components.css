@@ -16,16 +16,16 @@ baft-alert, baft-segmented-control, baft-tag-input { display: block; min-inline-
 .bf-segment { position: relative; display: inline-flex; cursor: pointer; }
 .bf-segment input { position: absolute; inline-size: 1px; block-size: 1px; opacity: 0; }
 .bf-segment span { display: grid; place-items: center; box-sizing: border-box; min-block-size: 2.5rem; padding: var(--ui-space-1) var(--ui-space-3);
-  border: 1px solid var(--ui-border-strong); border-radius: var(--ui-radius-md); background: var(--ui-surface); overflow-wrap: anywhere; }
+  border: 1px solid var(--ui-control-border, var(--ui-border-strong)); border-radius: var(--ui-radius-md); background: var(--ui-surface); overflow-wrap: anywhere; }
 .bf-segment input:checked + span { background: var(--ui-primary); border-color: var(--ui-primary); color: var(--ui-on-primary); font-weight: 700; }
 .bf-segment input:disabled + span { opacity: .6; cursor: not-allowed; }
 .bf-segment input:focus-visible + span, .bf-alert-close:focus-visible, .bf-tooltip button:focus-visible,
 .bf-tag-input button:focus-visible, .bf-tag-input input:focus-visible { outline: var(--ui-focus-width, 2px) solid var(--ui-primary); outline-offset: var(--ui-focus-offset, 2px); }
 .bf-tag-input { display: grid; gap: var(--ui-space-2); color: var(--ui-text); min-inline-size: 0; }
 .bf-tag-input > label, .bf-tag-input label { display: grid; gap: var(--ui-space-1); }
-.bf-tag-input input { box-sizing: border-box; min-inline-size: 0; inline-size: 100%; min-block-size: 2.75rem; border: 1px solid var(--ui-border-strong);
+.bf-tag-input input { box-sizing: border-box; min-inline-size: 0; inline-size: 100%; min-block-size: 2.75rem; border: 1px solid var(--ui-control-border, var(--ui-border-strong));
   border-radius: var(--ui-radius-md); padding: var(--ui-space-2); background: var(--ui-surface); color: var(--ui-text); font: inherit; }
-.bf-tag-actions button { min-block-size: 2.5rem; padding: var(--ui-space-1) var(--ui-space-3); border: 1px solid var(--ui-border-strong);
+.bf-tag-actions button { min-block-size: 2.5rem; padding: var(--ui-space-1) var(--ui-space-3); border: 1px solid var(--ui-control-border, var(--ui-border-strong));
   border-radius: var(--ui-radius-md); background: var(--ui-surface-muted); color: var(--ui-text); font: inherit; cursor: pointer; }
 .bf-tag-input button:disabled { opacity: .6; cursor: not-allowed; }
 .bf-tag-hint { color: var(--ui-text-muted); font-size: var(--ui-font-sm); }
@@ -37,14 +37,19 @@ baft-alert, baft-segmented-control, baft-tag-input { display: block; min-inline-
 .bf-tag-list bdi { min-inline-size: 0; overflow-wrap: anywhere; }
 .bf-tag-list button { min-inline-size: 2rem; min-block-size: 2rem; border-radius: var(--ui-radius-sm); }
 .bf-tooltip { position: relative; display: inline-flex; color: var(--ui-text); vertical-align: middle; }
-.bf-tooltip button { display: grid; place-items: center; inline-size: 2rem; block-size: 2rem; border: 1px solid var(--ui-border-strong); border-radius: 50%; background: var(--ui-surface-muted); font-weight: 700; }
+.bf-tooltip button { display: grid; place-items: center; inline-size: 2rem; block-size: 2rem; border: 1px solid var(--ui-control-border, var(--ui-border-strong)); border-radius: 50%; background: var(--ui-surface-muted); font-weight: 700; }
 .bf-tooltip-text { position: absolute; z-index: 20; inset-inline-start: 0; top: 100%; width: max-content; max-width: min(18rem, 75vw);
   box-sizing: border-box; padding: var(--ui-space-2) var(--ui-space-3); border-radius: var(--ui-radius-md); background: var(--ui-text); color: var(--ui-surface);
   font-size: var(--ui-font-sm); overflow-wrap: anywhere; }
 .bf-tooltip-text::before { content: ''; position: absolute; inset-inline: 0; block-size: 4px; top: -4px; }
 .bf-tooltip[data-placement='top'] .bf-tooltip-text { top: auto; bottom: 100%; }
 .bf-tooltip[data-placement='top'] .bf-tooltip-text::before { top: auto; bottom: -4px; }
-@media (pointer: coarse) { .bf-segment span, .bf-tag-actions button { min-block-size: 2.75rem; } }
+@media (pointer: coarse) {
+  .bf-segment span, .bf-tag-actions button, .bf-alert-close, .bf-tag-list button, .bf-tooltip button {
+    min-block-size: var(--ui-control-touch);
+  }
+  .bf-alert-close, .bf-tag-list button, .bf-tooltip button { min-inline-size: var(--ui-control-touch); }
+}
 @media (forced-colors: active) {
   .bf-segment input:checked + span { border: 2px solid Highlight; }
   .bf-alert, .bf-tooltip-text { border: 1px solid CanvasText; }

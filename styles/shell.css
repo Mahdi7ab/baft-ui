@@ -10,7 +10,7 @@
 .bf-shell-header { grid-column: 1 / -1; background: var(--ui-surface); padding: var(--ui-space-3) var(--ui-space-4); border-block-end: 1px solid var(--ui-border); }
 .bf-shell-header > *, .bf-shell-actions > * { min-inline-size: 0; max-inline-size: 100%; overflow-wrap: anywhere; }
 .bf-shell-actions { margin-inline-start: auto; }
-.bf-shell-header > .bf-shell-actions > button, .bf-shell-toggle { font: inherit; color: inherit; background: var(--ui-surface); border: 1px solid var(--ui-border-strong); border-radius: var(--ui-radius-sm); min-block-size: var(--ui-control-touch); padding-inline: var(--ui-space-4); cursor: pointer; }
+.bf-shell-header > .bf-shell-actions > button, .bf-shell-toggle { font: inherit; color: inherit; background: var(--ui-surface); border: 1px solid var(--ui-control-border, var(--ui-border-strong)); border-radius: var(--ui-radius-sm); min-block-size: var(--ui-control-touch); padding-inline: var(--ui-space-4); cursor: pointer; }
 .bf-shell-side { grid-column: 1; box-sizing: border-box; inline-size: min(18rem,30vw); background: var(--ui-surface); border-inline-end: 1px solid var(--ui-border); padding: var(--ui-space-3); overflow-wrap: anywhere; }
 .bf-shell-side[hidden] { display: none; }
 .bf-shell-side[data-mode='icons'] { inline-size: calc(var(--ui-control-touch) + 2 * var(--ui-space-2) + 1px); padding-inline: var(--ui-space-2); }
@@ -25,7 +25,7 @@
   font: inherit;
   color: inherit;
   background: var(--ui-surface);
-  border: 1px solid var(--ui-border-strong);
+  border: 1px solid var(--ui-control-border, var(--ui-border-strong));
   border-radius: var(--ui-radius-sm);
   cursor: pointer;
 }

@@ -1,0 +1,69 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import test from 'node:test';
+import React from 'react';
+import {renderToStaticMarkup} from 'react-dom/server';
+import {BaftAlert, BaftDataGrid, BaftHeatmap, BaftPagination, BaftSegmentedControl, BaftTagInput, BaftTooltip} from '../react';
+import {luminance} from './helpers/form-danger';
+import {browser, withChromiumBrowser} from './helpers/reference-browser';
+
+const sheet = (name: string) => readFileSync(new URL(`../styles/${name}.css`, import.meta.url), 'utf8');
+
+test('interactive edges remain visible and touch controls fit a narrow navigation',
+  {skip: !browser && 'Set CHROME_BIN to run'}, () => withChromiumBrowser(async ({send, evaluate}) => {
+    const markup = renderToStaticMarkup(<>
+      <BaftAlert title="Notice" onDismiss={() => {}}/>
+      <BaftTooltip label="Help" text="More information"/>
+      <BaftTagInput label="Tags" value={['Design']} locale="en"/>
+      <BaftSegmentedControl label="View" value="a" options={[{value: 'a', label: 'A'}, {value: 'b', label: 'B'}]}/>
+      <BaftHeatmap label="Activity" columns={['Saturday', 'Sunday']} rows={[{label: 'Morning', values: [4, 8]}]} interactive/>
+      <BaftPagination page={5} totalPages={20} locale="en"/>
+      <div className="bf-grid-list" id="regular-grid"><BaftDataGrid rows={[{id: 1}]} columns={[{field: 'id', header: 'ID'}]}
+        rowKey={row => row.id} sortable renderDetail={() => 'Details'}/></div>
+      <div id="virtual-grid"><BaftDataGrid rows={[{id: 1}]} columns={[{field: 'id', header: 'ID'}]}
+        rowKey={row => row.id} renderDetail={() => 'Details'} virtual={{rowHeight: 36, viewportHeight: 100}}/></div>
+    </>);
+    const styles = ['tokens', 'extra-components', 'heatmap', 'controls-extra', 'data-grid'].map(sheet).join('\n');
+    const html = `<style>${styles}\n.bf-pagination { inline-size: 240px; }</style>${markup}`;
+    await evaluate(`document.body.innerHTML = ${JSON.stringify(html)}`);
+    for (const theme of ['light', 'dark']) {
+      const edges: string[][] = await evaluate(`(() => {
+        document.body.dataset.theme = '${theme}';
+        return ['.bf-tooltip button', '.bf-tag-input input', '.bf-segment span', '.bf-pagination button'].map(selector => {
+          const el = document.querySelector(selector), style = getComputedStyle(el);
+          return [style.borderTopColor, getComputedStyle(document.body).getPropertyValue('--ui-surface').trim()];
+        });
+      })()`);
+      for (const [edge, surface] of edges) {
+        const hex = surface.slice(1).match(/../g)!.map(part => parseInt(part, 16));
+        const [low, high] = [edge, `rgb(${hex.join(',')})`].map(luminance).sort((a, b) => a - b);
+        assert.ok((high + .05) / (low + .05) >= 3, `${theme}: ${edge} against ${surface}`);
+      }
+    }
+    await send('Emulation.setTouchEmulationEnabled', {enabled: true, maxTouchPoints: 5});
+    const touch = await evaluate(`(() => {
+      const sizes = ['.bf-alert-close', '.bf-tooltip button', '.bf-tag-list button', '.bf-segment span',
+        '.bf-heatmap td button', '.bf-pagination button'].map(selector => {
+        const rect = document.querySelector(selector).getBoundingClientRect(); return [selector, rect.width, rect.height];
+      });
+      const nav = document.querySelector('.bf-pagination');
+      const visible = [...nav.querySelectorAll('button')].filter(el => el.getClientRects().length);
+      const gridTargets = ['#regular-grid .bf-grid-sort', '#regular-grid .ui-grid-toggle-cell button',
+        '#virtual-grid .ui-grid-toggle-cell button'].map(selector => getComputedStyle(document.querySelector(selector)).minBlockSize);
+      return {coarse: matchMedia('(pointer: coarse)').matches, sizes, count: visible.length,
+        tops: [...new Set(visible.map(el => Math.round(el.getBoundingClientRect().top)))],
+        total: getComputedStyle(nav.querySelector('[aria-current="page"]'), '::after').content, gridTargets};
+    })()`);
+    assert.equal(touch.coarse, true);
+    for (const [selector, width, height] of touch.sizes) {
+      assert.ok(height >= 44, `${selector} height ${height}`);
+      if (['.bf-alert-close', '.bf-tooltip button', '.bf-tag-list button', '.bf-heatmap td button', '.bf-pagination button'].includes(selector)) {
+        assert.ok(width >= 44, `${selector} width ${width}`);
+      }
+    }
+    assert.equal(touch.count, 3);
+    assert.equal(touch.tops.length, 1);
+    assert.match(touch.total, /20/);
+    assert.deepEqual(touch.gridTargets.slice(0, 2), ['44px', '44px']);
+    assert.notEqual(touch.gridTargets[2], '44px', 'Virtual rows retain their configured height');
+  }));

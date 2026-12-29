@@ -67,7 +67,7 @@
 .bf-option-field .bf-file-picker {
   position: relative; display: grid; justify-items: center; align-content: center;
   gap: var(--ui-space-1); min-block-size: 8rem; padding: var(--ui-space-4);
-  border: 1px dashed var(--ui-border-strong); border-radius: var(--ui-radius-md);
+  border: 1px dashed var(--ui-control-border, var(--ui-border-strong)); border-radius: var(--ui-radius-md);
   background: var(--ui-surface); text-align: center;
 }
 .bf-file-picker-icon {

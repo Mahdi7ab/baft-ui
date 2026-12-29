@@ -20,7 +20,7 @@
   background-color: var(--ui-surface);
   min-height: var(--ui-control-main, 2.5rem);
   padding-inline: .5rem;
-  border: 1px solid var(--ui-border-strong, #c4d0df);
+  border: 1px solid var(--ui-control-border, var(--ui-border-strong, #c4d0df));
   border-radius: var(--ui-radius-sm, .5rem);
 }
 .bf-calendar select:focus-visible { outline: var(--ui-focus-width, 2px) solid var(--ui-primary, #2563eb); outline-offset: var(--ui-focus-offset, 2px); }
@@ -184,6 +184,7 @@
 }
 .bf-calendar-apply:disabled { background: var(--ui-surface-muted); color: var(--ui-text-muted); }
 @media (pointer: coarse) {
+  .bf-calendar select { min-block-size: var(--ui-control-touch); }
   .bf-date-picker__days button { min-block-size: var(--ui-control-touch); }
   .bf-date-picker__trigger, .bf-calendar-clear, .bf-calendar-apply { min-block-size: var(--ui-control-touch); }
 }
