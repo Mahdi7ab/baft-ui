@@ -105,6 +105,9 @@ test('all chart adapters support pointer, touch, keyboard, reduced motion and fo
           const expectPressed = (value: string) => waitFor(`${adapter} aria-pressed=${value}`,
             async () => await pressed() === value || undefined);
           const tipText = () => evaluate(`document.querySelector('${tip}')?.textContent`);
+          const expectTip = (pattern: RegExp) => waitFor(`${adapter} tooltip ${pattern}`,
+            async () => pattern.test((await tipText()) ?? '') || undefined);
+          const expectNoTip = () => waitFor(`${adapter} hidden tooltip`, async () => await tipText() === undefined || undefined);
           const move = async (x: number, y: number) => { await send('Input.dispatchMouseEvent', {type: 'mouseMoved', x, y}); };
           const position = (selector: string) => evaluate(`(() => {
             const {x, y, width, height} = document.querySelector('${selector}').getBoundingClientRect();
@@ -121,24 +124,24 @@ test('all chart adapters support pointer, touch, keyboard, reduced motion and fo
           assert.equal(await evaluate(`getComputedStyle(document.querySelector('${host} svg')).animationName`), 'bf-chart-reveal');
           const a = await position(point), b = await position(other);
           await move(a.x, a.y);
-          assert.match(await tipText(), /January.*Orders.*24/);
+          await expectTip(/January.*Orders.*24/);
           assert.equal(await evaluate(`(() => {
             const plot = document.querySelector('${host} .bf-chart-plot').getBoundingClientRect();
             const tip = document.querySelector('${tip}').getBoundingClientRect();
             return tip.left >= plot.left - 1 && tip.right <= plot.right + 1;
           })()`), true, `${adapter} RTL tooltip stays in the narrow plot`);
           await move(350, 1);
-          assert.equal(await tipText(), undefined);
+          await expectNoTip();
           await move(a.x, a.y);
           await mouseClick(a.x, a.y);
           await expectPressed('true');
           assert.deepEqual(await evaluate(`window.pointLog.${adapter}.at(-1)`),
             {categoryIndex: 0, seriesIndex: 0, category: 'January', series: 'Orders', value: 24, formattedValue: '24'});
           await move(b.x, b.y);
-          assert.match(await tipText(), /February/);
+          await expectTip(/February/);
           await move(350, 1);
           await evaluate(`document.activeElement.blur()`);
-          assert.match(await tipText(), /January/);
+          await expectTip(/January/);
           await evaluate(`document.querySelector('${point}').focus()`);
           const focused = () => evaluate('document.activeElement?.getAttribute("data-chart-point")');
           const expectFocus = (key: string) => waitFor(`${adapter} focus ${key}`, async () => await focused() === key || undefined);
@@ -155,7 +158,7 @@ test('all chart adapters support pointer, touch, keyboard, reduced motion and fo
           await expectFocus('0:0');
           await pressReferenceKey(send, 'Escape');
           await expectPressed('false');
-          assert.equal(await tipText(), undefined);
+          await expectNoTip();
           await pressReferenceKey(send, ' ');
           await expectPressed('true');
           await pressReferenceKey(send, 'Enter');
@@ -170,7 +173,7 @@ test('all chart adapters support pointer, touch, keyboard, reduced motion and fo
           await expectFocus('0:1');
           await pressReferenceKey(send, 'Home');
           await expectFocus('0:0');
-          assert.match(await tipText(), /January.*Orders.*24.*42\.9%/);
+          await expectTip(/January.*Orders.*24.*42\.9%/);
           await send('Emulation.setEmulatedMedia', {features: [{name: 'prefers-reduced-motion', value: 'reduce'}]});
           assert.equal(await evaluate(`getComputedStyle(document.querySelector('${host} svg')).animationName`), 'none');
           await send('Emulation.setEmulatedMedia', {features: [{name: 'prefers-reduced-motion', value: 'no-preference'}]});
@@ -178,12 +181,12 @@ test('all chart adapters support pointer, touch, keyboard, reduced motion and fo
           assert.equal(await pressed(), null);
           const dot = await position(point);
           await move(dot.x, dot.y);
-          assert.match(await tipText(), /January/);
+          await expectTip(/January/);
           await mouseClick(dot.x, dot.y);
           assert.equal(await pressed(), null);
           assert.equal(await evaluate(`window.pointLog.${adapter}.length`), 4);
           await evaluate("window.updateChart('line', {showTooltip: false})");
-          assert.equal(await tipText(), undefined);
+          await expectNoTip();
           assert.equal(await evaluate(`document.querySelector('${host} [data-chart-point]')`), null);
 
           await move(350, 1);

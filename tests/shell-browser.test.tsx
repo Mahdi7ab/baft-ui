@@ -1,16 +1,13 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {existsSync} from 'node:fs';
 import {mkdtemp, rm, writeFile, copyFile} from 'node:fs/promises';
 import {join, resolve} from 'node:path';
 import {tmpdir} from 'node:os';
 import {pathToFileURL} from 'node:url';
-import {execFile} from 'node:child_process';
-import {promisify} from 'node:util';
 import {build} from 'esbuild';
 import {formatDiagnostics, performCompilation, readConfiguration} from '@angular/compiler-cli';
+import {browser, waitFor, withChromiumBrowser} from './helpers/reference-browser';
 
-const chrome = [process.env.CHROME_BIN, 'C:/Program Files/Google/Chrome/Application/chrome.exe', '/usr/bin/chromium', '/usr/bin/google-chrome', '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'].find(p => p && existsSync(p));
 const react = `
 import React from 'react'; import {createRoot} from 'react-dom/client'; import {flushSync} from 'react-dom';
 import {BaftAppShell} from './react/shell';
@@ -34,7 +31,7 @@ const ref=createComponent(BaftAppShell,{hostElement:q('#app'),environmentInjecto
 app.attachView(ref.hostView);ref.instance.theme.subscribe(t=>changed=t);
 const render=()=>{Object.entries(props).forEach(([k,v])=>ref.setInput(k,v));app.tick()},click=el=>{el.click();app.tick()},key=el=>{el.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}));app.tick()};
 `;
-for (const framework of ['angular','react']) test(`${framework} shell: slots, responsive navigation modes, focus, theme and loading`, {skip: !chrome && 'Set CHROME_BIN to run'}, async()=>{
+for (const framework of ['angular','react']) test(`${framework} shell: slots, responsive navigation modes, focus, theme and loading`, {skip: !browser && 'Set CHROME_BIN to run'}, async()=>{
   const dir=await mkdtemp(join(tmpdir(),'baft-shell-'));
   try {
     if (framework==='angular') {
@@ -138,9 +135,14 @@ for (const framework of ['angular','react']) test(`${framework} shell: slots, re
       q('#result').textContent='passed';})().catch(e=>q('#result').textContent=e.message);`},nodePaths:[resolve('node_modules')],bundle:true,outfile:join(dir,'test.js')});
     for (const css of ['shell.css','tokens.css','menu.css','accessibility.css','theme-toggle.css']) await copyFile(resolve('styles',css),join(dir,css));
     const html=join(dir,'test.html');await writeFile(html,'<!doctype html><meta charset=utf-8><link rel=stylesheet href=shell.css><div id=app dir=rtl></div><output id=result></output><script src=test.js></script>');
-    for (const width of [520, 1200]) {
-      const {stdout}=await promisify(execFile)(chrome!,['--headless','--disable-gpu',`--window-size=${width},800`,...(process.getuid?.()===0?['--no-sandbox']:[]),`--user-data-dir=${join(dir,'profile')}`,'--virtual-time-budget=5000','--dump-dom',pathToFileURL(html).href+'#/orders'],{timeout:45000});
-      assert.equal(stdout.match(/<output id="result">(.*?)<\/output>/)?.[1],'passed',`${framework} shell at width ${width}`);
-    }
+    await withChromiumBrowser(async ({send, evaluate}) => {
+      for (const width of [520, 1200]) {
+        await send('Emulation.setDeviceMetricsOverride', {width, height: 800, deviceScaleFactor: 1, mobile: false});
+        await send('Page.navigate', {url: pathToFileURL(html).href + `?width=${width}#/orders`});
+        const result = await waitFor(`${framework} shell at width ${width}`,
+          async () => await evaluate(`location.search === '?width=${width}' && document.querySelector("#result")?.textContent || undefined`), 15_000);
+        assert.equal(result, 'passed', `${framework} shell at width ${width}`);
+      }
+    });
   } finally {await rm(dir,{recursive:true,force:true,maxRetries:5,retryDelay:100});}
 });
