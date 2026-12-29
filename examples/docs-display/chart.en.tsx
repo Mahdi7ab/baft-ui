@@ -9,6 +9,10 @@ const series = [
   {label: 'Placed', values: [24, 32, 28, 41, 36, 48]},
   {label: 'Shipped', values: [18, 23, 25, 31, 29, 42]},
 ];
+const stackedSeries = [
+  {label: 'Shipped', values: [18, 23, 25, 31, 29, 42]},
+  {label: 'Pending', values: [6, 9, 3, 10, 7, 6]},
+];
 
 export function ChartDemo() {
   const [type, setType] = useState<BaftChartType>('column');
@@ -17,6 +21,7 @@ export function ChartDemo() {
   const [animated, setAnimated] = useState(true);
   const [lastPoint, setLastPoint] = useState<BaftChartPoint>();
   const radial = type === 'pie' || type === 'donut';
+  const stacked = type === 'stacked-column' || type === 'stacked-bar';
   return <div className="ref-docs-chart-example" lang="en" dir="ltr" data-example="chart">
     <FormField label="Chart type">
       {({id}) => <Select id={id} value={type} onChange={event => { setType(event.target.value as BaftChartType); setLastPoint(undefined); }}>
@@ -24,6 +29,9 @@ export function ChartDemo() {
         <option value="bar">Horizontal bar</option>
         <option value="line">Line</option>
         <option value="area">Area</option>
+        <option value="stacked-column">Stacked column</option>
+        <option value="stacked-bar">Stacked horizontal bar</option>
+        <option value="step">Step line</option>
         <option value="pie">Pie</option>
         <option value="donut">Donut</option>
       </Select>}
@@ -35,7 +43,7 @@ export function ChartDemo() {
       <label><input type="checkbox" checked={animated} onChange={event => setAnimated(event.target.checked)} /> Animate chart</label>
     </fieldset>
     <BaftChart label={radial ? 'Share of orders placed by month' : 'Orders in the first half of the Persian year'}
-      locale="en-US" description="Sample data · Order count" categories={categories} series={series} type={type}
+      locale="en-US" description="Sample data · Order count" categories={categories} series={stacked ? stackedSeries : series} type={type}
       showTooltip={showTooltip} interactive={interactive} animated={animated} onPointClick={setLastPoint} />
     <p className="ref-docs-chart-status" role="status">
       {lastPoint ? <>Last point activated: <bdi>{lastPoint.category} · {lastPoint.series}: {lastPoint.formattedValue}</bdi></>

@@ -1,11 +1,12 @@
 # BaftChart · نمودار داده
 
-BaftChart draws **column, horizontal bar, line, area, pie, and donut** charts with SVG and CSS. It needs no chart library, browser canvas, or CDN asset. Open `#/docs/components/chart` in the reference app to try all six types and copy the React, Angular, or Vue 3 examples.
+BaftChart draws **column, horizontal bar, stacked column, stacked bar, line, step line, area, pie, and donut** charts with SVG and CSS. It needs no chart library, browser canvas, or CDN asset. Open `#/docs/components/chart` in the reference app to try all nine types and copy the React, Angular, or Vue 3 examples.
 
 | Use | `type` | Data |
 | --- | --- | --- |
 | Compare categories | `column` (default), `bar` | One or more series, grouped side by side |
-| Show a trend | `line`, `area` | One or more series; missing values break the line and fill |
+| Compare totals and contributions | `stacked-column`, `stacked-bar` | Series are stacked per category. Positive and negative values accumulate separately from zero. |
+| Show a trend | `line`, `area`, `step` | One or more series; missing values break the line and fill. Step lines hold the previous value until the next category. |
 | Show parts of a whole | `pie`, `donut` | Positive values from the first series only |
 
 ## Use the same data in each adapter
@@ -44,7 +45,7 @@ const series = [
 All three settings are off by default and work independently:
 
 - **`showTooltip`** displays the category, series, and formatted value on hover. Pie and donut points also show their share. With selection enabled, focus and touch selection can display these details too.
-- **`interactive`** turns data marks into point buttons. Tab enters the chart at one point. Use the arrow keys to move between points, Home/End to reach the first/last point, and Enter/Space to select. In column, line and area charts, horizontal arrows move between categories and vertical arrows move between series. In bar, pie and donut charts, arrows move through the points in data order. Missing points are skipped. Activating the same point again clears its selection; Escape while focused on a point clears the tooltip and selection. After the pointer leaves, a selected point stays highlighted. Hovering another point temporarily shows its details instead.
+- **`interactive`** turns data marks into point buttons. Tab enters the chart at one point. Use the arrow keys to move between points, Home/End to reach the first/last point, and Enter/Space to select. In column, stacked column, line, step and area charts, horizontal arrows move between categories and vertical arrows move between series. In bar, stacked bar, pie and donut charts, arrows move through the points in data order. Missing points are skipped. Activating the same point again clears its selection; Escape while focused on a point clears the tooltip and selection. After the pointer leaves, a selected point stays highlighted. Hovering another point temporarily shows its details instead.
 - **`animated`** fades in the plot on mount or a change of chart type and animates mark emphasis. It does not animate data updates or when the system requests reduced motion. Set `--ui-motion-duration-chart-reveal` on the chart or an ancestor to change the plot fade (default `360ms`), and `--ui-motion-duration-mark` for mark emphasis (default `140ms`). Neither token enables animation on its own.
 
 Bind the point handler alongside the settings on the chart from the preceding examples:
@@ -56,6 +57,8 @@ Bind the point handler alongside the settings on the chart from the preceding ex
 | Vue | `show-tooltip interactive animated @point-click="handlePoint"` |
 
 `handlePoint` receives a `BaftChartPoint` containing `categoryIndex`, `seriesIndex` (both zero-based), `category`, `series`, `value`, `formattedValue` and, for slices, the formatted `share`. It fires on activation, including a second activation that deselects a point, but not on hover or Escape. Keep the category and series arrays stable between renders; replacing the data resets the chart's current interaction.
+
+Stacked charts retain each segment's original value in the data table and point event. If adding finite values overflows the numeric range, the chart displays an empty-state message. For a two-dimensional view of values, see `BaftHeatmap` at `#/docs/components/heatmap`.
 
 ## Data, reading order and theming
 

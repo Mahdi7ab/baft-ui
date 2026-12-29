@@ -41,7 +41,7 @@ export function BaftChart({dir, showTooltip = false, interactive = false, animat
         role={scrollable ? 'region' : undefined} aria-label={scrollable ? chart.text.plot : undefined}>
       <div className="bf-chart-layout" aria-hidden={interactive ? undefined : true}
         style={{'--bf-chart-min-width': chartPlotMin(chart), '--bf-chart-min-height': chart.horizontal
-          ? chartBarMin(chart.categoryTicks.length, chart.columns.length) : undefined} as CSSProperties}>
+          ? chartBarMin(chart.categoryTicks.length, chart.type === 'stacked-bar' ? 1 : chart.columns.length) : undefined} as CSSProperties}>
         {!chart.radial && <div className="bf-chart-axis-y" aria-hidden="true">
           {(chart.horizontal ? chart.categoryTicks : chart.ticks).map(({text, position}, i) =>
             <span key={i} title={text} style={{insetBlockStart: chartPosition(chart.horizontal ? position : 100 - position)}}>{text}</span>)}

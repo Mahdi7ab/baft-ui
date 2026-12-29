@@ -15,6 +15,9 @@ import {BaftChartComponent, UiSelectDirective, type BaftChartPoint, type BaftCha
           <option value="bar">میله‌ای افقی</option>
           <option value="line">خطی</option>
           <option value="area">مساحتی</option>
+          <option value="stacked-column">ستونی انباشته</option>
+          <option value="stacked-bar">میله‌ای افقی انباشته</option>
+          <option value="step">خطی پله‌ای</option>
           <option value="pie">دایره‌ای</option>
           <option value="donut">دونات</option>
         </select>
@@ -26,7 +29,7 @@ import {BaftChartComponent, UiSelectDirective, type BaftChartPoint, type BaftCha
         <label><input #motion type="checkbox" [checked]="animated()" (change)="animated.set(motion.checked)" /> انیمیشن</label>
       </fieldset>
       <baft-chart [label]="label()" description="دادهٔ آزمایشی · تعداد سفارش"
-        [categories]="categories" [series]="series" [type]="type()" [showTooltip]="showTooltip()"
+        [categories]="categories" [series]="stacked() ? stackedSeries : series" [type]="type()" [showTooltip]="showTooltip()"
         [interactive]="interactive()" [animated]="animated()" (pointClick)="lastPoint.set($event)" />
       <p class="ref-docs-chart-status" role="status">
         @if (lastPoint(); as point) {
@@ -44,7 +47,12 @@ export class ChartDemoComponent {
     {label: 'ثبت‌شده', values: [24, 32, 28, 41, 36, 48]},
     {label: 'ارسال‌شده', values: [18, 23, 25, 31, 29, 42]},
   ];
+  readonly stackedSeries = [
+    {label: 'ارسال‌شده', values: [18, 23, 25, 31, 29, 42]},
+    {label: 'در انتظار ارسال', values: [6, 9, 3, 10, 7, 6]},
+  ];
   readonly type = signal<BaftChartType>('column');
+  readonly stacked = computed(() => this.type() === 'stacked-column' || this.type() === 'stacked-bar');
   readonly showTooltip = signal(true);
   readonly interactive = signal(true);
   readonly animated = signal(true);

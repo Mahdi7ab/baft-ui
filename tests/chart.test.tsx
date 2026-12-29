@@ -102,7 +102,7 @@ test('data points retain original indexes, include zero, and omit gaps', () => {
     const model = buildChart({...sample, type});
     assert.deepEqual(model.points.get('1:1')?.point, {categoryIndex: 1, seriesIndex: 1, category: 'Feb',
       series: 'Warehouse B', value: 0, formattedValue: '0'});
-    assert.equal(Boolean(model.points.get('1:1')?.hitPath), type === 'bar' || type === 'column');
+    assert.ok(model.points.get('1:1')?.hitPath, 'zero bars and line points have a usable hit target');
     assert.equal(model.points.size, 5);
     assert.equal(model.points.has('0:2'), false);
     assert.ok([...model.points.values()].every(({x, y}) => x >= 0 && x <= 100 && y >= 0 && y <= 100));

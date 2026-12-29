@@ -15,6 +15,9 @@ import {BaftChartComponent, UiSelectDirective, type BaftChartPoint, type BaftCha
           <option value="bar">Horizontal bar</option>
           <option value="line">Line</option>
           <option value="area">Area</option>
+          <option value="stacked-column">Stacked column</option>
+          <option value="stacked-bar">Stacked horizontal bar</option>
+          <option value="step">Step line</option>
           <option value="pie">Pie</option>
           <option value="donut">Donut</option>
         </select>
@@ -26,7 +29,7 @@ import {BaftChartComponent, UiSelectDirective, type BaftChartPoint, type BaftCha
         <label><input #motion type="checkbox" [checked]="animated()" (change)="animated.set(motion.checked)" /> Animate chart</label>
       </fieldset>
       <baft-chart [label]="label()" locale="en-US" description="Sample data · Order count"
-        [categories]="categories" [series]="series" [type]="type()" [showTooltip]="showTooltip()"
+        [categories]="categories" [series]="stacked() ? stackedSeries : series" [type]="type()" [showTooltip]="showTooltip()"
         [interactive]="interactive()" [animated]="animated()" (pointClick)="lastPoint.set($event)" />
       <p class="ref-docs-chart-status" role="status">
         @if (lastPoint(); as point) {
@@ -44,7 +47,12 @@ export class ChartDemoComponent {
     {label: 'Placed', values: [24, 32, 28, 41, 36, 48]},
     {label: 'Shipped', values: [18, 23, 25, 31, 29, 42]},
   ];
+  readonly stackedSeries = [
+    {label: 'Shipped', values: [18, 23, 25, 31, 29, 42]},
+    {label: 'Pending', values: [6, 9, 3, 10, 7, 6]},
+  ];
   readonly type = signal<BaftChartType>('column');
+  readonly stacked = computed(() => this.type() === 'stacked-column' || this.type() === 'stacked-bar');
   readonly showTooltip = signal(true);
   readonly interactive = signal(true);
   readonly animated = signal(true);

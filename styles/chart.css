@@ -23,8 +23,8 @@
   column-gap: var(--ui-space-2);
   padding-block-start: var(--ui-space-3);
 }
-.bf-chart[data-type='bar'] { --bf-chart-axis-size: clamp(4rem, 29%, 9rem); }
-.bf-chart[data-type='bar'] .bf-chart-layout { padding-inline-end: 2.25rem; }
+.bf-chart:is([data-type='bar'], [data-type='stacked-bar']) { --bf-chart-axis-size: clamp(4rem, 29%, 9rem); }
+.bf-chart:is([data-type='bar'], [data-type='stacked-bar']) .bf-chart-layout { padding-inline-end: 2.25rem; }
 .bf-chart:is([data-type='pie'], [data-type='donut']) .bf-chart-layout {
   grid-template-columns: minmax(0, 1fr);
   grid-template-rows: minmax(7rem, var(--bf-chart-height, 12rem));
@@ -46,22 +46,22 @@
 .bf-chart-axis-y span { inset-inline: 0; text-align: end; transform: translateY(-50%); }
 .bf-chart-axis-x span { inset-block-start: var(--ui-space-2); transform: translateX(-50%); text-align: center; }
 .bf-chart:dir(rtl) .bf-chart-axis-x span { transform: translateX(50%); }
-.bf-chart[data-type='bar'] .bf-chart-axis-y span {
+.bf-chart:is([data-type='bar'], [data-type='stacked-bar']) .bf-chart-axis-y span {
   overflow: visible;
   white-space: normal;
   overflow-wrap: anywhere;
   line-height: 1.4;
 }
-.bf-chart[data-type='bar'] .bf-chart-axis-x span { max-inline-size: 4.25rem; }
+.bf-chart:is([data-type='bar'], [data-type='stacked-bar']) .bf-chart-axis-x span { max-inline-size: 4.25rem; }
 .bf-chart-gridline, .bf-chart-baseline { position: absolute; inset-inline: 0; border-block-start: 1px solid var(--ui-border); }
 .bf-chart-baseline { border-color: var(--ui-text-subtle); }
-.bf-chart[data-type='bar'] :is(.bf-chart-gridline, .bf-chart-baseline) {
+.bf-chart:is([data-type='bar'], [data-type='stacked-bar']) :is(.bf-chart-gridline, .bf-chart-baseline) {
   inset-block: 0;
   inset-inline-end: auto;
   border-block-start: none;
   border-inline-start: 1px solid var(--ui-border);
 }
-.bf-chart[data-type='bar'] .bf-chart-baseline { border-color: var(--ui-text-subtle); }
+.bf-chart:is([data-type='bar'], [data-type='stacked-bar']) .bf-chart-baseline { border-color: var(--ui-text-subtle); }
 .bf-chart [data-color='0'] { --bf-chart-ink: var(--bf-chart-series-1, var(--ui-primary)); }
 .bf-chart [data-color='1'] { --bf-chart-ink: var(--bf-chart-series-2, var(--ui-success)); }
 .bf-chart [data-color='2'] { --bf-chart-ink: var(--bf-chart-series-3, var(--ui-warning)); }

@@ -1,4 +1,4 @@
-export type BaftChartType = 'column' | 'bar' | 'line' | 'area' | 'pie' | 'donut';
+export type BaftChartType = 'column' | 'bar' | 'line' | 'area' | 'pie' | 'donut' | 'stacked-column' | 'stacked-bar' | 'step';
 
 export interface BaftChartSeries {
   readonly label: string;
@@ -103,7 +103,8 @@ function chartFormatters(locale: string) {
 export function buildChart(options: BaftChartOptions) {
   const {categories, type = defaultChartType, locale = defaultChartLocale} = options;
   const radial = type === 'pie' || type === 'donut';
-  const horizontal = type === 'bar';
+  const horizontal = type === 'bar' || type === 'stacked-bar';
+  const stacked = type === 'stacked-column' || type === 'stacked-bar';
   const series = radial ? options.series.slice(0, 1) : options.series;
   const fmt = chartFormatters(locale);
   const text = fmt.fa
@@ -128,7 +129,7 @@ export function buildChart(options: BaftChartOptions) {
   }
   const ticks: Tick[] = [];
   let zero = 0;
-  let legend = series.map(({label}, index) => ({label, color: index % paletteSize, detail: '', dashed: (type === 'line' || type === 'area') && index % 2 === 1}));
+  let legend = series.map(({label}, index) => ({label, color: index % paletteSize, detail: '', dashed: (type === 'line' || type === 'area' || type === 'step') && index % 2 === 1}));
   let empty: string | null = null;
 
   if (radial) {
@@ -156,15 +157,29 @@ export function buildChart(options: BaftChartOptions) {
       });
     }
   } else {
-    const values = rows.flatMap(({cells}) => cells.flatMap(({value}) => value === null ? [] : [value]));
+    const stackRanges = stacked ? rows.map(({cells}) => {
+      let positive = 0, negative = 0;
+      return cells.map(({value}) => {
+        if (value === null) return null;
+        const start = value < 0 ? negative : positive;
+        const end = start + value;
+        if (value < 0) negative = end; else positive = end;
+        return {start, end};
+      });
+    }) : [];
+    const values = stacked
+      ? stackRanges.flatMap(row => row.flatMap(range => range ? [range.start, range.end] : []))
+      : rows.flatMap(({cells}) => cells.flatMap(({value}) => value === null ? [] : [value]));
     if (!values.length) empty = options.emptyMessage ?? text.empty;
+    else if (values.some(value => !Number.isFinite(value))) empty = options.emptyMessage ?? (fmt.fa
+      ? 'مجموع مقادیر از محدودهٔ عددی نمودار خارج است.' : 'Stacked totals exceed the chart’s numeric range.');
     else {
       const scale = numericScale(values);
       const axis = (value: number) => (value !== 0 && (Math.abs(value) < .001 || Math.abs(value) >= 1e15)
         ? fmt.scientificAxis : fmt.axis).format(value);
       ticks.push(...scale.ticks.map(value => ({text: axis(value), position: scale.position(value) * 100})));
       zero = scale.position(0) * 100;
-      const hasBars = type === 'column' || horizontal;
+      const hasBars = type === 'column' || horizontal || stacked;
       const extent = horizontal ? height : width;
       const band = extent / rows.length;
       const group = Math.min(band * .8, extent * .24);
@@ -176,7 +191,8 @@ export function buildChart(options: BaftChartOptions) {
         const flush = () => {
           if (!segment.length) return;
           const first = segment[0], last = segment[segment.length - 1];
-          const path = segment.map(({x, y}, index) => `${index ? 'L' : 'M'}${xy(x, y)}`).join(' ');
+          const path = segment.map(({x, y}, index) => type === 'step' && index
+            ? `H${+x.toFixed(5)} V${+y.toFixed(5)}` : `${index ? 'L' : 'M'}${xy(x, y)}`).join(' ');
           if (type === 'area' && segment.length > 1) marks.push({kind: 'area', color, path: `${path} L${xy(last.x, baseline)} L${xy(first.x, baseline)}Z`});
           if (segment.length > 1) marks.push({kind: 'line', color, path});
           segment = [];
@@ -190,19 +206,26 @@ export function buildChart(options: BaftChartOptions) {
           if (!hasBars) {
             segment.push({x: middle, y});
             marks.push({kind: 'dot', color, path: `M${xy(middle, y)} h.001`,
-              datum: datum(index, seriesIndex, middle / width * 100, (1 - position) * 100)});
+              // A two-dimensional hit path remains focusable in WebKit, even for a single point.
+              datum: datum(index, seriesIndex, middle / width * 100, (1 - position) * 100,
+                `M${xy(middle - .5, y - .5)} L${xy(middle + .5, y + .5)}`)});
           } else {
-            const a = middle - group / 2 + (seriesIndex + .09) * slot;
-            const b = a + slot * .82;
-            const x0 = width * zero / 100, x1 = width * position;
+            const a = stacked ? middle - group * .41 : middle - group / 2 + (seriesIndex + .09) * slot;
+            const b = a + (stacked ? group : slot) * .82;
+            const range = stacked ? stackRanges[index][seriesIndex]! : {start: 0, end: cell.value};
+            const start = scale.position(range.start), end = scale.position(range.end);
+            const x0 = width * start, x1 = width * end;
+            const startY = height * (1 - start), endY = height * (1 - end);
             const corners = horizontal ? [xy(x0, a), xy(x1, a), xy(x1, b), xy(x0, b)]
-              : [xy(a, baseline), xy(a, y), xy(b, y), xy(b, baseline)];
+              : [xy(a, startY), xy(a, endY), xy(b, endY), xy(b, startY)];
             const center = (a + b) / 2;
-            const hit = cell.value === 0 ? `M${corners[0]} L${corners[2]}` : undefined;
+            const hit = cell.value === 0 ? horizontal
+              ? `M${xy(x0 - .5, a)} L${xy(x0 + .5, b)}`
+              : `M${xy(a, startY - .5)} L${xy(b, startY + .5)}` : undefined;
             const path = `M${corners.join(' L')}Z`;
             marks.push({kind: 'shape', color, path, datum: horizontal
-              ? datum(index, seriesIndex, position * 100, center / height * 100, hit)
-              : datum(index, seriesIndex, center / width * 100, (1 - position) * 100, hit)});
+              ? datum(index, seriesIndex, (stacked ? (start + end) / 2 : position) * 100, center / height * 100, hit)
+              : datum(index, seriesIndex, center / width * 100, (1 - (stacked ? (start + end) / 2 : position)) * 100, hit)});
           }
         });
         flush();

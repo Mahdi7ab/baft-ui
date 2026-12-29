@@ -50,7 +50,7 @@ export const BaftChart = defineComponent({
           h('div', {ref: scroll, class: 'bf-chart-scroll', tabindex: scrollable.value ? 0 : undefined,
             role: scrollable.value ? 'region' : undefined, 'aria-label': scrollable.value ? text.plot : undefined}, [
           h('div', {class: 'bf-chart-layout', 'aria-hidden': interactive ? undefined : 'true',
-          style: {'--bf-chart-min-width': chartPlotMin(model.value), '--bf-chart-min-height': horizontal ? chartBarMin(categoryTicks.length, columns.length) : undefined}}, [
+          style: {'--bf-chart-min-width': chartPlotMin(model.value), '--bf-chart-min-height': horizontal ? chartBarMin(categoryTicks.length, type === 'stacked-bar' ? 1 : columns.length) : undefined}}, [
           !radial ? h('div', {class: 'bf-chart-axis-y', 'aria-hidden': 'true'}, (horizontal ? categoryTicks : ticks).map(({text, position}) =>
             h('span', {title: text, style: {insetBlockStart: chartPosition(horizontal ? position : 100 - position)}}, text))) : null,
           h('div', {class: 'bf-chart-plot'}, [

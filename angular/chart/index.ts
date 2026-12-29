@@ -27,7 +27,7 @@ export type {BaftChartOptions, BaftChartPoint, BaftChartSeries, BaftChartType} f
           [attr.role]="scrollable() ? 'region' : null" [attr.aria-label]="scrollable() ? data.text.plot : null">
         <div class="bf-chart-layout" [attr.aria-hidden]="interactive() ? null : true"
           [style.--bf-chart-min-width]="plotMin(data)"
-          [style.--bf-chart-min-height]="data.horizontal ? barMin(data.categoryTicks.length, data.columns.length) : null">
+          [style.--bf-chart-min-height]="data.horizontal ? barMin(data.categoryTicks.length, data.type === 'stacked-bar' ? 1 : data.columns.length) : null">
           @if (!data.radial) {
             <div class="bf-chart-axis-y" aria-hidden="true">
               @for (tick of data.horizontal ? data.categoryTicks : data.ticks; track $index) {
