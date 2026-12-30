@@ -1,0 +1,4 @@
+import{T as o}from"./exact-amount.directive-D7gEIk5a.js";import{f as n,h as s,G as l,m as p,a as c,y as u,z as d}from"./_dom_renderer-chunk-BDgSXz_Y.js";class e{static ɵfac=function(t){return new(t||e)};static ɵcmp=n({type:e,selectors:[["app-docs-copy-button-demo"]],decls:2,vars:0,consts:[["lang","fa","dir","rtl","data-example","copy-button"],["label","کپی شناسه","locale","fa","text","ORD-1042"]],template:function(t,m){t&1&&(s(0,"div",0),l(1,"baft-copy-button",1),p())},dependencies:[o],encapsulation:2})}(typeof ngDevMode>"u"||ngDevMode)&&c(e,[{type:u,args:[{selector:"app-docs-copy-button-demo",standalone:!0,imports:[o],template:`
+  <div lang="fa" dir="rtl" data-example="copy-button">
+    <baft-copy-button label="کپی شناسه" locale="fa" text="ORD-1042"/>
+  </div>`}]}],null,null);(typeof ngDevMode>"u"||ngDevMode)&&d(e,{className:"CopyButtonDemo",filePath:"examples/docs-display/copy-button.component.ts",lineNumber:9});export{e as CopyButtonDemo};
