@@ -25,6 +25,6 @@ export function colorMark(hex: string) {
 
 export function colorLabels(locale = 'fa') {
   return locale === 'en'
-    ? {custom: 'Custom color', select: 'Select color'}
-    : {custom: 'رنگ دلخواه', select: 'انتخاب رنگ'};
+    ? {custom: 'Custom color', select: 'Select color', hex: 'Hex color', hint: 'Enter 3 or 6 hex digits, such as #2563EB.', error: 'Enter a valid hex color.'}
+    : {custom: 'رنگ دلخواه', select: 'انتخاب رنگ', hex: 'کد رنگ', hint: '۳ یا ۶ رقم هگز وارد کنید، مانند \u2066#2563EB\u2069.', error: 'یک کد رنگ هگز معتبر وارد کنید.'};
 }

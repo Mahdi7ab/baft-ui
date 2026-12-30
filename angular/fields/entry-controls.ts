@@ -1,6 +1,7 @@
-import {booleanAttribute, ChangeDetectionStrategy, Component, computed, forwardRef, input, output, type SimpleChanges} from '@angular/core';
+import {booleanAttribute, ChangeDetectionStrategy, Component, computed, forwardRef, input, output, signal, type SimpleChanges} from '@angular/core';
 import {NG_VALIDATORS, NG_VALUE_ACCESSOR, type AbstractControl, type Validator} from '@angular/forms';
 import {BaftFieldAccessor} from './accessor';
+import {injectBaftId} from '../utilities/id';
 import {pinDigits, pinHint, pinLength} from '../../shared/fields/pin';
 import {colorHex, colorLabels, colorMark, colorPalette} from '../../shared/fields/color';
 
@@ -51,7 +52,13 @@ export class BaftPinInputComponent extends BaftFieldAccessor<string> implements 
     <legend>{{label()}}</legend>
     <div class="bf-color-picker__custom"><label>{{text().custom}}
       <input type="color" [attr.name]="name() || null" [value]="selected().toLowerCase()" (input)="select($any($event.target).value)">
-    </label><bdi dir="ltr" class="bf-color-picker__hex">{{selected()}}</bdi></div>
+    </label><label class="bf-color-picker__hex-field">{{text().hex}}
+      <input type="text" dir="ltr" spellcheck="false" maxlength="7" [value]="draft() ?? selected()"
+        [attr.aria-invalid]="invalid() ? 'true' : null" [attr.aria-describedby]="id + '-hint' + (invalid() ? ' ' + id + '-error' : '')"
+        (input)="editHex($event)" (blur)="applyHex()" (keydown.enter)="$event.preventDefault(); applyHex()"/>
+    </label></div>
+    <small [id]="id + '-hint'" class="bf-color-picker__hint">{{text().hint}}</small>
+    @if (invalid()) {<small [id]="id + '-error'" class="bf-color-picker__error" role="alert">{{text().error}}</small>}
     <div class="bf-color-picker__palette">@for (color of colors(); track color) {
       <button type="button" class="bf-color-picker__swatch" [style.background-color]="color" [style.color]="mark(color)"
         [attr.aria-label]="text().select + ' ' + color" [attr.title]="color" [attr.aria-pressed]="selected() === color"
@@ -66,9 +73,21 @@ export class BaftColorPickerComponent extends BaftFieldAccessor<string> {
   readonly palette = input<readonly string[]>();
   readonly locale = input('fa');
   readonly name = input('');
+  protected readonly id = injectBaftId('bf-color-');
+  protected readonly draft = signal<string | null>(null);
+  protected readonly invalid = signal(false);
   protected readonly selected = computed(() => colorHex(this.value()) ?? '#000000');
   protected readonly colors = computed(() => colorPalette(this.palette()));
   protected readonly text = computed(() => colorLabels(this.locale()));
   protected readonly mark = colorMark;
-  protected select(raw: string) { const next = colorHex(raw); if (next && next !== this.selected()) this.commit(next); }
+  override writeValue(value: string | null) {super.writeValue(value); this.draft.set(null); this.invalid.set(false);}
+  protected editHex(event: Event) {this.draft.set((event.currentTarget as HTMLInputElement).value); this.invalid.set(false);}
+  protected applyHex() {this.select(this.draft() ?? this.selected());}
+  protected select(raw: string) {
+    if (this.inactive()) return;
+    const next = colorHex(raw);
+    if (!next) {this.invalid.set(true); return;}
+    this.draft.set(null); this.invalid.set(false);
+    if (next !== this.selected()) this.commit(next);
+  }
 }

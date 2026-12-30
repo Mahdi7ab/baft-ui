@@ -19,6 +19,12 @@ for (const framework of ['React', 'Vue', 'Angular']) {
     const swatch = color.getByRole('button', {name:'Select color #0F766E'});
     await swatch.focus(); await swatch.press('Enter');
     await expect(swatch).toHaveAttribute('aria-pressed', 'true');
-    await expect(color.locator('.bf-color-picker__hex')).toHaveText('#0F766E');
+    const hex = color.getByRole('textbox', {name: 'Hex color'});
+    await expect(hex).toHaveValue('#0F766E');
+    await hex.fill('invalid'); await hex.press('Tab');
+    await expect(color.getByRole('alert')).toHaveText('Enter a valid hex color.');
+    await hex.fill('#abc'); await hex.press('Enter');
+    await expect(hex).toHaveValue('#AABBCC');
+    await expect(color.getByRole('alert')).toHaveCount(0);
   });
 }

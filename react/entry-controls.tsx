@@ -1,4 +1,4 @@
-import React, {useId} from 'react';
+import React, {useEffect, useId, useState} from 'react';
 import {pinDigits, pinHint, pinLength} from '../shared/fields/pin';
 import {colorHex, colorLabels, colorMark, colorPalette} from '../shared/fields/color';
 
@@ -28,18 +28,34 @@ export interface BaftColorPickerProps {
 }
 
 export function BaftColorPicker({label, value, onValueChange, palette, locale = 'fa', disabled, name}: BaftColorPickerProps) {
-  const current = colorHex(value) ?? '#000000', text = colorLabels(locale);
+  const current = colorHex(value) ?? '#000000', text = colorLabels(locale), id = useId();
+  const [draft, setDraft] = useState<string | null>(null), [invalid, setInvalid] = useState(false);
+  useEffect(() => {setDraft(null); setInvalid(false);}, [current]);
+  function select(raw: string) {
+    const next = colorHex(raw);
+    if (disabled) return;
+    if (!next) {setInvalid(true); return;}
+    setDraft(null); setInvalid(false);
+    if (next !== current) onValueChange?.(next);
+  }
   return <fieldset className="bf-color-picker" lang={locale} disabled={disabled}>
     <legend>{label}</legend>
     <div className="bf-color-picker__custom">
       <label>{text.custom}<input type="color" name={name} value={current.toLowerCase()}
-        onChange={event => { const next = colorHex(event.currentTarget.value); if (next && next !== current) onValueChange?.(next); }}/></label>
-      <bdi dir="ltr" className="bf-color-picker__hex">{current}</bdi>
+        onChange={event => select(event.currentTarget.value)}/></label>
+      <label className="bf-color-picker__hex-field">{text.hex}<input type="text" dir="ltr" spellCheck={false} maxLength={7}
+        value={draft ?? current} aria-invalid={invalid || undefined} aria-describedby={`${id}-hint${invalid ? ` ${id}-error` : ''}`}
+        onChange={event => {setDraft(event.currentTarget.value); setInvalid(false);}}
+        onBlur={event => select(event.currentTarget.value)} onKeyDown={event => {
+          if (event.key === 'Enter') {event.preventDefault(); select(event.currentTarget.value);}
+        }}/></label>
     </div>
+    <small id={`${id}-hint`} className="bf-color-picker__hint">{text.hint}</small>
+    {invalid && <small id={`${id}-error`} className="bf-color-picker__error" role="alert">{text.error}</small>}
     <div className="bf-color-picker__palette">{colorPalette(palette).map(color => <button key={color} type="button"
       className="bf-color-picker__swatch" style={{backgroundColor: color, color: colorMark(color)}}
       aria-label={`${text.select} ${color}`} title={color} aria-pressed={current === color}
-      onClick={() => { if (current !== color) onValueChange?.(color); }}>
+      onClick={() => select(color)}>
       {current === color && <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="m4 10 4 4 8-9"/></svg>}
     </button>)}</div>
   </fieldset>;
