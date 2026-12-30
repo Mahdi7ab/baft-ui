@@ -104,6 +104,8 @@ function createSamples(language: PreviewLanguage) {
       options={options.map(o => ({id: String(o.key), label: o.label}))} value={v} onValueChange={set}/>}/>,
     BaftTransferList: <Value initial={['1']} render={(v, set) => <C.BaftTransferList label={t('Warehouses', 'انبارها')} locale={language}
       options={options.map(o => ({id: String(o.key), label: o.label}))} value={v} onChange={set}/>}/>,
+    BaftInlineEdit: <Value initial={t('Central warehouse', 'انبار مرکزی')} render={(value, set) =>
+      <C.BaftInlineEdit label={t('Warehouse name', 'نام انبار')} value={value} onSave={set} locale={language} required/>}/>,
     PriceInput: <Value initial={125000 as number | null} render={(v, set) => <C.PriceInput aria-label={t('Amount', 'مبلغ')} value={v} onValueChange={set}/>}/>,
     GroupedNumberInput: <Value initial={1200 as number | null} render={(v, set) => <C.GroupedNumberInput aria-label={t('Quantity', 'تعداد')} value={v} onValueChange={set}/>}/>,
     BaftTextEditor: <C.BaftTextEditor label={t('Order note', 'یادداشت سفارش')} defaultValue={t('<p>Delivery in the morning</p>', '<p>تحویل در نوبت صبح</p>')}
@@ -168,6 +170,10 @@ function createSamples(language: PreviewLanguage) {
         {label: t('Documentation', 'مستندات'), href: '#/docs', icon: C.baftMenuIcons.book},
         {label: t('Icons', 'آیکن‌ها'), href: '#/docs/icons', icon: C.baftMenuIcons.shapes},
       ]}]}/>,
+    BaftActionMenu: <Value initial="" render={(value, set) => <><C.BaftActionMenu label={t('Warehouse actions', 'عملیات انبار')}
+      actions={[{id: 'view', label: t('View details', 'مشاهدهٔ جزئیات')}, {id: 'rename', label: t('Rename', 'تغییر نام')},
+        {id: 'archive', label: t('Archive', 'بایگانی'), disabled: true}]} onAction={set}/>
+      <p role="status">{value ? t('Action selected', 'عملیات انتخاب شد') : t('Choose an action', 'یک عملیات انتخاب کنید')}</p></>}/>,
     BaftTreeView: <Value initial={{selected: 'orders', expanded: ['projects']}} render={(value, set) =>
       <C.BaftTreeView label={t('Projects', 'پروژه‌ها')} nodes={treeNodes} selectedId={value.selected} expandedIds={value.expanded}
         onSelectedChange={selected => set({...value, selected})} onExpandedChange={expanded => set({...value, expanded})}/>}/>,

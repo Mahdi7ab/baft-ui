@@ -1,6 +1,7 @@
 import {bilingualDemos, demoLocale} from './bilingual';
 import {newNavigationDemos} from './new-components';
 import {extraDemo} from './controls-extra';
+import {actionMenuDemo} from './action-inline';
 import {computed, defineComponent, h, onMounted, onUnmounted, ref, type VNodeChild} from 'vue';
 import type {CatalogComponent} from '../component-catalog';
 import {
@@ -211,6 +212,7 @@ function follow(link: BaftMenuLink, event: MouseEvent) {
   <BaftMenu label="ناوبری انبار" :groups="groups" :mode="mode" :current-href="current" @link-click="follow" />
 </template>`),
 
+    'action-menu': actionMenuDemo(english),
     'cart-menu': demo('VueCartMenuDemo', () => {
       const initial = [{id: 'box', name: t('جعبهٔ متوسط'), quantity: 2, amount: 85000}, {id: 'tape', name: t('چسب بسته‌بندی'), quantity: 1, amount: 60000}];
       const items = ref(initial), message = ref(t('برای دیدن اقلام، سبد خرید را باز کنید.'));

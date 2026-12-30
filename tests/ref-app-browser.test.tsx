@@ -1114,12 +1114,21 @@ test('reference app restores deep links and history and displays consistent demo
         for (const component of componentCatalog.filter(entry => entry.category === 'forms' && entry.id !== 'button')) {
           await open(`?direct=forms-${component.id}#/docs/components/${component.id}`, component.nameFa);
           await selectFramework('React');
-          const control = component.id === 'number-stepper' ? '.bf-stepper-controls button' : ':is(input,textarea,select)';
+          const control = component.id === 'number-stepper' ? '.bf-stepper-controls button'
+            : component.id === 'inline-edit' ? '[data-inline-trigger]' : ':is(input,textarea,select)';
           await waitFor(`${component.id} live form`, async () => await evaluate(`Boolean(document.querySelector('${formPreview} ${control}'))`) || undefined);
           await expectExampleTab(0, false);
           assert.deepEqual(await evaluate(`Array.from(document.querySelectorAll('.ref-docs section h2'), heading => heading.textContent)`),
             ['نمونه و کد', 'ویژگی‌های اصلی React', 'دسترس‌پذیری'], component.id);
           switch (component.id) {
+            case 'inline-edit':
+              await focusForm('[data-inline-trigger]');
+              await press('Enter');
+              await typeForm('[data-inline-input]', 'انبار جدید');
+              await press('Enter');
+              await waitFor('saved inline edit', async () => await evaluate(
+                `document.querySelector('${formPreview} .bf-inline-edit__value')?.textContent === 'انبار جدید'`) || undefined);
+              break;
             case 'input':
               await typeForm('input', 'آرزو رضایی');
               assert.match(await formText(), /آرزو رضایی/);
@@ -1491,6 +1500,15 @@ test('reference app restores deep links and history and displays consistent demo
           assert.equal(await evaluate(`getComputedStyle(document.querySelector('${navPreview}')).direction`), 'rtl');
           assert.match(await evaluate(`Array.from(document.querySelectorAll('.ref-docs-usage')).at(-1).textContent`), /Tab/, `${component.id} keyboard help`);
           switch (component.id) {
+            case 'action-menu':
+              await focusNav('.bf-action-menu__trigger');
+              await press('Enter');
+              assert.equal(await navFocused('[role="menuitem"]:first-child'), true);
+              await press('End');
+              assert.equal(await navFocused('[role="menuitem"]:last-child'), true);
+              await press('Escape');
+              assert.equal(await navFocused('.bf-action-menu__trigger'), true);
+              break;
             case 'tabs': {
               const selected = '[role="tab"][aria-selected="true"]';
               const panel = '[role="tabpanel"]:not([hidden])';

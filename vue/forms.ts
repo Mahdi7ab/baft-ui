@@ -12,6 +12,8 @@ export {BaftNumberStepper} from './number-stepper';
 export {BaftPinInput, BaftColorPicker} from './entry-controls';
 export {BaftCombobox} from './combobox';
 export {BaftTransferList} from './transfer-list';
+export {BaftInlineEdit} from './inline-edit';
+export type {BaftInlineSave} from './inline-edit';
 export type {BaftTransferOption} from './transfer-list';
 export type {BaftComboboxOption} from './combobox';
 export {BaftSegmentedControl, BaftTagInput} from './extra';

@@ -11,6 +11,8 @@ const previews: [CatalogReactExport, string[], string[]][] = [
   ['BaftCombobox', ['Destination', 'Show or hide suggestions'], ['مقصد', 'نمایش یا پنهان‌کردن پیشنهادها']],
   ['BaftPopover', ['Shipping information'], ['اطلاعات ارسال']],
   ['BaftTransferList', ['Warehouses', 'Available', 'Select visible items'], ['انبارها', 'در دسترس', 'انتخاب همهٔ موارد نمایان']],
+  ['BaftInlineEdit', ['Warehouse name', 'Central warehouse', 'Edit Warehouse name'], ['نام انبار', 'انبار مرکزی', 'ویرایش نام انبار']],
+  ['BaftActionMenu', ['Warehouse actions', 'Choose an action'], ['عملیات انبار', 'یک عملیات انتخاب کنید']],
   ['BaftFilterBar', ['Active filters', 'Remove filter Status: Open'], ['فیلترهای فعال', 'حذف فیلتر وضعیت: باز']],
   ['BaftCarousel', ['Shipping updates', 'Order placed', 'Next'], ['پیگیری ارسال', 'ثبت سفارش', 'بعدی']],
   ['BaftDrawer', ['Show example'], ['نمایش نمونه']],

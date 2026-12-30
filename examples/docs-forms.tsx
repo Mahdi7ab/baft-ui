@@ -1,6 +1,7 @@
 import type {ComponentType} from 'react';
 import {comboboxGuide} from './docs-combobox-popover';
 import {transferListGuide} from './docs-transfer-filter';
+import {inlineEditGuide} from './docs-action-inline';
 import {extraGuides} from './docs-extra';
 import {moreGuides} from './docs-more';
 import {compactFormGuides} from './docs-compact-components';
@@ -94,6 +95,7 @@ function example(persian: Example, english: Example): ComponentGuide['example'] 
 const guides = {
   combobox: comboboxGuide,
   'transfer-list': transferListGuide,
+  'inline-edit': inlineEditGuide,
   ...compactFormGuides,
   ...entryFormGuides,
   switch: extraGuides.switch, slider: extraGuides.slider,

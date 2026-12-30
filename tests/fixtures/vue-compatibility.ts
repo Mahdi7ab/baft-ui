@@ -1,11 +1,11 @@
 import {createApp, createSSRApp, createVNode, defineComponent, h, nextTick, ref} from 'vue';
-import {BaftAccordion, BaftDataGrid, BaftLoadingBar, BaftSkeleton, BaftTabs, BaftThemeToggle, Button, FormField, Input, baftIdPrefix} from '../../vue';
+import {BaftAccordion, BaftActionMenu, BaftDataGrid, BaftInlineEdit, BaftLoadingBar, BaftSkeleton, BaftTabs, BaftThemeToggle, Button, FormField, Input, baftIdPrefix} from '../../vue';
 
 const tabs = [{label: 'First', content: 'First panel'}, {label: 'Second', content: 'Second panel'}];
 const rows = [{id: 2}, {id: 1}];
 const View = defineComponent({
   setup() {
-    const value = ref(''), append = ref(false);
+    const value = ref(''), append = ref(false), inline = ref('Original'), action = ref('');
     const field = (label: string) => h(FormField, {label, hint: 'Help'}, {
       default: (fieldAttrs: object) => createVNode(Input, {...fieldAttrs, modelValue: value.value,
         'onUpdate:modelValue': (text: string | number) => {value.value = String(text);}}),
@@ -19,6 +19,11 @@ const View = defineComponent({
       h(BaftTabs, {tabs}), h(BaftAccordion, {items: [{id: 'one', label: 'Details'}]}),
       h(BaftDataGrid<{id: number}>, {rows, columns: [{field: 'id', header: 'ID'}], rowKey: (row: {id: number}) => row.id,
         sortable: true, renderDetail: () => 'Record details'}),
+      h(BaftActionMenu, {label: 'Actions', actions: [{id: 'view', label: 'View'}, {id: 'rename', label: 'Rename'}],
+        onAction: (id: string) => {action.value = id;}, onOpenChange: (_open: boolean) => {}}),
+      h(BaftInlineEdit, {label: 'Name', value: inline.value, locale: 'en', required: true,
+        save: (next: string) => {inline.value = next;}}),
+      h('span', {'data-selected-action': ''}, action.value),
     ]);
   },
 });
@@ -71,6 +76,26 @@ export async function verifyBrowser() {
   assert(details?.textContent === 'Record details', 'expand grid row after hydration');
   assert(details?.id === right.querySelector('.ui-data-grid')?.parentElement?.dataset.baftId,
     'newly expanded grid details use their original server ID');
+
+  const menu = right.querySelector<HTMLButtonElement>('.bf-action-menu__trigger')!;
+  menu.click();
+  await nextTick();
+  const firstAction = right.querySelector<HTMLButtonElement>('[role=menuitem]')!;
+  assert(menu.getAttribute('aria-expanded') === 'true' && document.activeElement === firstAction, 'open hydrated menu with focus');
+  firstAction.dispatchEvent(new KeyboardEvent('keydown', {key: 'ArrowDown', bubbles: true}));
+  assert(document.activeElement?.textContent === 'Rename', 'move between hydrated menu actions');
+  (document.activeElement as HTMLButtonElement).click();
+  await nextTick();
+  assert(right.querySelector('[data-selected-action]')?.textContent === 'rename', 'emit the hydrated menu action');
+  const edit = right.querySelector<HTMLButtonElement>('[data-inline-trigger]')!;
+  edit.click();
+  const draft = right.querySelector<HTMLInputElement>('[data-inline-input]')!;
+  assert(document.activeElement === draft && draft.value === 'Original', 'focus the hydrated inline editor');
+  draft.value = 'Updated';
+  draft.dispatchEvent(new KeyboardEvent('keydown', {key: 'Enter', bubbles: true}));
+  await nextTick(); await nextTick();
+  assert(right.querySelector('.bf-inline-edit__value')?.textContent === 'Updated' && document.activeElement === edit,
+    'save and restore focus after hydration');
 
   for (const selector of ['#client-a', '#client-b']) createApp(View).mount(selector);
   const ids = [...document.querySelectorAll<HTMLElement>('[id]')].map(node => node.id);

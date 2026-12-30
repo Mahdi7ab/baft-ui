@@ -81,13 +81,13 @@ const componentIcons: Partial<Record<CatalogComponent['id'], BaftMenuIcon>> = {
   button: icons.button, input: icons.input, textarea: icons.fields, select: icons.select, choice: icons.check,
   'form-field': icons.panel, 'file-upload': icons.upload, 'multi-select': icons.list, lookup: icons.search,
   'masked-input': icons.shapes, 'price-input': icons.tag, 'grouped-number-input': icons.numbers,
-  'pin-input': icons.numbers, 'color-picker': icons.shapes, combobox: icons.search, 'transfer-list': icons.list,
+  'pin-input': icons.numbers, 'color-picker': icons.shapes, combobox: icons.search, 'transfer-list': icons.list, 'inline-edit': icons.edit,
   'text-editor': icons.edit, 'date-picker': icons.calendar, 'time-picker': icons.clock,
   'date-time-picker': icons.schedule, 'date-range-picker': icons.calendarRange,
   'time-range-picker': icons.clock, 'date-time-range-picker': icons.calendarRange,
   'data-grid': icons.grid, 'crud-table': icons.table, 'crud-form': icons.fields, 'crud-wizard': icons.steps,
   'audit-log-table': icons.clock, 'price-tier-display': icons.tag,
-  menu: icons.menu, tabs: icons.tabs, stepbar: icons.steps, breadcrumb: icons.trail, 'cart-menu': icons.cart,
+  menu: icons.menu, 'action-menu': icons.menu, tabs: icons.tabs, stepbar: icons.steps, breadcrumb: icons.trail, 'cart-menu': icons.cart,
   'tree-view': icons.folder, 'code-block': icons.edit, 'split-pane': icons.panel,
   'number-stepper': icons.numbers, sparkline: icons.chart, 'copy-button': icons.edit,
   'quick-access-menu': icons.star, 'notification-menu': icons.bell, 'global-search': icons.search,
@@ -107,7 +107,7 @@ type DocsTopic = readonly [label: string, icon: BaftMenuIcon, members: readonly 
 // Keep taxonomy here, without changing the catalog's order or any existing permalinks.
 const docsTopics = {
   forms: [
-    ['ورودی‌ها و فیلدها', icons.input, ['button', 'input', 'textarea', 'form-field', 'masked-input', 'pin-input', 'color-picker', 'combobox']],
+    ['ورودی‌ها و فیلدها', icons.input, ['button', 'input', 'textarea', 'form-field', 'masked-input', 'pin-input', 'color-picker', 'combobox', 'inline-edit']],
     ['انتخاب و فایل', icons.select, ['select', 'choice', 'switch', 'segmented-control', 'tag-input', 'file-upload', 'multi-select', 'lookup', 'transfer-list']],
     ['عدد و مبلغ', icons.numbers, ['slider', 'number-stepper', 'price-input', 'grouped-number-input']],
   ],
@@ -120,7 +120,7 @@ const docsTopics = {
     ['فرم و مراحل', icons.steps, ['crud-form', 'crud-wizard']],
   ],
   navigation: [
-    ['منو و میان‌برها', icons.menu, ['menu', 'cart-menu', 'quick-access-menu', 'notification-menu', 'workspace-menu']],
+    ['منو و میان‌برها', icons.menu, ['menu', 'action-menu', 'cart-menu', 'quick-access-menu', 'notification-menu', 'workspace-menu']],
     ['مسیر و جابه‌جایی', icons.trail, ['tabs', 'pagination', 'stepbar', 'breadcrumb', 'tree-view']],
     ['جست‌وجو و پوسته', icons.panel, ['global-search', 'smart-guide-assistant', 'theme-toggle', 'app-shell', 'platform-admin-page-shell']],
   ],

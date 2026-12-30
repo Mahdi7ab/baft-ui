@@ -1,5 +1,6 @@
 @import './combobox.css';
 @import './transfer-list.css';
+@import './inline-edit.css';
 
 .bf-chip {
   --chip-ink: var(--ui-info); --chip-fill: var(--ui-info-surface);

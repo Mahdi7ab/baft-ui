@@ -8,4 +8,5 @@ export * from './lookup';
 export * from './entry-controls';
 export * from './combobox';
 export * from './transfer-list';
+export * from './inline-edit';
 export type {BaftOptionFieldLocale} from './option-field-messages';

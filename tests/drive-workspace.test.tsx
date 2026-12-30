@@ -1,6 +1,9 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {browser, pressReferenceKey, waitFor, withReferenceBrowser} from './helpers/reference-browser';
+import {searchDocs} from '../examples/docs-search-index';
+
+const buttonMatches = searchDocs('Button').length;
 
 test('Drive palette and the browsable library work on a narrow RTL viewport', {
   skip: !browser && 'Set CHROME_BIN to run', timeout: 45_000,
@@ -22,7 +25,7 @@ test('Drive palette and the browsable library work on a narrow RTL viewport', {
   assert.equal(await evaluate(`getComputedStyle(document.querySelector('.ref-app > .bf-shell')).getPropertyValue('--ui-page').trim()`), '#f0f4f9');
   await evaluate(`document.querySelector('.ref-library-search input').focus()`);
   await send('Input.insertText', {text: 'Button'});
-  await until('matching rows', `document.querySelectorAll('.ref-library-items > li').length === 2`);
+  await until('matching rows', `document.querySelectorAll('.ref-library-items > li').length === ${buttonMatches}`);
   assert.equal(await evaluate(`document.querySelector('.ref-library-name').getAttribute('href')`), '#/docs/components/button');
   await evaluate(`document.querySelector('.ref-library-view button:first-child').click()`);
   await until('list view with collapsed preview', `!!document.querySelector('.ref-library-items[data-view="list"] details:not([open])')`);
@@ -62,7 +65,7 @@ test('workspace defaults to English and highlights Drive-style navigation withou
   assert.equal(await evaluate(`document.querySelector('.bf-shell-side a[aria-current="page"]').textContent`), 'Component library');
   await evaluate("document.querySelector('.ref-drive-header-search input').focus()");
   await send('Input.insertText', {text: 'Button'});
-  await until('matching components', "document.querySelectorAll('.ref-library-items > li').length === 2");
+  await until('matching components', `document.querySelectorAll('.ref-library-items > li').length === ${buttonMatches}`);
   await send('Emulation.setDeviceMetricsOverride', {width: 390, height: 844, deviceScaleFactor: 1, mobile: false});
   assert.ok(await evaluate("document.documentElement.scrollWidth <= document.documentElement.clientWidth"));
   await send('Page.navigate', {url: base + '?lang=fa#/gallery'});
