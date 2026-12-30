@@ -1,0 +1,35 @@
+baft-sankey-chart { display: block; min-inline-size: 0; }
+.bf-flow { display: grid; gap: var(--ui-space-3, .75rem); min-inline-size: 0; max-inline-size: 100%;
+  margin: 0; color: var(--ui-text); overflow-wrap: anywhere; }
+.bf-flow figcaption strong { font-size: var(--ui-font-lg, 1.125rem); }
+.bf-flow__total, .bf-flow__hint { margin: 0; }
+.bf-flow__total bdi { font-weight: 600; }
+.bf-flow__hint { color: var(--ui-text-muted); font-size: var(--ui-font-sm, .875rem); }
+.bf-flow__scroll, .bf-flow__table { overflow: auto; min-inline-size: 0; scroll-padding: .5rem; }
+.bf-flow__diagram { display: grid; grid-template-columns: minmax(0, 1fr) minmax(6rem, 1.6fr) minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  min-inline-size: 14rem; padding-inline: .125rem; box-sizing: border-box; }
+.bf-flow__labels { position: relative; min-inline-size: 0; }
+.bf-flow__label { position: absolute; inset-inline: 0; display: grid; align-items: center; padding-inline: .25rem; box-sizing: border-box; }
+.bf-flow__label span { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+  font-size: var(--ui-font-sm, .875rem); line-height: 1.3; }
+.bf-flow__labels:first-child { text-align: end; }
+.bf-flow__labels:last-child { text-align: start; }
+.bf-flow__plot { inline-size: 100%; block-size: 100%; min-block-size: 0; overflow: visible; }
+.bf-flow:dir(rtl) .bf-flow__plot { transform: scaleX(-1); }
+.bf-flow :is(.bf-flow__ribbon, .bf-flow__node)[data-series='0'] { color: var(--ui-primary); }
+.bf-flow :is(.bf-flow__ribbon, .bf-flow__node)[data-series='1'] { color: var(--ui-success); }
+.bf-flow :is(.bf-flow__ribbon, .bf-flow__node)[data-series='2'] { color: var(--ui-danger); }
+.bf-flow :is(.bf-flow__ribbon, .bf-flow__node)[data-series='3'] { color: var(--ui-warning); }
+.bf-flow :is(.bf-flow__ribbon, .bf-flow__node)[data-series='4'] { color: var(--ui-info); }
+.bf-flow :is(.bf-flow__ribbon, .bf-flow__node)[data-series='5'] { color: var(--ui-text-muted); }
+.bf-flow__ribbon, .bf-flow__node { fill: currentColor; }
+.bf-flow__ribbon { fill-opacity: .8; }
+.bf-flow__target { fill: var(--ui-text-muted); }
+.bf-flow summary { cursor: pointer; min-block-size: 2.75rem; align-content: center; color: var(--ui-primary-hover); }
+.bf-flow table { border-collapse: collapse; inline-size: 100%; min-inline-size: 14rem; }
+.bf-flow th, .bf-flow td { padding: .5rem; text-align: start; border-block-end: 1px solid var(--ui-border); }
+@media (forced-colors: active) {
+  .bf-flow__ribbon { fill: CanvasText; fill-opacity: .35; stroke: CanvasText; stroke-width: .5; }
+  .bf-flow__node, .bf-flow__target { fill: CanvasText; }
+}

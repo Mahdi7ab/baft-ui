@@ -14,6 +14,7 @@ import {boardCalendarDemos} from './board-calendar';
 import {checklistGaugeDemos} from './checklist-gauge';
 import {agendaTreemapDemos} from './agenda-treemap';
 import {candleOrgDemos} from './candle-org';
+import {radarSankeyDemos} from './radar-sankey';
 import {searchRatingDemos} from './search-ratings';
 import {defineComponent, h, ref, type VNode} from 'vue';
 import {
@@ -300,6 +301,8 @@ const profileImage = 'data:image/svg+xml,' + encodeURIComponent(\`${profileSvg}\
     agenda: agendaTreemapDemos(english).agenda,
     'candlestick-chart': candleOrgDemos(english)['candlestick-chart'],
     'org-chart': candleOrgDemos(english)['org-chart'],
+    'radar-chart': radarSankeyDemos(english)['radar-chart'],
+    'sankey-chart': radarSankeyDemos(english)['sankey-chart'],
     'comparison-table': discoveryDemos(english)['comparison-table'],
     chart: {
       component: defineComponent({

@@ -161,6 +161,14 @@ function createSamples(language: PreviewLanguage) {
       {date: '2026-05-19', open: 108, high: 115, low: 101, close: 104},
       {date: '2026-05-20', open: 104, high: 110, low: 100, close: 109},
     ]}/>,
+    BaftRadarChart: <C.BaftRadarChart label={t('Skill comparison', 'مقایسهٔ مهارت‌ها')} locale={language}
+      axes={english ? ['Design', 'Accuracy', 'Speed', 'Collaboration'] : ['طراحی', 'دقت', 'سرعت', 'همکاری']}
+      series={[{label: t('Team A', 'تیم الف'), values: [85, 70, 80, 75]}, {label: t('Team B', 'تیم ب'), values: [65, 90, 70, 85]}]}/>,
+    BaftSankeyChart: <C.BaftSankeyChart label={t('Order flow', 'جریان سفارش‌ها')} locale={language}
+      sources={[{id: 'web', label: t('Web', 'وب')}, {id: 'store', label: t('Store', 'فروشگاه')}]}
+      targets={[{id: 'ship', label: t('Shipping', 'ارسال')}, {id: 'pickup', label: t('Pickup', 'دریافت حضوری')}]}
+      links={[{source: 'web', target: 'ship', value: 45}, {source: 'web', target: 'pickup', value: 15},
+        {source: 'store', target: 'ship', value: 10}, {source: 'store', target: 'pickup', value: 30}]}/>,
     BaftWaterfallChart: <C.BaftWaterfallChart label={t('Stock movement', 'تغییر موجودی')} locale={language} items={[
       {label: t('Opening stock', 'موجودی آغاز'), value: 100, kind: 'total'}, {label: t('Received', 'دریافت'), value: 30},
       {label: t('Shipped', 'ارسال'), value: -15}, {label: t('Closing stock', 'موجودی پایان'), value: 115, kind: 'total'},

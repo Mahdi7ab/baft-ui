@@ -226,6 +226,10 @@ test('built component guides at 320px: language, layout and automated accessibil
         }
         if (id === 'comparison-table') await checkTextContrast(page, '.bf-comparison-table',
           '.bf-comparison-table__title, .bf-comparison-table__hint, th, td');
+        if (id === 'radar-chart') await checkTextContrast(page, '.bf-radar',
+          'figcaption strong, .bf-radar__scale, .bf-radar__legend bdi, .bf-radar__axes strong, .bf-radar__axes li bdi, .bf-radar__axes li span, summary');
+        if (id === 'sankey-chart') await checkTextContrast(page, '.bf-flow',
+          'figcaption strong, .bf-flow__total, .bf-flow__label span, .bf-flow__hint, summary');
         if (id === 'color-picker') await checkTextContrast(page, '.bf-color-picker', '.bf-color-picker__hint');
         if (id === 'search-input') await checkTextContrast(page, '.bf-search-input', 'label, small');
         if (id === 'rating-distribution') await checkTextContrast(page, '.bf-rating-distribution',

@@ -46,6 +46,8 @@ import '../styles/agenda.css';
 import '../styles/treemap.css';
 import '../styles/candlestick-chart.css';
 import '../styles/org-chart.css';
+import '../styles/radar-chart.css';
+import '../styles/sankey-chart.css';
 import '../styles/comparison-table.css';
 import '../styles/search-input.css';
 import '../styles/rating-distribution.css';

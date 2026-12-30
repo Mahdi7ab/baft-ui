@@ -64,6 +64,8 @@ export * from './agenda';
 export * from './treemap';
 export * from './candlestick-chart';
 export * from './org-chart';
+export * from './radar-chart';
+export * from './sankey-chart';
 export * from './comparison-table';
 export * from './search-input';
 export * from './rating-distribution';
