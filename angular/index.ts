@@ -55,6 +55,8 @@ export * from './histogram-chart';
 export * from './box-plot';
 export * from './scatter-plot';
 export * from './comparison-table';
+export * from './search-input';
+export * from './rating-distribution';
 export * from './pagination';
 export * from './progress-ring';
 export * from './alert';

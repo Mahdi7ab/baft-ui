@@ -81,7 +81,7 @@ const componentIcons: Partial<Record<CatalogComponent['id'], BaftMenuIcon>> = {
   button: icons.button, input: icons.input, textarea: icons.fields, select: icons.select, choice: icons.check,
   'form-field': icons.panel, 'file-upload': icons.upload, 'action-bar': icons.button, 'multi-select': icons.list, lookup: icons.search,
   'masked-input': icons.shapes, 'price-input': icons.tag, 'grouped-number-input': icons.numbers,
-  'pin-input': icons.numbers, 'color-picker': icons.shapes, combobox: icons.search, 'transfer-list': icons.list, 'inline-edit': icons.edit,
+  'pin-input': icons.numbers, 'color-picker': icons.shapes, 'search-input': icons.search, combobox: icons.search, 'transfer-list': icons.list, 'inline-edit': icons.edit,
   'password-input': icons.input, 'diff-viewer': icons.edit, 'file-list': icons.upload, 'avatar-group': icons.user,
   'text-editor': icons.edit, 'date-picker': icons.calendar, 'date-calendar': icons.calendar, 'time-picker': icons.clock,
   'date-time-picker': icons.schedule, 'date-range-picker': icons.calendarRange,
@@ -93,7 +93,7 @@ const componentIcons: Partial<Record<CatalogComponent['id'], BaftMenuIcon>> = {
   'number-stepper': icons.numbers, sparkline: icons.chart, 'copy-button': icons.edit,
   'quick-access-menu': icons.star, 'notification-menu': icons.bell, 'global-search': icons.search,
   'smart-guide-assistant': icons.chat, 'workspace-menu': icons.folder, 'theme-toggle': icons.sun, 'app-shell': icons.panel, 'platform-admin-page-shell': icons.dashboard,
-  'key-hint': icons.button, 'capacity-meter': icons.steps, avatar: icons.user, 'count-badge': icons.numbers,
+  'key-hint': icons.button, 'capacity-meter': icons.steps, avatar: icons.user, 'count-badge': icons.numbers, 'rating-distribution': icons.chart,
   chip: icons.tag, 'status-badge': icons.check, rating: icons.star, card: icons.panel, 'action-card': icons.star, 'stat-card': icons.dashboard, chart: icons.chart, 'waterfall-chart': icons.chart, 'funnel-chart': icons.chart, 'bullet-chart': icons.chart, 'histogram-chart': icons.chart, 'box-plot': icons.chart, 'scatter-plot': icons.chart, 'comparison-table': icons.grid, heatmap: icons.grid,
   'widget-shell': icons.display, accordion: icons.select, 'record-details': icons.fields, carousel: icons.display, timeline: icons.clock,
   splash: icons.star, 'loading-bar': icons.input, skeleton: icons.fields, 'busy-indicator': icons.clock, 'data-state': icons.folder,
@@ -108,7 +108,7 @@ type DocsTopic = readonly [label: string, icon: BaftMenuIcon, members: readonly 
 // Keep taxonomy here, without changing the catalog's order or any existing permalinks.
 const docsTopics = {
   forms: [
-    ['ورودی‌ها و فیلدها', icons.input, ['button', 'action-bar', 'input', 'textarea', 'form-field', 'masked-input', 'pin-input', 'password-input', 'color-picker', 'combobox', 'inline-edit']],
+    ['ورودی‌ها و فیلدها', icons.input, ['button', 'action-bar', 'input', 'textarea', 'form-field', 'masked-input', 'pin-input', 'password-input', 'color-picker', 'search-input', 'combobox', 'inline-edit']],
     ['انتخاب و فایل', icons.select, ['select', 'choice', 'switch', 'segmented-control', 'tag-input', 'file-upload', 'file-list', 'multi-select', 'lookup', 'transfer-list']],
     ['عدد و مبلغ', icons.numbers, ['slider', 'range-slider', 'number-stepper', 'price-input', 'grouped-number-input']],
   ],
@@ -128,7 +128,7 @@ const docsTopics = {
   display: [
     ['نشان‌ها و برچسب‌ها', icons.tag, ['key-hint', 'avatar', 'avatar-group', 'count-badge', 'chip', 'status-badge', 'rating', 'tooltip']],
     ['کارت‌ها و جزئیات', icons.panel, ['card', 'action-card', 'widget-shell', 'accordion', 'record-details', 'comparison-table', 'carousel', 'split-pane', 'code-block', 'diff-viewer', 'copy-button']],
-    ['آمار و روند', icons.chart, ['capacity-meter', 'stat-card', 'chart', 'waterfall-chart', 'funnel-chart', 'bullet-chart', 'histogram-chart', 'box-plot', 'scatter-plot', 'sparkline', 'heatmap', 'timeline']],
+    ['آمار و روند', icons.chart, ['capacity-meter', 'stat-card', 'chart', 'waterfall-chart', 'funnel-chart', 'bullet-chart', 'histogram-chart', 'box-plot', 'scatter-plot', 'rating-distribution', 'sparkline', 'heatmap', 'timeline']],
   ],
   feedback: [
     ['بارگذاری و وضعیت', icons.clock, ['splash', 'loading-bar', 'progress-ring', 'alert', 'skeleton', 'busy-indicator', 'data-state', 'error-summary', 'filter-bar']],

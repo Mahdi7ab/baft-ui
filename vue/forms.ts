@@ -10,6 +10,7 @@ import {maskDigits, type BaftInputMask} from '../shared/utilities/format';
 export {BaftSwitch, BaftSlider} from './controls';
 export {BaftNumberStepper} from './number-stepper';
 export {BaftPinInput, BaftColorPicker} from './entry-controls';
+export {BaftSearchInput} from './search-input';
 export {BaftCombobox} from './combobox';
 export {BaftTransferList} from './transfer-list';
 export {BaftInlineEdit} from './inline-edit';

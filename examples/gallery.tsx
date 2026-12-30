@@ -106,6 +106,8 @@ function createSamples(language: PreviewLanguage) {
     BaftPasswordInput: <Value initial="" render={(v, set) => <C.BaftPasswordInput label={t('Password', 'رمز عبور')} locale={language}
       hint={t('Try showing or hiding the password.', 'نمایش یا پنهان کردن رمز را امتحان کنید.')} value={v} onValueChange={set}/>}/>,
     BaftColorPicker: <Value initial="#2563EB" render={(v, set) => <C.BaftColorPicker label={t('Brand color', 'رنگ برند')} locale={language} value={v} onValueChange={set}/>}/>,
+    BaftSearchInput: <Value initial="" render={(v, set) => <C.BaftSearchInput label={t('Search orders', 'جست‌وجوی سفارش')}
+      placeholder={t('Order number', 'شماره سفارش')} value={v} onValueChange={set} locale={language}/>}/>,
     BaftCombobox: <Value initial="" render={(v, set) => <C.BaftCombobox label={t('Destination', 'مقصد')} placeholder={t('Enter a destination', 'نام مقصد را وارد کنید')} locale={language}
       options={options.map(o => ({id: String(o.key), label: o.label}))} value={v} onValueChange={set}/>}/>,
     BaftTransferList: <Value initial={['1']} render={(v, set) => <C.BaftTransferList label={t('Warehouses', 'انبارها')} locale={language}
@@ -188,6 +190,7 @@ function createSamples(language: PreviewLanguage) {
       secondary={<p style={{padding: '.5rem', margin: 0}}>{t('Order details', 'جزئیات سفارش')}</p>}/>}/>,
     BaftRating: <Value initial={4} render={(value, set) => <C.BaftRating label={t('Delivery rating', 'امتیاز تحویل')}
       value={value} locale={language} onValueChange={set}/>}/>,
+    BaftRatingDistribution: <C.BaftRatingDistribution label={t('Customer ratings', 'امتیازهای مشتریان')} counts={[2, 4, 7, 18, 29]} locale={language}/>,
     BaftTooltip: <C.BaftTooltip label={t('About delivery time', 'دربارهٔ زمان تحویل')} text={t('Estimated arrival at the destination.', 'زمان تقریبی رسیدن به مقصد.')}/>,
     WidgetShell: <C.WidgetShell title={t('Daily report', 'گزارش روز')}>{t('4 shipments recorded.', '۴ ارسال ثبت شد.')}</C.WidgetShell>,
     BaftAccordion: <C.BaftAccordion items={[{id: 'more', label: t('Delivery details', 'جزئیات تحویل'), content: morning}]}/>,

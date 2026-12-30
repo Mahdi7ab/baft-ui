@@ -1,0 +1,28 @@
+@import './accessibility.css';
+baft-search-input { display: block; min-inline-size: 0; max-inline-size: 100%; }
+.bf-search-input { display: grid; gap: var(--ui-space-1, .25rem); color: var(--ui-text); min-inline-size: 0; max-inline-size: 100%; }
+.bf-search-input > label { font-weight: 600; }
+.bf-search-input__control { display: flex; align-items: center; gap: var(--ui-space-2, .5rem); min-inline-size: 0; box-sizing: border-box;
+  min-block-size: 2.75rem; padding-inline: var(--ui-space-2, .5rem); background: var(--ui-surface);
+  border: 1px solid var(--ui-control-border, var(--ui-border-strong)); border-radius: var(--ui-radius-md, .75rem); }
+.bf-search-input__control:focus-within { outline: var(--ui-focus-width, 2px) solid var(--ui-primary); outline-offset: var(--ui-focus-offset, 2px); }
+.bf-search-input__control > svg, .bf-search-input__control button svg { flex: none; inline-size: 1.25rem; block-size: 1.25rem;
+  fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
+.bf-search-input__control > svg { color: var(--ui-text-muted); }
+.bf-search-input__control input { flex: 1 1 0; min-inline-size: 0; inline-size: 100%; min-block-size: 2.6rem; padding: 0;
+  background: transparent; color: inherit; border: 0; font: inherit; outline: none; }
+.bf-search-input__control input:focus-visible { outline: none; }
+.bf-search-input__control input::placeholder { color: var(--ui-text-muted); opacity: 1; }
+.bf-search-input__control input::-webkit-search-cancel-button { -webkit-appearance: none; }
+.bf-search-input__control button { display: grid; place-items: center; flex: none; inline-size: 2.5rem; block-size: 2.5rem;
+  padding: 0; border: 0; border-radius: var(--ui-radius-sm, .5rem); background: transparent; color: var(--ui-text-muted); cursor: pointer; }
+.bf-search-input__control button:hover:not(:disabled) { background: var(--ui-surface-muted); color: var(--ui-text); }
+.bf-search-input__control button:focus-visible { outline: 2px solid var(--ui-primary); outline-offset: 1px; }
+.bf-search-input__control:has(input:disabled) { opacity: .65; }
+.bf-search-input__control :disabled { cursor: not-allowed; }
+.bf-search-input > small { color: var(--ui-text-muted); font-size: var(--ui-font-sm, .875rem); overflow-wrap: anywhere; }
+@media (pointer: coarse) { .bf-search-input__control button { min-inline-size: 44px; min-block-size: 44px; } }
+@media (forced-colors: active) {
+  .bf-search-input__control { border-color: ButtonText; }
+  .bf-search-input__control:focus-within, .bf-search-input__control button:focus-visible { outline-color: Highlight; }
+}

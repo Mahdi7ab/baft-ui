@@ -1,6 +1,8 @@
 import type {CatalogComponent} from './component-catalog';
 
 export const englishGuides = {
+  'search-input': {usage: 'Bind a search query to local or server-side results.', accessibility: 'The clear button and Escape return focus to the labeled search field.'},
+  'rating-distribution': {usage: 'Show the average and the count of each rating, with optional filtering.', accessibility: 'Counts and percentages are available as text. Filter buttons expose their pressed state.'},
   'scatter-plot': {usage: 'Show the relationship between two numeric variables.', accessibility: 'Open the data table to read each point and its coordinates.'},
   'comparison-table': {usage: 'Compare features across multiple options.', accessibility: 'Row and column headers identify each value. The scroll area is keyboard accessible.'},
   'histogram-chart': {usage: 'Show the frequency of finite samples in equal-width bins.', accessibility: 'Open the data table to read the bounds and count for every bin.'},

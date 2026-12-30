@@ -37,6 +37,8 @@ import '../styles/histogram-chart.css';
 import '../styles/box-plot.css';
 import '../styles/scatter-plot.css';
 import '../styles/comparison-table.css';
+import '../styles/search-input.css';
+import '../styles/rating-distribution.css';
 import '../styles/rating.css';
 import '../styles/heatmap.css';
 import '../styles/tree-view.css';

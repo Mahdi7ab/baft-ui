@@ -35,3 +35,4 @@ export {BaftScatterPlot} from './scatter-plot';
 export type {BaftScatterPoint} from './scatter-plot';
 export {BaftComparisonTable} from './comparison-table';
 export type {BaftComparisonColumn, BaftComparisonRow, BaftComparisonValue} from './comparison-table';
+export {BaftRatingDistribution} from './rating-distribution';

@@ -194,8 +194,11 @@ test('built component guides at 320px: language, layout and automated accessibil
         if (id === 'scatter-plot') await checkTextContrast(page, '.bf-scatter',
           'figcaption strong, .bf-scatter__axis-title, .bf-scatter__y-axis bdi, .bf-scatter__x-axis bdi, summary');
         if (id === 'comparison-table') await checkTextContrast(page, '.bf-comparison-table',
-          '.bf-comparison-table__hint, caption, th, td');
+          '.bf-comparison-table__title, .bf-comparison-table__hint, th, td');
         if (id === 'color-picker') await checkTextContrast(page, '.bf-color-picker', '.bf-color-picker__hint');
+        if (id === 'search-input') await checkTextContrast(page, '.bf-search-input', 'label, small');
+        if (id === 'rating-distribution') await checkTextContrast(page, '.bf-rating-distribution',
+          '.bf-rating-distribution__title, .bf-rating-distribution__summary, .bf-rating-distribution__label, .bf-rating-distribution__values');
         if (id === 'range-slider') await checkTextContrast(page, '.bf-range-slider',
           'legend, .bf-range-slider__handle strong, .bf-range-slider__handle bdi');
         if (id === 'heatmap') await checkTextContrast(page, '.bf-heatmap',

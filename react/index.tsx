@@ -46,6 +46,8 @@ export * from './histogram-chart';
 export * from './box-plot';
 export * from './scatter-plot';
 export * from './comparison-table';
+export * from './search-input';
+export * from './rating-distribution';
 export * from './copy-button';
 export type {BaftSparklineValue} from '../shared/sparkline';
 export * from './split-pane';
