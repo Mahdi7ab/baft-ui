@@ -76,8 +76,11 @@ async function checkChip(page: Page) {
 // Scrolled labels and icon buttons can be outside axe's visible area.
 // Verify their actual foreground and solid ancestor background in both themes.
 async function checkTextContrast(page: Page, component: string, selector: string) {
-  const colors = await page.locator(panel).locator(component).evaluate((root, selector) =>
-    [...root.querySelectorAll(selector)]
+  const colors = await page.locator(panel).locator(component).evaluate((root, selector) => {
+    // Computed color-mix values can use color(srgb ...) syntax.
+    const canvas = document.createElement('canvas'); canvas.width = canvas.height = 1;
+    const context = canvas.getContext('2d', {willReadFrequently: true})!;
+    return [...root.querySelectorAll(selector)]
       .filter(el => el.textContent?.trim()).map(el => {
         let parent: Element | null = el, background = '';
         while (parent) {
@@ -85,13 +88,43 @@ async function checkTextContrast(page: Page, component: string, selector: string
           if (background !== 'rgba(0, 0, 0, 0)' && background !== 'transparent') break;
           parent = parent.parentElement;
         }
-        return {text: el.textContent?.trim(), foreground: getComputedStyle(el).color, background};
-      }), selector);
+        const [foreground, normalizedBackground] = [getComputedStyle(el).color, background].map(color => {
+          context.clearRect(0, 0, 1, 1); context.fillStyle = color; context.fillRect(0, 0, 1, 1);
+          const [r, g, b, a] = context.getImageData(0, 0, 1, 1).data;
+          return a === 255 ? `rgb(${r}, ${g}, ${b})` : color;
+        });
+        return {text: el.textContent?.trim(), foreground, background: normalizedBackground};
+      });
+  }, selector);
   assert.ok(colors.length, `Expected text in ${component}`);
   for (const {text, foreground, background} of colors) {
     assert.match(background, /^rgb\(/, `Expected a solid background for ${text}`);
     const [low, high] = [foreground, background].map(luminance).sort((a, b) => a - b);
     assert.ok((high + .05) / (low + .05) >= 4.5, `${component} text contrast: ${text}`);
+  }
+}
+
+async function checkPaginationNames(page: Page, lang: 'en' | 'fa') {
+  const buttons = await page.locator(panel).locator('.bf-pagination button').evaluateAll(nodes =>
+    nodes.filter(el => el.getClientRects().length).map(el => ({
+      text: el.textContent?.trim(), name: el.getAttribute('aria-label'), current: el.getAttribute('aria-current') === 'page',
+    })));
+  assert.ok(buttons.length >= 3);
+  assert.equal(buttons.filter(button => button.current).length, 1);
+  for (const button of buttons) assert.ok(button.name && button.text && button.name.includes(button.text), JSON.stringify(button));
+  assert.equal(buttons[0].name, lang === 'en' ? 'Previous page' : 'صفحهٔ قبل');
+  assert.equal(buttons.at(-1)?.name, lang === 'en' ? 'Next page' : 'صفحهٔ بعد');
+}
+
+async function checkRingContrast(page: Page) {
+  const colors = await page.locator(panel).locator('.bf-progress-ring').evaluate(root => ({
+    track: getComputedStyle(root.querySelector('.bf-ring-track')!).stroke,
+    fill: getComputedStyle(root.querySelector('.bf-ring-fill')!).stroke,
+    surface: getComputedStyle(root.querySelector('.bf-ring-graphic span')!).backgroundColor,
+  }));
+  for (const color of [colors.track, colors.fill]) {
+    const [low, high] = [color, colors.surface].map(luminance).sort((a, b) => a - b);
+    assert.ok((high + .05) / (low + .05) >= 3, `Progress ring graphic: ${color} on ${colors.surface}`);
   }
 }
 
@@ -130,6 +163,13 @@ test('built component guides at 320px: language, layout and automated accessibil
         if (id === 'chip') t.diagnostic('Removable chip contrast: ' + (await checkChip(page)).toFixed(2) + ':1');
         if (id === 'chart') await checkTextContrast(page, '.bf-chart',
           'figcaption strong, figcaption span, .bf-chart-axis-y span, .bf-chart-axis-x span, .bf-chart-legend bdi, .bf-chart-scroll-hint, summary');
+        if (id === 'heatmap') await checkTextContrast(page, '.bf-heatmap',
+          'figcaption strong, figcaption span, th bdi, td[data-level] bdi, .bf-heatmap-legend > span:not([aria-hidden])');
+        if (id === 'progress-ring') {
+          await checkTextContrast(page, '.bf-progress-ring', '.bf-ring-graphic span, .bf-ring-label');
+          await checkRingContrast(page);
+        }
+        if (id === 'pagination') await checkPaginationNames(page, lang);
         if (id === 'data-grid') await checkTextContrast(page, '.ui-data-grid', 'th, td, .bf-grid-sort');
         if (id === 'crud-table') await checkTextContrast(page, '.baft-crud',
           'th, td, .baft-crud-sort, .baft-crud-actions button, .baft-crud-scroll-hint');

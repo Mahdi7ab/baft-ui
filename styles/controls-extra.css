@@ -35,7 +35,7 @@ baft-switch, baft-slider, baft-pagination, baft-progress-ring { display: block; 
 .bf-ring-graphic { position: relative; display: grid; place-items: center; inline-size: 4rem; block-size: 4rem; flex: none; }
 .bf-ring-graphic svg { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; transform: rotate(-90deg); }
 .bf-ring-graphic circle { fill: none; stroke-width: 4; }
-.bf-ring-track { stroke: var(--ui-border-strong); }
+.bf-ring-track { stroke: var(--ui-control-border, var(--ui-border-strong)); }
 .bf-ring-fill { stroke: var(--ui-primary); stroke-linecap: round; }
 .bf-ring-graphic span { font-size: var(--ui-font-sm); font-weight: 700; background: var(--ui-surface); border-radius: 50%; padding: .1rem .25rem; }
 @media (prefers-reduced-motion: no-preference) {
