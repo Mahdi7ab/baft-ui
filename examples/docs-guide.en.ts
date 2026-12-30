@@ -1,6 +1,8 @@
 import type {CatalogComponent} from './component-catalog';
 
 export const englishGuides = {
+  'histogram-chart': {usage: 'Show the frequency of finite samples in equal-width bins.', accessibility: 'Open the data table to read the bounds and count for every bin.'},
+  'box-plot': {usage: 'Display an ordered five-number summary and optional outliers.', accessibility: 'Whiskers, quartiles, median and outliers are also listed in text.'},
   'funnel-chart': {usage: 'Compare nested conversion stages with non-negative, non-increasing counts.', accessibility: 'Each stage exposes its value, share of the first stage and conversion from the previous stage in text.'},
   'bullet-chart': {usage: 'Compare an actual value with a target on a shared scale. Out-of-scale values are marked in text.', accessibility: 'Actual, target, scale and quality bands are available as text.'},
   'range-slider': {usage: 'Choose a lower and upper numeric bound on a shared step grid.', accessibility: 'Each native slider has its own label and value. The handles cannot cross.'},

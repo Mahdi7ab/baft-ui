@@ -94,7 +94,7 @@ const componentIcons: Partial<Record<CatalogComponent['id'], BaftMenuIcon>> = {
   'quick-access-menu': icons.star, 'notification-menu': icons.bell, 'global-search': icons.search,
   'smart-guide-assistant': icons.chat, 'workspace-menu': icons.folder, 'theme-toggle': icons.sun, 'app-shell': icons.panel, 'platform-admin-page-shell': icons.dashboard,
   'key-hint': icons.button, 'capacity-meter': icons.steps, avatar: icons.user, 'count-badge': icons.numbers,
-  chip: icons.tag, 'status-badge': icons.check, rating: icons.star, card: icons.panel, 'action-card': icons.star, 'stat-card': icons.dashboard, chart: icons.chart, 'waterfall-chart': icons.chart, 'funnel-chart': icons.chart, 'bullet-chart': icons.chart, heatmap: icons.grid,
+  chip: icons.tag, 'status-badge': icons.check, rating: icons.star, card: icons.panel, 'action-card': icons.star, 'stat-card': icons.dashboard, chart: icons.chart, 'waterfall-chart': icons.chart, 'funnel-chart': icons.chart, 'bullet-chart': icons.chart, 'histogram-chart': icons.chart, 'box-plot': icons.chart, heatmap: icons.grid,
   'widget-shell': icons.display, accordion: icons.select, 'record-details': icons.fields, carousel: icons.display, timeline: icons.clock,
   splash: icons.star, 'loading-bar': icons.input, skeleton: icons.fields, 'busy-indicator': icons.clock, 'data-state': icons.folder,
   'error-summary': icons.list, notification: icons.bell, 'notification-outlet': icons.panel, dialog: icons.chat, drawer: icons.panel, popover: icons.panel, 'filter-bar': icons.list,
@@ -128,7 +128,7 @@ const docsTopics = {
   display: [
     ['نشان‌ها و برچسب‌ها', icons.tag, ['key-hint', 'avatar', 'avatar-group', 'count-badge', 'chip', 'status-badge', 'rating', 'tooltip']],
     ['کارت‌ها و جزئیات', icons.panel, ['card', 'action-card', 'widget-shell', 'accordion', 'record-details', 'carousel', 'split-pane', 'code-block', 'diff-viewer', 'copy-button']],
-    ['آمار و روند', icons.chart, ['capacity-meter', 'stat-card', 'chart', 'waterfall-chart', 'funnel-chart', 'bullet-chart', 'sparkline', 'heatmap', 'timeline']],
+    ['آمار و روند', icons.chart, ['capacity-meter', 'stat-card', 'chart', 'waterfall-chart', 'funnel-chart', 'bullet-chart', 'histogram-chart', 'box-plot', 'sparkline', 'heatmap', 'timeline']],
   ],
   feedback: [
     ['بارگذاری و وضعیت', icons.clock, ['splash', 'loading-bar', 'progress-ring', 'alert', 'skeleton', 'busy-indicator', 'data-state', 'error-summary', 'filter-bar']],

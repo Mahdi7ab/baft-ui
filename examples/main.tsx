@@ -33,6 +33,8 @@ import '../styles/chart.css';
 import '../styles/range-slider.css';
 import '../styles/waterfall-chart.css';
 import '../styles/comparison-charts.css';
+import '../styles/histogram-chart.css';
+import '../styles/box-plot.css';
 import '../styles/rating.css';
 import '../styles/heatmap.css';
 import '../styles/tree-view.css';

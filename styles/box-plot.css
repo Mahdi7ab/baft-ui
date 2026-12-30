@@ -1,0 +1,20 @@
+@import './accessibility.css';
+baft-box-plot { display: block; min-inline-size: 0; max-inline-size: 100%; }
+.bf-box-plot { display: grid; gap: var(--ui-space-3, .75rem); margin: 0; min-inline-size: 0; max-inline-size: 100%; color: var(--ui-text); overflow-wrap: anywhere; }
+.bf-box-plot figcaption { display: grid; gap: var(--ui-space-1, .25rem); }
+.bf-box-plot figcaption strong { font-size: var(--ui-font-lg, 1.125rem); }
+.bf-box-plot figcaption span, .bf-box-plot__values dt { color: var(--ui-text-muted); font-size: var(--ui-font-sm, .875rem); }
+.bf-box-plot__graphic { position: relative; block-size: 3rem; margin-inline: .5rem; }
+.bf-box-plot__graphic i { position: absolute; box-sizing: border-box; }
+.bf-box-plot__whisker { inset-block-start: 50%; border-block-start: 2px solid var(--ui-text); }
+.bf-box-plot__box { inset-block: 20%; min-inline-size: 1px; border: 2px solid var(--ui-primary); background: var(--ui-surface-muted); border-radius: .2rem; }
+.bf-box-plot__mark { inset-block: 12%; border-inline-start: 2px solid var(--ui-text); }
+.bf-box-plot__outlier { inset-block-start: 38%; inline-size: .5rem; block-size: .5rem; border: 2px solid var(--ui-text); border-radius: 50%; background: var(--ui-surface); transform: translateX(-50%); }
+.bf-box-plot:dir(rtl) .bf-box-plot__outlier { transform: translateX(50%); }
+.bf-box-plot__values { display: flex; flex-wrap: wrap; gap: var(--ui-space-2, .5rem) var(--ui-space-4, 1rem); margin: 0; font-variant-numeric: tabular-nums; }
+.bf-box-plot__values > div { min-inline-size: 0; }
+.bf-box-plot__values dd { margin: 0; font-weight: 600; }
+.bf-box-plot > .bf-comparison-empty { margin: 0; padding: var(--ui-space-3, .75rem); background: var(--ui-surface-muted); border-radius: var(--ui-radius-sm, .5rem); }
+@media (forced-colors: active) {
+  .bf-box-plot__box, .bf-box-plot__mark, .bf-box-plot__whisker, .bf-box-plot__outlier { border-color: CanvasText; }
+}

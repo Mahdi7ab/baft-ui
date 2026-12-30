@@ -51,6 +51,8 @@ export * from './range-slider';
 export * from './waterfall-chart';
 export * from './funnel-chart';
 export * from './bullet-chart';
+export * from './histogram-chart';
+export * from './box-plot';
 export * from './pagination';
 export * from './progress-ring';
 export * from './alert';

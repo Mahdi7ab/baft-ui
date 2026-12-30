@@ -5,6 +5,8 @@
 @import './action-bar.css';
 @import './waterfall-chart.css';
 @import './comparison-charts.css';
+@import './histogram-chart.css';
+@import './box-plot.css';
 @import './range-slider.css';
 @import './accessibility.css';
 @import './choice.css';

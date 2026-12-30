@@ -187,6 +187,11 @@ test('built component guides at 320px: language, layout and automated accessibil
           'figcaption strong, figcaption span, .bf-funnel__heading, .bf-funnel__details');
         if (id === 'bullet-chart') await checkTextContrast(page, '.bf-bullet',
           'figcaption strong, figcaption span, .bf-bullet__values dt, .bf-bullet__values dd, .bf-bullet__legend span');
+        if (id === 'histogram-chart') await checkTextContrast(page, '.bf-histogram',
+          'figcaption strong, figcaption span, .bf-histogram__axis bdi, summary');
+        if (id === 'box-plot') await checkTextContrast(page, '.bf-box-plot',
+          'figcaption strong, figcaption span, .bf-box-plot__values dt, .bf-box-plot__values dd');
+        if (id === 'color-picker') await checkTextContrast(page, '.bf-color-picker', '.bf-color-picker__hint');
         if (id === 'range-slider') await checkTextContrast(page, '.bf-range-slider',
           'legend, .bf-range-slider__handle strong, .bf-range-slider__handle bdi');
         if (id === 'heatmap') await checkTextContrast(page, '.bf-heatmap',

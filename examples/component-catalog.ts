@@ -71,6 +71,8 @@ export const componentCatalog = [
   component('waterfall-chart', 'display', 'نمودار آبشاری', 'Waterfall Chart', 'BaftWaterfallChart', 'BaftWaterfallChartComponent', ['Cumulative Chart', 'نمودار تجمعی']),
   component('funnel-chart', 'display', 'نمودار قیفی', 'Funnel Chart', 'BaftFunnelChart', 'BaftFunnelChartComponent', ['Conversion Funnel', 'قیف تبدیل']),
   component('bullet-chart', 'display', 'نمودار مقایسه با هدف', 'Bullet Chart', 'BaftBulletChart', 'BaftBulletChartComponent', ['Target Chart', 'نمودار هدف']),
+  component('histogram-chart', 'display', 'هیستوگرام', 'Histogram Chart', 'BaftHistogramChart', 'BaftHistogramChartComponent', ['Frequency Distribution', 'نمودار فراوانی']),
+  component('box-plot', 'display', 'نمودار جعبه‌ای', 'Box Plot', 'BaftBoxPlot', 'BaftBoxPlotComponent', ['Box and Whisker', 'جعبه و سبیل']),
   component('heatmap', 'display', 'نقشهٔ حرارتی', 'Heatmap', 'BaftHeatmap', 'BaftHeatmapComponent', ['Heat Map', 'نمودار حرارتی']),
   component('code-block', 'display', 'نمایش کد', 'Code Block', 'BaftCodeBlock', 'BaftCodeBlockComponent', ['Code Snippet', 'قطعه کد']),
   component('diff-viewer', 'display', 'مقایسهٔ متن', 'Diff Viewer', 'BaftDiffViewer', 'BaftDiffViewerComponent', ['Text Diff', 'تغییرات متن']),

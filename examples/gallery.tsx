@@ -162,6 +162,10 @@ function createSamples(language: PreviewLanguage) {
     BaftBulletChart: <C.BaftBulletChart label={t('Delivery performance', 'عملکرد تحویل')} value={72} target={80} locale={language} bands={[
       {label: t('Low', 'ضعیف'), end: 40, tone: 'low'}, {label: t('Fair', 'متوسط'), end: 70, tone: 'medium'}, {label: t('Good', 'خوب'), end: 100, tone: 'high'},
     ]}/>,
+    BaftHistogramChart: <C.BaftHistogramChart label={t('Delivery time distribution', 'توزیع زمان تحویل')} locale={language} binCount={5}
+      values={[8, 9, 10, 10, 11, 12, 13, 14, 14, 15, 17, 18, 21, 23, 26]}/>,
+    BaftBoxPlot: <C.BaftBoxPlot label={t('Delivery time summary', 'خلاصهٔ زمان تحویل')} locale={language}
+      summary={{min: 8, q1: 11, median: 14, q3: 18, max: 23, outliers: [26]}}/>,
     BaftHeatmap: <C.BaftHeatmap label={t('Orders by shift', 'سفارش‌ها بر اساس نوبت')} locale={language}
       columns={english ? ['Sat', 'Sun', 'Mon'] : ['شنبه', 'یکشنبه', 'دوشنبه']}
       rows={[{label: t('Morning', 'صبح'), values: [4, 8, 12]}, {label: t('Evening', 'عصر'), values: [9, 5, 15]}]}/>,

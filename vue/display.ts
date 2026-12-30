@@ -28,3 +28,6 @@ export {BaftFunnelChart} from './funnel-chart';
 export type {BaftFunnelStage} from './funnel-chart';
 export {BaftBulletChart} from './bullet-chart';
 export type {BaftBulletBand, BaftBulletOptions} from './bullet-chart';
+export {BaftHistogramChart} from './histogram-chart';
+export {BaftBoxPlot} from './box-plot';
+export type {BaftBoxSummary} from './box-plot';

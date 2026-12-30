@@ -42,6 +42,8 @@ export * from './range-slider';
 export * from './waterfall-chart';
 export * from './funnel-chart';
 export * from './bullet-chart';
+export * from './histogram-chart';
+export * from './box-plot';
 export * from './copy-button';
 export type {BaftSparklineValue} from '../shared/sparkline';
 export * from './split-pane';

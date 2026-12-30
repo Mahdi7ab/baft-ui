@@ -1,6 +1,7 @@
 import type {ComponentType} from 'react';
 import {waterfallChartGuide} from './docs-range-waterfall';
 import {funnelChartGuide, bulletChartGuide} from './docs-comparison-charts';
+import {histogramGuide, boxPlotGuide} from './docs-distribution';
 import {carouselGuide} from './docs-carousel-drawer';
 import {diffViewerGuide} from './docs-password-diff';
 import {avatarGroupGuide} from './docs-file-list-avatar-group';
@@ -117,6 +118,7 @@ function example(Preview: ComponentType, react: string, angular: string): Compon
 
 const guides = {
   'funnel-chart': funnelChartGuide, 'bullet-chart': bulletChartGuide,
+  'histogram-chart': histogramGuide, 'box-plot': boxPlotGuide,
   'waterfall-chart': waterfallChartGuide,
   'avatar-group': avatarGroupGuide,
   'diff-viewer': diffViewerGuide,
