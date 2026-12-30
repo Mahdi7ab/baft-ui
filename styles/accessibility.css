@@ -33,6 +33,18 @@
   outline-offset: var(--ui-focus-offset, 2px);
 }
 
+/* Provide a visible fallback for controls in Baft components. Component-specific
+   focus styles retain priority, including controls with a focusable wrapper. */
+:where([class^='bf-'], [class*=' bf-']):where(button, a[href], input, select, textarea, [tabindex]):focus-visible,
+:where([class^='bf-'], [class*=' bf-']) :where(button, a[href], input, select, textarea, [tabindex]):focus-visible {
+  outline: var(--ui-focus-width, 2px) solid var(--ui-primary, #2563eb);
+  outline-offset: var(--ui-focus-offset, 2px);
+  scroll-margin-block: .5rem;
+  scroll-margin-inline: .5rem;
+}
+
 @media (forced-colors: active) {
   .bf-focus-ring:focus-visible { outline-color: Highlight; }
+  :where([class^='bf-'], [class*=' bf-']):where(button, a[href], input, select, textarea, [tabindex]):focus-visible,
+  :where([class^='bf-'], [class*=' bf-']) :where(button, a[href], input, select, textarea, [tabindex]):focus-visible { outline-color: Highlight; }
 }

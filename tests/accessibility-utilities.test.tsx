@@ -9,6 +9,23 @@ test('the shared component stylesheet includes the accessibility utilities', () 
   assert.match(stylesheet('components'), /@import\s+['"]\.\/accessibility\.css['"]/);
 });
 
+test('Baft controls receive a fallback keyboard outline without overriding component focus styles',
+  {skip: !browser && 'Set CHROME_BIN to run'}, () => withChromiumBrowser(async ({send, evaluate}) => {
+    const fixture = `<style>${stylesheet('tokens')}\n${stylesheet('accessibility')}
+      .bf-special:focus-visible { outline: 4px solid currentColor; }</style>
+      <div class="bf-fixture"><button id="fallback">First</button><button class="bf-special" id="special">Second</button></div>`;
+    await evaluate(`document.body.innerHTML = ${JSON.stringify(fixture)}`);
+    await pressReferenceKey(send, 'Tab');
+    assert.deepEqual(await evaluate(`(() => { const el = document.activeElement, s = getComputedStyle(el);
+      return [el.id, s.outlineStyle, s.outlineWidth, s.scrollMarginBlockStart]; })()`), ['fallback', 'solid', '2px', '8px']);
+    await pressReferenceKey(send, 'Tab');
+    assert.deepEqual(await evaluate(`(() => { const el = document.activeElement, s = getComputedStyle(el);
+      return [el.id, s.outlineStyle, s.outlineWidth]; })()`), ['special', 'solid', '4px']);
+    await send('Emulation.setEmulatedMedia', {features: [{name: 'forced-colors', value: 'active'}]});
+    await pressReferenceKey(send, 'Tab', {shift: true});
+    assert.equal(await evaluate(`matchMedia('(forced-colors: active)').matches && getComputedStyle(document.activeElement).outlineStyle === 'solid'`), true);
+  }));
+
 for (const [dir, theme] of [['ltr', 'light'], ['rtl', 'dark']]) {
   test(`accessibility utilities preserve names and keyboard navigation (${dir}, ${theme})`,
     {skip: !browser && 'Set CHROME_BIN to run'}, () => withChromiumBrowser(async ({send, evaluate}) => {
