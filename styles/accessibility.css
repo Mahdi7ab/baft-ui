@@ -54,6 +54,11 @@
   scroll-padding-block-start: calc(var(--ui-table-header, 3rem) + var(--ui-space-2, .5rem));
 }
 
+@media (prefers-contrast: more) {
+  /* Component-specific rings use this token too, including rings drawn around wrappers. */
+  :root { --ui-focus-width: 3px; }
+}
+
 @media (forced-colors: active) {
   .bf-focus-ring:focus-visible { outline-color: Highlight; }
   :where([class^='bf-'], [class*=' bf-']):where(button, a[href], input, select, textarea, [tabindex]):focus-visible,

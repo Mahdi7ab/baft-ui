@@ -68,7 +68,7 @@
   max-block-size: 17rem;
   overflow: auto;
   overscroll-behavior: contain;
-  scroll-padding: .25rem;
+  scroll-padding: var(--ui-space-2, .5rem);
 }
 
 .bf-transfer__list label {

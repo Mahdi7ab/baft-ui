@@ -26,6 +26,24 @@ test('Baft controls receive a fallback keyboard outline without overriding compo
     assert.equal(await evaluate(`matchMedia('(forced-colors: active)').matches && getComputedStyle(document.activeElement).outlineStyle === 'solid'`), true);
   }));
 
+test('high contrast widens focus rings on controls and their visual wrappers',
+  {skip: !browser && 'Set CHROME_BIN to run'}, () => withChromiumBrowser(async ({send, evaluate}) => {
+    const fixture = `<style>${['tokens', 'tree-view', 'editor', 'fields', 'accessibility'].map(stylesheet).join('\n')}</style>
+      <div class="bf-tree"><div role="treeitem" tabindex="0"><div class="bf-tree-row">Project</div></div></div>
+      <div class="bf-editor-shell"><button>Editor tool</button></div>
+      <div class="bf-file-picker"><input type="file"></div>
+      <div style="--ui-focus-width: 4px"><button class="bf-focus-ring">Custom</button></div>`;
+    await evaluate(`document.body.innerHTML = ${JSON.stringify(fixture)}`);
+    await send('Emulation.setEmulatedMedia', {features: [{name: 'prefers-contrast', value: 'more'}]});
+    assert.equal(await evaluate(`matchMedia('(prefers-contrast: more)').matches`), true);
+    for (const selector of ['.bf-tree-row', '.bf-editor-shell', '.bf-file-picker']) {
+      await pressReferenceKey(send, 'Tab');
+      assert.equal(await evaluate(`getComputedStyle(document.querySelector(${JSON.stringify(selector)})).outlineWidth`), '3px', selector);
+    }
+    await pressReferenceKey(send, 'Tab');
+    assert.equal(await evaluate('getComputedStyle(document.activeElement).outlineWidth'), '4px');
+  }));
+
 for (const [dir, theme] of [['ltr', 'light'], ['rtl', 'dark']]) {
   test(`accessibility utilities preserve names and keyboard navigation (${dir}, ${theme})`,
     {skip: !browser && 'Set CHROME_BIN to run'}, () => withChromiumBrowser(async ({send, evaluate}) => {

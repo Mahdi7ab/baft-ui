@@ -92,6 +92,8 @@ test('transfer lists and filter bars work with keyboard, focus and forms in all 
       assert.equal(await page.evaluate(() => (window as any).fixtureError ?? ''), '');
       for (const framework of ['React', 'Vue', 'Angular']) {
         const form = page.locator('#' + framework), available = form.getByRole('region', {name: 'Available'});
+        const padding = await available.locator('.bf-transfer__list').evaluate(el => parseFloat(getComputedStyle(el).scrollPaddingBlockStart));
+        assert.ok(padding >= 6, framework + ' leaves room for the keyboard focus ring when scrolling');
         const selected = form.getByRole('region', {name: 'Selected'});
         const search = available.getByRole('searchbox'), add = form.getByRole('button', {name: 'Add checked items'});
         await expect(available.getByRole('checkbox', {name: 'Closed'})).toBeDisabled();
