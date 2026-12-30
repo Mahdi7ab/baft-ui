@@ -25,10 +25,10 @@ const ${prop}: ${type}[] = ${JSON.stringify(data, null, 2)};
 </template>`;
   return {
     'pareto-chart': {component: defineComponent({name: 'ParetoChartDemo', setup: () => () =>
-      h('div', {lang, dir, 'data-example': 'pareto-chart'}, [h(BaftParetoChart, {label: paretoTitle, locale: lang, items})])}),
+      h('div', {dir, lang, 'data-example': 'pareto-chart'}, [h(BaftParetoChart, {label: paretoTitle, locale: lang, items})])}),
       code: code('BaftParetoChart', 'BaftParetoItem', 'items', items, paretoTitle)},
     'gantt-chart': {component: defineComponent({name: 'GanttChartDemo', setup: () => () =>
-      h('div', {lang, dir, 'data-example': 'gantt-chart'}, [h(BaftGanttChart, {label: ganttTitle, locale: lang, tasks})])}),
+      h('div', {dir, lang, 'data-example': 'gantt-chart'}, [h(BaftGanttChart, {label: ganttTitle, locale: lang, tasks})])}),
       code: code('BaftGanttChart', 'BaftGanttTask', 'tasks', tasks, ganttTitle)},
   };
 }
