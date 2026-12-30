@@ -14,7 +14,7 @@ export function checklistGaugeDemos(english: boolean) {
     checklist: {
       component: defineComponent({setup() {
         const checked = ref(['address']);
-        return () => h('div', {lang, dir, 'data-example': 'checklist'}, [h(BaftChecklist, {
+        return () => h('div', {dir, lang, 'data-example': 'checklist'}, [h(BaftChecklist, {
           label, locale: lang, items, checkedIds: checked.value, 'onUpdate:checkedIds': (ids: string[]) => {checked.value = ids;},
         })]);
       }}),
@@ -30,7 +30,7 @@ const checkedIds = ref(['address'])
 </template>`,
     },
     'gauge-chart': {
-      component: defineComponent({setup: () => () => h('div', {lang, dir, 'data-example': 'gauge-chart'}, [
+      component: defineComponent({setup: () => () => h('div', {dir, lang, 'data-example': 'gauge-chart'}, [
         h(BaftGaugeChart, {label: gauge, locale: lang, value: 72, target: 80, unit: '%'}),
       ])}),
       code: `<script setup lang="ts">
