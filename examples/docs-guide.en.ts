@@ -1,6 +1,8 @@
 import type {CatalogComponent} from './component-catalog';
 
 export const englishGuides = {
+  combobox: {usage: 'Enter text with searchable suggestions. People can also keep a custom value.', accessibility: 'Use Up and Down to review enabled suggestions. Enter selects and Escape closes the list. Focus stays in the input.'},
+  popover: {usage: 'Open a short contextual panel from a button. The panel can contain interactive controls.', accessibility: 'Focus moves into the panel on open. Escape and Close return focus to the trigger. Moving focus or clicking outside closes the panel.'},
   carousel: {usage: 'Let people browse related slides manually. Make each slide understandable on its own.', accessibility: 'Use the previous and next buttons or the arrow keys in the navigation. Home and End go to the first and last slides. The current slide is announced.'},
   drawer: {usage: 'Open related details and actions in a panel at the edge of the screen. Mount the drawer to open it.', accessibility: 'Give the drawer a clear title. Focus stays inside while it is open and returns to the opener on close. Escape requests dismissal.'},
   'pin-input': {usage: 'Enter a numeric one-time code. Leading zeroes are preserved, and Persian and Arabic digits are normalized.', accessibility: 'The native input has a label and a length hint and supports one-time-code autofill.'},

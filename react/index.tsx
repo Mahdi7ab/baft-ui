@@ -27,6 +27,8 @@ export * from './sparkline';
 export * from './number-stepper';
 export * from './entry-controls';
 export * from './carousel';
+export * from './combobox';
+export * from './popover';
 export * from './copy-button';
 export type {BaftSparklineValue} from '../shared/sparkline';
 export * from './split-pane';

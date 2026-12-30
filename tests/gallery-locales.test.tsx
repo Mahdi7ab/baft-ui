@@ -8,6 +8,8 @@ import {Gallery} from '../examples/gallery';
 const previews: [CatalogReactExport, string[], string[]][] = [
   ['BaftPinInput', ['Verification code', 'Enter the 6-digit code.'], ['کد تأیید', 'رقمی را وارد کنید.']],
   ['BaftColorPicker', ['Brand color', 'Custom color', 'Select color'], ['رنگ برند', 'رنگ دلخواه', 'انتخاب رنگ']],
+  ['BaftCombobox', ['Destination', 'Show or hide suggestions'], ['مقصد', 'نمایش یا پنهان‌کردن پیشنهادها']],
+  ['BaftPopover', ['Shipping information'], ['اطلاعات ارسال']],
   ['BaftCarousel', ['Shipping updates', 'Order placed', 'Next'], ['پیگیری ارسال', 'ثبت سفارش', 'بعدی']],
   ['BaftDrawer', ['Show example'], ['نمایش نمونه']],
   ['BaftDatePicker', ['Date', 'March 21, 2025'], ['تاریخ', 'فروردین']],

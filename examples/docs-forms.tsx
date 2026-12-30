@@ -1,4 +1,5 @@
 import type {ComponentType} from 'react';
+import {comboboxGuide} from './docs-combobox-popover';
 import {extraGuides} from './docs-extra';
 import {moreGuides} from './docs-more';
 import {compactFormGuides} from './docs-compact-components';
@@ -90,6 +91,7 @@ function example(persian: Example, english: Example): ComponentGuide['example'] 
 
 // Keep the catalog and the available examples in sync at compile time.
 const guides = {
+  combobox: comboboxGuide,
   ...compactFormGuides,
   ...entryFormGuides,
   switch: extraGuides.switch, slider: extraGuides.slider,

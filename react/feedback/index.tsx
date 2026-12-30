@@ -2,6 +2,7 @@ export * from '../../shared/feedback/toast';
 export * from './notifications';
 export * from './dialog';
 export * from '../drawer';
+export * from '../popover';
 export type { MessageAction } from '../../shared/feedback/message-box';
 export * from './busy';
 
