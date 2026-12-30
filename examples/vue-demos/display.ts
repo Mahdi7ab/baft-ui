@@ -8,6 +8,7 @@ import {fileListAvatarDemos} from './file-list-avatar-group';
 import {rangeWaterfallDemos} from './range-waterfall';
 import {comparisonChartDemos} from './comparison-charts';
 import {distributionDemos} from './distribution';
+import {discoveryDemos} from './discovery';
 import {defineComponent, h, ref, type VNode} from 'vue';
 import {
   ActionCard, BaftAccordion, BaftAvatar, BaftCapacityMeter, BaftCard, BaftChart, BaftChip, BaftCountBadge, BaftKeyHint,
@@ -283,6 +284,8 @@ const profileImage = 'data:image/svg+xml,' + encodeURIComponent(\`${profileSvg}\
     'bullet-chart': comparisonChartDemos(english)['bullet-chart'],
     'histogram-chart': distributionDemos(english)['histogram-chart'],
     'box-plot': distributionDemos(english)['box-plot'],
+    'scatter-plot': discoveryDemos(english)['scatter-plot'],
+    'comparison-table': discoveryDemos(english)['comparison-table'],
     chart: {
       component: defineComponent({
         name: 'ChartDemo',

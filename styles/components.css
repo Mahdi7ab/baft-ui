@@ -17,6 +17,8 @@
 @import './comparison-charts.css';
 @import './histogram-chart.css';
 @import './box-plot.css';
+@import './scatter-plot.css';
+@import './comparison-table.css';
 @import './range-slider.css';
 @import './rating.css';
 @import './heatmap.css';

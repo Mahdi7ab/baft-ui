@@ -191,6 +191,10 @@ test('built component guides at 320px: language, layout and automated accessibil
           'figcaption strong, figcaption span, .bf-histogram__axis bdi, summary');
         if (id === 'box-plot') await checkTextContrast(page, '.bf-box-plot',
           'figcaption strong, figcaption span, .bf-box-plot__values dt, .bf-box-plot__values dd');
+        if (id === 'scatter-plot') await checkTextContrast(page, '.bf-scatter',
+          'figcaption strong, .bf-scatter__axis-title, .bf-scatter__y-axis bdi, .bf-scatter__x-axis bdi, summary');
+        if (id === 'comparison-table') await checkTextContrast(page, '.bf-comparison-table',
+          '.bf-comparison-table__hint, caption, th, td');
         if (id === 'color-picker') await checkTextContrast(page, '.bf-color-picker', '.bf-color-picker__hint');
         if (id === 'range-slider') await checkTextContrast(page, '.bf-range-slider',
           'legend, .bf-range-slider__handle strong, .bf-range-slider__handle bdi');

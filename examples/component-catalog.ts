@@ -73,6 +73,8 @@ export const componentCatalog = [
   component('bullet-chart', 'display', 'نمودار مقایسه با هدف', 'Bullet Chart', 'BaftBulletChart', 'BaftBulletChartComponent', ['Target Chart', 'نمودار هدف']),
   component('histogram-chart', 'display', 'هیستوگرام', 'Histogram Chart', 'BaftHistogramChart', 'BaftHistogramChartComponent', ['Frequency Distribution', 'نمودار فراوانی']),
   component('box-plot', 'display', 'نمودار جعبه‌ای', 'Box Plot', 'BaftBoxPlot', 'BaftBoxPlotComponent', ['Box and Whisker', 'جعبه و سبیل']),
+  component('scatter-plot', 'display', 'نمودار پراکندگی', 'Scatter Plot', 'BaftScatterPlot', 'BaftScatterPlotComponent', ['Scatter Chart', 'نمودار نقطه‌ای']),
+  component('comparison-table', 'display', 'جدول مقایسه', 'Comparison Table', 'BaftComparisonTable', 'BaftComparisonTableComponent', ['Feature Comparison', 'مقایسهٔ ویژگی‌ها']),
   component('heatmap', 'display', 'نقشهٔ حرارتی', 'Heatmap', 'BaftHeatmap', 'BaftHeatmapComponent', ['Heat Map', 'نمودار حرارتی']),
   component('code-block', 'display', 'نمایش کد', 'Code Block', 'BaftCodeBlock', 'BaftCodeBlockComponent', ['Code Snippet', 'قطعه کد']),
   component('diff-viewer', 'display', 'مقایسهٔ متن', 'Diff Viewer', 'BaftDiffViewer', 'BaftDiffViewerComponent', ['Text Diff', 'تغییرات متن']),

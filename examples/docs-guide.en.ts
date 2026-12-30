@@ -1,6 +1,8 @@
 import type {CatalogComponent} from './component-catalog';
 
 export const englishGuides = {
+  'scatter-plot': {usage: 'Show the relationship between two numeric variables.', accessibility: 'Open the data table to read each point and its coordinates.'},
+  'comparison-table': {usage: 'Compare features across multiple options.', accessibility: 'Row and column headers identify each value. The scroll area is keyboard accessible.'},
   'histogram-chart': {usage: 'Show the frequency of finite samples in equal-width bins.', accessibility: 'Open the data table to read the bounds and count for every bin.'},
   'box-plot': {usage: 'Display an ordered five-number summary and optional outliers.', accessibility: 'Whiskers, quartiles, median and outliers are also listed in text.'},
   'funnel-chart': {usage: 'Compare nested conversion stages with non-negative, non-increasing counts.', accessibility: 'Each stage exposes its value, share of the first stage and conversion from the previous stage in text.'},

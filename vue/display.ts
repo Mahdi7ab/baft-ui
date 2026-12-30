@@ -31,3 +31,7 @@ export type {BaftBulletBand, BaftBulletOptions} from './bullet-chart';
 export {BaftHistogramChart} from './histogram-chart';
 export {BaftBoxPlot} from './box-plot';
 export type {BaftBoxSummary} from './box-plot';
+export {BaftScatterPlot} from './scatter-plot';
+export type {BaftScatterPoint} from './scatter-plot';
+export {BaftComparisonTable} from './comparison-table';
+export type {BaftComparisonColumn, BaftComparisonRow, BaftComparisonValue} from './comparison-table';

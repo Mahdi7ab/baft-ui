@@ -166,6 +166,13 @@ function createSamples(language: PreviewLanguage) {
       values={[8, 9, 10, 10, 11, 12, 13, 14, 14, 15, 17, 18, 21, 23, 26]}/>,
     BaftBoxPlot: <C.BaftBoxPlot label={t('Delivery time summary', 'خلاصهٔ زمان تحویل')} locale={language}
       summary={{min: 8, q1: 11, median: 14, q3: 18, max: 23, outliers: [26]}}/>,
+    BaftScatterPlot: <C.BaftScatterPlot label={t('Delivery time and distance', 'زمان و مسافت تحویل')} locale={language}
+      xLabel={t('Distance (km)', 'مسافت (کیلومتر)')} yLabel={t('Time (min)', 'زمان (دقیقه)')}
+      points={[{x: 2, y: 12}, {x: 4, y: 19}, {x: 6, y: 17}, {x: 8, y: 28}, {x: 10, y: 31}]}/>,
+    BaftComparisonTable: <C.BaftComparisonTable label={t('Plan comparison', 'مقایسهٔ طرح‌ها')} locale={language}
+      columns={[{id: 'basic', label: t('Basic', 'پایه')}, {id: 'pro', label: t('Pro', 'حرفه‌ای')}]}
+      rows={[{id: 'storage', label: t('Storage', 'فضای ذخیره‌سازی'), values: {basic: '10 GB', pro: '100 GB'}},
+        {id: 'support', label: t('Priority support', 'پشتیبانی ویژه'), values: {basic: false, pro: true}}]}/>,
     BaftHeatmap: <C.BaftHeatmap label={t('Orders by shift', 'سفارش‌ها بر اساس نوبت')} locale={language}
       columns={english ? ['Sat', 'Sun', 'Mon'] : ['شنبه', 'یکشنبه', 'دوشنبه']}
       rows={[{label: t('Morning', 'صبح'), values: [4, 8, 12]}, {label: t('Evening', 'عصر'), values: [9, 5, 15]}]}/>,

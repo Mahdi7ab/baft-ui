@@ -1,0 +1,25 @@
+@import './accessibility.css';
+baft-scatter-plot { display: block; min-inline-size: 0; max-inline-size: 100%; }
+.bf-scatter { display: grid; gap: var(--ui-space-3, .75rem); margin: 0; min-inline-size: 0; max-inline-size: 100%; color: var(--ui-text); overflow-wrap: anywhere; }
+.bf-scatter figcaption strong { font-size: var(--ui-font-lg, 1.125rem); }
+.bf-scatter__visual { display: grid; gap: var(--ui-space-1, .25rem); }
+.bf-scatter__axis-title, .bf-scatter__y-axis, .bf-scatter__x-axis { color: var(--ui-text-muted); font-size: var(--ui-font-sm, .875rem); }
+.bf-scatter__plot-row { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: var(--ui-space-1, .25rem) var(--ui-space-2, .5rem); min-inline-size: 0; }
+.bf-scatter__y-axis { display: flex; flex-direction: column; justify-content: space-between; text-align: end; }
+.bf-scatter__plot { display: block; min-inline-size: 0; inline-size: 100%; overflow: visible; }
+.bf-scatter__plot path { fill: none; stroke: var(--ui-border-strong); stroke-width: .35; }
+.bf-scatter__plot circle { fill: var(--ui-primary); stroke: var(--ui-surface); stroke-width: .4; }
+.bf-scatter:dir(rtl) .bf-scatter__plot { transform: scaleX(-1); }
+.bf-scatter__x-axis { grid-column: 2; display: flex; justify-content: space-between; gap: var(--ui-space-1, .25rem); }
+.bf-scatter__x-axis[data-constant], .bf-scatter__y-axis[data-constant] { justify-content: center; }
+.bf-scatter__data summary { cursor: pointer; font-weight: 600; min-block-size: 2.75rem; align-content: center; }
+.bf-scatter__data summary:focus-visible { outline: 2px solid var(--ui-primary); outline-offset: 2px; }
+.bf-scatter__table-wrap { overflow-x: auto; }
+.bf-scatter table { border-collapse: collapse; inline-size: 100%; font-variant-numeric: tabular-nums; }
+.bf-scatter th, .bf-scatter td { text-align: start; padding: var(--ui-space-2, .5rem); border-block-end: 1px solid var(--ui-border); }
+.bf-scatter > .bf-comparison-empty { margin: 0; padding: var(--ui-space-3, .75rem); background: var(--ui-surface-muted); border-radius: var(--ui-radius-sm, .5rem); }
+@media (forced-colors: active) {
+  .bf-scatter__plot path { stroke: CanvasText; }
+  .bf-scatter__plot circle { fill: Highlight; stroke: CanvasText; forced-color-adjust: none; }
+  .bf-scatter__data summary:focus-visible { outline-color: Highlight; }
+}

@@ -53,6 +53,8 @@ export * from './funnel-chart';
 export * from './bullet-chart';
 export * from './histogram-chart';
 export * from './box-plot';
+export * from './scatter-plot';
+export * from './comparison-table';
 export * from './pagination';
 export * from './progress-ring';
 export * from './alert';
