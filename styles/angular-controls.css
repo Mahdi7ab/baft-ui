@@ -18,7 +18,7 @@ input[data-baft-numeric]:not([app-input], [matInput], [matNativeControl]) {
   background: var(--ui-surface);
   color: var(--ui-text);
   font: inherit;
-  font-size: var(--ui-font-sm);
+  font-size: max(1rem, var(--ui-font-md, 1rem));
   line-height: var(--ui-line-normal);
   font-variant-numeric: tabular-nums;
 }
@@ -43,7 +43,7 @@ select[app-select] {
   background: var(--ui-surface);
   color: var(--ui-text);
   font: inherit;
-  font-size: max(12px, var(--ui-font-sm));
+  font-size: max(1rem, var(--ui-font-md, 1rem));
   line-height: var(--ui-line-normal);
   appearance: auto;
   cursor: pointer;

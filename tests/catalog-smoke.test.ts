@@ -116,6 +116,16 @@ async function checkPaginationNames(page: Page, lang: 'en' | 'fa') {
   assert.equal(buttons.at(-1)?.name, lang === 'en' ? 'Next page' : 'صفحهٔ بعد');
 }
 
+// Text entry should remain at least as large as the user's root text size.
+async function checkInputTextSize(page: Page, id: 'input' | 'textarea' | 'select') {
+  const sizes = await page.locator(panel).locator('input, textarea, select').evaluateAll(nodes => ({
+    root: parseFloat(getComputedStyle(document.documentElement).fontSize),
+    controls: nodes.map(node => parseFloat(getComputedStyle(node).fontSize)),
+  }));
+  assert.ok(sizes.controls.length, id);
+  for (const size of sizes.controls) assert.ok(size >= sizes.root, `${id}: ${size}px is smaller than ${sizes.root}px`);
+}
+
 async function checkRingContrast(page: Page) {
   const colors = await page.locator(panel).locator('.bf-progress-ring').evaluate(root => ({
     track: getComputedStyle(root.querySelector('.bf-ring-track')!).stroke,
@@ -170,6 +180,7 @@ test('built component guides at 320px: language, layout and automated accessibil
           await checkRingContrast(page);
         }
         if (id === 'pagination') await checkPaginationNames(page, lang);
+        if (id === 'input' || id === 'textarea' || id === 'select') await checkInputTextSize(page, id);
         if (id === 'data-grid') await checkTextContrast(page, '.ui-data-grid', 'th, td, .bf-grid-sort');
         if (id === 'crud-table') await checkTextContrast(page, '.baft-crud',
           'th, td, .baft-crud-sort, .baft-crud-actions button, .baft-crud-scroll-hint');
