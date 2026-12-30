@@ -18,14 +18,15 @@ export function BaftTagInput({label, value, maxTags = 20, locale = 'fa', disable
     onValueChange?.(value.filter((_, i) => i !== index)); setIssue(null); input.current?.focus();
   }
   return <div className="bf-tag-input"><label htmlFor={id}>{label}</label>
-    <div className="bf-tag-entry"><input ref={input} id={id} value={draft} disabled={disabled} aria-describedby={`${id}-hint`}
+    <div className="bf-tag-entry"><input ref={input} id={id} value={draft} disabled={disabled} aria-invalid={issue ? true : undefined}
+      aria-describedby={`${id}-hint${issue ? ` ${id}-issue` : ''}`}
       onChange={e => { setDraft(e.target.value); setIssue(null); }} onKeyDown={e => {
         if (e.nativeEvent.isComposing || e.keyCode === 229) return;
         if (e.key === 'Enter' || e.key === ',' || e.key === '،') { e.preventDefault(); add(); }
         else if (e.key === 'Backspace' && !draft && value.length) { e.preventDefault(); remove(value.length - 1); }
       }}/><button type="button" disabled={disabled || !draft.trim()} onClick={add}>{t.add}</button></div>
     <span id={`${id}-hint`} className="bf-tag-hint">{t.hint}</span>
-    <span className="bf-tag-issue" role="status">{issue ? t[issue] : ''}</span>
+    <span id={`${id}-issue`} className="bf-tag-issue" role="status">{issue ? t[issue] : ''}</span>
     {value.length > 0 && <ul className="bf-tag-list">{value.map((tag, index) => <li key={`${tag}-${index}`}><bdi>{tag}</bdi>
       <button type="button" disabled={disabled} aria-label={`${t.remove} ${tag}`} onClick={() => remove(index)}>
         <svg aria-hidden="true" focusable="false" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 4l8 8m0-8-8 8" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round"/></svg>

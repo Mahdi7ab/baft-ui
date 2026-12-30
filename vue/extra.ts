@@ -43,6 +43,7 @@ export const BaftTagInput = defineComponent({name: 'BaftTagInput',
     maxTags: {type: Number, default: 20}, locale: {type: String, default: 'fa'}, disabled: Boolean},
   emits: {'update:modelValue': (_value: string[]) => true},
   setup(p, {emit}) {
+    const {id, anchor} = useBaftId();
     const draft = ref(''), issue = ref<TagIssue>(null), entry = ref<HTMLInputElement | null>(null);
     function add() {
       if (p.disabled || !draft.value.trim()) return;
@@ -61,10 +62,11 @@ export const BaftTagInput = defineComponent({name: 'BaftTagInput',
     }
     return () => {
       const t = tagLabels(p.locale);
-      return h('div', {class: 'bf-tag-input'}, [h('label', [p.label, h('input', {ref: entry, value: draft.value, disabled: p.disabled,
-        'aria-description': t.hint, onInput: (e: Event) => { draft.value = (e.target as HTMLInputElement).value; issue.value = null; }, onKeydown: key})]),
+      return h('div', {...anchor, class: 'bf-tag-input'}, [h('label', [p.label, h('input', {ref: entry, value: draft.value, disabled: p.disabled,
+        'aria-invalid': issue.value ? true : undefined, 'aria-describedby': `${id}-hint${issue.value ? ` ${id}-issue` : ''}`,
+        onInput: (e: Event) => { draft.value = (e.target as HTMLInputElement).value; issue.value = null; }, onKeydown: key})]),
       h('div', {class: 'bf-tag-actions'}, [h('button', {type: 'button', disabled: p.disabled || !draft.value.trim(), onClick: add}, t.add)]),
-      h('span', {class: 'bf-tag-hint'}, t.hint), h('span', {class: 'bf-tag-issue', role: 'status'}, issue.value ? t[issue.value] : ''),
+      h('span', {id: `${id}-hint`, class: 'bf-tag-hint'}, t.hint), h('span', {id: `${id}-issue`, class: 'bf-tag-issue', role: 'status'}, issue.value ? t[issue.value] : ''),
       p.modelValue.length ? h('ul', {class: 'bf-tag-list'}, p.modelValue.map((tag, index) => h('li', {key: `${tag}-${index}`}, [
         h('bdi', tag), h('button', {type: 'button', disabled: p.disabled, 'aria-label': `${t.remove} ${tag}`, onClick: () => remove(index)}, [
           h('svg', {'aria-hidden': 'true', focusable: 'false', width: 16, height: 16, viewBox: '0 0 16 16', fill: 'none'}, [

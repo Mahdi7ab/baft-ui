@@ -1,14 +1,16 @@
 import {Component, ElementRef, forwardRef, Input, input, output, signal, viewChild} from '@angular/core';
 import {NG_VALUE_ACCESSOR, type ControlValueAccessor} from '@angular/forms';
 import {addTags, tagLabels, type TagIssue} from '../shared/tag-input';
+import {injectBaftId} from './utilities/id';
 
 @Component({selector: 'baft-tag-input', standalone: true,
   providers: [{provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => BaftTagInputComponent), multi: true}],
-  template: `@let t = labels(); <div class="bf-tag-input" (focusout)="touch()">
-    <label>{{label()}}<input #entry [value]="draft()" [disabled]="disabled() || formDisabled()" [attr.aria-description]="t.hint"
+  template: `@let t = labels(); <div class="bf-tag-input" (focusout)="touch($event)">
+    <label>{{label()}}<input #entry [value]="draft()" [disabled]="disabled() || formDisabled()"
+      [attr.aria-invalid]="issue() ? 'true' : null" [attr.aria-describedby]="id + '-hint' + (issue() ? ' ' + id + '-issue' : '')"
       (input)="edit($event)" (keydown)="key($event)"/></label>
     <div class="bf-tag-actions"><button type="button" [disabled]="disabled() || formDisabled() || !draft().trim()" (click)="add()">{{t.add}}</button></div>
-    <span class="bf-tag-hint">{{t.hint}}</span><span class="bf-tag-issue" role="status">{{issue() ? t[issue()!] : ''}}</span>
+    <span [id]="id + '-hint'" class="bf-tag-hint">{{t.hint}}</span><span [id]="id + '-issue'" class="bf-tag-issue" role="status">{{issue() ? t[issue()!] : ''}}</span>
     @if (state().length) { <ul class="bf-tag-list">@for (tag of state(); track $index; let i = $index) {
       <li><bdi>{{tag}}</bdi><button type="button" [disabled]="disabled() || formDisabled()" [attr.aria-label]="t.remove + ' ' + tag" (click)="remove(i)">
         <svg aria-hidden="true" focusable="false" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 4l8 8m0-8-8 8" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/></svg>
@@ -16,6 +18,7 @@ import {addTags, tagLabels, type TagIssue} from '../shared/tag-input';
     }</ul> }
   </div>`})
 export class BaftTagInputComponent implements ControlValueAccessor {
+  protected readonly id = injectBaftId('bf-tag-');
   readonly label = input.required<string>(); readonly maxTags = input(20); readonly locale = input('fa'); readonly disabled = input(false);
   readonly valueChange = output<string[]>();
   protected readonly state = signal<readonly string[]>([]); protected readonly draft = signal(''); protected readonly issue = signal<TagIssue>(null);
@@ -44,5 +47,7 @@ export class BaftTagInputComponent implements ControlValueAccessor {
     if (['Enter', ',', '،'].includes(event.key)) { event.preventDefault(); this.add(); }
     else if (event.key === 'Backspace' && !this.draft() && this.state().length) { event.preventDefault(); this.remove(this.state().length - 1); }
   }
-  protected touch() { this.onTouched(); }
+  protected touch(event: FocusEvent) {
+    if (!(event.currentTarget as HTMLElement).contains(event.relatedTarget as Node | null)) this.onTouched();
+  }
 }

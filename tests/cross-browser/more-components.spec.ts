@@ -20,7 +20,10 @@ for (const framework of ['Angular', 'React', 'Vue']) for (const language of ['en
     await expect(tags.getByRole('button', {name: /New tag/})).toBeVisible();
     await input.fill('new tag'); await input.press('Enter');
     await expect(tags.getByRole('status')).toContainText(language === 'en' ? 'already' : 'قبلاً');
+    await expect(input).toHaveAttribute('aria-invalid', 'true');
+    await expect(input).toHaveAccessibleDescription(language === 'en' ? /already been added/ : /قبلاً اضافه/);
     await input.fill(''); await input.press('Backspace');
+    await expect(input).not.toHaveAttribute('aria-invalid', 'true');
     await expect(tags.getByRole('button', {name: /New tag/})).toHaveCount(0);
 
     const tooltip = await open('tooltip');

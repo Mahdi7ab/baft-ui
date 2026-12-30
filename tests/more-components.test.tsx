@@ -4,7 +4,7 @@ import React from 'react';
 import {renderToStaticMarkup} from 'react-dom/server';
 import {createSSRApp, h} from 'vue';
 import {renderToString} from 'vue/server-renderer';
-import {createEnvironmentInjector, runInInjectionContext} from '@angular/core';
+import {APP_ID, DOCUMENT, createEnvironmentInjector, runInInjectionContext} from '@angular/core';
 import '@angular/compiler';
 import {BaftAlert as RA, BaftSegmentedControl as RS, BaftTagInput as RT, BaftTooltip as RH} from '../react';
 import {BaftAlert as VA, BaftSegmentedControl as VS, BaftTagInput as VT, BaftTooltip as VH} from '../vue';
@@ -51,7 +51,7 @@ test('React and Vue render semantic alerts, radio groups, tags and tooltip trigg
 });
 
 test('Angular form writes and disabled state do not emit user changes', () => {
-  const injector = createEnvironmentInjector([], null!);
+  const injector = createEnvironmentInjector([{provide: APP_ID, useValue: 'ng'}, {provide: DOCUMENT, useValue: {} as Document}], null!);
   try { runInInjectionContext(injector, () => {
     const changes: unknown[] = [];
     const segments = new BaftSegmentedControlComponent(), tags = new BaftTagInputComponent();
@@ -59,5 +59,12 @@ test('Angular form writes and disabled state do not emit user changes', () => {
     segments.writeValue('a'); tags.writeValue(['a']); segments.setDisabledState(true); tags.setDisabledState(true);
     segments.writeValue(null); tags.writeValue(null);
     assert.deepEqual(changes, []);
+    let touched = 0;
+    tags.registerOnTouched(() => {touched++;});
+    const touch = (tags as unknown as {touch(event: FocusEvent): void}).touch.bind(tags);
+    const child = {}, root = {contains: (node: unknown) => node === child};
+    touch({currentTarget: root, relatedTarget: child} as unknown as FocusEvent);
+    touch({currentTarget: root, relatedTarget: null} as unknown as FocusEvent);
+    assert.equal(touched, 1, 'Only leaving the complete tag input marks the form touched');
   }); } finally { injector.destroy(); }
 });
