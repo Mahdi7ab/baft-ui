@@ -155,6 +155,13 @@ function createSamples(language: PreviewLanguage) {
       {label: t('Opening stock', 'موجودی آغاز'), value: 100, kind: 'total'}, {label: t('Received', 'دریافت'), value: 30},
       {label: t('Shipped', 'ارسال'), value: -15}, {label: t('Closing stock', 'موجودی پایان'), value: 115, kind: 'total'},
     ]}/>,
+    BaftFunnelChart: <C.BaftFunnelChart label={t('Order conversion', 'تبدیل سفارش')} locale={language} stages={[
+      {label: t('Visitors', 'بازدیدکنندگان'), value: 1200}, {label: t('Product views', 'مشاهده محصول'), value: 820},
+      {label: t('Checkout', 'تسویه حساب'), value: 310}, {label: t('Orders', 'سفارش'), value: 240},
+    ]}/>,
+    BaftBulletChart: <C.BaftBulletChart label={t('Delivery performance', 'عملکرد تحویل')} value={72} target={80} locale={language} bands={[
+      {label: t('Low', 'ضعیف'), end: 40, tone: 'low'}, {label: t('Fair', 'متوسط'), end: 70, tone: 'medium'}, {label: t('Good', 'خوب'), end: 100, tone: 'high'},
+    ]}/>,
     BaftHeatmap: <C.BaftHeatmap label={t('Orders by shift', 'سفارش‌ها بر اساس نوبت')} locale={language}
       columns={english ? ['Sat', 'Sun', 'Mon'] : ['شنبه', 'یکشنبه', 'دوشنبه']}
       rows={[{label: t('Morning', 'صبح'), values: [4, 8, 12]}, {label: t('Evening', 'عصر'), values: [9, 5, 15]}]}/>,

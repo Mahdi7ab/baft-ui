@@ -24,3 +24,7 @@ export type {BaftCarouselSlide} from './carousel';
 export type {BaftHeatmapCell, BaftHeatmapOptions, BaftHeatmapRow} from '../shared/heatmap';
 export {BaftWaterfallChart} from './waterfall-chart';
 export type {BaftWaterfallItem} from './waterfall-chart';
+export {BaftFunnelChart} from './funnel-chart';
+export type {BaftFunnelStage} from './funnel-chart';
+export {BaftBulletChart} from './bullet-chart';
+export type {BaftBulletBand, BaftBulletOptions} from './bullet-chart';

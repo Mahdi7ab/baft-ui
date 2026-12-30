@@ -1,6 +1,8 @@
 import type {CatalogComponent} from './component-catalog';
 
 export const englishGuides = {
+  'funnel-chart': {usage: 'Compare nested conversion stages with non-negative, non-increasing counts.', accessibility: 'Each stage exposes its value, share of the first stage and conversion from the previous stage in text.'},
+  'bullet-chart': {usage: 'Compare an actual value with a target on a shared scale. Out-of-scale values are marked in text.', accessibility: 'Actual, target, scale and quality bands are available as text.'},
   'range-slider': {usage: 'Choose a lower and upper numeric bound on a shared step grid.', accessibility: 'Each native slider has its own label and value. The handles cannot cross.'},
   'waterfall-chart': {usage: 'Show cumulative changes and absolute totals, such as stock received and shipped.', accessibility: 'Each row includes its change type, value and running balance in text. Color is supplementary.'},
   'date-calendar': {usage: 'Choose a date in an always-visible calendar. Values and limits use Gregorian YYYY-MM-DD.', accessibility: 'Select a month or year with the labeled controls. Use arrow keys to move between days and Enter to select.'},

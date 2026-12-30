@@ -183,6 +183,10 @@ test('built component guides at 320px: language, layout and automated accessibil
           'figcaption strong, figcaption span, .bf-chart-axis-y span, .bf-chart-axis-x span, .bf-chart-legend bdi, .bf-chart-scroll-hint, summary');
         if (id === 'waterfall-chart') await checkTextContrast(page, '.bf-waterfall',
           'figcaption strong, figcaption span, .bf-waterfall__heading strong, .bf-waterfall__heading span, .bf-waterfall__balance');
+        if (id === 'funnel-chart') await checkTextContrast(page, '.bf-funnel',
+          'figcaption strong, figcaption span, .bf-funnel__heading, .bf-funnel__details');
+        if (id === 'bullet-chart') await checkTextContrast(page, '.bf-bullet',
+          'figcaption strong, figcaption span, .bf-bullet__values dt, .bf-bullet__values dd, .bf-bullet__legend span');
         if (id === 'range-slider') await checkTextContrast(page, '.bf-range-slider',
           'legend, .bf-range-slider__handle strong, .bf-range-slider__handle bdi');
         if (id === 'heatmap') await checkTextContrast(page, '.bf-heatmap',
