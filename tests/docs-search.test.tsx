@@ -42,3 +42,9 @@ test('exact alias matches lead prefix matches; empty and unknown queries have no
   assert.equal(ids('date picker')[0], 'date-picker');
   for (const query of ['', '  ', '---', 'نام ناشناخته']) assert.deepEqual(ids(query), [], query);
 });
+
+test('a canonical component name ranks ahead of another component’s matching alias', () => {
+  assert.deepEqual(ids('Range Slider').slice(0, 2), ['range-slider', 'slider']);
+  assert.equal(ids('BaftRangeSlider')[0], 'range-slider');
+  assert.equal(ids('انتخاب بازه عددی')[0], 'range-slider');
+});

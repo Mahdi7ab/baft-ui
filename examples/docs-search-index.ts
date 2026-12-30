@@ -8,18 +8,18 @@ function searchKey(text: string): string {
 
 const index = componentCatalog.map(component => ({
   component,
-  // Names, identifiers and alternative names all resolve to the same catalog entry.
-  keys: [component.nameFa, component.nameEn, component.id, component.reactExport, component.angularExport ?? '',
-    ...component.aliases].map(searchKey),
+  primary: [component.nameFa, component.nameEn, component.id, component.reactExport, component.angularExport ?? ''].map(searchKey),
+  aliases: component.aliases.map(searchKey),
 }));
 
 export function searchDocs(query: string): CatalogComponent[] {
   const term = searchKey(query);
   if (!term) return [];
-  // Exact names before prefixes and substrings; ties retain catalog order.
-  return index.flatMap(({component, keys}) => {
-    const rank = keys.includes(term) ? 0 : keys.some(key => key.startsWith(term)) ? 1 :
-      keys.some(key => key.includes(term)) ? 2 : -1;
+  // Prefer a component's own name over an equally matching alias.
+  return index.flatMap(({component, primary, aliases}) => {
+    const rank = primary.includes(term) ? 0 : aliases.includes(term) ? 1
+      : primary.some(key => key.startsWith(term)) ? 2 : aliases.some(key => key.startsWith(term)) ? 3
+      : primary.some(key => key.includes(term)) ? 4 : aliases.some(key => key.includes(term)) ? 5 : -1;
     return rank < 0 ? [] : [{component, rank}];
   }).sort((a, b) => a.rank - b.rank).map(({component}) => component);
 }
