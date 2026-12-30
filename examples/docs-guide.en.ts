@@ -1,6 +1,8 @@
 import type {CatalogComponent} from './component-catalog';
 
 export const englishGuides = {
+  'checklist': {usage: 'Show a controlled list of tasks with optional select all. Update checked IDs when a change is requested.', accessibility: 'Native checkboxes support keyboard navigation and announce the mixed selection state.'},
+  'gauge-chart': {usage: 'Display a value on a bounded scale with an optional target marker. Values and targets must be within the range.', accessibility: 'The value, target and range are also presented as text. The dial is decorative.'},
   'kanban-board': {usage: 'Show cards in workflow columns. Update the card data in your app when it receives a move request.', accessibility: 'Each card has a labeled move selector for keyboard use. Move requests are announced to assistive technology.'},
   'calendar-heatmap': {usage: 'Display daily activity for a Gregorian year. Missing days are distinct from days with a value of zero.', accessibility: 'The calendar can be scrolled with a keyboard. Open the daily data table for dates and values.'},
   'pareto-chart': {usage: 'Compare categories by value and cumulative share. Categories are sorted from largest to smallest.', accessibility: 'Open the data table to read each value and cumulative share. The chart scrolls with the keyboard on narrow screens.'},

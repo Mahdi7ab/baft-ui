@@ -11,6 +11,7 @@ import {fileListAvatarDemos} from './file-list-avatar-group';
 import {dateCalendarActionDemos} from './date-calendar-action-bar';
 import {rangeWaterfallDemos} from './range-waterfall';
 import {searchRatingDemos} from './search-ratings';
+import {checklistGaugeDemos} from './checklist-gauge';
 import {defineComponent, h, shallowRef, type Component} from 'vue';
 import {BaftFileUpload, BaftLookup, BaftMaskedInput, BaftMultiSelect, Button, Choice, FormField, GroupedNumberInput, Input, PriceInput, Select, Textarea} from '../../vue/forms';
 
@@ -103,6 +104,7 @@ export const demos = bilingualDemos(english => {
     'file-upload': modelDemo('BaftFileUpload', BaftFileUpload, [] as File[], {locale, label: t('پیوست'), maxFiles: 2}, `<BaftFileUpload v-model="value"${localeAttr} label="پیوست" :max-files="2" />`, undefined, 'const value = ref<File[]>([])',
       {live: files => files.map(file => file.name), expression: 'value.map(file => file.name)'}),
     'multi-select': modelDemo('BaftMultiSelect', BaftMultiSelect, [1], {locale, label: t('شهرها'), options}, `<BaftMultiSelect v-model="value"${localeAttr} label="شهرها" :options="options" />`, undefined, `const value = ref<(number | string)[]>([1])\n${optionsScript}`),
+    checklist: checklistGaugeDemos(english).checklist,
     lookup: modelDemo('BaftLookup', BaftLookup, 1, {locale, label: t('شهر'), options}, `<BaftLookup v-model="value"${localeAttr} label="شهر" :options="options" />`, undefined, `const value = ref<number | string | null>(1)\n${optionsScript}`),
   };
 });

@@ -1,0 +1,24 @@
+.bf-gauge {
+  box-sizing: border-box; display: grid; gap: var(--ui-space-3, .75rem); min-inline-size: 0; max-inline-size: 100%;
+  margin: 0; padding: var(--ui-space-4, 1rem); border: 1px solid var(--ui-border-strong);
+  border-radius: var(--ui-radius-md, .75rem); background: var(--ui-surface); color: var(--ui-text);
+  overflow-wrap: anywhere;
+}
+.bf-gauge figcaption { display: grid; gap: var(--ui-space-1, .25rem); }
+.bf-gauge figcaption span { color: var(--ui-text-muted); font-size: var(--ui-font-sm, .875rem); }
+.bf-gauge__dial { display: block; inline-size: min(100%, 22rem); block-size: auto; justify-self: center; overflow: visible; }
+.bf-gauge__track, .bf-gauge__fill { fill: none; stroke-width: 12; }
+.bf-gauge__track { stroke: var(--ui-border-strong); }
+.bf-gauge__fill { stroke: var(--ui-primary); }
+.bf-gauge__end { fill: var(--ui-primary); stroke: var(--ui-surface); stroke-width: 2; }
+.bf-gauge__target { stroke: var(--ui-text); stroke-width: 3; stroke-linecap: round; }
+.bf-gauge__values { display: flex; flex-wrap: wrap; gap: var(--ui-space-3, .75rem) var(--ui-space-5, 1.25rem); margin: 0; }
+.bf-gauge__values > div { min-inline-size: 0; }
+.bf-gauge__values dt { color: var(--ui-text-muted); font-size: var(--ui-font-sm, .875rem); }
+.bf-gauge__values dd { margin: 0; font-weight: 600; font-variant-numeric: tabular-nums; }
+.bf-gauge__values > div:first-child dd { font-size: 1.35em; }
+@media (forced-colors: active) {
+  .bf-gauge__track { stroke: GrayText; }
+  .bf-gauge__fill, .bf-gauge__target { stroke: CanvasText; }
+  .bf-gauge__end { fill: CanvasText; stroke: Canvas; }
+}

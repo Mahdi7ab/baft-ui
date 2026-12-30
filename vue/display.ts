@@ -37,6 +37,8 @@ export {BaftParetoChart} from './pareto-chart';
 export type {BaftParetoItem} from './pareto-chart';
 export {BaftGanttChart} from './gantt-chart';
 export {BaftCalendarHeatmap} from './calendar-heatmap';
+export {BaftGaugeChart} from './gauge-chart';
+export type {BaftGaugeOptions} from '../shared/gauge-chart';
 export type {BaftCalendarHeatmapValue, BaftWeekStart} from '../shared/calendar-heatmap';
 export type {BaftGanttTask} from './gantt-chart';
 export {BaftComparisonTable} from './comparison-table';

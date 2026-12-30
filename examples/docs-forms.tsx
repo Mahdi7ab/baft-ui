@@ -1,4 +1,5 @@
 import type {ComponentType} from 'react';
+import {checklistGuide} from './docs-checklist-gauge';
 import {rangeSliderGuide} from './docs-range-waterfall';
 import {comboboxGuide} from './docs-combobox-popover';
 import {transferListGuide} from './docs-transfer-filter';
@@ -223,6 +224,7 @@ const guides = {
     ],
     accessibility: 'پیش از انتخاب، محدودیت‌ها را به کاربر بگویید. هر فایل دکمهٔ حذف نام‌دار دارد و خطاهای انتخاب به‌صورت متنی اعلام می‌شوند.',
   },
+  'checklist': checklistGuide,
   'multi-select': {
     usage: 'برای انتخاب چند گزینه از یک فهرستِ جست‌وجوشدنی استفاده کنید. جست‌وجو فقط موارد قابل مشاهده را تغییر می‌دهد، نه انتخاب‌های قبلی را.',
     example: example([MultiSelect, MultiSelectReact, MultiSelectAngular], [MultiSelectEnglish, MultiSelectEnglishReact, MultiSelectEnglishAngular]),

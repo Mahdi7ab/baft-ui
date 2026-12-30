@@ -137,6 +137,9 @@ function createSamples(language: PreviewLanguage) {
       items={items} removable retryable onRemove={id => setItems(items.filter(item => item.id !== id))}
       onRetry={id => setItems(items.map(item => item.id === id ? {...item, status: 'uploading', progress: 0, error: undefined} : item))}/>}/>,
     BaftMultiSelect: <Value initial={[1] as C.BaftFieldKey[]} render={(v, set) => <C.BaftMultiSelect locale={language} label={t('Destinations', 'مقصدها')} options={options} value={v} onChange={set}/>}/>,
+    BaftChecklist: <Value initial={['address']} render={(ids, set) => <C.BaftChecklist label={t('Order preparation', 'آماده‌سازی سفارش')} locale={language}
+      items={[{id: 'address', label: t('Verify address', 'بررسی نشانی')}, {id: 'pack', label: t('Pack items', 'بسته‌بندی کالاها')},
+        {id: 'ship', label: t('Dispatch', 'ارسال') }]} checkedIds={ids} onCheckedChange={set}/>}/>,
     BaftLookup: <Value initial={1 as C.BaftFieldKey | null} render={(v, set) => <C.BaftLookup locale={language} label={t('Find a destination', 'جست‌وجوی مقصد')} options={options} value={v} onChange={set}/>}/>,
     BaftKeyHint: <C.BaftKeyHint keys={['Ctrl', 'S']} label={t('Save', 'ذخیره')}/>,
     BaftCapacityMeter: <C.BaftCapacityMeter label={t('Warehouse capacity', 'ظرفیت انبار')} value={65}/>,
@@ -179,6 +182,7 @@ function createSamples(language: PreviewLanguage) {
     BaftCalendarHeatmap: <C.BaftCalendarHeatmap label={t('Daily order activity', 'فعالیت روزانهٔ سفارش‌ها')} locale={language} year={2026}
       values={Array.from({length: 365}, (_, i) => ({date: new Date(Date.UTC(2026, 0, i + 1)).toISOString().slice(0, 10), value: (i * 17 + Math.floor(i / 7) * 3) % 25}))
         .filter((_, i) => i % 11 !== 0)}/>,
+    BaftGaugeChart: <C.BaftGaugeChart label={t('Delivery performance', 'عملکرد تحویل')} locale={language} value={72} target={80} unit="%"/>,
     BaftComparisonTable: <C.BaftComparisonTable label={t('Plan comparison', 'مقایسهٔ طرح‌ها')} locale={language}
       columns={[{id: 'basic', label: t('Basic', 'پایه')}, {id: 'pro', label: t('Pro', 'حرفه‌ای')}]}
       rows={[{id: 'storage', label: t('Storage', 'فضای ذخیره‌سازی'), values: {basic: '10 GB', pro: '100 GB'}},

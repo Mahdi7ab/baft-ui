@@ -1,5 +1,7 @@
 import {cloneVNode, defineComponent, h, isVNode, mergeProps, ref, watchEffect, vModelText, vModelSelect, vModelCheckbox, vModelRadio, withDirectives, type PropType, type VNode} from 'vue';
 import {useBaftId} from './ids';
+export {BaftChecklist} from './checklist';
+export type {BaftChecklistItem} from '../shared/checklist';
 import {BaftChip} from './display/presentation';
 import {formatGroupedNumber, normalizeNumericInput, restoreNumericCaret} from '../shared/crud/numeric-format';
 import {acceptFileDrag, filePickerIconPath, fileStatus, leavesFilePicker, selectFiles, type FileIssue} from '../shared/fields/files';
