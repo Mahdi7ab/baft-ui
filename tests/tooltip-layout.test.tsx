@@ -74,6 +74,8 @@ test('tooltips stay in the viewport, follow their trigger and dismiss across ada
           }, {adapter, direction});
           const trigger = page.locator(`#${adapter} button`);
           const tip = page.locator(`#${adapter} [role=tooltip]`);
+          await expect(trigger).toHaveAccessibleName('Help');
+          await expect(trigger.locator('svg[aria-hidden=true][focusable=false]')).toHaveCount(1);
           await trigger.focus();
           await expect(tip).toBeVisible();
           await expect(tip).toHaveAttribute('data-side', 'top');

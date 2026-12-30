@@ -10,7 +10,9 @@ import {addTags, tagLabels, type TagIssue} from '../shared/tag-input';
     <div class="bf-tag-actions"><button type="button" [disabled]="disabled() || formDisabled() || !draft().trim()" (click)="add()">{{t.add}}</button></div>
     <span class="bf-tag-hint">{{t.hint}}</span><span class="bf-tag-issue" role="status">{{issue() ? t[issue()!] : ''}}</span>
     @if (state().length) { <ul class="bf-tag-list">@for (tag of state(); track $index; let i = $index) {
-      <li><bdi>{{tag}}</bdi><button type="button" [disabled]="disabled() || formDisabled()" [attr.aria-label]="t.remove + ' ' + tag" (click)="remove(i)">×</button></li>
+      <li><bdi>{{tag}}</bdi><button type="button" [disabled]="disabled() || formDisabled()" [attr.aria-label]="t.remove + ' ' + tag" (click)="remove(i)">
+        <svg aria-hidden="true" focusable="false" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 4l8 8m0-8-8 8" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/></svg>
+      </button></li>
     }</ul> }
   </div>`})
 export class BaftTagInputComponent implements ControlValueAccessor {

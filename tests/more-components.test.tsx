@@ -30,11 +30,11 @@ test('segments keep the first option for each value', () => {
 
 test('React and Vue render semantic alerts, radio groups, tags and tooltip triggers', async () => {
   const options = [{value: 'a', label: 'A'}, {value: 'b', label: 'B', disabled: true}];
-  const react = renderToStaticMarkup(<><RA title="Warning" message="Delayed" tone="warning" urgent/>
+  const react = renderToStaticMarkup(<><RA title="Warning" message="Delayed" tone="warning" urgent onDismiss={() => {}} dismissLabel="Close"/>
     <RS label="Period" value="a" options={options}/><RT label="Tags" value={['Shipping']} locale="en"/>
     <RH label="Help" text="Details"/></>);
   const vue = await renderToString(createSSRApp({render: () => h('div', [
-    h(VA, {title: 'Warning', message: 'Delayed', tone: 'warning', urgent: true}),
+    h(VA, {title: 'Warning', message: 'Delayed', tone: 'warning', urgent: true, dismissible: true, dismissLabel: 'Close'}),
     h(VS, {label: 'Period', modelValue: 'a', options}), h(VT, {label: 'Tags', modelValue: ['Shipping'], locale: 'en'}),
     h(VH, {label: 'Help', text: 'Details'}),
   ])}));
@@ -44,6 +44,8 @@ test('React and Vue render semantic alerts, radio groups, tags and tooltip trigg
     assert.match(html, /type="radio"[^>]*disabled/);
     assert.match(html, /Remove Shipping/);
     assert.match(html, /aria-label="Help"/);
+    assert.match(html, /aria-label="Close"/);
+    assert.equal((html.match(/<svg aria-hidden="true" focusable="false"/g) ?? []).length, 3, 'Icon buttons use decorative glyphs');
     assert.match(html, /role="tooltip"[^>]*hidden|hidden[^>]*role="tooltip"/);
   }
 });

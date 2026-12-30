@@ -23,7 +23,9 @@ export function BaftTooltip({label, text, placement = 'bottom'}: BaftTooltipProp
     <button ref={trigger} type="button" aria-label={label} aria-describedby={id}
       onClick={event => { setDismissed(false); event.currentTarget.focus(); }}
       onFocus={() => { setFocus(true); if (!hover) setDismissed(false); }} onBlur={() => { setFocus(false); if (!hover) setDismissed(false); }}
-      onKeyDown={e => { if (e.key === 'Escape' && open) { e.stopPropagation(); setDismissed(true); } }}>?</button>
+      onKeyDown={e => { if (e.key === 'Escape' && open) { e.stopPropagation(); setDismissed(true); } }}>
+      <svg aria-hidden="true" focusable="false" width="18" height="18" viewBox="0 0 20 20" fill="none"><path d="M7 7a3 3 0 0 1 6 0c0 2-3 2.5-3 5m0 3h.01" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"/></svg>
+    </button>
     <span ref={tooltip} id={id} className="bf-tooltip-text" role="tooltip" hidden={!open}>{text}</span>
   </span>;
 }

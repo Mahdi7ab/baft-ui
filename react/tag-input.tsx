@@ -27,6 +27,8 @@ export function BaftTagInput({label, value, maxTags = 20, locale = 'fa', disable
     <span id={`${id}-hint`} className="bf-tag-hint">{t.hint}</span>
     <span className="bf-tag-issue" role="status">{issue ? t[issue] : ''}</span>
     {value.length > 0 && <ul className="bf-tag-list">{value.map((tag, index) => <li key={`${tag}-${index}`}><bdi>{tag}</bdi>
-      <button type="button" disabled={disabled} aria-label={`${t.remove} ${tag}`} onClick={() => remove(index)}>×</button></li>)}</ul>}
+      <button type="button" disabled={disabled} aria-label={`${t.remove} ${tag}`} onClick={() => remove(index)}>
+        <svg aria-hidden="true" focusable="false" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 4l8 8m0-8-8 8" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round"/></svg>
+      </button></li>)}</ul>}
   </div>;
 }

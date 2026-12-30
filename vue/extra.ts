@@ -14,7 +14,11 @@ export const BaftAlert = defineComponent({name: 'BaftAlert',
   setup: (p, {emit, slots}) => () => h('section', {class: 'bf-alert', 'data-tone': p.tone, role: p.urgent ? 'alert' : 'status'}, [
     h('span', {class: 'bf-alert-symbol', 'aria-hidden': 'true'}, p.tone === 'success' ? '✓' : p.tone === 'info' ? 'i' : '!'),
     h('div', {class: 'bf-alert-content'}, [h('strong', p.title), p.message ? h('p', p.message) : null, slots.default?.()]),
-    p.dismissible ? h('button', {type: 'button', class: 'bf-alert-close', 'aria-label': p.dismissLabel, onClick: () => emit('dismiss')}, '×') : null,
+    p.dismissible ? h('button', {type: 'button', class: 'bf-alert-close', 'aria-label': p.dismissLabel, onClick: () => emit('dismiss')}, [
+      h('svg', {'aria-hidden': 'true', focusable: 'false', width: 16, height: 16, viewBox: '0 0 16 16', fill: 'none'}, [
+        h('path', {d: 'M4 4l8 8m0-8-8 8', stroke: 'currentColor', 'stroke-width': 1.75, 'stroke-linecap': 'round'}),
+      ]),
+    ]) : null,
   ]),
 });
 
@@ -62,7 +66,11 @@ export const BaftTagInput = defineComponent({name: 'BaftTagInput',
       h('div', {class: 'bf-tag-actions'}, [h('button', {type: 'button', disabled: p.disabled || !draft.value.trim(), onClick: add}, t.add)]),
       h('span', {class: 'bf-tag-hint'}, t.hint), h('span', {class: 'bf-tag-issue', role: 'status'}, issue.value ? t[issue.value] : ''),
       p.modelValue.length ? h('ul', {class: 'bf-tag-list'}, p.modelValue.map((tag, index) => h('li', {key: `${tag}-${index}`}, [
-        h('bdi', tag), h('button', {type: 'button', disabled: p.disabled, 'aria-label': `${t.remove} ${tag}`, onClick: () => remove(index)}, '×'),
+        h('bdi', tag), h('button', {type: 'button', disabled: p.disabled, 'aria-label': `${t.remove} ${tag}`, onClick: () => remove(index)}, [
+          h('svg', {'aria-hidden': 'true', focusable: 'false', width: 16, height: 16, viewBox: '0 0 16 16', fill: 'none'}, [
+            h('path', {d: 'M4 4l8 8m0-8-8 8', stroke: 'currentColor', 'stroke-width': 1.75, 'stroke-linecap': 'round'}),
+          ]),
+        ]),
       ]))) : null]);
     };
   },
@@ -87,7 +95,11 @@ export const BaftTooltip = defineComponent({name: 'BaftTooltip',
       h('button', {ref: trigger, type: 'button', 'aria-label': p.label, 'aria-describedby': id,
         onClick: (event: MouseEvent) => { dismissed.value = false; (event.currentTarget as HTMLButtonElement).focus(); },
         onFocus: () => { focus.value = true; if (!hover.value) dismissed.value = false; },
-        onBlur: () => { focus.value = false; if (!hover.value) dismissed.value = false; }}, '?'),
+        onBlur: () => { focus.value = false; if (!hover.value) dismissed.value = false; }}, [
+          h('svg', {'aria-hidden': 'true', focusable: 'false', width: 18, height: 18, viewBox: '0 0 20 20', fill: 'none'}, [
+            h('path', {d: 'M7 7a3 3 0 0 1 6 0c0 2-3 2.5-3 5m0 3h.01', stroke: 'currentColor', 'stroke-width': 1.8, 'stroke-linecap': 'round'}),
+          ]),
+        ]),
       h('span', {ref: tooltip, id, class: 'bf-tooltip-text', role: 'tooltip', hidden: !open()}, p.text),
     ]);
   },

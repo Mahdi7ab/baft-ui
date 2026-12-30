@@ -4,7 +4,9 @@ let sequence = 0;
 @Component({selector: 'baft-tooltip', standalone: true, template: `
   <span class="bf-tooltip" [attr.data-placement]="placement()" (mouseenter)="enter()" (mouseleave)="leave()">
     <button #trigger type="button" [attr.aria-label]="label()" [attr.aria-describedby]="id" (click)="activate(trigger)"
-      (focus)="focus()" (blur)="blur()" (keydown.escape)="dismiss($event)">?</button>
+      (focus)="focus()" (blur)="blur()" (keydown.escape)="dismiss($event)">
+      <svg aria-hidden="true" focusable="false" width="18" height="18" viewBox="0 0 20 20" fill="none"><path d="M7 7a3 3 0 0 1 6 0c0 2-3 2.5-3 5m0 3h.01" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+    </button>
     <span #tooltip class="bf-tooltip-text" role="tooltip" [id]="id" [hidden]="!open()">{{text()}}</span>
   </span>`})
 export class BaftTooltipComponent {
