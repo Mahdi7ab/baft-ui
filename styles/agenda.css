@@ -1,0 +1,22 @@
+baft-agenda { display: block; min-inline-size: 0; }
+.bf-agenda { display: grid; gap: var(--ui-space-3, .75rem); min-inline-size: 0; max-inline-size: 100%; color: var(--ui-text); overflow-wrap: anywhere; }
+.bf-agenda__title { font-size: var(--ui-font-lg, 1.125rem); }
+.bf-agenda__day { display: grid; gap: var(--ui-space-2, .5rem); min-inline-size: 0; }
+.bf-agenda__day h3 { margin: 0; font-size: 1rem; color: var(--ui-text-muted); }
+.bf-agenda__day ul { display: grid; gap: var(--ui-space-2, .5rem); list-style: none; padding: 0; margin: 0; }
+.bf-agenda__event { box-sizing: border-box; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--ui-space-1, .25rem);
+  inline-size: 100%; min-inline-size: 0; padding: var(--ui-space-3, .75rem); border: 1px solid var(--ui-border-strong);
+  border-inline-start: 3px solid var(--ui-primary); border-radius: var(--ui-radius-sm, .5rem); background: var(--ui-surface);
+  color: var(--ui-text); font: inherit; text-align: start; overflow-wrap: anywhere; }
+button.bf-agenda__event:enabled { cursor: pointer; }
+button.bf-agenda__event:enabled:hover, .bf-agenda__event[aria-pressed=true] { background: var(--ui-info-surface); border-color: var(--ui-primary); }
+.bf-agenda__event[aria-pressed=true] .bf-agenda__name { text-decoration: underline; text-underline-offset: .2em; }
+.bf-agenda__event:disabled { color: var(--ui-text-muted); cursor: not-allowed; }
+.bf-agenda__name { font-weight: 600; }
+.bf-agenda__time, .bf-agenda__detail { color: var(--ui-text-muted); font-size: var(--ui-font-sm, .875rem); }
+.bf-agenda__time { font-variant-numeric: tabular-nums; }
+@media (pointer: coarse) { button.bf-agenda__event { min-block-size: var(--ui-control-touch, 2.75rem); } }
+@media (forced-colors: active) {
+  .bf-agenda__event { border-color: CanvasText; }
+  .bf-agenda__event[aria-pressed=true] { border-inline-start-color: Highlight; }
+}

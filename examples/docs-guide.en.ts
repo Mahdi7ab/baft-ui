@@ -1,6 +1,8 @@
 import type {CatalogComponent} from './component-catalog';
 
 export const englishGuides = {
+  'treemap': {usage: 'Show hierarchical values as proportional areas. Group values are calculated from their children.', accessibility: 'Open the data table for names, values and shares, including small tiles.'},
+  'agenda': {usage: 'Group scheduled events by civil date and time. Enable selection to request an event ID from the host.', accessibility: 'Events use native buttons when selectable. The selected event is announced as pressed.'},
   'checklist': {usage: 'Show a controlled list of tasks with optional select all. Update checked IDs when a change is requested.', accessibility: 'Native checkboxes support keyboard navigation and announce the mixed selection state.'},
   'gauge-chart': {usage: 'Display a value on a bounded scale with an optional target marker. Values and targets must be within the range.', accessibility: 'The value, target and range are also presented as text. The dial is decorative.'},
   'kanban-board': {usage: 'Show cards in workflow columns. Update the card data in your app when it receives a move request.', accessibility: 'Each card has a labeled move selector for keyboard use. Move requests are announced to assistive technology.'},

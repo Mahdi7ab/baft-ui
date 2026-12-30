@@ -1,0 +1,34 @@
+baft-treemap { display: block; min-inline-size: 0; }
+.bf-treemap { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--ui-space-3, .75rem); margin: 0; min-inline-size: 0; max-inline-size: 100%;
+  color: var(--ui-text); overflow-wrap: anywhere; }
+.bf-treemap figcaption { display: grid; gap: var(--ui-space-1, .25rem); }
+.bf-treemap figcaption > span { color: var(--ui-text-muted); font-size: var(--ui-font-sm, .875rem); }
+.bf-treemap__plot { box-sizing: border-box; position: relative; direction: ltr; inline-size: 100%; min-inline-size: 0;
+  aspect-ratio: 2 / 1; min-block-size: 12rem; overflow: hidden;
+  border: 1px solid var(--ui-border-strong); border-radius: var(--ui-radius-md, .75rem); background: var(--ui-surface-muted); }
+.bf-treemap__tile { position: absolute; box-sizing: border-box; container-type: size; display: grid; place-items: center; overflow: hidden;
+  --tile-color: var(--ui-primary); background: var(--ui-surface-muted);
+  background: color-mix(in srgb, var(--tile-color) 24%, var(--ui-surface));
+  border: 1px solid var(--ui-surface); color: var(--ui-text); }
+.bf-treemap__tile[data-tone="1"] { --tile-color: var(--ui-success); }
+.bf-treemap__tile[data-tone="2"] { --tile-color: var(--ui-warning); }
+.bf-treemap__tile[data-tone="3"] { --tile-color: var(--ui-info); }
+.bf-treemap__tile[data-tone="4"] { --tile-color: var(--ui-danger); }
+.bf-treemap__tile[data-tone="5"] { --tile-color: var(--ui-text-muted); }
+.bf-treemap__label { box-sizing: border-box; display: block; min-inline-size: 0; max-inline-size: 100%; padding: .25rem;
+  text-align: center; overflow: hidden; font-size: var(--ui-font-sm, .875rem); }
+.bf-treemap__label > * { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bf-treemap__label small { font-variant-numeric: tabular-nums; }
+@supports (container-type: size) {
+  .bf-treemap__label { display: none; }
+  .bf-treemap__label small { display: none; }
+  @container (min-width: 3.5rem) and (min-height: 2.25rem) { .bf-treemap__label { display: block; } }
+  @container (min-width: 5.5rem) and (min-height: 3rem) { .bf-treemap__label small { display: block; } }
+}
+.bf-treemap summary { cursor: pointer; color: var(--ui-primary-hover); }
+.bf-treemap table { border-collapse: collapse; inline-size: 100%; table-layout: fixed; margin-block-start: var(--ui-space-2, .5rem); }
+.bf-treemap th, .bf-treemap td { text-align: start; padding: var(--ui-space-2, .5rem); border-block-end: 1px solid var(--ui-border); }
+@media (forced-colors: active) {
+  .bf-treemap__tile { border-color: CanvasText; }
+  .bf-treemap summary { color: LinkText; }
+}

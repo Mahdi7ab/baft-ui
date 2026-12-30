@@ -96,6 +96,7 @@ const componentIcons: Partial<Record<CatalogComponent['id'], BaftMenuIcon>> = {
   'key-hint': icons.button, 'capacity-meter': icons.steps, avatar: icons.user, 'count-badge': icons.numbers, 'rating-distribution': icons.chart,
   'pareto-chart': icons.chart, 'gantt-chart': icons.chart, 'calendar-heatmap': icons.chart, 'kanban-board': icons.grid,
   'checklist': icons.select, 'gauge-chart': icons.chart,
+  'treemap': icons.chart, 'agenda': icons.clock,
   chip: icons.tag, 'status-badge': icons.check, rating: icons.star, card: icons.panel, 'action-card': icons.star, 'stat-card': icons.dashboard, chart: icons.chart, 'waterfall-chart': icons.chart, 'funnel-chart': icons.chart, 'bullet-chart': icons.chart, 'histogram-chart': icons.chart, 'box-plot': icons.chart, 'scatter-plot': icons.chart, 'comparison-table': icons.grid, heatmap: icons.grid,
   'widget-shell': icons.display, accordion: icons.select, 'record-details': icons.fields, carousel: icons.display, timeline: icons.clock,
   splash: icons.star, 'loading-bar': icons.input, skeleton: icons.fields, 'busy-indicator': icons.clock, 'data-state': icons.folder,
@@ -130,7 +131,8 @@ const docsTopics = {
   display: [
     ['نشان‌ها و برچسب‌ها', icons.tag, ['key-hint', 'avatar', 'avatar-group', 'count-badge', 'chip', 'status-badge', 'rating', 'tooltip']],
     ['کارت‌ها و جزئیات', icons.panel, ['card', 'action-card', 'widget-shell', 'accordion', 'record-details', 'comparison-table', 'carousel', 'split-pane', 'code-block', 'diff-viewer', 'copy-button']],
-    ['آمار و روند', icons.chart, ['capacity-meter', 'stat-card', 'chart', 'waterfall-chart', 'funnel-chart', 'bullet-chart', 'histogram-chart', 'box-plot', 'scatter-plot', 'pareto-chart', 'gantt-chart', 'calendar-heatmap', 'gauge-chart', 'rating-distribution', 'sparkline', 'heatmap', 'timeline']],
+    ['آمار و روند', icons.chart, ['capacity-meter', 'stat-card', 'chart', 'waterfall-chart', 'funnel-chart', 'bullet-chart', 'histogram-chart', 'box-plot', 'scatter-plot', 'pareto-chart', 'gantt-chart', 'calendar-heatmap', 'gauge-chart', 'treemap', 'rating-distribution', 'sparkline', 'heatmap']],
+    ['رویدادها', icons.clock, ['timeline', 'agenda']],
   ],
   feedback: [
     ['بارگذاری و وضعیت', icons.clock, ['splash', 'loading-bar', 'progress-ring', 'alert', 'skeleton', 'busy-indicator', 'data-state', 'error-summary', 'filter-bar']],

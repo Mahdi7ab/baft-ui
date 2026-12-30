@@ -42,6 +42,8 @@ import '../styles/kanban-board.css';
 import '../styles/calendar-heatmap.css';
 import '../styles/checklist.css';
 import '../styles/gauge-chart.css';
+import '../styles/agenda.css';
+import '../styles/treemap.css';
 import '../styles/comparison-table.css';
 import '../styles/search-input.css';
 import '../styles/rating-distribution.css';

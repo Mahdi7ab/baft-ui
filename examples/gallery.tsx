@@ -183,6 +183,10 @@ function createSamples(language: PreviewLanguage) {
       values={Array.from({length: 365}, (_, i) => ({date: new Date(Date.UTC(2026, 0, i + 1)).toISOString().slice(0, 10), value: (i * 17 + Math.floor(i / 7) * 3) % 25}))
         .filter((_, i) => i % 11 !== 0)}/>,
     BaftGaugeChart: <C.BaftGaugeChart label={t('Delivery performance', 'عملکرد تحویل')} locale={language} value={72} target={80} unit="%"/>,
+    BaftTreemap: <C.BaftTreemap label={t('Storage by team', 'فضای ذخیره‌سازی تیم‌ها')} locale={language} nodes={[
+      {id: 'product', label: t('Product', 'محصول'), children: [{id: 'design', label: t('Design', 'طراحی'), value: 35},
+        {id: 'code', label: t('Code', 'کد'), value: 45}]}, {id: 'ops', label: t('Operations', 'عملیات'), value: 40},
+    ]}/>,
     BaftComparisonTable: <C.BaftComparisonTable label={t('Plan comparison', 'مقایسهٔ طرح‌ها')} locale={language}
       columns={[{id: 'basic', label: t('Basic', 'پایه')}, {id: 'pro', label: t('Pro', 'حرفه‌ای')}]}
       rows={[{id: 'storage', label: t('Storage', 'فضای ذخیره‌سازی'), values: {basic: '10 GB', pro: '100 GB'}},
@@ -209,6 +213,11 @@ function createSamples(language: PreviewLanguage) {
     BaftRecordDetails: <C.BaftRecordDetails label={english ? 'Record details' : undefined} fields={[{label: t('Recipient', 'گیرنده'), value: t('Aban Store', 'فروشگاه آبان')}]}/>,
     BaftCarousel: <C.BaftCarousel label={t('Shipping updates', 'پیگیری ارسال')} slides={slides} locale={language}/>,
     BaftTimeline: <C.BaftTimeline label={english ? 'Timeline' : undefined} events={[{title: t('Order placed', 'ثبت سفارش'), dateTime: '2026-01-01', timeLabel: t('8:30', '۸:۳۰')}]}/>,
+    BaftAgenda: <Value initial="review" render={(selected, set) => <C.BaftAgenda label={t('Team agenda', 'برنامهٔ تیم')} locale={language}
+      selectable selectedId={selected} onEventSelect={set} events={[
+        {id: 'review', date: '2026-05-18', start: '09:00', end: '10:00', title: t('Design review', 'بازبینی طراحی')},
+        {id: 'planning', date: '2026-05-18', start: '11:00', title: t('Planning', 'برنامه‌ریزی')},
+      ]}/>}/>,
     BaftDataGrid: <C.BaftDataGrid language={language} rows={rows} columns={[{field: 'name', header: title}]} rowKey={row => row.name}/>,
     GenericCrudTable: <C.GenericCrudTable title={order} rows={rows} columns={fields} rowKey={row => row.name} locale={language}/>,
     CrudSimpleForm: <Value initial={{} as C.CrudValues} render={(v, set) => <C.CrudSimpleForm fields={fields} values={v} onValuesChange={set} onSave={noop} messages={formMessages}/>}/>,

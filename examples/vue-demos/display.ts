@@ -12,6 +12,7 @@ import {discoveryDemos} from './discovery';
 import {scheduleChartDemos} from './schedule-charts';
 import {boardCalendarDemos} from './board-calendar';
 import {checklistGaugeDemos} from './checklist-gauge';
+import {agendaTreemapDemos} from './agenda-treemap';
 import {searchRatingDemos} from './search-ratings';
 import {defineComponent, h, ref, type VNode} from 'vue';
 import {
@@ -294,6 +295,8 @@ const profileImage = 'data:image/svg+xml,' + encodeURIComponent(\`${profileSvg}\
     'gantt-chart': scheduleChartDemos(english)['gantt-chart'],
     'calendar-heatmap': boardCalendarDemos(english)['calendar-heatmap'],
     'gauge-chart': checklistGaugeDemos(english)['gauge-chart'],
+    treemap: agendaTreemapDemos(english).treemap,
+    agenda: agendaTreemapDemos(english).agenda,
     'comparison-table': discoveryDemos(english)['comparison-table'],
     chart: {
       component: defineComponent({
