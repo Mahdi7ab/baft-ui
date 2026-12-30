@@ -10,6 +10,7 @@ import {comparisonChartDemos} from './comparison-charts';
 import {distributionDemos} from './distribution';
 import {discoveryDemos} from './discovery';
 import {scheduleChartDemos} from './schedule-charts';
+import {boardCalendarDemos} from './board-calendar';
 import {searchRatingDemos} from './search-ratings';
 import {defineComponent, h, ref, type VNode} from 'vue';
 import {
@@ -290,6 +291,7 @@ const profileImage = 'data:image/svg+xml,' + encodeURIComponent(\`${profileSvg}\
     'scatter-plot': discoveryDemos(english)['scatter-plot'],
     'pareto-chart': scheduleChartDemos(english)['pareto-chart'],
     'gantt-chart': scheduleChartDemos(english)['gantt-chart'],
+    'calendar-heatmap': boardCalendarDemos(english)['calendar-heatmap'],
     'comparison-table': discoveryDemos(english)['comparison-table'],
     chart: {
       component: defineComponent({

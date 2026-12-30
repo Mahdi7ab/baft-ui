@@ -1,0 +1,35 @@
+baft-calendar-heatmap { display: block; min-inline-size: 0; }
+.bf-calendar-heatmap { display: grid; gap: var(--ui-space-3, .75rem); margin: 0; min-inline-size: 0; max-inline-size: 100%; color: var(--ui-text); overflow-wrap: anywhere; }
+.bf-calendar-heatmap figcaption strong { font-size: var(--ui-font-lg, 1.125rem); }
+.bf-calendar-heatmap figcaption { display: flex; flex-wrap: wrap; align-items: baseline; gap: .25rem .75rem; }
+.bf-calendar-heatmap figcaption > span { color: var(--ui-text-muted); font-size: var(--ui-font-sm, .875rem); }
+.bf-calendar-heatmap > .bf-chart-empty { margin: 0; padding: var(--ui-space-3, .75rem); background: var(--ui-surface-muted); border-radius: var(--ui-radius-sm, .5rem); }
+.bf-calendar-heatmap__scroll, .bf-calendar-heatmap__table { min-inline-size: 0; overflow-x: auto; scroll-padding: .5rem; }
+.bf-calendar-heatmap__grid { display: flex; align-items: start; gap: .22rem; inline-size: max-content; padding-block-end: .4rem; }
+.bf-calendar-heatmap__week { display: grid; grid-template-rows: 1.5rem repeat(7, .9rem); gap: .22rem; inline-size: .9rem; }
+.bf-calendar-heatmap__week:first-child { inline-size: auto; padding-inline-end: .25rem; }
+.bf-calendar-heatmap__month, .bf-calendar-heatmap__weekday { color: var(--ui-text-muted); font-size: var(--ui-font-sm, .875rem); line-height: 1; white-space: nowrap; }
+.bf-calendar-heatmap__month { align-self: center; position: relative; z-index: 1; }
+.bf-calendar-heatmap__weekday { align-self: center; }
+.bf-calendar-heatmap__day, .bf-calendar-heatmap__legend i { box-sizing: border-box; display: block; inline-size: .9rem; block-size: .9rem;
+  border: 1px solid var(--ui-border-strong); border-radius: .2rem; }
+.bf-calendar-heatmap__day:not([data-level]) { visibility: hidden; }
+.bf-calendar-heatmap [data-level='missing'] { background: transparent; border-style: dashed; }
+.bf-calendar-heatmap [data-level='0'] { background: var(--ui-surface-muted); }
+.bf-calendar-heatmap [data-level='1'] { background: color-mix(in srgb, var(--ui-primary) 30%, var(--ui-surface)); }
+.bf-calendar-heatmap [data-level='2'] { background: color-mix(in srgb, var(--ui-primary) 50%, var(--ui-surface)); }
+.bf-calendar-heatmap [data-level='3'] { background: color-mix(in srgb, var(--ui-primary) 75%, var(--ui-surface)); }
+.bf-calendar-heatmap [data-level='4'] { background: var(--ui-primary); }
+.bf-calendar-heatmap__legend { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem; font-size: var(--ui-font-sm, .875rem); }
+.bf-calendar-heatmap__legend > span:not(:first-child) { margin-inline-start: .25rem; }
+.bf-calendar-heatmap__hint { margin: 0; color: var(--ui-text-muted); font-size: var(--ui-font-sm, .875rem); }
+.bf-calendar-heatmap__data summary { cursor: pointer; font-weight: 600; min-block-size: 2.75rem; align-content: center; }
+.bf-calendar-heatmap table { border-collapse: collapse; inline-size: 100%; }
+.bf-calendar-heatmap th, .bf-calendar-heatmap td { text-align: start; padding: var(--ui-space-2, .5rem); border-block-end: 1px solid var(--ui-border); }
+.bf-calendar-heatmap__scroll:focus-visible, .bf-calendar-heatmap__data summary:focus-visible { outline: var(--ui-focus-width, 2px) solid var(--ui-primary); outline-offset: 2px; }
+@media (forced-colors: active) {
+  .bf-calendar-heatmap [data-level] { border-color: CanvasText; }
+  .bf-calendar-heatmap [data-level='4'] { background: Highlight; forced-color-adjust: none; }
+  .bf-calendar-heatmap [data-level='3'] { background: CanvasText; forced-color-adjust: none; }
+  .bf-calendar-heatmap__scroll:focus-visible, .bf-calendar-heatmap__data summary:focus-visible { outline-color: Highlight; }
+}

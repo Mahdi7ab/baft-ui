@@ -10,22 +10,23 @@ import {promisify} from 'node:util';
 import {build} from 'esbuild';
 import {createSSRApp, h} from 'vue';
 import {renderToString} from 'vue/server-renderer';
-import {AuditLogTable, BaftDataGrid, CrudSimpleForm, CrudWizard, GenericCrudTable, PriceTierDisplay} from '../vue/data';
+import {AuditLogTable, BaftDataGrid, BaftKanbanBoard, CrudSimpleForm, CrudWizard, GenericCrudTable, PriceTierDisplay} from '../vue/data';
 import {demos} from '../examples/vue-demos/data';
 
 const ssr = (node: ReturnType<typeof h>) => renderToString(createSSRApp({render: () => node}));
 
-test('all six Vue DATA demos render standalone with the shared style hooks', async () => {
+test('all Vue DATA demos render standalone with the shared style hooks', async () => {
   const hooks = {
     'data-grid': 'ui-data-grid', 'crud-table': 'baft-crud-scroll', 'crud-form': 'baft-crud-fields',
     'crud-wizard': 'مرحلهٔ ۱ از ۲', 'price-tier-display': 'baft-pattern-tiers', 'audit-log-table': 'baft-pattern-audit',
+    'kanban-board': 'bf-kanban',
   };
   assert.deepEqual(Object.keys(demos), Object.keys(hooks));
   for (const [id, demo] of Object.entries(demos)) {
     assert.match(await ssr(h(demo.component)), new RegExp(hooks[id as keyof typeof hooks]));
     assert.match(demo.code, /<script setup lang="ts">/);
   }
-  assert.equal(new Set([BaftDataGrid, GenericCrudTable, CrudSimpleForm, CrudWizard, PriceTierDisplay, AuditLogTable]).size, 6);
+  assert.equal(new Set([BaftDataGrid, GenericCrudTable, CrudSimpleForm, CrudWizard, PriceTierDisplay, AuditLogTable, BaftKanbanBoard]).size, 7);
 });
 
 test('price tiers preserve the limit and formatter; audit states expose meaningful content', async () => {

@@ -11,6 +11,8 @@
 @import './scatter-plot.css';
 @import './pareto-chart.css';
 @import './gantt-chart.css';
+@import './kanban-board.css';
+@import './calendar-heatmap.css';
 @import './comparison-table.css';
 @import './search-input.css';
 @import './rating-distribution.css';

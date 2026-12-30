@@ -4,6 +4,7 @@ import {funnelChartGuide, bulletChartGuide} from './docs-comparison-charts';
 import {histogramGuide, boxPlotGuide} from './docs-distribution';
 import {scatterPlotGuide, comparisonTableGuide} from './docs-discovery';
 import {paretoGuide, ganttGuide} from './docs-schedule-charts';
+import {calendarHeatmapGuide} from './docs-board-calendar';
 import {ratingDistributionGuide} from './docs-search-ratings';
 import {carouselGuide} from './docs-carousel-drawer';
 import {diffViewerGuide} from './docs-password-diff';
@@ -125,6 +126,7 @@ const guides = {
   'histogram-chart': histogramGuide, 'box-plot': boxPlotGuide,
   'scatter-plot': scatterPlotGuide, 'comparison-table': comparisonTableGuide,
   'pareto-chart': paretoGuide, 'gantt-chart': ganttGuide,
+  'calendar-heatmap': calendarHeatmapGuide,
   'waterfall-chart': waterfallChartGuide,
   'avatar-group': avatarGroupGuide,
   'diff-viewer': diffViewerGuide,

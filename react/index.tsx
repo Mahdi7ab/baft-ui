@@ -47,6 +47,8 @@ export * from './box-plot';
 export * from './scatter-plot';
 export * from './pareto-chart';
 export * from './gantt-chart';
+export * from './kanban-board';
+export * from './calendar-heatmap';
 export * from './comparison-table';
 export * from './search-input';
 export * from './rating-distribution';

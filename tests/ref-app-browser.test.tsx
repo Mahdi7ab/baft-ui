@@ -1479,6 +1479,15 @@ test('reference app restores deep links and history and displays consistent demo
               await triggerDataButton('نمایش همهٔ پله‌ها');
               assert.equal(await dataCount('.baft-pattern-tiers dd'), 2);
               break;
+            case 'kanban-board': {
+              const select = '[data-board-card="1"] select';
+              await evaluate(`document.querySelector(${dataSelector(select)}).focus()`);
+              await press('End');
+              await waitFor('kanban card moves and retains focus', async () => await evaluate(
+                `document.activeElement.matches(${dataSelector('[data-board-column="done"] ' + select)})`) || undefined);
+              assert.match(await dataText('[role="status"]'), /درخواست انتقال.*بررسی سفارش.*انجام‌شده/);
+              break;
+            }
           }
           assert.equal(await evaluate('document.documentElement.scrollWidth === document.documentElement.clientWidth'), true, `${component.id} preview fits`);
           await evaluate(`document.querySelector('${example} [aria-selected="true"]').focus()`);
@@ -1946,6 +1955,14 @@ test('reference app restores deep links and history and displays consistent demo
               assert.equal(await displayText(`${event} time`), '۴ آذر ۱۴۰۵، ساعت ۱۰:۱۵');
               await expectWrappedDisplayText(`${event} .bf-timeline-title`, /فهرست انبار$/);
               await expectWrappedDisplayText(`${event} .bf-timeline-description`, /برگهٔ همراه بسته‌ها/);
+              break;
+            }
+            case 'calendar-heatmap': {
+              assert.match(await displayText('figcaption'), /سال میلادی ۲۰۲۶/);
+              await focusDisplay('.bf-calendar-heatmap__data summary');
+              await press('Enter');
+              assert.equal(await evaluate(`document.querySelector(${displaySelector('.bf-calendar-heatmap__data')}).open`), true);
+              assert.ok(await evaluate(`document.querySelectorAll(${displaySelector('tbody tr')}).length > 300`));
               break;
             }
           }

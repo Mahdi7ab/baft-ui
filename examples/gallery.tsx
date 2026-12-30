@@ -176,6 +176,9 @@ function createSamples(language: PreviewLanguage) {
     BaftGanttChart: <C.BaftGanttChart label={t('Order schedule', 'برنامهٔ سفارش')} locale={language}
       tasks={[{id: 'review', label: t('Review', 'بررسی'), start: '2026-05-02', end: '2026-05-04', progress: 100},
         {id: 'pack', label: t('Packing', 'بسته‌بندی'), start: '2026-05-04', end: '2026-05-08', progress: 50}]}/>,
+    BaftCalendarHeatmap: <C.BaftCalendarHeatmap label={t('Daily order activity', 'فعالیت روزانهٔ سفارش‌ها')} locale={language} year={2026}
+      values={Array.from({length: 365}, (_, i) => ({date: new Date(Date.UTC(2026, 0, i + 1)).toISOString().slice(0, 10), value: (i * 17 + Math.floor(i / 7) * 3) % 25}))
+        .filter((_, i) => i % 11 !== 0)}/>,
     BaftComparisonTable: <C.BaftComparisonTable label={t('Plan comparison', 'مقایسهٔ طرح‌ها')} locale={language}
       columns={[{id: 'basic', label: t('Basic', 'پایه')}, {id: 'pro', label: t('Pro', 'حرفه‌ای')}]}
       rows={[{id: 'storage', label: t('Storage', 'فضای ذخیره‌سازی'), values: {basic: '10 GB', pro: '100 GB'}},
@@ -208,6 +211,12 @@ function createSamples(language: PreviewLanguage) {
     CrudWizard: <Value initial={{} as C.CrudValues} render={(v, set) => <C.CrudWizard fields={fields} values={v} onValuesChange={set} onSave={noop} messages={formMessages}/>}/>,
     PriceTierDisplay: <C.PriceTierDisplay locale={language} tiers={[{minQuantity: 5, unitPrice: 20000}]}/>,
     AuditLogTable: <C.AuditLogTable locale={language}/>,
+    BaftKanbanBoard: <Value initial={[
+      {id: '1', columnId: 'todo', title: t('Review order', 'بررسی سفارش')},
+      {id: '2', columnId: 'doing', title: t('Pack shipment', 'بسته‌بندی مرسوله')},
+    ] as C.BaftBoardCard[]} render={(cards, setCards) => <C.BaftKanbanBoard label={t('Order workflow', 'روند سفارش')} locale={language} movable
+      columns={[{id: 'todo', label: t('To do', 'در انتظار')}, {id: 'doing', label: t('In progress', 'در حال انجام')}, {id: 'done', label: t('Done', 'انجام‌شده')}]}
+      cards={cards} onCardMove={move => setCards(cards.map(card => card.id === move.cardId ? {...card, columnId: move.toColumnId} : card))}/>}/>,
     BaftTabs: <C.BaftTabs idPrefix="gallery" label={english ? 'Tabs' : undefined} tabs={[
       {label: order, content: t('Order information', 'اطلاعات سفارش')}, {label: t('Shipping', 'ارسال'), content: t('Shipping information', 'اطلاعات ارسال')},
     ]}/>,

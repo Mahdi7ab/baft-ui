@@ -1,4 +1,5 @@
 import {bilingualDemos, demoLocale} from './bilingual';
+import {boardCalendarDemos} from './board-calendar';
 import {defineComponent, h, ref} from 'vue';
 import {AuditLogTable, BaftDataGrid, CrudSimpleForm, CrudWizard, GenericCrudTable, PriceTierDisplay, crudFormMessagesFa,
   type AuditLogEntry, type CrudAction, type CrudColumn, type CrudField, type CrudValues, type DataGridColumn} from '../../vue/data';
@@ -149,5 +150,6 @@ const entries: AuditLogEntry[] = [{
   <AuditLogTable lang="${lang}" dir="${dir}" locale="${lang}" :entries="entries" show-level management-mode />
 </template>`),
     },
+    'kanban-board': boardCalendarDemos(english)['kanban-board'],
   };
 });

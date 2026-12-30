@@ -234,6 +234,10 @@ test('built component guides at 320px: language, layout and automated accessibil
           'legend, .bf-range-slider__handle strong, .bf-range-slider__handle bdi');
         if (id === 'heatmap') await checkTextContrast(page, '.bf-heatmap',
           'figcaption strong, figcaption span, th bdi, td[data-level] bdi, .bf-heatmap-legend > span:not([aria-hidden])');
+        if (id === 'calendar-heatmap') await checkTextContrast(page, '.bf-calendar-heatmap',
+          'figcaption strong, figcaption > span, .bf-calendar-heatmap__month, .bf-calendar-heatmap__weekday, .bf-calendar-heatmap__legend span, .bf-calendar-heatmap__hint, summary');
+        if (id === 'kanban-board') await checkTextContrast(page, '.bf-kanban',
+          '.bf-kanban__title, .bf-kanban__hint, .bf-kanban__header h3, .bf-kanban__header > span, .bf-kanban__card-title strong, .bf-kanban__move span, .bf-kanban__empty');
         if (id === 'diff-viewer') await checkTextContrast(page, '.bf-diff-viewer',
           'header strong, header span, th, .bf-diff-viewer__number, .bf-diff-viewer__kind, code, .bf-diff-viewer__note');
         if (id === 'file-list') await checkTextContrast(page, '.bf-file-status-list',
