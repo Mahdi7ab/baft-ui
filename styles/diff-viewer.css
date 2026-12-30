@@ -1,0 +1,33 @@
+@import './accessibility.css';
+
+.bf-diff-viewer { container-type: inline-size; min-inline-size: 0; max-inline-size: 100%; color: var(--ui-text); border: 1px solid var(--ui-border-strong); border-radius: var(--ui-radius-md); overflow: hidden; }
+.bf-diff-viewer > header { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--ui-space-2); padding: var(--ui-space-3); background: var(--ui-surface-muted); }
+.bf-diff-viewer > header > *, .bf-diff-viewer__note { min-inline-size: 0; overflow-wrap: anywhere; }
+.bf-diff-viewer > header > span, .bf-diff-viewer__note { color: var(--ui-text-muted); font-size: var(--ui-font-sm); }
+.bf-diff-viewer__note { margin: 0; padding: var(--ui-space-2) var(--ui-space-3); }
+.bf-diff-viewer__scroll { max-block-size: min(28rem, 65vh); overflow: auto; scroll-padding: var(--ui-space-2); background: var(--ui-surface); }
+.bf-diff-viewer__scroll:focus-visible { outline: var(--ui-focus-width, 2px) solid var(--ui-primary); outline-offset: -3px; }
+.bf-diff-viewer table { inline-size: 100%; border-collapse: collapse; table-layout: fixed; text-align: start; }
+.bf-diff-viewer th, .bf-diff-viewer td { padding: .3em .4em; border-block-end: 1px solid var(--ui-border); vertical-align: top; overflow-wrap: anywhere; }
+.bf-diff-viewer th { color: var(--ui-text-muted); font-size: var(--ui-font-sm); }
+.bf-diff-viewer th:nth-child(-n+2) { inline-size: 3.5em; }
+.bf-diff-viewer th:nth-child(3) { inline-size: 3.5em; }
+.bf-diff-viewer__number, .bf-diff-viewer__kind { color: var(--ui-text-muted); font-variant-numeric: tabular-nums; text-align: center; }
+.bf-diff-viewer tr[data-kind=added] { background: var(--ui-success-surface); color: var(--ui-success); }
+.bf-diff-viewer tr[data-kind=removed] { background: var(--ui-danger-surface); color: var(--ui-danger); }
+.bf-diff-viewer tr:not([data-kind=unchanged]) :is(.bf-diff-viewer__number, .bf-diff-viewer__kind) { color: inherit; }
+.bf-diff-viewer code { display: block; min-block-size: 1.6em; white-space: pre-wrap; overflow-wrap: anywhere; tab-size: 4; text-align: start; font: .9em/1.6 ui-monospace, SFMono-Regular, Consolas, monospace; }
+.bf-diff-viewer:lang(fa) code { font-family: ui-monospace, SFMono-Regular, Consolas, var(--ui-font-fa, Tahoma), monospace; }
+@container (max-width: 24rem) {
+  .bf-diff-viewer th:nth-child(-n+3) { inline-size: 3.2em; white-space: nowrap; overflow-wrap: normal; }
+  .bf-diff-viewer th, .bf-diff-viewer td { padding-inline: .2em; }
+}
+@media (forced-colors: active) {
+  .bf-diff-viewer tr[data-kind=added] td:last-child { border-inline-start: 3px solid Highlight; }
+  .bf-diff-viewer tr[data-kind=removed] td:last-child { border-inline-start: 3px dashed CanvasText; }
+  .bf-diff-viewer__scroll:focus-visible { outline-color: Highlight; }
+}
+@media print {
+  .bf-diff-viewer__scroll { max-block-size: none; overflow: visible; }
+  .bf-diff-viewer tr { break-inside: avoid; }
+}

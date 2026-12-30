@@ -1,3 +1,5 @@
+@import './password-input.css';
+
 /* Shared by the native React, Angular and Vue field adapters. */
 .bf-pin-input, .bf-color-picker {
   box-sizing: border-box; min-inline-size: 0; max-inline-size: 100%; color: var(--ui-text);

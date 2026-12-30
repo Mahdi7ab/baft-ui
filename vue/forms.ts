@@ -13,6 +13,8 @@ export {BaftPinInput, BaftColorPicker} from './entry-controls';
 export {BaftCombobox} from './combobox';
 export {BaftTransferList} from './transfer-list';
 export {BaftInlineEdit} from './inline-edit';
+export {BaftPasswordInput} from './password-input';
+export type {BaftPasswordAutocomplete} from './password-input';
 export type {BaftInlineSave} from './inline-edit';
 export type {BaftTransferOption} from './transfer-list';
 export type {BaftComboboxOption} from './combobox';

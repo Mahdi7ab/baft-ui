@@ -2,6 +2,7 @@ import type {ComponentType} from 'react';
 import {comboboxGuide} from './docs-combobox-popover';
 import {transferListGuide} from './docs-transfer-filter';
 import {inlineEditGuide} from './docs-action-inline';
+import {passwordInputGuide} from './docs-password-diff';
 import {extraGuides} from './docs-extra';
 import {moreGuides} from './docs-more';
 import {compactFormGuides} from './docs-compact-components';
@@ -93,6 +94,7 @@ function example(persian: Example, english: Example): ComponentGuide['example'] 
 
 // Keep the catalog and the available examples in sync at compile time.
 const guides = {
+  'password-input': passwordInputGuide,
   combobox: comboboxGuide,
   'transfer-list': transferListGuide,
   'inline-edit': inlineEditGuide,

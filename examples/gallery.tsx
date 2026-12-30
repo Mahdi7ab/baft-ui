@@ -99,6 +99,8 @@ function createSamples(language: PreviewLanguage) {
     FormField: <C.FormField label={t('ID', 'شناسه')}>{attrs => <C.Input {...attrs} defaultValue={t('1024', '۱۰۲۴')}/>}</C.FormField>,
     BaftMaskedInput: <Value initial="0912" render={(v, set) => <C.BaftMaskedInput aria-label={t('Phone', 'تلفن')} mask="mobile" value={v} onValueChange={set}/>}/>,
     BaftPinInput: <Value initial="12" render={(v, set) => <C.BaftPinInput label={t('Verification code', 'کد تأیید')} locale={language} value={v} onValueChange={set}/>}/>,
+    BaftPasswordInput: <Value initial="" render={(v, set) => <C.BaftPasswordInput label={t('Password', 'رمز عبور')} locale={language}
+      hint={t('Try showing or hiding the password.', 'نمایش یا پنهان کردن رمز را امتحان کنید.')} value={v} onValueChange={set}/>}/>,
     BaftColorPicker: <Value initial="#2563EB" render={(v, set) => <C.BaftColorPicker label={t('Brand color', 'رنگ برند')} locale={language} value={v} onValueChange={set}/>}/>,
     BaftCombobox: <Value initial="" render={(v, set) => <C.BaftCombobox label={t('Destination', 'مقصد')} placeholder={t('Enter a destination', 'نام مقصد را وارد کنید')} locale={language}
       options={options.map(o => ({id: String(o.key), label: o.label}))} value={v} onValueChange={set}/>}/>,
@@ -139,6 +141,9 @@ function createSamples(language: PreviewLanguage) {
       rows={[{label: t('Morning', 'صبح'), values: [4, 8, 12]}, {label: t('Evening', 'عصر'), values: [9, 5, 15]}]}/>,
     BaftCodeBlock: <C.BaftCodeBlock label={t('Sample response', 'نمونهٔ پاسخ')} language="TypeScript" locale={language}
       code={'const id = 1042;\nconst ready = true;'}/>,
+    BaftDiffViewer: <C.BaftDiffViewer label={t('Order note changes', 'تغییرات یادداشت سفارش')} locale={language}
+      before={t('Delivery in the morning\nCall on arrival', 'تحویل در نوبت صبح\nهنگام رسیدن تماس بگیرید')}
+      after={t('Delivery in the afternoon\nCall on arrival', 'تحویل در نوبت عصر\nهنگام رسیدن تماس بگیرید')}/>,
     BaftSparkline: <C.BaftSparkline label={t('Daily visits', 'بازدید روزانه')} values={[12, 16, null, 14, 21, 19, 26]} locale={language}/>,
     BaftCopyButton: <C.BaftCopyButton label={t('Copy ID', 'کپی شناسه')} text="ORD-1042" locale={language}/>,
     BaftSplitPane: <Value initial={40} render={(value, set) => <C.BaftSplitPane value={value} onValueChange={set} locale={language}

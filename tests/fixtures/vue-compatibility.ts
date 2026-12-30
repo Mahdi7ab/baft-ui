@@ -1,11 +1,11 @@
 import {createApp, createSSRApp, createVNode, defineComponent, h, nextTick, ref} from 'vue';
-import {BaftAccordion, BaftActionMenu, BaftDataGrid, BaftInlineEdit, BaftLoadingBar, BaftSkeleton, BaftTabs, BaftThemeToggle, Button, FormField, Input, baftIdPrefix} from '../../vue';
+import {BaftAccordion, BaftActionMenu, BaftDataGrid, BaftDiffViewer, BaftInlineEdit, BaftLoadingBar, BaftPasswordInput, BaftSkeleton, BaftTabs, BaftThemeToggle, Button, FormField, Input, baftIdPrefix} from '../../vue';
 
 const tabs = [{label: 'First', content: 'First panel'}, {label: 'Second', content: 'Second panel'}];
 const rows = [{id: 2}, {id: 1}];
 const View = defineComponent({
   setup() {
-    const value = ref(''), append = ref(false), inline = ref('Original'), action = ref('');
+    const value = ref(''), append = ref(false), inline = ref('Original'), action = ref(''), password = ref('');
     const field = (label: string) => h(FormField, {label, hint: 'Help'}, {
       default: (fieldAttrs: object) => createVNode(Input, {...fieldAttrs, modelValue: value.value,
         'onUpdate:modelValue': (text: string | number) => {value.value = String(text);}}),
@@ -23,6 +23,9 @@ const View = defineComponent({
         onAction: (id: string) => {action.value = id;}, onOpenChange: (_open: boolean) => {}}),
       h(BaftInlineEdit, {label: 'Name', value: inline.value, locale: 'en', required: true,
         save: (next: string) => {inline.value = next;}}),
+      h(BaftPasswordInput, {label: 'Password', locale: 'en', modelValue: password.value,
+        'onUpdate:modelValue': (next: string) => {password.value = next;}}),
+      h(BaftDiffViewer, {before: 'First\nOld', after: 'First\nNew', locale: 'en'}),
       h('span', {'data-selected-action': ''}, action.value),
     ]);
   },
@@ -96,6 +99,16 @@ export async function verifyBrowser() {
   await nextTick(); await nextTick();
   assert(right.querySelector('.bf-inline-edit__value')?.textContent === 'Updated' && document.activeElement === edit,
     'save and restore focus after hydration');
+
+  const password = right.querySelector<HTMLInputElement>('.bf-password-input input')!;
+  const visibility = right.querySelector<HTMLButtonElement>('.bf-password-input button')!;
+  assert(password.type === 'password', 'mask the hydrated password');
+  visibility.click(); await nextTick();
+  assert(password.type === 'text' && visibility.getAttribute('aria-label') === 'Hide Password', 'reveal the hydrated password');
+  visibility.click(); await nextTick();
+  assert(password.type === 'password', 'mask the hydrated password again');
+  assert(right.querySelectorAll('.bf-diff-viewer tr[data-kind=added]').length === 1 &&
+    right.querySelectorAll('.bf-diff-viewer tr[data-kind=removed]').length === 1, 'hydrate the text comparison');
 
   for (const selector of ['#client-a', '#client-b']) createApp(View).mount(selector);
   const ids = [...document.querySelectorAll<HTMLElement>('[id]')].map(node => node.id);

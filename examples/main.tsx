@@ -34,6 +34,7 @@ import '../styles/rating.css';
 import '../styles/heatmap.css';
 import '../styles/tree-view.css';
 import '../styles/code-block.css';
+import '../styles/diff-viewer.css';
 import '../styles/compact-components.css';
 import '../styles/split-pane.css';
 import '../styles/controls-extra.css';

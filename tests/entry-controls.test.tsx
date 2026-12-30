@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict';
-import {mkdtemp, readFile, rm, writeFile} from 'node:fs/promises';
+import {mkdtemp, rm, writeFile} from 'node:fs/promises';
 import {createRequire} from 'node:module';
 import {tmpdir} from 'node:os';
 import {join, resolve} from 'node:path';
 import test from 'node:test';
+import {pathToFileURL} from 'node:url';
 import {chromium, expect} from '@playwright/test';
 import {formatDiagnostics, performCompilation, readConfiguration} from '@angular/compiler-cli';
 import {build} from 'esbuild';
@@ -80,7 +81,9 @@ test('code and color controls support keyboard, native forms and accessible name
       const page = await chrome.newPage({viewport: {width: 320, height: 800}});
       const errors: string[] = []; page.on('pageerror', error => errors.push(error.message));
       await page.goto(new URL('file:///' + join(dir, 'fixture.html').replaceAll('\\', '/')).href);
-      for (const css of ['tokens', 'entry-controls', 'accessibility']) await page.addStyleTag({content: await readFile(resolve(`styles/${css}.css`), 'utf8')});
+      for (const css of ['tokens', 'entry-controls', 'accessibility']) {
+        await page.addStyleTag({url: pathToFileURL(resolve(`styles/${css}.css`)).href});
+      }
       await page.addScriptTag({path: join(dir, 'fixture.js')});
       await page.addScriptTag({path: createRequire(import.meta.url).resolve('axe-core/axe.min.js')});
       await page.waitForFunction(() => (window as any).entryReady || (window as any).entryFailure);

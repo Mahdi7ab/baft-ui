@@ -82,6 +82,7 @@ const componentIcons: Partial<Record<CatalogComponent['id'], BaftMenuIcon>> = {
   'form-field': icons.panel, 'file-upload': icons.upload, 'multi-select': icons.list, lookup: icons.search,
   'masked-input': icons.shapes, 'price-input': icons.tag, 'grouped-number-input': icons.numbers,
   'pin-input': icons.numbers, 'color-picker': icons.shapes, combobox: icons.search, 'transfer-list': icons.list, 'inline-edit': icons.edit,
+  'password-input': icons.input, 'diff-viewer': icons.edit,
   'text-editor': icons.edit, 'date-picker': icons.calendar, 'time-picker': icons.clock,
   'date-time-picker': icons.schedule, 'date-range-picker': icons.calendarRange,
   'time-range-picker': icons.clock, 'date-time-range-picker': icons.calendarRange,
@@ -107,7 +108,7 @@ type DocsTopic = readonly [label: string, icon: BaftMenuIcon, members: readonly 
 // Keep taxonomy here, without changing the catalog's order or any existing permalinks.
 const docsTopics = {
   forms: [
-    ['ورودی‌ها و فیلدها', icons.input, ['button', 'input', 'textarea', 'form-field', 'masked-input', 'pin-input', 'color-picker', 'combobox', 'inline-edit']],
+    ['ورودی‌ها و فیلدها', icons.input, ['button', 'input', 'textarea', 'form-field', 'masked-input', 'pin-input', 'password-input', 'color-picker', 'combobox', 'inline-edit']],
     ['انتخاب و فایل', icons.select, ['select', 'choice', 'switch', 'segmented-control', 'tag-input', 'file-upload', 'multi-select', 'lookup', 'transfer-list']],
     ['عدد و مبلغ', icons.numbers, ['slider', 'number-stepper', 'price-input', 'grouped-number-input']],
   ],
@@ -126,7 +127,7 @@ const docsTopics = {
   ],
   display: [
     ['نشان‌ها و برچسب‌ها', icons.tag, ['key-hint', 'avatar', 'count-badge', 'chip', 'status-badge', 'rating', 'tooltip']],
-    ['کارت‌ها و جزئیات', icons.panel, ['card', 'action-card', 'widget-shell', 'accordion', 'record-details', 'carousel', 'split-pane', 'code-block', 'copy-button']],
+    ['کارت‌ها و جزئیات', icons.panel, ['card', 'action-card', 'widget-shell', 'accordion', 'record-details', 'carousel', 'split-pane', 'code-block', 'diff-viewer', 'copy-button']],
     ['آمار و روند', icons.chart, ['capacity-meter', 'stat-card', 'chart', 'sparkline', 'heatmap', 'timeline']],
   ],
   feedback: [

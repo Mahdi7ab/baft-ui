@@ -3,6 +3,7 @@ import {newDisplayDemos} from './new-components';
 import {compactDisplayDemos} from './compact-components';
 import {moreDemo} from './controls-more';
 import {carouselDemo} from './carousel-drawer';
+import {passwordDiffDemos} from './password-diff';
 import {defineComponent, h, ref, type VNode} from 'vue';
 import {
   ActionCard, BaftAccordion, BaftAvatar, BaftCapacityMeter, BaftCard, BaftChart, BaftChip, BaftCountBadge, BaftKeyHint,
@@ -158,6 +159,7 @@ import '../baft-ui/styles/vue.css';${script ? `\n\n${script}` : ''}
   type DisplayId = Extract<CatalogComponent, {category: 'display'}>['id'];
 
   return {
+    'diff-viewer': passwordDiffDemos(english)['diff-viewer'],
     ...newDisplayDemos(english),
     ...compactDisplayDemos(english),
     tooltip: moreDemo('tooltip', english),

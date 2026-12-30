@@ -1,6 +1,8 @@
 import type {CatalogComponent} from './component-catalog';
 
 export const englishGuides = {
+  'password-input': {usage: 'Enter a password with an optional visibility control. Set autocomplete to current-password or new-password for the appropriate browser autofill behavior.', accessibility: 'The label stays visible. The show and hide button has a name that includes the field label. Hints and errors are associated with the input.'},
+  'diff-viewer': {usage: 'Compare two plain-text values by line. The viewer reports added and removed lines and limits the displayed input for large texts.', accessibility: 'A named, keyboard-scrollable table includes line numbers and text labels for each change. Color is supplementary.'},
   'inline-edit': {usage: 'Edit a short value in place. The host owns the saved value and updates it after a successful synchronous or asynchronous save.', accessibility: 'The edit button names the field. Enter saves and Escape cancels. Errors are announced and the draft remains available for retry.'},
   'action-menu': {usage: 'Group actions for an item behind a menu button. Handle the selected action ID in the host.', accessibility: 'Use arrow keys, Home and End to move between enabled actions. Type to find an action. Tab moves onward and Escape returns focus to the button.'},
   'transfer-list': {usage: 'Move multiple options between two lists, such as team membership. Search limits bulk selection and moves to visible items.', accessibility: 'Each list has a search field and native checkboxes. After moving items, focus returns to the source search and the result is announced.'},

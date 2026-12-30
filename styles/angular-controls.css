@@ -1,4 +1,6 @@
 @import './entry-controls.css';
+@import './diff-viewer.css';
+@import './accessibility.css';
 @import './choice.css';
 @import './rating.css';
 @import './heatmap.css';

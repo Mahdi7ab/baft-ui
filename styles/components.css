@@ -17,6 +17,7 @@
 @import './heatmap.css';
 @import './tree-view.css';
 @import './code-block.css';
+@import './diff-viewer.css';
 @import './compact-components.css';
 @import './split-pane.css';
 @import './controls-extra.css';
