@@ -47,6 +47,24 @@ export async function waitFor<T>(description: string, read: () => Promise<T | un
   throw Error(`Timed out waiting for ${description}`, {cause});
 }
 
+// Chrome can announce its port before its HTTP endpoint is ready on a busy CI runner.
+export async function readChromePage(port: string, request: typeof fetch = fetch): Promise<string | undefined> {
+  try {
+    const response = await request(`http://127.0.0.1:${port}/json/list`, {signal: AbortSignal.timeout(3_000)});
+    if ([502, 503, 504].includes(response.status)) return undefined;
+    if (!response.ok) throw Error(`Chrome page endpoint returned HTTP ${response.status}`);
+    const tabs: {type: string; webSocketDebuggerUrl?: string}[] = await response.json();
+    return tabs.find(tab => tab.type === 'page')?.webSocketDebuggerUrl;
+  } catch (error) {
+    if (error instanceof Error && (error.name === 'TimeoutError' || error.name === 'AbortError')) return undefined;
+    const code = error instanceof TypeError ? (error.cause as {code?: string} | undefined)?.code : undefined;
+    if (code && ['ECONNREFUSED', 'ECONNRESET', 'ETIMEDOUT', 'UND_ERR_CONNECT_TIMEOUT', 'UND_ERR_SOCKET'].includes(code)) {
+      return undefined;
+    }
+    throw error;
+  }
+}
+
 function cdp(socket: WebSocket) {
   let id = 0;
   return (method: string, params: object = {}) => new Promise<any>((resolve, reject) => {
@@ -128,10 +146,8 @@ export async function withChromiumBrowser<T>(run: (session: BrowserSession) => P
       }, 25_000);
       url = await waitFor('Chrome page', async () => {
         assertRunning();
-        const tabs: {type: string; webSocketDebuggerUrl: string}[] = await (await fetch(`http://127.0.0.1:${port}/json/list`,
-          {signal: AbortSignal.timeout(3_000)})).json();
-        return tabs.find(tab => tab.type === 'page')?.webSocketDebuggerUrl;
-      });
+        return readChromePage(port);
+      }, 25_000);
     } catch (cause) {
       throw Error(`Chrome startup failed: ${cause instanceof Error ? cause.message : cause}\nChrome stderr: ${stderr.trim() || '(empty)'}`, {cause});
     }
