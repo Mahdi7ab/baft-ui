@@ -36,6 +36,18 @@ test('shared controls keep selection visible in forced colors and enlarge touch 
 
 const sheet = (name: string) => readFileSync(new URL(`../styles/${name}.css`, import.meta.url), 'utf8');
 
+test('disabled controls retain system text contrast in forced colors', {skip: !browser && 'Set CHROME_BIN to run'},
+  () => withChromiumBrowser(async ({send, evaluate}) => {
+    const html = '<style>' + sheet('tokens') + sheet('calendar') + sheet('accessibility') + '</style>' +
+      '<div class="bf-calendar"><select disabled><option>Unavailable</option></select></div>';
+    await evaluate(`document.body.innerHTML = ${JSON.stringify(html)}`);
+    await send('Emulation.setEmulatedMedia', {features: [{name: 'forced-colors', value: 'active'}]});
+    const result = await evaluate(`(() => {const el = document.querySelector('.bf-calendar select'), style = getComputedStyle(el);
+      const sample = document.createElement('span'); sample.style.color = 'GrayText'; document.body.append(sample);
+      return [style.opacity, style.color === getComputedStyle(sample).color];})()`);
+    assert.deepEqual(result, ['1', true]);
+  }));
+
 test('reduced motion applies to nested Baft controls and scroll regions', {skip: !browser && 'Set CHROME_BIN to run'},
   () => withChromiumBrowser(async ({send, evaluate}) => {
     const html = '<style>' + sheet('tokens') + sheet('react') + sheet('accessibility') +

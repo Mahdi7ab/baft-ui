@@ -108,6 +108,12 @@
 }
 
 @media (forced-colors: active) {
+  /* Disabled controls retain legible system ink when author styles reduce opacity. */
+  :where([class^='bf-'], [class*=' bf-'], .baft-crud, .ui-data-grid):where(button, input, select, textarea):disabled,
+  :where([class^='bf-'], [class*=' bf-'], .baft-crud, .ui-data-grid) :where(button, input, select, textarea):disabled {
+    opacity: 1 !important;
+    color: GrayText !important;
+  }
   :is(.bf-chart-scroll, .bf-chart-table-wrap, .bf-code-content, .bf-diff-viewer__scroll,
     .bf-calendar-heatmap__scroll, .bf-calendar-heatmap__table, .bf-candles__scroll, .bf-candles__table,
     .bf-org__scroll, .bf-flow__scroll, .bf-flow__table, .bf-radar__table, .bf-heatmap-scroll, .bf-comparison-table__scroll, .bf-pareto__scroll,
