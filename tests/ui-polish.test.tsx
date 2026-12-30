@@ -7,6 +7,33 @@ import {BaftAlert, BaftDataGrid, BaftHeatmap, BaftPagination, BaftSegmentedContr
 import {luminance} from './helpers/form-danger';
 import {browser, pressReferenceKey, withChromiumBrowser} from './helpers/reference-browser';
 
+test('shared controls keep selection visible in forced colors and enlarge touch targets', {
+  skip: !browser && 'Set CHROME_BIN to run',
+}, () => withChromiumBrowser(async ({send, evaluate}) => {
+  const styles = ['tokens', 'react', 'presentation', 'accessibility'].map(name =>
+    readFileSync(new URL(`../styles/${name}.css`, import.meta.url), 'utf8')).join('\n');
+  const markup = `<style>${styles}</style><button class="bf-button">Save</button>
+    <div class="bf-tabs"><button role="tab" aria-selected="true">Active</button><button role="tab" aria-selected="false">Other</button></div>
+    <ol class="bf-stepbar"><li><button aria-current="step">Step</button></li></ol>
+    <span class="bf-chip"><button aria-label="Remove">×</button></span>
+    <nav class="bf-breadcrumb"><a href="#">Home</a></nav>`;
+  await evaluate(`document.body.innerHTML = ${JSON.stringify(markup)}`);
+  await send('Emulation.setTouchEmulationEnabled', {enabled: true, maxTouchPoints: 5});
+  const targets = await evaluate(`(() => ({coarse: matchMedia('(pointer: coarse)').matches,
+    sizes: ['.bf-button', '.bf-tabs button', '.bf-stepbar button', '.bf-chip button', '.bf-breadcrumb a'].map(selector => {
+      const rect = document.querySelector(selector).getBoundingClientRect(); return [rect.width, rect.height];
+    })}))()`);
+  assert.equal(targets.coarse, true);
+  for (const [width, height] of targets.sizes) {assert.ok(width >= 44); assert.ok(height >= 44);}
+  await send('Emulation.setEmulatedMedia', {features: [{name: 'forced-colors', value: 'active'}]});
+  const selection = await evaluate(`(() => {
+    const selected = getComputedStyle(document.querySelector('[aria-selected=true]'));
+    const other = getComputedStyle(document.querySelector('[aria-selected=false]'));
+    return [selected.outlineStyle, selected.textDecorationLine, other.textDecorationLine];
+  })()`);
+  assert.deepEqual(selection, ['solid', 'underline', 'none']);
+}));
+
 const sheet = (name: string) => readFileSync(new URL(`../styles/${name}.css`, import.meta.url), 'utf8');
 
 test('shared disclosure summaries have visible keyboard focus and touch targets',

@@ -27,11 +27,11 @@ export const BaftFileList = defineComponent({name: 'BaftFileList',
               item.status === 'error' && item.error && h('p', {class: 'bf-file-status-list__error'}, item.error),
             ]),
             (p.removable || (p.retryable && item.status === 'error')) && h('div', {class: 'bf-file-status-list__actions'}, [
-              p.retryable && item.status === 'error' && h('button', {type: 'button', disabled: p.disabled,
+              p.retryable && item.status === 'error' && h('button', {type: 'button', 'data-action': 'retry', disabled: p.disabled,
                 'aria-label': t.retryName(item.name), onClick: (event: MouseEvent) => {
                   if (!p.disabled) {focusAfterFileRetry(event.currentTarget as HTMLButtonElement); emit('retry', item.id);}
                 }}, t.retry),
-              p.removable && h('button', {type: 'button', disabled: p.disabled, 'aria-label': t.removeName(item.name),
+              p.removable && h('button', {type: 'button', 'data-action': 'remove', disabled: p.disabled, 'aria-label': t.removeName(item.name),
                 onClick: (event: MouseEvent) => {if (!p.disabled) {focusAfterFileRemoval(event.currentTarget as HTMLButtonElement); emit('remove', item.id);}}}, t.remove),
             ]),
           ]);

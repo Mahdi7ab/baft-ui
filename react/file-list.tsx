@@ -29,10 +29,10 @@ export function BaftFileList({items, label, locale = 'fa', removable, retryable,
           {item.status === 'error' && item.error && <p className="bf-file-status-list__error">{item.error}</p>}
         </div>
         {(removable || (retryable && item.status === 'error')) && <div className="bf-file-status-list__actions">
-          {retryable && item.status === 'error' && <button type="button" disabled={disabled} aria-label={t.retryName(item.name)} onClick={event => {
+          {retryable && item.status === 'error' && <button type="button" data-action="retry" disabled={disabled} aria-label={t.retryName(item.name)} onClick={event => {
             focusAfterFileRetry(event.currentTarget); onRetry?.(item.id);
           }}>{t.retry}</button>}
-          {removable && <button type="button" disabled={disabled} aria-label={t.removeName(item.name)} onClick={event => {
+          {removable && <button type="button" data-action="remove" disabled={disabled} aria-label={t.removeName(item.name)} onClick={event => {
             focusAfterFileRemoval(event.currentTarget); onRemove?.(item.id);
           }}>{t.remove}</button>}
         </div>}

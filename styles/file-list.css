@@ -18,6 +18,10 @@
 .bf-file-status-list__actions button { box-sizing: border-box; max-inline-size: 100%; overflow-wrap: normal; font: inherit; color: var(--ui-text); background: var(--ui-surface-muted); border: 1px solid var(--ui-control-border, var(--ui-border-strong)); border-radius: var(--ui-radius-sm, .5rem); min-block-size: var(--ui-control-main, 2.5rem); padding-inline: min(var(--ui-space-3, .75rem), 8%); }
 .bf-file-status-list__actions button:enabled { cursor: pointer; }
 .bf-file-status-list__actions button:enabled:hover { border-color: var(--ui-primary); }
+.bf-file-status-list__actions button[data-action=remove]:enabled:hover { color: var(--ui-danger); border-color: var(--ui-danger); background: var(--ui-danger-surface); }
+.bf-file-status-list__actions button[data-action=retry]:enabled:hover { color: var(--ui-primary-hover); background: var(--ui-surface); }
+.bf-file-status-list__actions button:disabled { color: var(--ui-text-muted); cursor: not-allowed; }
+.bf-file-status-list__name { line-height: var(--ui-line-normal, 1.5); }
 .bf-file-status-list__actions button:focus-visible { outline: var(--ui-focus-width, 2px) solid var(--ui-primary); outline-offset: var(--ui-focus-offset, 2px); }
 .bf-file-status-list > ul > li:focus-visible { outline: var(--ui-focus-width, 2px) solid var(--ui-primary); outline-offset: var(--ui-focus-offset, 2px); }
 .bf-file-status-list:focus-visible { outline: var(--ui-focus-width, 2px) solid var(--ui-primary); outline-offset: var(--ui-focus-offset, 2px); }

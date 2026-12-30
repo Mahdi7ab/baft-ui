@@ -17,8 +17,8 @@ export type {BaftFileListItem, BaftFileStatus} from '../../shared/fields/file-li
         @if (item.status === 'error' && item.error) {<p class="bf-file-status-list__error">{{item.error}}</p>}
       </div>
       @if (removable() || (retryable() && item.status === 'error')) {<div class="bf-file-status-list__actions">
-        @if (retryable() && item.status === 'error') {<button type="button" [disabled]="disabled()" [attr.aria-label]="text().retryName(item.name)" (click)="requestRetry(item.id, $event)">{{text().retry}}</button>}
-        @if (removable()) {<button type="button" [disabled]="disabled()" [attr.aria-label]="text().removeName(item.name)" (click)="requestRemove(item.id, $event)">{{text().remove}}</button>}
+        @if (retryable() && item.status === 'error') {<button type="button" data-action="retry" [disabled]="disabled()" [attr.aria-label]="text().retryName(item.name)" (click)="requestRetry(item.id, $event)">{{text().retry}}</button>}
+        @if (removable()) {<button type="button" data-action="remove" [disabled]="disabled()" [attr.aria-label]="text().removeName(item.name)" (click)="requestRemove(item.id, $event)">{{text().remove}}</button>}
       </div>}</li>
     }</ul>} @else {<p class="bf-file-status-list__empty">{{text().empty}}</p>}
   </section>`})

@@ -48,6 +48,10 @@
     min-block-size: var(--ui-control-touch, 2.75rem);
     align-content: center;
   }
+  .bf-button, .bf-tabs button, .bf-stepbar button, .bf-chip button, .bf-breadcrumb a {
+    min-block-size: var(--ui-control-touch, 2.75rem);
+    min-inline-size: var(--ui-control-touch, 2.75rem);
+  }
 }
 
 /* Leave room around focused controls when a component scrolls into view. */
@@ -76,6 +80,13 @@
 }
 
 @media (forced-colors: active) {
+  /* Selection must remain visible when shadows and background fills are removed. */
+  :where([class^='bf-'], [class*=' bf-']) :where(button[aria-pressed=true], button[aria-selected=true], [role=tab][aria-selected=true], a[aria-current=page]):not(:focus-visible) {
+    outline: 1px solid Highlight;
+    outline-offset: -3px;
+    text-decoration: underline;
+    text-underline-offset: .2em;
+  }
   .bf-focus-ring:focus-visible { outline-color: Highlight; }
   :where([class^='bf-'], [class*=' bf-']):where(button, a[href], input, select, textarea, summary, [tabindex]):focus-visible,
   :where([class^='bf-'], [class*=' bf-']) :where(button, a[href], input, select, textarea, summary, [tabindex]):focus-visible { outline-color: Highlight; }
