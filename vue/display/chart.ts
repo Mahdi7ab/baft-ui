@@ -81,8 +81,8 @@ export const BaftChart = defineComponent({
               h('span', [h('bdi', tooltip.point.series), h('bdi', tooltip.point.formattedValue + (tooltip.point.share ? ` · ${tooltip.point.share}` : ''))]),
             ]) : null,
           ]),
-          !radial ? h('div', {class: 'bf-chart-axis-x', 'aria-hidden': 'true'}, (horizontal ? ticks : categoryTicks).map(({text, position}) => h('span', {
-            title: text, style: {insetInlineStart: chartPosition(position), maxInlineSize: horizontal ? undefined : chartPosition(100 / categoryTicks.length)},
+          !radial ? h('div', {class: 'bf-chart-axis-x', 'aria-hidden': 'true', style: {'--bf-chart-category-count': categoryTicks.length}}, (horizontal ? ticks : categoryTicks).map(({text, position}) => h('span', {
+            title: text, style: horizontal ? {insetInlineStart: chartPosition(position)} : undefined,
           }, text))) : null,
         ])])],
         empty !== null ? null : h('ul', {class: 'bf-chart-legend', role: 'list'}, legend.map(({label, color, detail, dashed}) => h('li', [

@@ -85,10 +85,10 @@ export function BaftChart({dir, showTooltip = false, interactive = false, animat
             <span><bdi>{tooltip.point.series}</bdi><bdi>{tooltip.point.formattedValue}{tooltip.point.share ? ` · ${tooltip.point.share}` : ''}</bdi></span>
           </div>}
         </div>
-        {!chart.radial && <div className="bf-chart-axis-x" aria-hidden="true">
+        {!chart.radial && <div className="bf-chart-axis-x" aria-hidden="true"
+          style={{'--bf-chart-category-count': chart.categoryTicks.length} as CSSProperties}>
           {(chart.horizontal ? chart.ticks : chart.categoryTicks).map(({text, position}, i) =>
-            <span key={i} title={text} style={{insetInlineStart: chartPosition(position),
-              maxInlineSize: chart.horizontal ? undefined : chartPosition(100 / chart.categoryTicks.length)}}>{text}</span>)}
+            <span key={i} title={text} style={chart.horizontal ? {insetInlineStart: chartPosition(position)} : undefined}>{text}</span>)}
         </div>}
       </div>
       </div>

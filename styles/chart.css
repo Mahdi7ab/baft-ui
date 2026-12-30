@@ -45,7 +45,26 @@
 }
 .bf-chart-axis-y span { inset-inline: 0; text-align: end; transform: translateY(-50%); }
 .bf-chart-axis-x span { inset-block-start: var(--ui-space-2); transform: translateX(-50%); text-align: center; }
-.bf-chart:dir(rtl) .bf-chart-axis-x span { transform: translateX(50%); }
+.bf-chart:is([data-type='bar'], [data-type='stacked-bar']):dir(rtl) .bf-chart-axis-x span { transform: translateX(50%); }
+.bf-chart:not([data-type='bar'], [data-type='stacked-bar'], [data-type='pie'], [data-type='donut']) .bf-chart-layout {
+  grid-template-rows: minmax(var(--bf-chart-min-height, 7rem), var(--bf-chart-height, 13rem)) auto;
+}
+.bf-chart:not([data-type='bar'], [data-type='stacked-bar'], [data-type='pie'], [data-type='donut']) .bf-chart-axis-x {
+  display: grid;
+  grid-template-columns: repeat(var(--bf-chart-category-count, 1), minmax(0, 1fr));
+  align-items: start;
+  padding-block-start: var(--ui-space-2);
+}
+.bf-chart:not([data-type='bar'], [data-type='stacked-bar'], [data-type='pie'], [data-type='donut']) .bf-chart-axis-x span {
+  position: static;
+  transform: none;
+  overflow: visible;
+  text-overflow: clip;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  line-height: 1.4;
+  padding-inline: var(--ui-space-1);
+}
 .bf-chart:is([data-type='bar'], [data-type='stacked-bar']) .bf-chart-axis-y span {
   overflow: visible;
   white-space: normal;

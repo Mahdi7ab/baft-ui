@@ -83,10 +83,9 @@ export type {BaftChartOptions, BaftChartPoint, BaftChartSeries, BaftChartType} f
             }
           </div>
           @if (!data.radial) {
-            <div class="bf-chart-axis-x" aria-hidden="true">
+            <div class="bf-chart-axis-x" aria-hidden="true" [style.--bf-chart-category-count]="data.categoryTicks.length">
               @for (tick of data.horizontal ? data.ticks : data.categoryTicks; track $index) {
-                <span [title]="tick.text" [style.inset-inline-start]="position(tick.position)"
-                  [style.max-inline-size]="data.horizontal ? null : position(100 / data.categoryTicks.length)">{{tick.text}}</span>
+                <span [title]="tick.text" [style.inset-inline-start]="data.horizontal ? position(tick.position) : null">{{tick.text}}</span>
               }
             </div>
           }
