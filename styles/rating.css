@@ -8,6 +8,12 @@
 .bf-rating-option:focus-within { outline: var(--ui-focus-width, 2px) solid var(--ui-primary); outline-offset: var(--ui-focus-offset, 2px); }
 .bf-rating-option:has(input:disabled) { opacity: .6; cursor: not-allowed; }
 .bf-rating-value { color: var(--ui-text-muted); font-size: var(--ui-font-sm); }
+@media (hover: hover) and (forced-colors: none) {
+  .bf-rating:not(:disabled) .bf-rating-stars:where(:has(.bf-rating-option:hover)) .bf-rating-option svg { fill: none; stroke: var(--ui-text-muted); }
+  .bf-rating:not(:disabled) .bf-rating-stars .bf-rating-option:hover svg,
+  .bf-rating:not(:disabled) .bf-rating-stars .bf-rating-option:has(~ .bf-rating-option:hover) svg { fill: var(--ui-primary); stroke: var(--ui-primary); }
+  .bf-rating:not(:disabled) .bf-rating-option:hover { background: var(--ui-surface-muted); }
+}
 @media (pointer: coarse) { .bf-rating-option { min-inline-size: 44px; min-block-size: 44px; } }
 @media (forced-colors: active) {
   .bf-rating svg { stroke: CanvasText; }

@@ -52,7 +52,9 @@ export const BaftColorPicker = defineComponent({
             value: draft.value ?? current, 'aria-invalid': invalid.value || undefined, 'aria-describedby': `${id}-hint${invalid.value ? ` ${id}-error` : ''}`,
             onInput: (e: Event) => {draft.value = (e.currentTarget as HTMLInputElement).value; invalid.value = false;},
             onBlur: (e: Event) => select((e.currentTarget as HTMLInputElement).value),
-            onKeydown: (e: KeyboardEvent) => {if (e.key === 'Enter') {e.preventDefault(); select((e.currentTarget as HTMLInputElement).value);}},
+            onKeydown: (e: KeyboardEvent) => {if (e.key === 'Enter' && !e.isComposing && e.keyCode !== 229 && draft.value !== null) {
+              e.preventDefault(); select((e.currentTarget as HTMLInputElement).value);
+            }},
           })])]),
         h('small', {id: `${id}-hint`, class: 'bf-color-picker__hint'}, t.hint),
         invalid.value ? h('small', {id: `${id}-error`, class: 'bf-color-picker__error', role: 'alert'}, t.error) : null,

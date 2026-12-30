@@ -47,7 +47,9 @@ export function BaftColorPicker({label, value, onValueChange, palette, locale = 
         value={draft ?? current} aria-invalid={invalid || undefined} aria-describedby={`${id}-hint${invalid ? ` ${id}-error` : ''}`}
         onChange={event => {setDraft(event.currentTarget.value); setInvalid(false);}}
         onBlur={event => select(event.currentTarget.value)} onKeyDown={event => {
-          if (event.key === 'Enter') {event.preventDefault(); select(event.currentTarget.value);}
+          if (event.key === 'Enter' && !event.nativeEvent.isComposing && event.keyCode !== 229 && draft !== null) {
+            event.preventDefault(); select(event.currentTarget.value);
+          }
         }}/></label>
     </div>
     <small id={`${id}-hint`} className="bf-color-picker__hint">{text.hint}</small>

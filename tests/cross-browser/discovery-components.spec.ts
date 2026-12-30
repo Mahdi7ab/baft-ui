@@ -16,6 +16,7 @@ for (const framework of ['React', 'Angular', 'Vue']) for (const lang of ['en', '
     expect(await scatter.evaluate(el => el.scrollWidth <= el.clientWidth + 1)).toBeTruthy();
     await open('comparison-table');
     const region = page.locator('.ref-docs-example .bf-comparison-table__scroll');
+    await expect(page.locator('.ref-docs-example .bf-comparison-table__title')).toBeVisible();
     await expect(region.getByRole('row')).toHaveCount(3);
     await expect(region.getByRole('cell', {name: lang === 'en' ? 'No' : 'خیر'})).toBeAttached();
     expect(await region.evaluate(el => el.scrollWidth > el.clientWidth)).toBeTruthy();

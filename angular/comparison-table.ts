@@ -4,10 +4,11 @@ export type {BaftComparisonColumn, BaftComparisonRow, BaftComparisonValue} from 
 
 @Component({selector: 'baft-comparison-table', standalone: true, changeDetection: ChangeDetectionStrategy.OnPush,
   template: `@let m = model(); <section class="bf-comparison-table" [attr.lang]="locale()" [attr.dir]="dir() || null">
-    @if (m.error) {<strong>{{label()}}</strong><p class="bf-comparison-empty">{{m.error}}</p>} @else {
+    <strong class="bf-comparison-table__title" [attr.aria-hidden]="m.error ? null : 'true'">{{label()}}</strong>
+    @if (m.error) {<p class="bf-comparison-empty">{{m.error}}</p>} @else {
       <p class="bf-comparison-table__hint">{{m.text.scroll}}</p>
       <div class="bf-comparison-table__scroll" role="region" [attr.aria-label]="label()" tabindex="0"><table>
-        <caption>{{label()}}</caption><thead><tr><th scope="col">{{m.text.feature}}</th>
+        <caption class="bf-visually-hidden">{{label()}}</caption><thead><tr><th scope="col">{{m.text.feature}}</th>
           @for (column of m.columns; track column.id) {<th scope="col"><bdi>{{column.label}}</bdi></th>}
         </tr></thead><tbody>@for (row of m.rows; track row.id) {<tr><th scope="row"><bdi>{{row.label}}</bdi></th>
           @for (cell of row.cells; track $index) {<td><bdi>{{cell}}</bdi></td>}</tr>}

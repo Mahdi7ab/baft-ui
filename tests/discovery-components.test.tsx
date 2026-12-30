@@ -35,6 +35,6 @@ test('React and Vue expose semantic data tables for both components', async () =
     assert.match(html, /View point data/); assert.match(html, /scope="row"/); assert.match(html, /Distance/);
   }
   for (const html of [renderToStaticMarkup(<BaftComparisonTable {...comparison}/>), await renderToString(createSSRApp(() => h(VueComparison, comparison)))]) {
-    assert.match(html, /tabindex="0"/i); assert.match(html, /<caption>Plans<\/caption>/); assert.match(html, /scope="col"/); assert.match(html, /No/);
+    assert.match(html, /tabindex="0"/i); assert.match(html, /<caption class="bf-visually-hidden">Plans<\/caption>/); assert.match(html, /scope="col"/); assert.match(html, /No/);
   }
 });

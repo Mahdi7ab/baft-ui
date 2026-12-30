@@ -55,7 +55,7 @@ export class BaftPinInputComponent extends BaftFieldAccessor<string> implements 
     </label><label class="bf-color-picker__hex-field">{{text().hex}}
       <input type="text" dir="ltr" spellcheck="false" maxlength="7" [value]="draft() ?? selected()"
         [attr.aria-invalid]="invalid() ? 'true' : null" [attr.aria-describedby]="id + '-hint' + (invalid() ? ' ' + id + '-error' : '')"
-        (input)="editHex($event)" (blur)="applyHex()" (keydown.enter)="$event.preventDefault(); applyHex()"/>
+        (input)="editHex($event)" (blur)="applyHex()" (keydown)="enterHex($event)"/>
     </label></div>
     <small [id]="id + '-hint'" class="bf-color-picker__hint">{{text().hint}}</small>
     @if (invalid()) {<small [id]="id + '-error'" class="bf-color-picker__error" role="alert">{{text().error}}</small>}
@@ -83,6 +83,10 @@ export class BaftColorPickerComponent extends BaftFieldAccessor<string> {
   override writeValue(value: string | null) {super.writeValue(value); this.draft.set(null); this.invalid.set(false);}
   protected editHex(event: Event) {this.draft.set((event.currentTarget as HTMLInputElement).value); this.invalid.set(false);}
   protected applyHex() {this.select(this.draft() ?? this.selected());}
+  protected enterHex(event: KeyboardEvent) {
+    if (event.key !== 'Enter' || event.isComposing || event.keyCode === 229 || this.draft() === null) return;
+    event.preventDefault(); this.applyHex();
+  }
   protected select(raw: string) {
     if (this.inactive()) return;
     const next = colorHex(raw);

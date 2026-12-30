@@ -1,6 +1,7 @@
 @import './accessibility.css';
 baft-comparison-table { display: block; min-inline-size: 0; max-inline-size: 100%; }
 .bf-comparison-table { min-inline-size: 0; max-inline-size: 100%; color: var(--ui-text); }
+.bf-comparison-table__title { display: block; margin-block-end: var(--ui-space-2, .5rem); font-size: var(--ui-font-lg, 1.125rem); overflow-wrap: anywhere; }
 .bf-comparison-table__hint { margin: 0 0 var(--ui-space-2, .5rem); color: var(--ui-text-muted); font-size: var(--ui-font-sm, .875rem); }
 .bf-comparison-table__scroll { overflow-x: auto; border: 1px solid var(--ui-border); border-radius: var(--ui-radius-md, .75rem); }
 .bf-comparison-table__scroll:focus-visible { outline: 2px solid var(--ui-primary); outline-offset: 2px; }
