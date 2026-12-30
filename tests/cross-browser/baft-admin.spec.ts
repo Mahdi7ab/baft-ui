@@ -110,8 +110,14 @@ test('a destination can be added and renamed; its full number is not shown in th
   await expect(number).toHaveValue('');
   await expect(destinations).not.toContainText(fakeAccount);
   await added.getByRole('button', {name: 'Edit destination: Orbit Destination', exact: true}).click();
+  // Editing moves focus to the alias after the form renders.
+  await expect(alias).toBeFocused();
+  await expect(alias).toHaveValue('Orbit Destination');
+  await expect.poll(() => alias.evaluate(el => [(el as HTMLInputElement).selectionStart, (el as HTMLInputElement).selectionEnd]))
+    .toEqual([0, 'Orbit Destination'.length]);
   await expect(number).toHaveValue('');
   await alias.fill('Orbit Reserve');
+  await expect(alias).toHaveValue('Orbit Reserve');
   await save.click();
   await expect(added).toHaveCount(0);
   await expect(destinations.getByRole('listitem').filter({hasText: 'Orbit Reserve'})).toContainText('•••• 0064');

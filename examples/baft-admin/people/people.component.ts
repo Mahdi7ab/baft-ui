@@ -133,7 +133,7 @@ export class AdminPeopleComponent implements OnChanges {
     this.resetDestination();
     this.editing.set(row);
     this.destinationLabel.set(row.label);
-    this.focusAfterRender('destination-label');
+    this.focusAfterRender('destination-label', true);
   }
 
   protected changeDestinationKind(value: string): void {
@@ -196,11 +196,12 @@ export class AdminPeopleComponent implements OnChanges {
     this.clearError('destinationNumber');
   }
 
-  private focusAfterRender(key: string): void {
+  private focusAfterRender(key: string, selectText = false): void {
     afterNextRender({write: () => {
       const target = Array.from(this.host.nativeElement.querySelectorAll<HTMLElement>('[data-testid]'))
         .find(node => node.dataset['testid'] === key);
       target?.focus();
+      if (selectText && target instanceof HTMLInputElement) target.select();
     }}, {injector: this.injector});
   }
 }
