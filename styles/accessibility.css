@@ -33,6 +33,19 @@
   outline-offset: var(--ui-focus-offset, 2px);
 }
 
+/* Long translated action labels can wrap inside their available space. */
+:where([class^='bf-'], [class*=' bf-']):where(button, a[href]),
+:where([class^='bf-'], [class*=' bf-']) :where(button, a[href]) {
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  overflow-wrap: anywhere;
+}
+
+/* Scrollable controls use a readable scrollbar in both themes. */
+:where([class^='bf-'], [class*=' bf-'], .baft-crud-scroll, .ui-data-grid) {
+  scrollbar-color: var(--ui-text-muted) var(--ui-surface-muted);
+}
+
 /* Provide a visible fallback for controls in Baft components. Component-specific
    focus styles retain priority, including controls with a focusable wrapper. */
 :where([class^='bf-'], [class*=' bf-']):where(button, a[href], input, select, textarea, summary, [tabindex]):focus-visible,
@@ -80,6 +93,7 @@
 }
 
 @media (forced-colors: active) {
+  :where([class^='bf-'], [class*=' bf-'], .baft-crud-scroll, .ui-data-grid) { scrollbar-color: auto; }
   /* Selection must remain visible when shadows and background fills are removed. */
   :where([class^='bf-'], [class*=' bf-']) :where(button[aria-pressed=true], button[aria-selected=true], [role=tab][aria-selected=true], a[aria-current=page]):not(:focus-visible) {
     outline: 1px solid Highlight;

@@ -36,6 +36,27 @@ test('shared controls keep selection visible in forced colors and enlarge touch 
 
 const sheet = (name: string) => readFileSync(new URL(`../styles/${name}.css`, import.meta.url), 'utf8');
 
+test('shared labels wrap and scrollbars follow the theme and system contrast', {
+  skip: !browser && 'Set CHROME_BIN to run',
+}, () => withChromiumBrowser(async ({send, evaluate}) => {
+  for (const dir of ['rtl', 'ltr']) for (const theme of ['light', 'dark']) {
+    const markup = `<style>${sheet('tokens')}\n${sheet('accessibility')}</style>
+      <div class="bf-fixture" dir="${dir}" data-theme="${theme}" style="width:140px">
+        <button>${'LongActionLabel'.repeat(8)}</button>
+        <div class="bf-scroll" style="width:100px;height:40px;overflow:auto"><div style="width:300px;height:100px">Content</div></div>
+      </div>`;
+    await evaluate(`document.body.innerHTML = ${JSON.stringify(markup)}`);
+    const result = await evaluate(`(() => {const button = document.querySelector('.bf-fixture button'), scroll = document.querySelector('.bf-scroll');
+      return [button.scrollWidth <= button.clientWidth + 1, getComputedStyle(scroll).scrollbarColor, scroll.scrollWidth > scroll.clientWidth];})()`);
+    assert.equal(result[0], true, dir + ' ' + theme);
+    assert.notEqual(result[1], 'auto');
+    assert.equal(result[2], true);
+    await send('Emulation.setEmulatedMedia', {features: [{name: 'forced-colors', value: 'active'}]});
+    assert.equal(await evaluate(`getComputedStyle(document.querySelector('.bf-scroll')).scrollbarColor`), 'auto');
+    await send('Emulation.setEmulatedMedia', {features: []});
+  }
+}));
+
 test('shared disclosure summaries have visible keyboard focus and touch targets',
   {skip: !browser && 'Set CHROME_BIN to run'}, () => withChromiumBrowser(async ({send, evaluate}) => {
     const markup = '<div class="bf-example"><details><summary>More</summary><p>Details</p></details></div>';
