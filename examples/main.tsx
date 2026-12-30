@@ -19,6 +19,8 @@ import { DispatchControls } from './dispatch-controls';
 import '../styles/presentation.css';
 import '../styles/calendar.css';
 import '../styles/fields.css';
+import '../styles/entry-controls.css';
+import '../styles/accessibility.css';
 import '../styles/shell.css';
 import '../styles/feedback.css';
 import '../styles/error-summary.css';

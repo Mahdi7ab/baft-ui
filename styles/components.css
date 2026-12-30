@@ -3,6 +3,7 @@
 @import './calendar.css';
 @import './editor.css';
 @import './fields.css';
+@import './entry-controls.css';
 @import './shell.css';
 @import './feedback.css';
 @import './error-summary.css';

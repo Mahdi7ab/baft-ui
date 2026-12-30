@@ -1,0 +1,51 @@
+/* Shared by the native React, Angular and Vue field adapters. */
+.bf-pin-input, .bf-color-picker {
+  box-sizing: border-box; min-inline-size: 0; max-inline-size: 100%; color: var(--ui-text);
+}
+.bf-pin-input { display: grid; gap: var(--ui-space-1, .25rem); justify-items: start; }
+.bf-pin-input label, .bf-color-picker legend { font-weight: 600; }
+.bf-pin-input input {
+  box-sizing: border-box; display: block; inline-size: min(100%, 20rem); min-inline-size: 0;
+  min-block-size: var(--ui-control-main, 2.5rem); margin-block-start: var(--ui-space-1, .25rem);
+  padding: var(--ui-space-2, .5rem) var(--ui-space-3, .75rem); border: 1px solid var(--ui-control-border, var(--ui-border-strong));
+  border-radius: var(--ui-radius-md, .75rem); background: var(--ui-surface); color: var(--ui-text);
+  font: inherit; font-size: 1.125rem; font-variant-numeric: tabular-nums; letter-spacing: .3em;
+}
+.bf-pin-input small { color: var(--ui-text-muted); font-size: var(--ui-font-sm, .875rem); }
+.bf-color-picker {
+  display: grid; gap: var(--ui-space-3, .75rem); margin: 0; padding: var(--ui-space-3, .75rem);
+  border: 1px solid var(--ui-border-strong); border-radius: var(--ui-radius-md, .75rem); background: var(--ui-surface);
+}
+.bf-color-picker legend { padding-inline: var(--ui-space-1, .25rem); }
+.bf-color-picker__custom, .bf-color-picker__custom label, .bf-color-picker__palette {
+  display: flex; align-items: center; flex-wrap: wrap; gap: var(--ui-space-2, .5rem); min-inline-size: 0;
+}
+.bf-color-picker__custom { justify-content: space-between; }
+.bf-color-picker__custom input[type=color] {
+  box-sizing: border-box; inline-size: 2.75rem; block-size: 2.5rem; padding: .2rem;
+  border: 1px solid var(--ui-control-border, var(--ui-border-strong)); border-radius: var(--ui-radius-sm, .5rem);
+  background: var(--ui-surface); cursor: pointer;
+}
+.bf-color-picker__hex {
+  padding: var(--ui-space-1, .25rem) var(--ui-space-2, .5rem); border-radius: var(--ui-radius-sm, .5rem);
+  background: var(--ui-surface-muted); color: var(--ui-text); font-family: var(--ui-font-mono, monospace);
+}
+.bf-color-picker__swatch {
+  box-sizing: border-box; display: inline-grid; place-items: center; inline-size: 2.5rem; block-size: 2.5rem;
+  border: 1px solid var(--ui-border-strong); border-radius: var(--ui-radius-sm, .5rem); cursor: pointer;
+}
+.bf-color-picker__swatch[aria-pressed=true] { outline: 2px solid var(--ui-text); outline-offset: 2px; }
+.bf-color-picker__swatch svg { inline-size: 1.25rem; block-size: 1.25rem; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.bf-pin-input input:focus-visible, .bf-color-picker :is(input, button):focus-visible {
+  outline: var(--ui-focus-width, 2px) solid var(--ui-primary); outline-offset: var(--ui-focus-offset, 2px);
+}
+.bf-color-picker__swatch[aria-pressed=true]:focus-visible { outline-offset: 4px; }
+.bf-pin-input input:disabled, .bf-color-picker :is(input, button):disabled { opacity: .65; cursor: not-allowed; }
+@media (pointer: coarse) {
+  .bf-color-picker__swatch, .bf-color-picker__custom input[type=color] { min-inline-size: 44px; min-block-size: 44px; }
+}
+@media (forced-colors: active) {
+  .bf-color-picker__swatch { forced-color-adjust: none; border-color: ButtonText; }
+  .bf-color-picker__swatch[aria-pressed=true] { outline-color: Highlight; }
+  .bf-pin-input input:focus-visible, .bf-color-picker :is(input, button):focus-visible { outline-color: Highlight; }
+}

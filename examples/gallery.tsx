@@ -75,6 +75,8 @@ function createSamples(language: PreviewLanguage) {
     BaftTagInput: <Value initial={['Baft']} render={(v, set) => <C.BaftTagInput label={t('Keywords', 'کلیدواژه‌ها')} value={v} locale={language} onValueChange={set}/>}/>,
     FormField: <C.FormField label={t('ID', 'شناسه')}>{attrs => <C.Input {...attrs} defaultValue={t('1024', '۱۰۲۴')}/>}</C.FormField>,
     BaftMaskedInput: <Value initial="0912" render={(v, set) => <C.BaftMaskedInput aria-label={t('Phone', 'تلفن')} mask="mobile" value={v} onValueChange={set}/>}/>,
+    BaftPinInput: <Value initial="12" render={(v, set) => <C.BaftPinInput label={t('Verification code', 'کد تأیید')} locale={language} value={v} onValueChange={set}/>}/>,
+    BaftColorPicker: <Value initial="#2563EB" render={(v, set) => <C.BaftColorPicker label={t('Brand color', 'رنگ برند')} locale={language} value={v} onValueChange={set}/>}/>,
     PriceInput: <Value initial={125000 as number | null} render={(v, set) => <C.PriceInput aria-label={t('Amount', 'مبلغ')} value={v} onValueChange={set}/>}/>,
     GroupedNumberInput: <Value initial={1200 as number | null} render={(v, set) => <C.GroupedNumberInput aria-label={t('Quantity', 'تعداد')} value={v} onValueChange={set}/>}/>,
     BaftTextEditor: <C.BaftTextEditor label={t('Order note', 'یادداشت سفارش')} defaultValue={t('<p>Delivery in the morning</p>', '<p>تحویل در نوبت صبح</p>')}

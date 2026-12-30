@@ -81,6 +81,7 @@ const componentIcons: Partial<Record<CatalogComponent['id'], BaftMenuIcon>> = {
   button: icons.button, input: icons.input, textarea: icons.fields, select: icons.select, choice: icons.check,
   'form-field': icons.panel, 'file-upload': icons.upload, 'multi-select': icons.list, lookup: icons.search,
   'masked-input': icons.shapes, 'price-input': icons.tag, 'grouped-number-input': icons.numbers,
+  'pin-input': icons.numbers, 'color-picker': icons.shapes,
   'text-editor': icons.edit, 'date-picker': icons.calendar, 'time-picker': icons.clock,
   'date-time-picker': icons.schedule, 'date-range-picker': icons.calendarRange,
   'time-range-picker': icons.clock, 'date-time-range-picker': icons.calendarRange,
@@ -106,7 +107,7 @@ type DocsTopic = readonly [label: string, icon: BaftMenuIcon, members: readonly 
 // Keep taxonomy here, without changing the catalog's order or any existing permalinks.
 const docsTopics = {
   forms: [
-    ['ورودی‌ها و فیلدها', icons.input, ['button', 'input', 'textarea', 'form-field', 'masked-input']],
+    ['ورودی‌ها و فیلدها', icons.input, ['button', 'input', 'textarea', 'form-field', 'masked-input', 'pin-input', 'color-picker']],
     ['انتخاب و فایل', icons.select, ['select', 'choice', 'switch', 'segmented-control', 'tag-input', 'file-upload', 'multi-select', 'lookup']],
     ['عدد و مبلغ', icons.numbers, ['slider', 'number-stepper', 'price-input', 'grouped-number-input']],
   ],

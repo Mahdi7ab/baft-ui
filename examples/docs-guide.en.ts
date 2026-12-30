@@ -1,6 +1,8 @@
 import type {CatalogComponent} from './component-catalog';
 
 export const englishGuides = {
+  'pin-input': {usage: 'Enter a numeric one-time code. Leading zeroes are preserved, and Persian and Arabic digits are normalized.', accessibility: 'The native input has a label and a length hint and supports one-time-code autofill.'},
+  'color-picker': {usage: 'Choose a brand color from a palette or the browser color picker. Values use #RRGGBB notation.', accessibility: 'Each swatch has a text name and selected state. The selected hex value is also visible.'},
   sparkline: {usage: 'Show a compact trend alongside a metric. Missing values break the line.', accessibility: 'A text summary provides the minimum, maximum and overall direction.'},
   'copy-button': {usage: 'Copy a short text value to the clipboard. The browser must permit clipboard access.', accessibility: 'The button supports keyboard activation and announces the result.'},
   'number-stepper': {usage: 'Adjust a controlled numeric value in fixed increments.', accessibility: 'Named buttons support keyboard use and indicate bounds. The updated value is announced.'},

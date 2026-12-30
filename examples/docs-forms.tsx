@@ -2,6 +2,7 @@ import type {ComponentType} from 'react';
 import {extraGuides} from './docs-extra';
 import {moreGuides} from './docs-more';
 import {compactFormGuides} from './docs-compact-components';
+import {entryFormGuides} from './docs-entry-controls';
 import type {CatalogComponent} from './component-catalog';
 import {DocsComponentGuide, type ComponentGuide} from './docs-component-guide';
 
@@ -90,6 +91,7 @@ function example(persian: Example, english: Example): ComponentGuide['example'] 
 // Keep the catalog and the available examples in sync at compile time.
 const guides = {
   ...compactFormGuides,
+  ...entryFormGuides,
   switch: extraGuides.switch, slider: extraGuides.slider,
   'segmented-control': moreGuides['segmented-control'], 'tag-input': moreGuides['tag-input'],
   'input': {

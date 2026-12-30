@@ -35,6 +35,8 @@ export const componentCatalog = [
   component('tag-input', 'forms', 'ورودی برچسب', 'Tag Input', 'BaftTagInput', 'BaftTagInputComponent', ['Tags', 'تگ']),
   component('form-field', 'forms', 'فیلد فرم', 'Form Field', 'FormField', 'UiFormFieldComponent'),
   component('masked-input', 'forms', 'ورودی قالب‌دار', 'Masked Input', 'BaftMaskedInput', 'BaftInputMaskDirective'),
+  component('pin-input', 'forms', 'ورودی کد یک‌بارمصرف', 'One-Time Code Input', 'BaftPinInput', 'BaftPinInputComponent', ['OTP', 'PIN', 'کد تایید']),
+  component('color-picker', 'forms', 'انتخاب رنگ', 'Color Picker', 'BaftColorPicker', 'BaftColorPickerComponent', ['Color Palette', 'پالت رنگ']),
   component('price-input', 'forms', 'ورودی قیمت', 'Price Input', 'PriceInput', 'PriceInputDirective'),
   component('grouped-number-input', 'forms', 'ورودی عدد با جداکننده', 'Grouped Number Input', 'GroupedNumberInput', 'GroupedNumberInputDirective'),
   component('text-editor', 'editing', 'ویرایشگر متن غنی', 'Rich Text Editor', 'BaftTextEditor', 'BaftTextEditorComponent', ['WYSIWYG', 'ادیتور متن']),

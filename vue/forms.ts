@@ -9,6 +9,7 @@ import {groupOptions, setSelected, type BaftFieldKey, type BaftFieldOption} from
 import {maskDigits, type BaftInputMask} from '../shared/utilities/format';
 export {BaftSwitch, BaftSlider} from './controls';
 export {BaftNumberStepper} from './number-stepper';
+export {BaftPinInput, BaftColorPicker} from './entry-controls';
 export {BaftSegmentedControl, BaftTagInput} from './extra';
 export type {BaftSegmentOption} from '../shared/segments';
 

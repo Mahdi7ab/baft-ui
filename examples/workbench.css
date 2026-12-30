@@ -545,7 +545,8 @@ body { margin: 0; font-size: 1rem; line-height: 1.65; }
 .specimen { break-inside:avoid; display:flow-root; padding:1rem; margin-block-end:1rem; background:var(--ui-surface); border:1px solid var(--ui-border); border-radius:var(--ui-radius-md); overflow:auto; }
 .specimen > h3 { font:600 .85rem/1.4 system-ui,sans-serif; color:var(--ui-text-muted); margin:0 0 .8rem; }
 .specimen :is(.bf-shell-layout,.bf-shell-splash) { min-block-size:5rem; }
-.specimen iframe { inline-size:100%; block-size:14rem; border:0; }
+/* Dialog previews need room for wrapped titles and actions at poster widths. */
+.specimen iframe { display:block; inline-size:100%; block-size:20rem; border:0; }
 .specimen .bf-notice-outlet { position:static; inline-size:auto; }
 .ref-content[data-page="gallery"]:has(.catalog[data-poster]) { max-inline-size: none; }
 .catalog[data-poster] { padding:1rem; background:var(--ui-page); }
