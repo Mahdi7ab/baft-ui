@@ -1,13 +1,14 @@
 import {AfterViewInit, ChangeDetectionStrategy, Component, DestroyRef, ElementRef, inject, input, NgZone, output, computed, viewChild} from '@angular/core';
 import {navigateSearchResults, trackSearchPointer} from '../../shared/navigation/keyboard';
+import {NavigationPanelDirective} from './panel-position.directive';
 export interface SearchResult { id: string; label: string; detail?: string; value?: string; }
 export interface SearchGroup { id: string; label: string; results: readonly SearchResult[]; }
 export interface SearchSelection { groupId: string; result: SearchResult; }
 @Component({
-  selector: 'app-global-search', standalone: true,
+  selector: 'app-global-search', standalone: true, imports: [NavigationPanelDirective],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <section #search role="search" class="ui-nav" [attr.aria-label]="label()" (keydown)="navigateSearchResults($event, search, open(), changeOpen)" (focusout)="onBlur($event)">
+    <section #search baftNavigationPanel role="search" class="ui-nav" [attr.aria-label]="label()" (keydown)="navigateSearchResults($event, search, open(), changeOpen)" (focusout)="onBlur($event)">
       <div class="ui-nav-row"><input #field type="search" [attr.aria-label]="label()" [placeholder]="label()" [value]="query()"
         (focus)="openChange.emit(true)" (input)="queryChange.emit(field.value); openChange.emit(true)">
         @if (query()) { <button type="button" (click)="field.focus(); queryChange.emit('')">{{ clearLabel() }}</button> }

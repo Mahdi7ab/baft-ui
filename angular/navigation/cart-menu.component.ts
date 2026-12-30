@@ -1,11 +1,12 @@
 import { ChangeDetectionStrategy, Component, input, output, computed } from '@angular/core';
 import {dismissNavDisclosure, focusNavDisclosure} from '../../shared/navigation/keyboard';
+import {NavigationPanelDirective} from './panel-position.directive';
 export interface CartMenuItem { id: string; name: string; quantity: number; price: string; image?: string; }
 @Component({
-  selector: 'app-cart-menu', standalone: true,
+  selector: 'app-cart-menu', standalone: true, imports: [NavigationPanelDirective],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <details #disclosure class="ui-nav" (keydown)="dismissNavDisclosure($event, disclosure)"><summary>{{ title() }} ({{ count() }})</summary>
+    <details #disclosure baftNavigationPanel class="ui-nav" (keydown)="dismissNavDisclosure($event, disclosure)"><summary>{{ title() }} ({{ count() }})</summary>
       <div class="ui-nav-panel ui-nav-stack">
         @for (item of items(); track item.id) {
           <div class="ui-nav-row">@if (item.image) { <img [src]="item.image" alt=""> }

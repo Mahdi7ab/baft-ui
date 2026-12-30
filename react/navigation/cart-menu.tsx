@@ -1,5 +1,6 @@
 import React from 'react';
 import {dismissNavDisclosure, focusNavDisclosure} from '../../shared/navigation/keyboard';
+import {usePanelPosition} from './use-panel-position';
 export interface CartMenuItem { id: string; name: string; quantity: number; price: string; image?: string; }
 export interface CartMenuProps {
   items?: readonly CartMenuItem[];
@@ -22,8 +23,9 @@ export function CartMenu({
   onRemove,
   onCheckout,
 }: CartMenuProps) {
+  const root = usePanelPosition<HTMLDetailsElement>();
   return (
-    <details className="ui-nav" onKeyDown={event => dismissNavDisclosure(event, event.currentTarget)}><summary>{title} ({items.reduce((n, item) => n + item.quantity, 0)})</summary>
+    <details ref={root} className="ui-nav" onKeyDown={event => dismissNavDisclosure(event, event.currentTarget)}><summary>{title} ({items.reduce((n, item) => n + item.quantity, 0)})</summary>
       <div className="ui-nav-panel ui-nav-stack">
         {items.length === 0 ? <p>{emptyLabel}</p> : <>
           {items.map(item => <div className="ui-nav-row" key={item.id}>

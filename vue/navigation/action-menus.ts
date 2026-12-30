@@ -1,5 +1,6 @@
 import {defineComponent, h, ref, type PropType, type VNodeChild} from 'vue';
 import {dismissNavDisclosure} from '../../shared/navigation/keyboard';
+import {usePanelPosition} from './use-panel-position';
 
 export interface CartMenuItem { id: string; name: string; quantity: number; price: string; image?: string }
 export interface QuickAccessItem { id: string; label: string; icon?: string; href?: string; disabled?: boolean }
@@ -13,6 +14,7 @@ export interface NotificationItem {
 function useDisclosure() {
   const details = ref<HTMLDetailsElement>();
   const summary = ref<HTMLElement>();
+  usePanelPosition(details);
   function disclosure(title: VNodeChild, panelClass: string, children: VNodeChild[]) {
     return h('details', {
       ref: details, class: 'ui-nav', onKeydown: (event: KeyboardEvent) => {

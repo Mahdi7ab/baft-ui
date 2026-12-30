@@ -1,5 +1,6 @@
 import React, {useEffect, useRef} from 'react';
 import {focusSearchInput, navigateSearchResults, trackSearchPointer} from '../../shared/navigation/keyboard';
+import {usePanelPosition} from './use-panel-position';
 export interface SearchResult { id: string; label: string; detail?: string; value?: string; }
 export interface SearchGroup { id: string; label: string; results: readonly SearchResult[]; }
 export interface SearchSelection { groupId: string; result: SearchResult; }
@@ -32,14 +33,14 @@ export function GlobalSearch({
   onOpenChange,
   onSelectResult,
 }: GlobalSearchProps) {
-  const root = useRef<HTMLElement>(null);
+  const root = usePanelPosition<HTMLElement>();
   const pointer = useRef<ReturnType<typeof trackSearchPointer> | null>(null);
   useEffect(() => {
     if (!root.current) return;
     const tracker = trackSearchPointer(root.current);
     pointer.current = tracker;
     return () => { tracker.dispose(); pointer.current = null; };
-  }, []);
+  }, [root]);
   return (
     <section ref={root} role="search" className="ui-nav" aria-label={label}
       onKeyDown={event => navigateSearchResults(event, event.currentTarget, open, onOpenChange)}

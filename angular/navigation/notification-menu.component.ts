@@ -1,14 +1,15 @@
 import { ChangeDetectionStrategy, Component, input, output, computed } from '@angular/core';
 import {dismissNavDisclosure, focusNavDisclosure} from '../../shared/navigation/keyboard';
+import {NavigationPanelDirective} from './panel-position.directive';
 export interface NotificationItem {
   id: string; title: string; message: string; isRead: boolean;
   workspaceName?: string; time?: string; targetUrl?: string;
 }
 @Component({
-  selector: 'app-notification-menu', standalone: true,
+  selector: 'app-notification-menu', standalone: true, imports: [NavigationPanelDirective],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <details #disclosure class="ui-nav" (keydown)="dismissNavDisclosure($event, disclosure)"><summary>{{ title() }} @if (count() > 0) { <strong>{{ count() > 99 ? '۹۹+' : count() }}</strong> }</summary>
+    <details #disclosure baftNavigationPanel class="ui-nav" (keydown)="dismissNavDisclosure($event, disclosure)"><summary>{{ title() }} @if (count() > 0) { <strong>{{ count() > 99 ? '۹۹+' : count() }}</strong> }</summary>
       <div class="ui-nav-panel ui-nav-stack">
         @if (count() > 0) { <button type="button" (click)="focusNavDisclosure($event.currentTarget); markAllRead.emit()">{{ markAllLabel() }}</button> }
         @if (loading()) { <p role="status">{{ loadingLabel() }}</p> } @else {

@@ -1,16 +1,18 @@
 import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
+import {NavigationPanelDirective} from './panel-position.directive';
+import {dismissNavGuide, focusNavGuide} from '../../shared/navigation/keyboard';
 export interface GuideAction { id: string; label: string; description?: string; }
 /** The host supplies the current (one-based) step and advances or ends the tour. */
 export interface GuideStep { position: number; total: number; title: string; description: string; }
 @Component({
-  selector: 'app-smart-guide-assistant', standalone: true,
+  selector: 'app-smart-guide-assistant', standalone: true, imports: [NavigationPanelDirective],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div class="ui-nav ui-nav-guide">
+    <div #guide baftNavigationPanel class="ui-nav ui-nav-guide" (keydown)="dismissNavGuide($event, guide, open(), close)">
       <button type="button" [attr.aria-expanded]="open()" (click)="openChange.emit(!open())">{{ title() }}</button>
       @if (!open() && welcome()) { <aside class="ui-nav-panel"><p>{{ welcome() }}</p><button type="button" (click)="dismissWelcome.emit()">{{ closeLabel() }}</button></aside> }
       @if (open()) { <section class="ui-nav-panel ui-nav-stack" [attr.aria-label]="title()">
-        <header class="ui-nav-row"><strong>{{ title() }}</strong><button type="button" (click)="openChange.emit(false)">{{ closeLabel() }}</button></header>
+        <header class="ui-nav-row"><strong>{{ title() }}</strong><button type="button" (click)="focusNavGuide(guide); close()">{{ closeLabel() }}</button></header>
         @if (message()) { <p role="status">{{ message() }}</p> }
         @if (step(); as s) { <section aria-live="polite"><small>{{ s.position }} / {{ s.total }}</small><strong>{{ s.title }}</strong><p>{{ s.description }}</p>
           <div class="ui-nav-row">@if (s.position < s.total) { <button type="button" (click)="nextStep.emit()">{{ nextLabel() }}</button> }
@@ -28,6 +30,9 @@ export interface GuideStep { position: number; total: number; title: string; des
   `,
 })
 export class UiSmartGuideAssistantComponent {
+  protected readonly dismissNavGuide = dismissNavGuide;
+  protected readonly focusNavGuide = focusNavGuide;
+  protected readonly close = () => this.openChange.emit(false);
   readonly open = input<boolean>(false);
   readonly title = input<string>('راهنما');
   readonly welcome = input<string>('');

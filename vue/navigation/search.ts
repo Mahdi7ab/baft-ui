@@ -1,6 +1,7 @@
 import {computed, defineComponent, h, nextTick, onBeforeUnmount, onMounted, ref, vModelText, withDirectives, type PropType} from 'vue';
 import {useBaftId} from '../ids';
 import {navigateSearchResults, trackSearchPointer} from '../../shared/navigation/keyboard';
+import {usePanelPosition} from './use-panel-position';
 
 export interface SearchResult { id: string; label: string; detail?: string; value?: string }
 export interface SearchGroup { id: string; label: string; results: readonly SearchResult[] }
@@ -28,6 +29,7 @@ export const GlobalSearch = defineComponent({
     const panelId = `${id}-results`;
     const input = ref<HTMLInputElement>();
     const root = ref<HTMLElement>();
+    usePanelPosition(root);
     let pointer: ReturnType<typeof trackSearchPointer> | undefined;
     onMounted(() => { if (root.value) pointer = trackSearchPointer(root.value); });
     onBeforeUnmount(() => pointer?.dispose());

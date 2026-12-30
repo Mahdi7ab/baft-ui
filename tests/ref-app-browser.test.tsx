@@ -1587,6 +1587,10 @@ test('reference app restores deep links and history and displays consistent demo
               await press('Tab');
               assert.equal(await navFocused('.ui-nav-guide header button'), true);
               await press('Escape');
+              assert.equal(await navFocused(button), true, 'Escape restores focus to the guide trigger');
+              assert.equal(await navText('.ui-nav-guide section.ui-nav-panel'), undefined);
+              await press('Enter');
+              await press('Tab');
               assert.equal(await navFocused('.ui-nav-guide header button'), true);
               await press('Tab');
               assert.equal(await navFocused('.ui-nav-guide .ui-nav-panel > button:first-of-type'), true);

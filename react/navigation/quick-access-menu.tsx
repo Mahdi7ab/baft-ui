@@ -1,5 +1,6 @@
 import React from 'react';
 import {dismissNavDisclosure} from '../../shared/navigation/keyboard';
+import {usePanelPosition} from './use-panel-position';
 export interface QuickAccessItem { id: string; label: string; icon?: string; href?: string; disabled?: boolean; }
 export interface QuickAccessMenuProps {
   items?: readonly QuickAccessItem[];
@@ -14,8 +15,9 @@ export function QuickAccessMenu({
   emptyLabel = 'میان‌بری وجود ندارد',
   onAction,
 }: QuickAccessMenuProps) {
+  const root = usePanelPosition<HTMLDetailsElement>();
   return (
-    <details className="ui-nav" onKeyDown={event => dismissNavDisclosure(event, event.currentTarget)}><summary>{title}</summary>
+    <details ref={root} className="ui-nav" onKeyDown={event => dismissNavDisclosure(event, event.currentTarget)}><summary>{title}</summary>
       <div className="ui-nav-panel ui-nav-shortcuts">{items.map(item => {
         const content = <>{item.icon && <span aria-hidden="true">{item.icon} </span>}{item.label}</>;
         return item.href && !item.disabled ? <a key={item.id} href={item.href}>{content}</a> :

@@ -41,6 +41,14 @@
 .ui-nav-dialog p { white-space: pre-line; }
 .ui-nav-shortcuts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(8rem, 100%), 1fr)); gap: var(--ui-space-2); align-items: stretch; }
 .ui-nav-guide > .ui-nav-panel { inset-block-end: calc(100% + var(--ui-space-2)); }
+@media (width > 48rem) {
+  .ui-nav > .ui-nav-panel[data-bf-positioned] {
+    inset-inline-end: auto; inset-block-end: auto;
+    left: var(--bf-nav-x, 0px); top: var(--bf-nav-y, 0px); right: auto; bottom: auto;
+    max-inline-size: var(--bf-nav-available-width, 90vw);
+    max-block-size: min(65vh, var(--bf-nav-available-height, 65vh));
+  }
+}
 @media (width <= 48rem) {
   /* In-flow panels remain reachable when the trigger sits at a viewport edge. */
   .ui-nav:not(details):has(> .ui-nav-panel), details.ui-nav[open] { flex: 1 1 100%; min-inline-size: 0; }

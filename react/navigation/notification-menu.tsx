@@ -1,5 +1,6 @@
 import React from 'react';
 import {dismissNavDisclosure, focusNavDisclosure} from '../../shared/navigation/keyboard';
+import {usePanelPosition} from './use-panel-position';
 export interface NotificationItem {
   id: string; title: string; message: string; isRead: boolean;
   workspaceName?: string; time?: string; targetUrl?: string;
@@ -29,8 +30,9 @@ export function NotificationMenu({
   onSelectItem,
   onMarkAllRead,
 }: NotificationMenuProps) {
+  const root = usePanelPosition<HTMLDetailsElement>();
   return (
-    <details className="ui-nav" onKeyDown={event => dismissNavDisclosure(event, event.currentTarget)}><summary>{title} {unreadCount > 0 && <strong>{unreadCount > 99 ? '۹۹+' : unreadCount}</strong>}</summary>
+    <details ref={root} className="ui-nav" onKeyDown={event => dismissNavDisclosure(event, event.currentTarget)}><summary>{title} {unreadCount > 0 && <strong>{unreadCount > 99 ? '۹۹+' : unreadCount}</strong>}</summary>
       <div className="ui-nav-panel ui-nav-stack">
         {unreadCount > 0 && <button type="button" disabled={!onMarkAllRead} onClick={event => {
           focusNavDisclosure(event.currentTarget); onMarkAllRead?.();

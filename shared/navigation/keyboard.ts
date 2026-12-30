@@ -17,6 +17,18 @@ export function focusNavDisclosure(target: EventTarget | null) {
   (target as HTMLElement | null)?.closest('details')?.querySelector<HTMLElement>(':scope > summary')?.focus();
 }
 
+export function focusNavGuide(root: HTMLElement | null) {
+  root?.querySelector<HTMLElement>(':scope > button')?.focus();
+}
+
+export function dismissNavGuide(event: NavigationKey, root: HTMLElement, open: boolean, close?: () => void) {
+  if (event.key !== 'Escape' || event.defaultPrevented || event.isComposing || event.nativeEvent?.isComposing || !open || !close) return;
+  event.preventDefault();
+  event.stopPropagation();
+  focusNavGuide(root);
+  close();
+}
+
 export function focusSearchInput(root: HTMLElement | null) {
   root?.querySelector<HTMLInputElement>('input[type=search]')?.focus();
 }

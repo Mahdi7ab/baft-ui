@@ -1,5 +1,7 @@
 import {computed, defineComponent, h, nextTick, ref, vModelText, withDirectives, type PropType} from 'vue';
 import {useBaftId} from '../ids';
+import {usePanelPosition} from './use-panel-position';
+import {dismissNavGuide} from '../../shared/navigation/keyboard';
 
 export interface GuideAction { id: string; label: string; description?: string }
 /** The host owns the one-based tour position and handles advancing or ending it. */
@@ -40,6 +42,8 @@ export const SmartGuideAssistant = defineComponent({
     const localCommand = ref('');
     const dismissed = ref(false);
     const trigger = ref<HTMLButtonElement>();
+    const root = ref<HTMLElement>();
+    usePanelPosition(root);
     const input = ref<HTMLInputElement>();
     const panel = ref<HTMLElement>();
     const open = computed(() => props.open ?? localOpen.value);
@@ -76,10 +80,8 @@ export const SmartGuideAssistant = defineComponent({
     }
 
     return () => h('div', {
-      ...anchor, class: 'ui-nav ui-nav-guide', onKeydown: (event: KeyboardEvent) => {
-        if (event.key !== 'Escape' || event.defaultPrevented || event.isComposing || !open.value) return;
-        event.preventDefault();
-        setOpen(false);
+      ...anchor, ref: root, class: 'ui-nav ui-nav-guide', onKeydown: (event: KeyboardEvent) => {
+        dismissNavGuide(event, event.currentTarget as HTMLElement, open.value, () => setOpen(false));
       },
     }, [
       h('button', {ref: trigger, type: 'button', 'aria-controls': panelId, 'aria-expanded': open.value,

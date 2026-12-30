@@ -1,11 +1,12 @@
 import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
 import {dismissNavDisclosure} from '../../shared/navigation/keyboard';
+import {NavigationPanelDirective} from './panel-position.directive';
 export interface QuickAccessItem { id: string; label: string; icon?: string; href?: string; disabled?: boolean; }
 @Component({
-  selector: 'app-quick-access-menu', standalone: true,
+  selector: 'app-quick-access-menu', standalone: true, imports: [NavigationPanelDirective],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <details #disclosure class="ui-nav" (keydown)="dismissNavDisclosure($event, disclosure)"><summary>{{ title() }}</summary><div class="ui-nav-panel ui-nav-shortcuts">
+    <details #disclosure baftNavigationPanel class="ui-nav" (keydown)="dismissNavDisclosure($event, disclosure)"><summary>{{ title() }}</summary><div class="ui-nav-panel ui-nav-shortcuts">
       @for (item of items(); track item.id) {
         @if (item.href && !item.disabled) { <a [href]="item.href"><span aria-hidden="true">{{ item.icon }}</span> {{ item.label }}</a> }
         @else { <button type="button" [disabled]="!!item.disabled" (click)="action.emit(item)"><span aria-hidden="true">{{ item.icon }}</span> {{ item.label }}</button> }
