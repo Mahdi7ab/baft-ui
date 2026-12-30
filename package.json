@@ -10,7 +10,7 @@
     "predev": "npm run build:docs-angular",
     "pretest": "npm run build:docs-angular",
     "dev": "vite examples",
-    "test": "tsx --test --test-concurrency=2 tests/*.test.tsx",
+    "test": "tsx --test --test-concurrency=1 tests/*.test.tsx",
     "tokens:export": "node scripts/export-design-tokens.mjs",
     "tokens:check": "node scripts/export-design-tokens.mjs --check",
     "test:vue-compat": "node scripts/test-vue-compat.mjs",
