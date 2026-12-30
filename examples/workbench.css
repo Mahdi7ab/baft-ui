@@ -621,7 +621,9 @@ body { margin: 0; font-size: 1rem; line-height: 1.65; }
   color: var(--ui-info);
   border-color: currentColor;
 }
-.ref-library-count { margin-block: var(--ui-space-4) var(--ui-space-2); color: var(--ui-text-muted); font-size: var(--ui-font-sm); }
+.ref-library-countbar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: var(--ui-space-2); margin-block: var(--ui-space-4) var(--ui-space-2); }
+.ref-library-count { margin: 0; color: var(--ui-text-muted); font-size: var(--ui-font-sm); }
+.ref-library-countbar .bf-button { min-block-size: var(--ui-control-touch); }
 .ref-library-items { list-style: none; padding: 0; margin: 0; border-block-start: 1px solid var(--ui-border); }
 .ref-library-items > li {
   min-inline-size: 0;

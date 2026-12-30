@@ -1,6 +1,8 @@
 import type {CatalogComponent} from './component-catalog';
 
 export const englishGuides = {
+  'pareto-chart': {usage: 'Compare categories by value and cumulative share. Categories are sorted from largest to smallest.', accessibility: 'Open the data table to read each value and cumulative share. The chart scrolls with the keyboard on narrow screens.'},
+  'gantt-chart': {usage: 'Show task schedules and progress. Dates use inclusive Gregorian YYYY-MM-DD values.', accessibility: 'Each task lists its name, dates and progress as text.'},
   'search-input': {usage: 'Bind a search query to local or server-side results.', accessibility: 'The clear button and Escape return focus to the labeled search field.'},
   'rating-distribution': {usage: 'Show the average and the count of each rating, with optional filtering.', accessibility: 'Counts and percentages are available as text. Filter buttons expose their pressed state.'},
   'scatter-plot': {usage: 'Show the relationship between two numeric variables.', accessibility: 'Open the data table to read each point and its coordinates.'},

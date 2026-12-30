@@ -9,6 +9,7 @@ import {rangeWaterfallDemos} from './range-waterfall';
 import {comparisonChartDemos} from './comparison-charts';
 import {distributionDemos} from './distribution';
 import {discoveryDemos} from './discovery';
+import {scheduleChartDemos} from './schedule-charts';
 import {searchRatingDemos} from './search-ratings';
 import {defineComponent, h, ref, type VNode} from 'vue';
 import {
@@ -287,6 +288,8 @@ const profileImage = 'data:image/svg+xml,' + encodeURIComponent(\`${profileSvg}\
     'rating-distribution': searchRatingDemos(english)['rating-distribution'],
     'box-plot': distributionDemos(english)['box-plot'],
     'scatter-plot': discoveryDemos(english)['scatter-plot'],
+    'pareto-chart': scheduleChartDemos(english)['pareto-chart'],
+    'gantt-chart': scheduleChartDemos(english)['gantt-chart'],
     'comparison-table': discoveryDemos(english)['comparison-table'],
     chart: {
       component: defineComponent({

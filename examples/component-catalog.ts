@@ -75,6 +75,8 @@ export const componentCatalog = [
   component('histogram-chart', 'display', 'هیستوگرام', 'Histogram Chart', 'BaftHistogramChart', 'BaftHistogramChartComponent', ['Frequency Distribution', 'نمودار فراوانی']),
   component('box-plot', 'display', 'نمودار جعبه‌ای', 'Box Plot', 'BaftBoxPlot', 'BaftBoxPlotComponent', ['Box and Whisker', 'جعبه و سبیل']),
   component('scatter-plot', 'display', 'نمودار پراکندگی', 'Scatter Plot', 'BaftScatterPlot', 'BaftScatterPlotComponent', ['Scatter Chart', 'نمودار نقطه‌ای']),
+  component('pareto-chart', 'display', 'نمودار پارتو', 'Pareto Chart', 'BaftParetoChart', 'BaftParetoChartComponent', ['Cumulative Distribution', 'نمودار تجمعی دسته‌ها']),
+  component('gantt-chart', 'display', 'نمودار گانت', 'Gantt Chart', 'BaftGanttChart', 'BaftGanttChartComponent', ['Project Schedule', 'برنامهٔ زمانی پروژه']),
   component('comparison-table', 'display', 'جدول مقایسه', 'Comparison Table', 'BaftComparisonTable', 'BaftComparisonTableComponent', ['Feature Comparison', 'مقایسهٔ ویژگی‌ها']),
   component('heatmap', 'display', 'نقشهٔ حرارتی', 'Heatmap', 'BaftHeatmap', 'BaftHeatmapComponent', ['Heat Map', 'نمودار حرارتی']),
   component('code-block', 'display', 'نمایش کد', 'Code Block', 'BaftCodeBlock', 'BaftCodeBlockComponent', ['Code Snippet', 'قطعه کد']),

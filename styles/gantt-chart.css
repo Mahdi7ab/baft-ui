@@ -1,0 +1,33 @@
+@import './accessibility.css';
+baft-gantt-chart { display: block; min-inline-size: 0; max-inline-size: 100%; }
+.bf-gantt { display: grid; gap: var(--ui-space-3, .75rem); margin: 0; min-inline-size: 0; max-inline-size: 100%; color: var(--ui-text);
+  overflow-wrap: anywhere; container-type: inline-size; }
+.bf-gantt figcaption strong { font-size: var(--ui-font-lg, 1.125rem); }
+.bf-gantt > .bf-chart-empty { margin: 0; padding: var(--ui-space-3, .75rem); background: var(--ui-surface-muted); border-radius: var(--ui-radius-sm, .5rem); }
+.bf-gantt__legend { display: flex; flex-wrap: wrap; gap: var(--ui-space-2, .5rem) var(--ui-space-4, 1rem); }
+.bf-gantt__legend > span { display: inline-flex; align-items: center; gap: var(--ui-space-2, .5rem); }
+.bf-gantt__key-planned, .bf-gantt__key-completed { display: inline-block; flex: none; inline-size: 1rem; block-size: .7rem; border-radius: .15rem; }
+.bf-gantt__key-completed { background: var(--ui-primary); }
+.bf-gantt__axis, .bf-gantt__task { display: grid; grid-template-columns: minmax(0, 32%) minmax(0, 1fr); gap: var(--ui-space-3, .75rem); align-items: center; }
+.bf-gantt__axis { color: var(--ui-text-muted); font-size: var(--ui-font-sm, .875rem); }
+.bf-gantt__axis > div { display: flex; justify-content: space-between; flex-wrap: wrap; gap: var(--ui-space-1, .25rem); }
+.bf-gantt__tasks { display: grid; gap: var(--ui-space-2, .5rem); list-style: none; margin: 0; padding: 0; }
+.bf-gantt__task { padding-block: var(--ui-space-2, .5rem); border-block-start: 1px solid var(--ui-border); min-inline-size: 0; }
+.bf-gantt__info { display: grid; gap: var(--ui-space-1, .25rem); min-inline-size: 0; }
+.bf-gantt__info > span { color: var(--ui-text-muted); font-size: var(--ui-font-sm, .875rem); }
+.bf-gantt__track { min-inline-size: 0; block-size: 1.75rem; border-block: 1px solid var(--ui-border);
+  background: repeating-linear-gradient(to right, var(--ui-border) 0 1px, transparent 1px 25%); }
+.bf-gantt:dir(rtl) .bf-gantt__track { background-image: repeating-linear-gradient(to left, var(--ui-border) 0 1px, transparent 1px 25%); }
+.bf-gantt__bar { box-sizing: border-box; min-inline-size: 2px; block-size: 100%; overflow: hidden; border: 1px solid var(--ui-primary);
+  border-radius: var(--ui-radius-sm, .5rem); background: var(--ui-info-surface); }
+.bf-gantt__bar > span { display: block; block-size: 100%; background: var(--ui-primary); }
+.bf-gantt__key-planned { box-sizing: border-box; border: 1px solid var(--ui-primary); background: var(--ui-info-surface); }
+@container (max-width: 36rem) {
+  .bf-gantt__axis, .bf-gantt__task { grid-template-columns: minmax(0, 1fr); gap: var(--ui-space-2, .5rem); }
+  .bf-gantt__axis > span { display: none; }
+}
+@media (forced-colors: active) {
+  .bf-gantt__track { background: Canvas; border-color: CanvasText; }
+  .bf-gantt__bar, .bf-gantt__key-planned { background: Canvas; border-color: Highlight; forced-color-adjust: none; }
+  .bf-gantt__bar > span, .bf-gantt__key-completed { background: Highlight; forced-color-adjust: none; }
+}

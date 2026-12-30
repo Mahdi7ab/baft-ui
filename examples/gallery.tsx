@@ -171,6 +171,11 @@ function createSamples(language: PreviewLanguage) {
     BaftScatterPlot: <C.BaftScatterPlot label={t('Delivery time and distance', 'زمان و مسافت تحویل')} locale={language}
       xLabel={t('Distance (km)', 'مسافت (کیلومتر)')} yLabel={t('Time (min)', 'زمان (دقیقه)')}
       points={[{x: 2, y: 12}, {x: 4, y: 19}, {x: 6, y: 17}, {x: 8, y: 28}, {x: 10, y: 31}]}/>,
+    BaftParetoChart: <C.BaftParetoChart label={t('Reasons for delays', 'علت‌های تأخیر')} locale={language}
+      items={[{label: t('Preparation', 'آماده‌سازی'), value: 42}, {label: t('Shipping', 'ارسال'), value: 28}, {label: t('Payment', 'پرداخت'), value: 16}]}/>,
+    BaftGanttChart: <C.BaftGanttChart label={t('Order schedule', 'برنامهٔ سفارش')} locale={language}
+      tasks={[{id: 'review', label: t('Review', 'بررسی'), start: '2026-05-02', end: '2026-05-04', progress: 100},
+        {id: 'pack', label: t('Packing', 'بسته‌بندی'), start: '2026-05-04', end: '2026-05-08', progress: 50}]}/>,
     BaftComparisonTable: <C.BaftComparisonTable label={t('Plan comparison', 'مقایسهٔ طرح‌ها')} locale={language}
       columns={[{id: 'basic', label: t('Basic', 'پایه')}, {id: 'pro', label: t('Pro', 'حرفه‌ای')}]}
       rows={[{id: 'storage', label: t('Storage', 'فضای ذخیره‌سازی'), values: {basic: '10 GB', pro: '100 GB'}},
@@ -293,6 +298,18 @@ function GalleryContent({english = false, search}: {english?: boolean; search?: 
   const poster = new URLSearchParams(location.search).has('poster');
   const matches = (query.trim() ? searchDocs(query) : componentCatalog)
     .filter(component => category === 'all' || component.category === category);
+  const hasFilters = !!query.trim() || category !== 'all';
+  function clearFilters(button: HTMLButtonElement) {
+    // The reset control disappears after clearing. Keep focus on a useful control.
+    const library = button.closest('.ref-library');
+    if (query.trim()) {
+      if (search) search.focus();
+      else library?.querySelector<HTMLInputElement>('.ref-library-search input')?.focus();
+    } else {
+      library?.querySelector<HTMLButtonElement>('[data-library-category="all"]')?.focus();
+    }
+    setQuery(''); setCategory('all');
+  }
 
   if (poster) return <section data-poster lang="fa" dir="rtl" className="catalog" aria-label="فهرست کامپوننت‌ها">
     <header><strong>بافت · Baft UI</strong><h2>کتابخانهٔ کامپوننت‌ها</h2><p>{number.format(componentCount)} کامپوننت مستقل</p></header>
@@ -313,18 +330,17 @@ function GalleryContent({english = false, search}: {english?: boolean; search?: 
       </div>
     </div>
     <div className="ref-library-filters" role="group" aria-label={t('Component categories', 'دسته‌بندی کامپوننت‌ها')}>
-      <C.Button type="button" variant="ghost" aria-pressed={category === 'all'} onClick={() => setCategory('all')}>{t('All', 'همه')}</C.Button>
+      <C.Button type="button" variant="ghost" data-library-category="all" aria-pressed={category === 'all'} onClick={() => setCategory('all')}>{t('All', 'همه')}</C.Button>
       {categories.map(([id, label]) => <C.Button key={id} type="button" variant="ghost" aria-pressed={category === id}
         onClick={() => setCategory(id)}><RefIcon path={categoryIcons[id]} />{english ? workspaceCategories[id] : label}</C.Button>)}
     </div>
-    <p className="ref-library-count" role="status">{english ? `${matches.length} ${matches.length === 1 ? 'component' : 'components'}` : `${number.format(matches.length)} کامپوننت`}</p>
+    <div className="ref-library-countbar">
+      <p className="ref-library-count" role="status">{english ? `${matches.length} ${matches.length === 1 ? 'component' : 'components'}` : `${number.format(matches.length)} کامپوننت`}</p>
+      {hasFilters && matches.length > 0 && <C.Button variant="ghost" size="sm" onClick={event => clearFilters(event.currentTarget)}>{t('Clear filters', 'پاک کردن فیلترها')}</C.Button>}
+    </div>
     {matches.length === 0 ? <div className="ref-library-empty">
       <p>{t('No components found.', 'کامپوننتی پیدا نشد.')}</p>
-      <C.Button variant="ghost" onClick={event => {
-        if (search) search.focus();
-        else event.currentTarget.closest('.ref-library')?.querySelector('input')?.focus();
-        setQuery(''); setCategory('all');
-      }}>{t('Clear filters', 'پاک کردن فیلترها')}</C.Button>
+      <C.Button variant="ghost" onClick={event => clearFilters(event.currentTarget)}>{t('Clear filters', 'پاک کردن فیلترها')}</C.Button>
     </div> : <ul className="ref-library-items" data-view={view}>
       {matches.map(component => {
         const {id, category, nameFa, nameEn, reactExport} = component;

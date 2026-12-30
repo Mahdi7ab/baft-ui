@@ -18,6 +18,8 @@
 @import './histogram-chart.css';
 @import './box-plot.css';
 @import './scatter-plot.css';
+@import './pareto-chart.css';
+@import './gantt-chart.css';
 @import './comparison-table.css';
 @import './search-input.css';
 @import './rating-distribution.css';

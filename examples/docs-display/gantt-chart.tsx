@@ -1,0 +1,30 @@
+import {BaftGanttChart, type BaftGanttTask} from '../../react';
+import '../../styles/tokens.css';
+import '../../styles/gantt-chart.css';
+
+const tasks: readonly BaftGanttTask[] = [
+  {
+    "id": "review",
+    "label": "بررسی",
+    "start": "2026-05-02",
+    "end": "2026-05-04",
+    "progress": 100
+  },
+  {
+    "id": "pack",
+    "label": "بسته‌بندی",
+    "start": "2026-05-04",
+    "end": "2026-05-08",
+    "progress": 50
+  },
+  {
+    "id": "ship",
+    "label": "ارسال",
+    "start": "2026-05-09",
+    "end": "2026-05-10",
+    "progress": 0
+  }
+];
+export default function GanttChartExample() {
+  return <div lang="fa" dir="rtl"><BaftGanttChart label="برنامهٔ آماده‌سازی سفارش" locale="fa" tasks={tasks}/></div>;
+}

@@ -146,6 +146,28 @@ async function checkRingContrast(page: Page) {
   }
 }
 
+async function checkScheduleGraphics(page: Page, id: 'pareto-chart' | 'gantt-chart') {
+  const colors = await page.locator(panel).evaluate((preview, id) => {
+    const root = preview.querySelector(id === 'pareto-chart' ? '.bf-pareto' : '.bf-gantt')!;
+    let parent: Element | null = root, background = '';
+    while (parent) {
+      background = getComputedStyle(parent).backgroundColor;
+      if (background !== 'rgba(0, 0, 0, 0)' && background !== 'transparent') break;
+      parent = parent.parentElement;
+    }
+    if (id === 'pareto-chart') return {background, marks: [
+      getComputedStyle(root.querySelector('.bf-pareto__bar')!).fill,
+      getComputedStyle(root.querySelector('.bf-pareto__line')!).stroke,
+    ]};
+    const bar = root.querySelector('.bf-gantt__bar')!;
+    return {background: getComputedStyle(bar).backgroundColor, marks: [getComputedStyle(bar).borderInlineStartColor]};
+  }, id);
+  for (const mark of colors.marks) {
+    const [low, high] = [mark, colors.background].map(luminance).sort((a, b) => a - b);
+    assert.ok((high + .05) / (low + .05) >= 3, id + ' graphic contrast: ' + mark + ' on ' + colors.background);
+  }
+}
+
 test('built component guides at 320px: language, layout and automated accessibility checks', {timeout: 300_000}, async t => {
   assert.ok(browser, 'Set CHROME_BIN to an installed Chrome or Chromium executable');
   const pages = await startPagesServer();
@@ -193,6 +215,15 @@ test('built component guides at 320px: language, layout and automated accessibil
           'figcaption strong, figcaption span, .bf-box-plot__values dt, .bf-box-plot__values dd');
         if (id === 'scatter-plot') await checkTextContrast(page, '.bf-scatter',
           'figcaption strong, .bf-scatter__axis-title, .bf-scatter__y-axis bdi, .bf-scatter__x-axis bdi, summary');
+        if (id === 'pareto-chart') {
+          await checkTextContrast(page, '.bf-pareto',
+            'figcaption strong, .bf-pareto__total, .bf-pareto__legend > span, .bf-pareto__legend bdi, .bf-pareto__hint, summary');
+          await checkScheduleGraphics(page, id);
+        }
+        if (id === 'gantt-chart') {
+          await checkTextContrast(page, '.bf-gantt', 'figcaption strong, .bf-gantt__info > span, .bf-gantt__legend > span');
+          await checkScheduleGraphics(page, id);
+        }
         if (id === 'comparison-table') await checkTextContrast(page, '.bf-comparison-table',
           '.bf-comparison-table__title, .bf-comparison-table__hint, th, td');
         if (id === 'color-picker') await checkTextContrast(page, '.bf-color-picker', '.bf-color-picker__hint');

@@ -45,6 +45,8 @@ export * from './bullet-chart';
 export * from './histogram-chart';
 export * from './box-plot';
 export * from './scatter-plot';
+export * from './pareto-chart';
+export * from './gantt-chart';
 export * from './comparison-table';
 export * from './search-input';
 export * from './rating-distribution';
