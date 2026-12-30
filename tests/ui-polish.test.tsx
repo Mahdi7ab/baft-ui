@@ -5,9 +5,26 @@ import React from 'react';
 import {renderToStaticMarkup} from 'react-dom/server';
 import {BaftAlert, BaftDataGrid, BaftHeatmap, BaftPagination, BaftSegmentedControl, BaftTagInput, BaftTooltip, Button, Input, Select} from '../react';
 import {luminance} from './helpers/form-danger';
-import {browser, withChromiumBrowser} from './helpers/reference-browser';
+import {browser, pressReferenceKey, withChromiumBrowser} from './helpers/reference-browser';
 
 const sheet = (name: string) => readFileSync(new URL(`../styles/${name}.css`, import.meta.url), 'utf8');
+
+test('shared disclosure summaries have visible keyboard focus and touch targets',
+  {skip: !browser && 'Set CHROME_BIN to run'}, () => withChromiumBrowser(async ({send, evaluate}) => {
+    const markup = '<div class="bf-example"><details><summary>More</summary><p>Details</p></details></div>';
+    await evaluate(`document.body.innerHTML = ${JSON.stringify('<style>' + sheet('tokens') + sheet('accessibility') + '</style>' + markup)}`);
+    await pressReferenceKey(send, 'Tab');
+    const focus = await evaluate(`(() => {const el = document.querySelector('summary'), style = getComputedStyle(el);
+      return [document.activeElement === el, el.matches(':focus-visible'), style.outlineStyle, parseFloat(style.outlineWidth)];})()`);
+    assert.deepEqual(focus.slice(0, 3), [true, true, 'solid']);
+    assert.ok(focus[3] >= 2);
+    await send('Emulation.setTouchEmulationEnabled', {enabled: true, maxTouchPoints: 5});
+    const touch = await evaluate(`(() => {const el = document.querySelector('summary'); return [matchMedia('(pointer: coarse)').matches, el.getBoundingClientRect().height];})()`);
+    assert.equal(touch[0], true);
+    assert.ok(touch[1] >= 44, 'Disclosure touch target should be at least 44px tall');
+    await send('Emulation.setEmulatedMedia', {features: [{name: 'forced-colors', value: 'active'}]});
+    assert.equal(await evaluate(`getComputedStyle(document.querySelector('summary')).outlineStyle`), 'solid');
+  }));
 
 test('interactive edges remain visible and touch controls fit a narrow navigation',
   {skip: !browser && 'Set CHROME_BIN to run'}, () => withChromiumBrowser(async ({send, evaluate}) => {

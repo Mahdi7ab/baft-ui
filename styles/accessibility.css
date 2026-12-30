@@ -35,12 +35,19 @@
 
 /* Provide a visible fallback for controls in Baft components. Component-specific
    focus styles retain priority, including controls with a focusable wrapper. */
-:where([class^='bf-'], [class*=' bf-']):where(button, a[href], input, select, textarea, [tabindex]):focus-visible,
-:where([class^='bf-'], [class*=' bf-']) :where(button, a[href], input, select, textarea, [tabindex]):focus-visible {
+:where([class^='bf-'], [class*=' bf-']):where(button, a[href], input, select, textarea, summary, [tabindex]):focus-visible,
+:where([class^='bf-'], [class*=' bf-']) :where(button, a[href], input, select, textarea, summary, [tabindex]):focus-visible {
   outline: var(--ui-focus-width, 2px) solid var(--ui-primary, #2563eb);
   outline-offset: var(--ui-focus-offset, 2px);
   scroll-margin-block: .5rem;
   scroll-margin-inline: .5rem;
+}
+
+@media (pointer: coarse) {
+  :where([class^='bf-'], [class*=' bf-']) :where(summary) {
+    min-block-size: var(--ui-control-touch, 2.75rem);
+    align-content: center;
+  }
 }
 
 /* Leave room around focused controls when a component scrolls into view. */
@@ -70,6 +77,6 @@
 
 @media (forced-colors: active) {
   .bf-focus-ring:focus-visible { outline-color: Highlight; }
-  :where([class^='bf-'], [class*=' bf-']):where(button, a[href], input, select, textarea, [tabindex]):focus-visible,
-  :where([class^='bf-'], [class*=' bf-']) :where(button, a[href], input, select, textarea, [tabindex]):focus-visible { outline-color: Highlight; }
+  :where([class^='bf-'], [class*=' bf-']):where(button, a[href], input, select, textarea, summary, [tabindex]):focus-visible,
+  :where([class^='bf-'], [class*=' bf-']) :where(button, a[href], input, select, textarea, summary, [tabindex]):focus-visible { outline-color: Highlight; }
 }
