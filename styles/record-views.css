@@ -94,3 +94,13 @@ baft-timeline {
   margin: 0;
   padding-block: var(--ui-space-2);
 }
+
+@media (forced-colors: active) {
+  .bf-timeline-event::before {
+    box-sizing: border-box;
+    border: 2px solid CanvasText;
+    background: Canvas;
+  }
+  .bf-timeline-event:not(:last-child)::after { border-inline-start-color: CanvasText; }
+  .bf-record-details-field { border-block-end-color: CanvasText; }
+}

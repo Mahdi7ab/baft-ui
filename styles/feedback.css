@@ -7,9 +7,13 @@
   position: fixed; inset-block-end: 1rem; inset-inline-end: 1rem; z-index: 1000;
   display: grid; gap: var(--ui-space-2); inline-size: min(26rem, calc(100% - 2rem));
   max-block-size: calc(100dvh - 2rem); overflow: auto; pointer-events: none;
+  scroll-padding: var(--ui-space-2, .5rem);
 }
+/* A stack that can overflow needs a pointer-accessible scrollbar. */
+.bf-notice-outlet:has(> .bf-notice:nth-child(2)) { pointer-events: auto; }
 .bf-notice {
-  pointer-events: auto; display: flex; align-items: center; gap: var(--ui-space-2);
+  pointer-events: auto; display: flex; flex-wrap: wrap; align-items: center; gap: var(--ui-space-2);
+  box-sizing: border-box; min-inline-size: 0;
   padding: var(--ui-space-3); border: 1px solid var(--ui-border); border-inline-start: .25rem solid var(--ui-info);
   background: var(--ui-surface); color: var(--ui-text); border-radius: var(--ui-radius-sm); box-shadow: var(--ui-shadow-sm);
 }
@@ -18,9 +22,9 @@
 .bf-notice[data-variant="warning"] { border-inline-start-color: var(--ui-warning); }
 .bf-notice strong { line-height: var(--ui-line-tight); }
 .bf-notice > div > :not(strong) { margin-block-start: var(--ui-space-1); }
-.bf-notice > div { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.bf-notice > div { flex: 1 1 9rem; min-width: 0; overflow-wrap: anywhere; }
 .bf-notice strong, .bf-notice span { display: block; }
-.bf-notice button { font: inherit; color: inherit; background: var(--ui-surface-muted); border: 1px solid var(--ui-control-border, var(--ui-border-strong)); border-radius: var(--ui-radius-sm); min-inline-size: 2rem; min-block-size: 2rem; }
+.bf-notice button { box-sizing: border-box; max-inline-size: 100%; overflow-wrap: anywhere; font: inherit; color: inherit; background: var(--ui-surface-muted); border: 1px solid var(--ui-control-border, var(--ui-border-strong)); border-radius: var(--ui-radius-sm); min-inline-size: 2rem; min-block-size: 2rem; }
 
 .bf-notice > button:enabled { cursor: pointer; }
 .bf-notice > button[aria-label] { display: inline-grid; place-items: center; flex: none; }
@@ -50,6 +54,9 @@
 @media screen and (forced-colors: active) {
   .bf-notice,
   .bf-notice[data-variant] { border-color: CanvasText; }
+  .bf-notice[data-variant=warning] { border-inline-start-style: dashed; }
+  .bf-notice[data-variant=error] { border-inline-start-style: double; }
+  .bf-notice[data-variant=success] { border-inline-start-width: .4rem; }
   .bf-notice > button[aria-label]:focus-visible {
     outline: var(--ui-focus-width, 2px) solid Highlight;
     outline-offset: var(--ui-focus-offset, 2px);

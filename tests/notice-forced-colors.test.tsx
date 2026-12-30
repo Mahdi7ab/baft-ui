@@ -48,7 +48,7 @@ test('React notices keep a visible border and a Highlight keyboard outline in fo
         })`);
         assert.deepEqual(borders.map(({variant}: {variant: string}) => variant), ['error', 'success']);
         for (const border of borders) {
-          assert.equal(border.style, 'solid', border.variant);
+          assert.equal(border.style, border.variant === 'error' ? 'double' : 'solid', border.variant);
           assert.ok(border.width > 0, `${border.variant} notice must retain its border`);
           assert.notEqual(border.color, border.background, `${border.variant} border must stand out from its background`);
           assert.notEqual(border.color, 'rgba(0, 0, 0, 0)', `${border.variant} border must not be transparent`);

@@ -45,7 +45,7 @@
 
 /* Leave room around focused controls when a component scrolls into view. */
 :where(.bf-option-results, .bf-date-picker__period-options, .bf-chart-scroll, .bf-chart-table-wrap,
-  .bf-code-content, .bf-editor-content, .bf-heatmap-scroll, .bf-split-panel, .baft-crud-scroll,
+  .bf-code-content, .bf-diff-viewer__scroll, .bf-notice-outlet, .bf-editor-content, .bf-heatmap-scroll, .bf-split-panel, .baft-crud-scroll,
   .baft-pattern-dialog, .ui-data-grid, .ui-nav-panel) {
   scroll-padding: var(--ui-space-2, .5rem);
 }
@@ -57,6 +57,15 @@
 @media (prefers-contrast: more) {
   /* Component-specific rings use this token too, including rings drawn around wrappers. */
   :root { --ui-focus-width: 3px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* Keyboard navigation in scrolling components should settle immediately. */
+  :is(.bf-option-results, .bf-chart-scroll, .bf-chart-table-wrap, .bf-code-content,
+    .bf-diff-viewer__scroll, .bf-notice-outlet, .bf-editor-content, .bf-heatmap-scroll,
+    .bf-split-panel, .baft-crud-scroll, .baft-pattern-dialog, .ui-data-grid, .ui-nav-panel) {
+    scroll-behavior: auto;
+  }
 }
 
 @media (forced-colors: active) {

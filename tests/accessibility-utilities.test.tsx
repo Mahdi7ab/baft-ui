@@ -44,6 +44,34 @@ test('high contrast widens focus rings on controls and their visual wrappers',
     assert.equal(await evaluate('getComputedStyle(document.activeElement).outlineWidth'), '4px');
   }));
 
+test('timeline markers and notification stacks remain usable in forced colors and reduced motion',
+  {skip: !browser && 'Set CHROME_BIN to run'}, () => withChromiumBrowser(async ({send, evaluate}) => {
+    const fixture = `<style>.bf-code-content { scroll-behavior: smooth; }
+      ${['tokens', 'record-views', 'feedback', 'accessibility'].map(stylesheet).join('\n').replace(/^@import.*$/gm, '')}</style>
+      <ol class="bf-timeline-events"><li class="bf-timeline-event">First</li><li class="bf-timeline-event">Second</li></ol>
+      <div class="bf-notice-outlet" style="inline-size:180px;max-block-size:120px">
+        <div class="bf-notice" data-variant="warning"><div>Long notification text</div><button>Dismiss</button></div>
+        <div class="bf-notice" data-variant="error"><div>Another notification</div><button>Dismiss</button></div>
+      </div><pre class="bf-code-content">Code</pre>`;
+    await evaluate(`document.body.innerHTML = ${JSON.stringify(fixture)}`);
+    await send('Emulation.setEmulatedMedia', {features: [{name: 'forced-colors', value: 'active'},
+      {name: 'prefers-reduced-motion', value: 'reduce'}]});
+    const result = await evaluate(`(() => {
+      const marker = getComputedStyle(document.querySelector('.bf-timeline-event'), '::before');
+      const outlet = document.querySelector('.bf-notice-outlet'), notice = outlet.querySelector('.bf-notice');
+      return {marker: [marker.borderTopStyle, marker.borderTopWidth],
+        warning: getComputedStyle(notice).borderInlineStartStyle,
+        error: getComputedStyle(outlet.lastElementChild).borderInlineStartStyle,
+        pointer: getComputedStyle(outlet).pointerEvents, padding: getComputedStyle(outlet).scrollPaddingBlockStart,
+        wraps: getComputedStyle(notice).flexWrap, overflow: notice.scrollWidth > notice.clientWidth + 1,
+        scroll: getComputedStyle(document.querySelector('.bf-code-content')).scrollBehavior};
+    })()`);
+    assert.deepEqual(result.marker, ['solid', '2px']);
+    assert.equal(result.warning, 'dashed'); assert.equal(result.error, 'double');
+    assert.equal(result.pointer, 'auto'); assert.notEqual(result.padding, 'auto');
+    assert.equal(result.wraps, 'wrap'); assert.equal(result.overflow, false); assert.equal(result.scroll, 'auto');
+  }));
+
 for (const [dir, theme] of [['ltr', 'light'], ['rtl', 'dark']]) {
   test(`accessibility utilities preserve names and keyboard navigation (${dir}, ${theme})`,
     {skip: !browser && 'Set CHROME_BIN to run'}, () => withChromiumBrowser(async ({send, evaluate}) => {
