@@ -494,6 +494,9 @@ test('reference app scrolls the content without moving the header or navigation'
           await waitFor('expanded mobile menu', async () => await evaluate(
             `document.querySelector('.bf-shell-side').dataset.mode === 'open'`) || undefined);
         }
+        // Measure the fixed shell after the local web fonts and layout have settled.
+        await send('Runtime.evaluate', {expression: `document.fonts.ready.then(() =>
+          new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))))`, awaitPromise: true});
         const before = await read();
         assert.equal(before.mainScroll, 0);
         assert.equal(before.documentOverflow, 0, `${width}px: the document must fit its viewport`);
