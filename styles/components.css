@@ -13,6 +13,9 @@
 @import './chart.css';
 @import './rating.css';
 @import './heatmap.css';
+@import './tree-view.css';
+@import './code-block.css';
+@import './split-pane.css';
 @import './controls-extra.css';
 @import './extra-components.css';
 @import './layout.css';

@@ -1,0 +1,9 @@
+baft-split-pane { display: block; min-inline-size: 0; max-inline-size: 100%; }
+.bf-split-pane { display: grid; grid-template-columns: minmax(0, var(--bf-split-primary, 1fr)) var(--bf-split-handle, 1.25rem) minmax(0, var(--bf-split-secondary, 1fr)); min-inline-size: 0; border: 1px solid var(--ui-border-strong); border-radius: var(--ui-radius-md); background: var(--ui-surface); color: var(--ui-text); overflow: hidden; }
+.bf-split-panel { min-inline-size: 0; overflow: auto; }
+.bf-split-handle { position: relative; display: grid; place-items: center; background: var(--ui-surface-muted); border-inline: 1px solid var(--ui-border); cursor: col-resize; touch-action: none; }
+.bf-split-handle::before { content: ''; inline-size: 3px; block-size: 1.75rem; background: var(--ui-control-border); border-radius: 999px; }
+.bf-split-handle:hover::before, .bf-split-handle:focus-visible::before { background: var(--ui-primary); }
+.bf-split-handle:focus-visible { outline: var(--ui-focus-width, 2px) solid var(--ui-primary); outline-offset: -2px; }
+@media (pointer: coarse) { .bf-split-pane { --bf-split-handle: var(--ui-control-touch); } }
+@media (forced-colors: active) { .bf-split-handle { border: 1px solid CanvasText; } .bf-split-handle:focus-visible { outline-color: Highlight; } }

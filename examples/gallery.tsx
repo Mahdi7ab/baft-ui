@@ -53,6 +53,12 @@ function createSamples(language: PreviewLanguage) {
   const themeLabel = english ? 'Display mode' : undefined;
   const themeLabels = english ? englishThemeLabels : undefined;
   const formMessages = english ? undefined : C.crudFormMessagesFa;
+  const treeNodes: readonly C.BaftTreeNode[] = [
+    {id: 'projects', label: t('Projects', 'پروژه‌ها'), children: [
+      {id: 'orders', label: t('Orders', 'سفارش‌ها')}, {id: 'reports', label: t('Reports', 'گزارش‌ها')},
+    ]},
+    {id: 'settings', label: t('Settings', 'تنظیمات')},
+  ];
 
   // Use the real components, including their built-in copy where no override is exposed.
   return {
@@ -94,6 +100,11 @@ function createSamples(language: PreviewLanguage) {
     BaftHeatmap: <C.BaftHeatmap label={t('Orders by shift', 'سفارش‌ها بر اساس نوبت')} locale={language}
       columns={english ? ['Sat', 'Sun', 'Mon'] : ['شنبه', 'یکشنبه', 'دوشنبه']}
       rows={[{label: t('Morning', 'صبح'), values: [4, 8, 12]}, {label: t('Evening', 'عصر'), values: [9, 5, 15]}]}/>,
+    BaftCodeBlock: <C.BaftCodeBlock label={t('Sample response', 'نمونهٔ پاسخ')} language="TypeScript" locale={language}
+      code={'const id = 1042;\nconst ready = true;'}/>,
+    BaftSplitPane: <Value initial={40} render={(value, set) => <C.BaftSplitPane value={value} onValueChange={set} locale={language}
+      primary={<p style={{padding: '.5rem', margin: 0}}>{t('Order list', 'فهرست سفارش‌ها')}</p>}
+      secondary={<p style={{padding: '.5rem', margin: 0}}>{t('Order details', 'جزئیات سفارش')}</p>}/>}/>,
     BaftRating: <Value initial={4} render={(value, set) => <C.BaftRating label={t('Delivery rating', 'امتیاز تحویل')}
       value={value} locale={language} onValueChange={set}/>}/>,
     BaftTooltip: <C.BaftTooltip label={t('About delivery time', 'دربارهٔ زمان تحویل')} text={t('Estimated arrival at the destination.', 'زمان تقریبی رسیدن به مقصد.')}/>,
@@ -119,6 +130,9 @@ function createSamples(language: PreviewLanguage) {
         {label: t('Documentation', 'مستندات'), href: '#/docs', icon: C.baftMenuIcons.book},
         {label: t('Icons', 'آیکن‌ها'), href: '#/docs/icons', icon: C.baftMenuIcons.shapes},
       ]}]}/>,
+    BaftTreeView: <Value initial={{selected: 'orders', expanded: ['projects']}} render={(value, set) =>
+      <C.BaftTreeView label={t('Projects', 'پروژه‌ها')} nodes={treeNodes} selectedId={value.selected} expandedIds={value.expanded}
+        onSelectedChange={selected => set({...value, selected})} onExpandedChange={expanded => set({...value, expanded})}/>}/>,
     CartMenu: <C.CartMenu {...(english ? {title: 'Cart', emptyLabel: 'Your cart is empty.', removeLabel: 'Remove', checkoutLabel: 'View cart'} : {})}/>,
     QuickAccessMenu: <C.QuickAccessMenu title={english ? 'Quick access' : undefined} emptyLabel={english ? 'No shortcuts yet.' : undefined}
       items={[{id: 'orders', label: t('Orders', 'سفارش‌ها'), href: '#/orders'}]}/>,

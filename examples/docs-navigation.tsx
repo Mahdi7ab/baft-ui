@@ -1,4 +1,5 @@
 import {useLayoutEffect, useState, type ComponentType} from 'react';
+import {newNavigationGuides} from './docs-new-components';
 import {extraGuides} from './docs-extra';
 import {createPortal} from 'react-dom';
 import type {CatalogComponent} from './component-catalog';
@@ -136,6 +137,7 @@ const disclosureKeys = <>
 </>;
 
 const guides = {
+  ...newNavigationGuides,
   pagination: extraGuides.pagination,
   tabs: {
     usage: 'از زبانه‌ها برای جابه‌جایی میان نماهای یک موضوع استفاده کنید. تغییر زبانه محتوای همان صفحه را عوض می‌کند، نه مسیر آن را.',

@@ -22,6 +22,8 @@ test('Vue navigation exports every catalog component and renders without a brows
     BaftBreadcrumb: () => h(nav.BaftBreadcrumb, {items: [{label: 'Root', link: '/root'}, {label: 'Page'}]}),
     BaftMenu: () => h(nav.BaftMenu, {label: 'Docs', mode: 'icons', links: [{label: 'Root', href: '/root'}, {label: 'Page', href: '/root/page'}],
       sectionHref: '/root', currentHref: '/root/page'}),
+    BaftTreeView: () => h(nav.BaftTreeView, {label: 'Files', nodes: [{id: 'root', label: 'Root', children: [{id: 'file', label: 'File'}]}],
+      expandedIds: ['root'], selectedId: 'file'}),
     CartMenu: () => h(nav.CartMenu, {emptyLabel: 'Cart is empty'}),
     QuickAccessMenu: () => h(nav.QuickAccessMenu, {items: [{id: 'one', label: 'Orders', href: '/orders'}]}),
     NotificationMenu: () => h(nav.NotificationMenu, {unreadCount: 150, loading: true, loadingLabel: 'Loading notices'}),
@@ -41,6 +43,7 @@ test('Vue navigation exports every catalog component and renders without a brows
   assert.match(markup.BaftBreadcrumb, /href="\/root"[^>]*>Root<.*aria-current="page">Page/);
   assert.match(markup.BaftMenu, /data-menu-section="true"[^>]*title="Root".*aria-current="page"/);
   assert.match(markup.BaftMenu, /data-fallback="true"/);
+  assert.match(markup.BaftTreeView, /role="tree".*aria-expanded="true".*role="group".*aria-selected="true"/);
   assert.doesNotMatch(markup.BaftMenu, /role="menu/);
   assert.match(markup.CartMenu, /<details[^>]*><summary>.*Cart is empty/);
   assert.match(markup.QuickAccessMenu, /<a href="\/orders">Orders/);

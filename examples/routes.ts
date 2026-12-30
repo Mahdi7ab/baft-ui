@@ -86,6 +86,7 @@ const componentIcons: Partial<Record<CatalogComponent['id'], BaftMenuIcon>> = {
   'data-grid': icons.grid, 'crud-table': icons.table, 'crud-form': icons.fields, 'crud-wizard': icons.steps,
   'audit-log-table': icons.clock, 'price-tier-display': icons.tag,
   menu: icons.menu, tabs: icons.tabs, stepbar: icons.steps, breadcrumb: icons.trail, 'cart-menu': icons.cart,
+  'tree-view': icons.folder, 'code-block': icons.edit, 'split-pane': icons.panel,
   'quick-access-menu': icons.star, 'notification-menu': icons.bell, 'global-search': icons.search,
   'smart-guide-assistant': icons.chat, 'workspace-menu': icons.folder, 'theme-toggle': icons.sun, 'app-shell': icons.panel, 'platform-admin-page-shell': icons.dashboard,
   'key-hint': icons.button, 'capacity-meter': icons.steps, avatar: icons.user, 'count-badge': icons.numbers,
@@ -117,12 +118,12 @@ const docsTopics = {
   ],
   navigation: [
     ['منو و میان‌برها', icons.menu, ['menu', 'cart-menu', 'quick-access-menu', 'notification-menu', 'workspace-menu']],
-    ['مسیر و جابه‌جایی', icons.trail, ['tabs', 'pagination', 'stepbar', 'breadcrumb']],
+    ['مسیر و جابه‌جایی', icons.trail, ['tabs', 'pagination', 'stepbar', 'breadcrumb', 'tree-view']],
     ['جست‌وجو و پوسته', icons.panel, ['global-search', 'smart-guide-assistant', 'theme-toggle', 'app-shell', 'platform-admin-page-shell']],
   ],
   display: [
     ['نشان‌ها و برچسب‌ها', icons.tag, ['key-hint', 'avatar', 'count-badge', 'chip', 'status-badge', 'rating', 'tooltip']],
-    ['کارت‌ها و جزئیات', icons.panel, ['card', 'action-card', 'widget-shell', 'accordion', 'record-details']],
+    ['کارت‌ها و جزئیات', icons.panel, ['card', 'action-card', 'widget-shell', 'accordion', 'record-details', 'split-pane', 'code-block']],
     ['آمار و روند', icons.chart, ['capacity-meter', 'stat-card', 'chart', 'heatmap', 'timeline']],
   ],
   feedback: [

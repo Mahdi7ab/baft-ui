@@ -7,3 +7,4 @@ export * from './navigation/search';
 export * from './navigation/guide';
 export * from './navigation/shell';
 export * from './navigation/theme-toggle';
+export * from './navigation/tree-view';

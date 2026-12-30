@@ -1,4 +1,5 @@
 import {bilingualDemos, demoLocale} from './bilingual';
+import {newNavigationDemos} from './new-components';
 import {extraDemo} from './controls-extra';
 import {computed, defineComponent, h, onMounted, onUnmounted, ref, type VNodeChild} from 'vue';
 import type {CatalogComponent} from '../component-catalog';
@@ -112,6 +113,7 @@ export const demos = bilingualDemos(english => {
   const price = (amount: number) => `${number.format(amount)}${t(' تومان')}`;
 
   return {
+    ...newNavigationDemos(english),
     pagination: extraDemo('pagination', english),
     tabs: demo('VueTabsDemo', () => {
       const selected = ref(0);

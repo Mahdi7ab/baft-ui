@@ -1,0 +1,19 @@
+baft-code-block { display: block; min-inline-size: 0; max-inline-size: 100%; }
+.bf-code-block { min-inline-size: 0; border: 1px solid var(--ui-border-strong); border-radius: var(--ui-radius-md); background: var(--ui-surface); color: var(--ui-text); text-align: start; overflow: hidden; }
+.bf-code-header, .bf-code-actions { display: flex; align-items: center; flex-wrap: wrap; gap: var(--ui-space-2); }
+.bf-code-header { justify-content: space-between; padding: var(--ui-space-2) var(--ui-space-4); background: var(--ui-surface-muted); border-block-end: 1px solid var(--ui-border); }
+.bf-code-header > span { display: flex; align-items: center; gap: var(--ui-space-2); font-weight: 600; }
+.bf-code-header small { font-size: var(--ui-font-xs); font-weight: 400; color: var(--ui-text-muted); }
+.bf-code-actions button { min-block-size: var(--ui-control-compact); padding: .25rem .65rem; font: inherit; font-size: var(--ui-font-sm); color: var(--ui-text); background: var(--ui-surface); border: 1px solid var(--ui-control-border); border-radius: var(--ui-radius-sm); cursor: pointer; }
+.bf-code-actions button[aria-pressed='true'] { border-color: var(--ui-primary); color: var(--ui-primary); }
+.bf-code-content { margin: 0; padding: var(--ui-space-4); overflow: auto; direction: ltr; text-align: left; font: .9rem/1.65 ui-monospace, SFMono-Regular, Consolas, monospace; white-space: pre; }
+.bf-code-content code { font: inherit; }
+.bf-code-line { display: flex; min-block-size: 1.65em; }
+.bf-code-number { flex: 0 0 2.5em; padding-inline-end: .8em; color: var(--ui-text-muted); text-align: end; user-select: none; }
+.bf-code-text { min-inline-size: 0; }
+.bf-code-content[data-wrap] { white-space: pre-wrap; overflow-wrap: anywhere; }
+.bf-code-status { display: block; color: var(--ui-text-muted); font-size: var(--ui-font-sm); }
+.bf-code-status:not(:empty) { padding: 0 var(--ui-space-4) var(--ui-space-2); }
+.bf-code-actions button:focus-visible, .bf-code-content:focus-visible { outline: var(--ui-focus-width, 2px) solid var(--ui-primary); outline-offset: -2px; }
+@media (pointer: coarse) { .bf-code-actions button { min-block-size: var(--ui-control-touch); } }
+@media (forced-colors: active) { .bf-code-actions button:focus-visible, .bf-code-content:focus-visible { outline-color: Highlight; } }

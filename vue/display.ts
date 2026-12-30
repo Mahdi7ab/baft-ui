@@ -10,4 +10,6 @@ export * from './display/chart';
 export {BaftRating} from './display/rating';
 export {BaftTooltip} from './extra';
 export {BaftHeatmap} from './display/heatmap';
+export {BaftCodeBlock} from './display/code-block';
+export {BaftSplitPane} from './display/split-pane';
 export type {BaftHeatmapCell, BaftHeatmapOptions, BaftHeatmapRow} from '../shared/heatmap';

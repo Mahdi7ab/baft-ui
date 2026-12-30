@@ -1,6 +1,9 @@
 import type {CatalogComponent} from './component-catalog';
 
 export const englishGuides = {
+  "code-block": {usage: "Display a readable code snippet with optional copying and line wrapping.", accessibility: "The buttons have accessible names and copy results are announced. The code area is keyboard-scrollable."},
+  "split-pane": {usage: "Use a split pane for two adjacent regions whose relative sizes the user can adjust.", accessibility: "The separator accepts focus. Arrow keys, Home and End adjust its value, and Shift increases the step size."},
+  "tree-view": {usage: "Browse hierarchical structures such as folders. Each node ID must be unique across the tree. Disabling a branch also disables its descendants.", accessibility: "Tab enters the tree. Use arrow keys to move through nodes and expand or collapse branches. Enter or Space selects a node. Expansion follows the writing direction."},
   'segmented-control': {usage: 'Use a segmented control for a small set of equally important choices.', accessibility: 'Options form a native radio group. Use arrow keys to move between them.'},
   'tag-input': {usage: 'Use tag input to enter a list of free-text tags.', accessibility: 'Press Enter to add a tag. Each remove button names its tag and issues are announced.'},
   tooltip: {usage: 'Use a tooltip for brief supplementary information.', accessibility: 'Focus or hover reveals the tooltip and Escape dismisses it. Keep essential text visible on the page.'},
