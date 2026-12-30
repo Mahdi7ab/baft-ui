@@ -1,6 +1,7 @@
 import type {ComponentType} from 'react';
 import {drawerGuide} from './docs-carousel-drawer';
 import {popoverGuide} from './docs-combobox-popover';
+import {filterBarGuide} from './docs-transfer-filter';
 import {extraGuides} from './docs-extra';
 import {moreGuides} from './docs-more';
 import type {CatalogComponent} from './component-catalog';
@@ -225,6 +226,7 @@ const guides = {
   },
   drawer: drawerGuide,
   popover: popoverGuide,
+  'filter-bar': filterBarGuide,
   dialog: {
     usage: 'برای کاری که باید پیش از ادامه در یک پنجره انجام شود از دیالوگ استفاده کنید. برنامه هنگام درخواست بستن، نمونه را از صفحه برمی‌دارد.',
     example: example(DialogDemo, DialogReact, DialogAngular,

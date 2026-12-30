@@ -81,7 +81,7 @@ const componentIcons: Partial<Record<CatalogComponent['id'], BaftMenuIcon>> = {
   button: icons.button, input: icons.input, textarea: icons.fields, select: icons.select, choice: icons.check,
   'form-field': icons.panel, 'file-upload': icons.upload, 'multi-select': icons.list, lookup: icons.search,
   'masked-input': icons.shapes, 'price-input': icons.tag, 'grouped-number-input': icons.numbers,
-  'pin-input': icons.numbers, 'color-picker': icons.shapes, combobox: icons.search,
+  'pin-input': icons.numbers, 'color-picker': icons.shapes, combobox: icons.search, 'transfer-list': icons.list,
   'text-editor': icons.edit, 'date-picker': icons.calendar, 'time-picker': icons.clock,
   'date-time-picker': icons.schedule, 'date-range-picker': icons.calendarRange,
   'time-range-picker': icons.clock, 'date-time-range-picker': icons.calendarRange,
@@ -96,7 +96,7 @@ const componentIcons: Partial<Record<CatalogComponent['id'], BaftMenuIcon>> = {
   chip: icons.tag, 'status-badge': icons.check, rating: icons.star, card: icons.panel, 'action-card': icons.star, 'stat-card': icons.dashboard, chart: icons.chart, heatmap: icons.grid,
   'widget-shell': icons.display, accordion: icons.select, 'record-details': icons.fields, carousel: icons.display, timeline: icons.clock,
   splash: icons.star, 'loading-bar': icons.input, skeleton: icons.fields, 'busy-indicator': icons.clock, 'data-state': icons.folder,
-  'error-summary': icons.list, notification: icons.bell, 'notification-outlet': icons.panel, dialog: icons.chat, drawer: icons.panel, popover: icons.panel,
+  'error-summary': icons.list, notification: icons.bell, 'notification-outlet': icons.panel, dialog: icons.chat, drawer: icons.panel, popover: icons.panel, 'filter-bar': icons.list,
   'message-box': icons.display, 'confirm-dialog': icons.check, 'notification-details-dialog': icons.fields,
   'setup-prerequisite-dialog': icons.steps, 'select-public-product-dialog': icons.cart,
 };
@@ -108,7 +108,7 @@ type DocsTopic = readonly [label: string, icon: BaftMenuIcon, members: readonly 
 const docsTopics = {
   forms: [
     ['ورودی‌ها و فیلدها', icons.input, ['button', 'input', 'textarea', 'form-field', 'masked-input', 'pin-input', 'color-picker', 'combobox']],
-    ['انتخاب و فایل', icons.select, ['select', 'choice', 'switch', 'segmented-control', 'tag-input', 'file-upload', 'multi-select', 'lookup']],
+    ['انتخاب و فایل', icons.select, ['select', 'choice', 'switch', 'segmented-control', 'tag-input', 'file-upload', 'multi-select', 'lookup', 'transfer-list']],
     ['عدد و مبلغ', icons.numbers, ['slider', 'number-stepper', 'price-input', 'grouped-number-input']],
   ],
   editing: [
@@ -130,7 +130,7 @@ const docsTopics = {
     ['آمار و روند', icons.chart, ['capacity-meter', 'stat-card', 'chart', 'sparkline', 'heatmap', 'timeline']],
   ],
   feedback: [
-    ['بارگذاری و وضعیت', icons.clock, ['splash', 'loading-bar', 'progress-ring', 'alert', 'skeleton', 'busy-indicator', 'data-state', 'error-summary']],
+    ['بارگذاری و وضعیت', icons.clock, ['splash', 'loading-bar', 'progress-ring', 'alert', 'skeleton', 'busy-indicator', 'data-state', 'error-summary', 'filter-bar']],
     ['اعلان‌ها', icons.bell, ['notification', 'notification-outlet', 'notification-details-dialog']],
     ['پنجره‌های گفت‌وگو', icons.chat, ['dialog', 'drawer', 'popover', 'message-box', 'confirm-dialog', 'setup-prerequisite-dialog', 'select-public-product-dialog']],
   ],

@@ -93,6 +93,8 @@ function createSamples(language: PreviewLanguage) {
     BaftColorPicker: <Value initial="#2563EB" render={(v, set) => <C.BaftColorPicker label={t('Brand color', 'رنگ برند')} locale={language} value={v} onValueChange={set}/>}/>,
     BaftCombobox: <Value initial="" render={(v, set) => <C.BaftCombobox label={t('Destination', 'مقصد')} placeholder={t('Enter a destination', 'نام مقصد را وارد کنید')} locale={language}
       options={options.map(o => ({id: String(o.key), label: o.label}))} value={v} onValueChange={set}/>}/>,
+    BaftTransferList: <Value initial={['1']} render={(v, set) => <C.BaftTransferList label={t('Warehouses', 'انبارها')} locale={language}
+      options={options.map(o => ({id: String(o.key), label: o.label}))} value={v} onChange={set}/>}/>,
     PriceInput: <Value initial={125000 as number | null} render={(v, set) => <C.PriceInput aria-label={t('Amount', 'مبلغ')} value={v} onValueChange={set}/>}/>,
     GroupedNumberInput: <Value initial={1200 as number | null} render={(v, set) => <C.GroupedNumberInput aria-label={t('Quantity', 'تعداد')} value={v} onValueChange={set}/>}/>,
     BaftTextEditor: <C.BaftTextEditor label={t('Order note', 'یادداشت سفارش')} defaultValue={t('<p>Delivery in the morning</p>', '<p>تحویل در نوبت صبح</p>')}
@@ -192,6 +194,9 @@ function createSamples(language: PreviewLanguage) {
     BaftPopover: <C.BaftPopover triggerLabel={t('Shipping information', 'اطلاعات ارسال')} title={t('Delivery window', 'بازهٔ تحویل')} locale={language}>
       <p>{t('Delivery is available from 9 AM to noon.', 'تحویل از ساعت ۹ تا ۱۲ انجام می‌شود.')}</p>
     </C.BaftPopover>,
+    BaftFilterBar: <Value initial={[{id: 'status', label: t('Status', 'وضعیت'), value: t('Open', 'باز')}]} render={(v, set) =>
+      <C.BaftFilterBar label={t('Active filters', 'فیلترهای فعال')} filters={v} locale={language}
+        onRemove={id => set(v.filter(f => f.id !== id))} onClear={() => set([])}/>}/>,
     BaftMessageBox: <DialogSample {...dialog} show={close => <C.BaftMessageBox title={t('Message', 'پیام')} message={t('The order was placed.', 'ثبت انجام شد.')}
       actions={english ? [{value: 'ok', label: 'OK'}] : undefined} onResult={close}/>}/>,
     ConfirmDialog: <DialogSample {...dialog} show={close => <C.ConfirmDialog data={{title: t('Finalize order', 'ثبت نهایی'), message: t('Place this order?', 'سفارش ثبت شود؟'),

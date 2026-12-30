@@ -3,6 +3,7 @@ import {extraDemo} from './controls-extra';
 import {moreDemo} from './controls-more';
 import {drawerDemo} from './carousel-drawer';
 import {popoverDemo} from './combobox-popover';
+import {filterBarDemo} from './transfer-filter';
 import { defineComponent, h, onBeforeUnmount, ref, type VNode, type VNodeChild } from 'vue';
 import {
   BaftBusyIndicator, BaftDialog, BaftErrorSummary, BaftLoadingBar, BaftMessageBox, BaftNotification,
@@ -352,6 +353,7 @@ function notify() {
     },
     drawer: drawerDemo(english),
     popover: popoverDemo(english),
+    'filter-bar': filterBarDemo(english),
     'notification-details-dialog': {
       component: modalDemo('NotificationDetailsDialogDemo', t('خواندن جزئیات اعلان'), finish => h(NotificationDetailsDialog, {
         item: details, closeLabel: english ? 'Close' : undefined, targetLabel: english ? 'View shipping' : undefined, onDismiss: () => finish(t('اعلان بسته شد.')), onNavigate: () => finish(t('بخش ارسال برای پیگیری انتخاب شد.')),

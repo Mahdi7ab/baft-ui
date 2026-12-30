@@ -7,4 +7,5 @@ export type { BaftFileLimits } from '../../shared/fields/files';
 export * from './lookup';
 export * from './entry-controls';
 export * from './combobox';
+export * from './transfer-list';
 export type {BaftOptionFieldLocale} from './option-field-messages';

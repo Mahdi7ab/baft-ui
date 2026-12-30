@@ -1,6 +1,8 @@
 import type {CatalogComponent} from './component-catalog';
 
 export const englishGuides = {
+  'transfer-list': {usage: 'Move multiple options between two lists, such as team membership. Search limits bulk selection and moves to visible items.', accessibility: 'Each list has a search field and native checkboxes. After moving items, focus returns to the source search and the result is announced.'},
+  'filter-bar': {usage: 'Show applied filters so people can remove one or clear them all. The host manages filter state.', accessibility: 'Each remove button names its filter. After removal, focus moves to the next control or the filter region.'},
   combobox: {usage: 'Enter text with searchable suggestions. People can also keep a custom value.', accessibility: 'Use Up and Down to review enabled suggestions. Enter selects and Escape closes the list. Focus stays in the input.'},
   popover: {usage: 'Open a short contextual panel from a button. The panel can contain interactive controls.', accessibility: 'Focus moves into the panel on open. Escape and Close return focus to the trigger. Moving focus or clicking outside closes the panel.'},
   carousel: {usage: 'Let people browse related slides manually. Make each slide understandable on its own.', accessibility: 'Use the previous and next buttons or the arrow keys in the navigation. Home and End go to the first and last slides. The current slide is announced.'},

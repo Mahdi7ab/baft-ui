@@ -5,6 +5,8 @@ export { BaftDialog, BaftMessageBox } from './feedback/dialog';
 export {BaftDrawer} from './drawer';
 export type {BaftDrawerSide} from './drawer';
 export {BaftPopover} from './popover';
+export {BaftFilterBar} from './filter-bar';
+export type {BaftActiveFilter} from './filter-bar';
 export type {BaftPopoverPlacement} from './popover';
 export { ConfirmDialog, NotificationDetailsDialog, SetupPrerequisiteDialog } from './feedback/patterns';
 export type { CodeChange, ConfirmDialogData, NotificationDetailsItem, PriceWarning } from './feedback/patterns';

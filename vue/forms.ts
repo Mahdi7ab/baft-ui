@@ -11,6 +11,8 @@ export {BaftSwitch, BaftSlider} from './controls';
 export {BaftNumberStepper} from './number-stepper';
 export {BaftPinInput, BaftColorPicker} from './entry-controls';
 export {BaftCombobox} from './combobox';
+export {BaftTransferList} from './transfer-list';
+export type {BaftTransferOption} from './transfer-list';
 export type {BaftComboboxOption} from './combobox';
 export {BaftSegmentedControl, BaftTagInput} from './extra';
 export type {BaftSegmentOption} from '../shared/segments';

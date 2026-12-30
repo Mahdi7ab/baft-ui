@@ -1,0 +1,116 @@
+.bf-filter-bar {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--ui-space-2, .5rem);
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  padding: var(--ui-space-3, .75rem);
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius-md, .75rem);
+  background: var(--ui-surface);
+  color: var(--ui-text);
+  overflow-wrap: anywhere;
+}
+
+.bf-filter-bar > strong {
+  min-inline-size: 0;
+}
+
+.bf-filter-bar__list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ui-space-2, .5rem);
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.bf-filter-bar__list li {
+  display: inline-flex;
+  align-items: center;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  gap: var(--ui-space-1, .25rem);
+  padding-inline-start: var(--ui-space-2, .5rem);
+  border: 1px solid var(--ui-info-border);
+  border-radius: var(--ui-radius-lg, .75rem);
+  background: var(--ui-info-surface);
+  color: var(--ui-info);
+}
+
+.bf-filter-bar__list bdi {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+.bf-filter-bar button {
+  box-sizing: border-box;
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  max-inline-size: 100%;
+  min-block-size: var(--ui-control-main, 2.5rem);
+  border: 1px solid transparent;
+  border-radius: var(--ui-radius-sm, .5rem);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+
+.bf-filter-bar__list button {
+  min-inline-size: var(--ui-control-main, 2.5rem);
+  border-radius: 50%;
+}
+
+.bf-filter-bar__list svg {
+  inline-size: 1rem;
+  block-size: 1rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.bf-filter-bar > button {
+  padding-inline: var(--ui-space-2, .5rem);
+  color: var(--ui-primary);
+  text-align: start;
+}
+
+.bf-filter-bar button:enabled:hover {
+  border-color: currentColor;
+}
+
+.bf-filter-bar button:disabled {
+  color: var(--ui-text-muted);
+  cursor: not-allowed;
+}
+
+.bf-filter-bar__empty {
+  color: var(--ui-text-muted);
+  font-size: var(--ui-font-sm, .875rem);
+}
+
+@media (pointer: coarse) {
+  .bf-filter-bar button {
+    min-block-size: var(--ui-control-touch, 44px);
+  }
+  .bf-filter-bar__list button {
+    min-inline-size: var(--ui-control-touch, 44px);
+  }
+}
+
+@media (forced-colors: active) {
+  .bf-filter-bar, .bf-filter-bar__list li, .bf-filter-bar button {
+    border-color: CanvasText;
+  }
+  .bf-filter-bar button:disabled {
+    color: GrayText;
+  }
+}

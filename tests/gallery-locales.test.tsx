@@ -10,6 +10,8 @@ const previews: [CatalogReactExport, string[], string[]][] = [
   ['BaftColorPicker', ['Brand color', 'Custom color', 'Select color'], ['رنگ برند', 'رنگ دلخواه', 'انتخاب رنگ']],
   ['BaftCombobox', ['Destination', 'Show or hide suggestions'], ['مقصد', 'نمایش یا پنهان‌کردن پیشنهادها']],
   ['BaftPopover', ['Shipping information'], ['اطلاعات ارسال']],
+  ['BaftTransferList', ['Warehouses', 'Available', 'Select visible items'], ['انبارها', 'در دسترس', 'انتخاب همهٔ موارد نمایان']],
+  ['BaftFilterBar', ['Active filters', 'Remove filter Status: Open'], ['فیلترهای فعال', 'حذف فیلتر وضعیت: باز']],
   ['BaftCarousel', ['Shipping updates', 'Order placed', 'Next'], ['پیگیری ارسال', 'ثبت سفارش', 'بعدی']],
   ['BaftDrawer', ['Show example'], ['نمایش نمونه']],
   ['BaftDatePicker', ['Date', 'March 21, 2025'], ['تاریخ', 'فروردین']],

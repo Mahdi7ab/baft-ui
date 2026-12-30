@@ -19,3 +19,4 @@ export {
 export { BusyIndicatorComponent as BaftBusyIndicator, BusyIndicatorComponent as BaftBusyIndicatorComponent } from './busy';
 export * from './drawer';
 export * from './popover';
+export * from './filter-bar';

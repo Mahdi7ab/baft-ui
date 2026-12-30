@@ -1,0 +1,176 @@
+.bf-transfer {
+  box-sizing: border-box;
+  container-type: inline-size;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  color: var(--ui-text);
+}
+
+.bf-transfer > legend {
+  max-inline-size: 100%;
+  padding: 0;
+  margin-block-end: var(--ui-space-3, .75rem);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.bf-transfer__layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--ui-space-3, .75rem);
+}
+
+.bf-transfer__side {
+  box-sizing: border-box;
+  min-inline-size: 0;
+  display: grid;
+  align-content: start;
+  gap: var(--ui-space-2, .5rem);
+  padding: var(--ui-space-3, .75rem);
+  border: 1px solid var(--ui-border-strong);
+  border-radius: var(--ui-radius-md, .75rem);
+  background: var(--ui-surface);
+}
+
+.bf-transfer__side strong, .bf-transfer__side label, .bf-transfer__side p {
+  overflow-wrap: anywhere;
+}
+
+.bf-transfer__side > label {
+  display: grid;
+  gap: var(--ui-space-1, .25rem);
+  color: var(--ui-text-muted);
+  font-size: var(--ui-font-sm, .875rem);
+}
+
+.bf-transfer__side input[type=search] {
+  box-sizing: border-box;
+  inline-size: 100%;
+  min-inline-size: 0;
+  min-block-size: var(--ui-control-main, 2.5rem);
+  padding: .5em .65em;
+  border: 1px solid var(--ui-control-border, var(--ui-border-strong));
+  border-radius: var(--ui-radius-sm, .5rem);
+  background: var(--ui-surface);
+  color: var(--ui-text);
+  font: inherit;
+}
+
+.bf-transfer__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  min-block-size: 5rem;
+  max-block-size: 17rem;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scroll-padding: .25rem;
+}
+
+.bf-transfer__list label {
+  display: flex;
+  align-items: center;
+  gap: var(--ui-space-2, .5rem);
+  min-block-size: var(--ui-control-main, 2.5rem);
+  padding-inline: .35rem;
+  border-radius: var(--ui-radius-sm, .5rem);
+  cursor: pointer;
+}
+
+.bf-transfer__list label:has(input:checked) {
+  background: var(--ui-info-surface);
+  color: var(--ui-info);
+}
+
+.bf-transfer__list label:has(input:disabled) {
+  color: var(--ui-text-muted);
+  cursor: not-allowed;
+}
+
+.bf-transfer__list input {
+  flex: none;
+  accent-color: var(--ui-primary);
+}
+
+.bf-transfer__actions {
+  display: grid;
+  gap: var(--ui-space-2, .5rem);
+}
+
+.bf-transfer button {
+  box-sizing: border-box;
+  min-inline-size: 0;
+  min-block-size: var(--ui-control-main, 2.5rem);
+  padding: .45em .7em;
+  border: 1px solid var(--ui-control-border, var(--ui-border-strong));
+  border-radius: var(--ui-radius-sm, .5rem);
+  background: var(--ui-surface);
+  color: var(--ui-text);
+  font: inherit;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+
+.bf-transfer button:enabled:hover {
+  background: var(--ui-surface-muted);
+  border-color: var(--ui-primary);
+}
+
+.bf-transfer button:disabled {
+  color: var(--ui-text-muted);
+  cursor: not-allowed;
+}
+
+.bf-transfer__status, .bf-transfer__empty {
+  margin: 0;
+  color: var(--ui-text-muted);
+  font-size: var(--ui-font-sm, .875rem);
+}
+
+.bf-transfer__status:empty {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+@media (max-width: 42rem) {
+  .bf-transfer__layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .bf-transfer__actions {
+    grid-template-columns: repeat(auto-fit, minmax(min(9rem, 100%), 1fr));
+  }
+}
+
+@container (max-width: 36rem) {
+  .bf-transfer__layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .bf-transfer__actions {
+    grid-template-columns: repeat(auto-fit, minmax(min(9rem, 100%), 1fr));
+  }
+}
+
+@media (pointer: coarse) {
+  .bf-transfer button, .bf-transfer__list label {
+    min-block-size: var(--ui-control-touch, 44px);
+  }
+  .bf-transfer__side input[type=search] {
+    font-size: max(1rem, 16px);
+  }
+}
+
+@media (forced-colors: active) {
+  .bf-transfer__list label:has(input:checked) {
+    outline: 1px solid Highlight;
+  }
+  .bf-transfer button:disabled {
+    color: GrayText;
+  }
+}
