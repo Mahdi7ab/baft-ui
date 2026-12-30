@@ -40,7 +40,7 @@ baft-alert, baft-segmented-control, baft-tag-input { display: block; min-inline-
 .bf-tooltip { position: relative; display: inline-flex; color: var(--ui-text); vertical-align: middle; }
 .bf-tooltip button { display: grid; place-items: center; inline-size: 2rem; block-size: 2rem; border: 1px solid var(--ui-control-border, var(--ui-border-strong)); border-radius: 50%; background: var(--ui-surface-muted); font-weight: 700; }
 .bf-tooltip-text { position: fixed; z-index: 1000; left: var(--bf-tooltip-x, 0px); top: var(--bf-tooltip-y, 0px);
-  width: max-content; max-width: min(18rem, calc(100vw - 16px)); visibility: hidden;
+  width: max-content; max-width: min(18rem, calc(100vw - 16px), var(--bf-panel-max-width, 100vw)); visibility: hidden;
   box-sizing: border-box; padding: var(--ui-space-2) var(--ui-space-3); border-radius: var(--ui-radius-md); background: var(--ui-text); color: var(--ui-surface);
   font-size: var(--ui-font-sm); line-height: var(--ui-line-normal); text-align: start; white-space: normal;
   overflow-wrap: anywhere; box-shadow: var(--ui-shadow-md); }
