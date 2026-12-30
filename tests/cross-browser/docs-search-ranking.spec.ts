@@ -13,6 +13,8 @@ for (const language of ['en', 'fa'] as const) {
     await expect(first).toBeFocused();
     await first.press('Enter');
     await expect(page).toHaveURL(/#\/docs\/components\/range-slider$/);
+    // The hash changes before the documentation view resets its search state.
+    await expect(search).toHaveValue('');
     await search.fill('Bullet Chart');
     await expect(page.locator('.ref-docs-search-results a').first()).toHaveAttribute('href', '#/docs/components/bullet-chart');
   });

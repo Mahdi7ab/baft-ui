@@ -31,6 +31,8 @@ test('Angular date range keeps the civil model across calendars, dismissal and p
   await expect(model).toContainText('2025-03-25');
 
   await mode.selectOption('modal');
+  // Wait for the Angular input binding before activating the endpoint.
+  await expect(end).toHaveAttribute('aria-haspopup', 'dialog');
   await end.press('Space');
   await expect(picker.getByRole('dialog', {name: 'End date'})).toBeVisible();
   await expect(day('March 25, 2025')).toBeFocused();
