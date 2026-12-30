@@ -4,6 +4,8 @@ export {BaftMenu, baftMenuIcons} from './navigation/menu';
 export type {BaftMenuGroup, BaftMenuIcon, BaftMenuLink, BaftMenuMode, BaftMenuOrientation} from './navigation/menu';
 export * from './navigation/action-menus';
 export * from './action-menu';
+export {BaftCommandPalette} from './command-palette';
+export type {BaftCommand} from '../shared/command-palette';
 export * from './navigation/search';
 export * from './navigation/guide';
 export * from './navigation/shell';

@@ -1,0 +1,32 @@
+@import './agenda.css';
+@import './accessibility.css';
+baft-schedule-calendar { display: block; min-inline-size: 0; }
+.bf-schedule { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--ui-space-3, .75rem);
+  min-inline-size: 0; max-inline-size: 100%; color: var(--ui-text); overflow-wrap: anywhere; }
+.bf-schedule__title { font-size: var(--ui-font-lg, 1.125rem); }
+.bf-schedule__header { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .5rem; }
+.bf-schedule__header button, .bf-schedule__grid button { font: inherit; color: var(--ui-text); background: var(--ui-surface);
+  border: 1px solid var(--ui-control-border, var(--ui-border-strong)); border-radius: var(--ui-radius-sm, .5rem);
+  cursor: pointer; box-sizing: border-box; }
+.bf-schedule__header button { min-block-size: var(--ui-control-main, 2.5rem); padding: .35rem .65rem; }
+.bf-schedule__header button:disabled { color: var(--ui-text-muted); cursor: not-allowed; }
+.bf-schedule__grid { inline-size: 100%; table-layout: fixed; border-collapse: separate; border-spacing: .15rem; }
+.bf-schedule__grid th { color: var(--ui-text-muted); font-size: var(--ui-font-sm, .875rem); font-weight: 600; text-align: center; }
+.bf-schedule__grid td { position: relative; padding: 0; vertical-align: top; }
+.bf-schedule__grid button { display: grid; place-content: center; gap: .1rem; inline-size: 100%; min-inline-size: 0;
+  min-block-size: 2.75rem; padding: .15rem; border-color: var(--ui-border-strong); font-variant-numeric: tabular-nums; }
+.bf-schedule__grid td:has(> small) button { padding-block-end: 1.35rem; }
+.bf-schedule__grid td > small { position: absolute; inset-block-end: .2rem; left: 50%; transform: translateX(-50%);
+  pointer-events: none; padding: .1rem .3rem; border-radius: 999px;
+  background: var(--ui-info-surface); color: var(--ui-info); font-size: .75rem; line-height: 1; font-weight: 700; }
+.bf-schedule__legend { color: var(--ui-text-muted); font-size: var(--ui-font-sm, .875rem); }
+.bf-schedule__grid button[aria-pressed=true] { border-color: var(--ui-primary); background: var(--ui-info-surface); font-weight: 700; }
+.bf-schedule__grid button[aria-pressed=true] > span { text-decoration: underline; text-underline-offset: .2em; }
+.bf-schedule button:enabled:hover { border-color: var(--ui-primary); }
+.bf-schedule button:focus-visible { position: relative; z-index: 1; outline: var(--ui-focus-width, 2px) solid var(--ui-primary);
+  outline-offset: -3px; }
+@media (pointer: coarse) { .bf-schedule__header button { min-block-size: var(--ui-control-touch, 2.75rem); } }
+@media (forced-colors: active) {
+  .bf-schedule__grid button[aria-pressed=true] { border-color: Highlight; }
+  .bf-schedule button:focus-visible { outline-color: Highlight; }
+}

@@ -46,6 +46,7 @@ export type {BaftTreemapNode} from '../shared/treemap';
 export {BaftCandlestickChart} from './candlestick-chart';
 export type {BaftCandle} from '../shared/candlestick-chart';
 export {BaftOrgChart} from './org-chart';
+export {BaftScheduleCalendar} from './schedule-calendar';
 export type {BaftOrgNode} from '../shared/org-chart';
 export {BaftRadarChart} from './radar-chart';
 export type {BaftRadarSeries} from '../shared/radar-chart';

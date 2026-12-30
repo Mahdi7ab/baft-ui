@@ -124,6 +124,15 @@ async function checkCalendarNames(page: Page) {
   for (const day of days) assert.ok(day.text && day.name?.includes(day.text), JSON.stringify(day));
 }
 
+async function checkScheduleNames(page: Page) {
+  const days = await page.locator(panel).locator('.bf-schedule__grid button').evaluateAll(nodes =>
+    nodes.map(node => ({number: node.querySelector('span')?.textContent?.trim(),
+      name: node.getAttribute('aria-label'), tabIndex: node.getAttribute('tabindex')})));
+  assert.ok(days.length >= 28);
+  assert.equal(days.filter(day => day.tabIndex === '0').length, 1);
+  for (const day of days) assert.ok(day.number && day.name?.includes(day.number), JSON.stringify(day));
+}
+
 // Text entry should remain at least as large as the user's root text size.
 async function checkInputTextSize(page: Page, id: 'input' | 'textarea' | 'select') {
   const sizes = await page.locator(panel).locator('input, textarea, select').evaluateAll(nodes => ({
@@ -250,6 +259,11 @@ test('built component guides at 320px: language, layout and automated accessibil
           await checkCalendarNames(page);
           await checkTextContrast(page, '.bf-date-calendar',
             'legend, .bf-date-picker__days th, .bf-date-picker__days button[aria-pressed=true], .bf-calendar-grid__help');
+        }
+        if (id === 'schedule-calendar') {
+          await checkScheduleNames(page);
+          await checkTextContrast(page, '.bf-schedule',
+            '.bf-schedule__title, .bf-schedule__header strong, .bf-schedule__header button:enabled, .bf-schedule__grid th, .bf-schedule__grid button span, .bf-schedule__grid td > small, .bf-schedule__legend');
         }
         if (id === 'text-editor') await checkTextContrast(page, '.bf-editor',
           '.bf-editor-label, .bf-editor-content p, .bf-editor-content strong, .bf-editor-footer');

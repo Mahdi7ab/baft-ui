@@ -35,7 +35,7 @@ test('reference app restores deep links and history and displays consistent demo
               false, false, false, true], 'Workbench pages share the Drive header and sidebar disclosure');
           }
         }
-        const keyCodes = {Tab: 9, Enter: 13, Escape: 27, ' ': 32, End: 35, Home: 36, ArrowLeft: 37, ArrowRight: 39};
+        const keyCodes = {Tab: 9, Enter: 13, Escape: 27, ' ': 32, End: 35, Home: 36, ArrowLeft: 37, ArrowUp: 38, ArrowRight: 39, ArrowDown: 40};
         async function press(key: keyof typeof keyCodes) {
           const params = {key, code: key === ' ' ? 'Space' : key, windowsVirtualKeyCode: keyCodes[key]};
           await send('Input.dispatchKeyEvent', {type: 'keyDown', ...params, text: key === 'Enter' ? '\r' : key === ' ' ? key : undefined});
@@ -1541,6 +1541,20 @@ test('reference app restores deep links and history and displays consistent demo
               await press('Escape');
               assert.equal(await navFocused('.bf-action-menu__trigger'), true);
               break;
+            case 'command-palette':
+              await focusNav('button');
+              await press('Enter');
+              await waitFor('command search receives focus', async () => await navFocused('dialog:modal input') || undefined);
+              await press('ArrowDown');
+              assert.equal(await navFocused('[data-command-id="new"]'), true);
+              await press('Enter');
+              await waitFor('command selection restores focus', async () => await navFocused('button') && !(await navText('dialog[open]')) || undefined);
+              assert.equal(await navText('p[role="status"]'), 'new');
+              await press('Enter');
+              await waitFor('command dialog reopened', async () => await navFocused('dialog:modal input') || undefined);
+              await press('Escape');
+              await waitFor('command Escape restores focus', async () => await navFocused('button') || undefined);
+              break;
             case 'tabs': {
               const selected = '[role="tab"][aria-selected="true"]';
               const panel = '[role="tabpanel"]:not([hidden])';
@@ -2245,7 +2259,7 @@ test('reference app restores deep links and history and displays consistent demo
         await waitFor('gallery poster dialogs', async () => await evaluate(`(() => {
           const frames = [...document.querySelectorAll('.catalog[data-poster] iframe')];
           const shell = document.querySelector('.bf-shell[data-theme]');
-          return frames.length === 7 && frames.every(frame => {
+          return frames.length === 8 && frames.every(frame => {
             const doc = frame.contentDocument;
             return doc?.querySelector('dialog[open]') && doc.documentElement.dataset.theme === shell?.dataset.theme &&
               doc.documentElement.dataset.palette === shell?.dataset.palette;

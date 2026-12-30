@@ -15,6 +15,7 @@ import {checklistGaugeDemos} from './checklist-gauge';
 import {agendaTreemapDemos} from './agenda-treemap';
 import {candleOrgDemos} from './candle-org';
 import {radarSankeyDemos} from './radar-sankey';
+import {scheduleCalendarDemo} from './schedule-command';
 import {searchRatingDemos} from './search-ratings';
 import {defineComponent, h, ref, type VNode} from 'vue';
 import {
@@ -299,6 +300,7 @@ const profileImage = 'data:image/svg+xml,' + encodeURIComponent(\`${profileSvg}\
     'gauge-chart': checklistGaugeDemos(english)['gauge-chart'],
     treemap: agendaTreemapDemos(english).treemap,
     agenda: agendaTreemapDemos(english).agenda,
+  'schedule-calendar': scheduleCalendarDemo(english),
     'candlestick-chart': candleOrgDemos(english)['candlestick-chart'],
     'org-chart': candleOrgDemos(english)['org-chart'],
     'radar-chart': radarSankeyDemos(english)['radar-chart'],

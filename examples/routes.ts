@@ -98,6 +98,7 @@ const componentIcons: Partial<Record<CatalogComponent['id'], BaftMenuIcon>> = {
   'checklist': icons.select, 'gauge-chart': icons.chart,
   'treemap': icons.chart, 'agenda': icons.clock,
   'candlestick-chart': icons.chart, 'org-chart': icons.grid, 'radar-chart': icons.chart, 'sankey-chart': icons.chart,
+  'schedule-calendar': icons.clock, 'command-palette': icons.menu,
   chip: icons.tag, 'status-badge': icons.check, rating: icons.star, card: icons.panel, 'action-card': icons.star, 'stat-card': icons.dashboard, chart: icons.chart, 'waterfall-chart': icons.chart, 'funnel-chart': icons.chart, 'bullet-chart': icons.chart, 'histogram-chart': icons.chart, 'box-plot': icons.chart, 'scatter-plot': icons.chart, 'comparison-table': icons.grid, heatmap: icons.grid,
   'widget-shell': icons.display, accordion: icons.select, 'record-details': icons.fields, carousel: icons.display, timeline: icons.clock,
   splash: icons.star, 'loading-bar': icons.input, skeleton: icons.fields, 'busy-indicator': icons.clock, 'data-state': icons.folder,
@@ -125,7 +126,7 @@ const docsTopics = {
     ['فرم و مراحل', icons.steps, ['crud-form', 'crud-wizard']],
   ],
   navigation: [
-    ['منو و میان‌برها', icons.menu, ['menu', 'action-menu', 'cart-menu', 'quick-access-menu', 'notification-menu', 'workspace-menu']],
+    ['منو و میان‌برها', icons.menu, ['menu', 'action-menu', 'command-palette', 'cart-menu', 'quick-access-menu', 'notification-menu', 'workspace-menu']],
     ['مسیر و جابه‌جایی', icons.trail, ['tabs', 'pagination', 'stepbar', 'breadcrumb', 'tree-view']],
     ['جست‌وجو و پوسته', icons.panel, ['global-search', 'smart-guide-assistant', 'theme-toggle', 'app-shell', 'platform-admin-page-shell']],
   ],
@@ -133,7 +134,7 @@ const docsTopics = {
     ['نشان‌ها و برچسب‌ها', icons.tag, ['key-hint', 'avatar', 'avatar-group', 'count-badge', 'chip', 'status-badge', 'rating', 'tooltip']],
     ['کارت‌ها و جزئیات', icons.panel, ['card', 'action-card', 'widget-shell', 'accordion', 'record-details', 'comparison-table', 'carousel', 'split-pane', 'code-block', 'diff-viewer', 'copy-button']],
     ['آمار و روند', icons.chart, ['capacity-meter', 'stat-card', 'chart', 'candlestick-chart', 'radar-chart', 'sankey-chart', 'waterfall-chart', 'funnel-chart', 'bullet-chart', 'histogram-chart', 'box-plot', 'scatter-plot', 'pareto-chart', 'gantt-chart', 'calendar-heatmap', 'gauge-chart', 'treemap', 'rating-distribution', 'sparkline', 'heatmap']],
-    ['رویدادها و ساختار', icons.clock, ['timeline', 'agenda', 'org-chart']],
+    ['رویدادها و ساختار', icons.clock, ['timeline', 'agenda', 'schedule-calendar', 'org-chart']],
   ],
   feedback: [
     ['بارگذاری و وضعیت', icons.clock, ['splash', 'loading-bar', 'progress-ring', 'alert', 'skeleton', 'busy-indicator', 'data-state', 'error-summary', 'filter-bar']],

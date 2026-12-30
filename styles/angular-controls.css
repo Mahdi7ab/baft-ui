@@ -19,6 +19,8 @@
 @import './treemap.css';
 @import './candlestick-chart.css';
 @import './org-chart.css';
+@import './schedule-calendar.css';
+@import './command-palette.css';
 @import './radar-chart.css';
 @import './sankey-chart.css';
 @import './comparison-table.css';

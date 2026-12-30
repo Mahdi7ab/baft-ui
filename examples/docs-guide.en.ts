@@ -1,6 +1,8 @@
 import type {CatalogComponent} from './component-catalog';
 
 export const englishGuides = {
+  'schedule-calendar': {usage: 'Browse a calendar month and view the selected day’s events.', accessibility: 'Use arrow keys to move between days. Month and date changes are controlled by the host.'},
+  'command-palette': {usage: 'Open a searchable list of commands and handle the selected ID.', accessibility: 'The native modal traps focus. Arrow keys move through results and Escape requests closing.'},
   'radar-chart': {usage: 'Compare series across metrics on a shared zero-based scale.', accessibility: 'Numbered axes and distinct line styles identify the series. Open the table for exact values.'},
   'sankey-chart': {usage: 'Show weighted flows between sources and targets. Zero-value links are omitted.', accessibility: 'The scroll region supports keyboard navigation. Open the data table for all positive links.'},
   'candlestick-chart': {usage: 'Show daily open, high, low and close prices. Dates are sorted chronologically.', accessibility: 'Open the data table for exact prices. The chart can be scrolled with a keyboard.'},

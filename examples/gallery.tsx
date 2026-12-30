@@ -35,6 +35,16 @@ function DialogSample({triggerLabel, language, show}: {triggerLabel: string; lan
   return <><C.Button onClick={() => setOpen(true)}><RefIcon name="play" />{triggerLabel}</C.Button>{open && show(() => setOpen(false))}</>;
 }
 
+function CommandSample({language, label, trigger, commands}: {
+  language: PreviewLanguage; label: string; trigger: string; commands: readonly C.BaftCommand[];
+}) {
+  const [selected, setSelected] = useState('');
+  return <><DialogSample language={language} triggerLabel={trigger} show={close =>
+    <C.BaftCommandPalette label={label} locale={language} dir={language === 'en' ? 'ltr' : 'rtl'} open commands={commands}
+      onOpenChange={open => {if (!open) close();}} onCommandSelect={setSelected}/>}/>
+    {selected && <p role="status">{commands.find(command => command.id === selected)?.label}</p>}</>;
+}
+
 function Outlet({message, dismissLabel}: {message: string; dismissLabel?: string}) {
   const [queue] = useState(() => {
     const queue = new C.BaftToastQueue();
@@ -231,6 +241,14 @@ function createSamples(language: PreviewLanguage) {
         {id: 'review', date: '2026-05-18', start: '09:00', end: '10:00', title: t('Design review', 'بازبینی طراحی')},
         {id: 'planning', date: '2026-05-18', start: '11:00', title: t('Planning', 'برنامه‌ریزی')},
       ]}/>}/>,
+    BaftScheduleCalendar: <Value initial={{month: '2026-05-18', date: '2026-05-18', selected: 'review'}} render={(value, set) =>
+      <C.BaftScheduleCalendar label={t('Team schedule', 'برنامهٔ تیم')} locale={language} dir={dir}
+        calendar={english ? 'gregorian' : 'jalali'} month={value.month} selectedDate={value.date} selectableEvents selectedId={value.selected}
+        onMonthChange={month => set({...value, month, date: month})} onDateSelect={date => set({...value, date})}
+        onEventSelect={selected => set({...value, selected})} events={[
+          {id: 'review', date: '2026-05-18', start: '09:00', end: '10:00', title: t('Design review', 'بازبینی طراحی')},
+          {id: 'planning', date: '2026-05-19', start: '11:00', title: t('Planning', 'برنامه‌ریزی')},
+        ]}/>}/>,
     BaftOrgChart: <Value initial="design" render={(selected, set) => <C.BaftOrgChart label={t('Team structure', 'ساختار تیم')}
       locale={language} selectable selectedId={selected} onNodeSelect={set} nodes={[
         {id: 'lead', name: t('Team lead', 'سرپرست تیم'), children: [
@@ -265,6 +283,8 @@ function createSamples(language: PreviewLanguage) {
       actions={[{id: 'view', label: t('View details', 'مشاهدهٔ جزئیات')}, {id: 'rename', label: t('Rename', 'تغییر نام')},
         {id: 'archive', label: t('Archive', 'بایگانی'), disabled: true}]} onAction={set}/>
       <p role="status">{value ? t('Action selected', 'عملیات انتخاب شد') : t('Choose an action', 'یک عملیات انتخاب کنید')}</p></>}/>,
+    BaftCommandPalette: <CommandSample language={language} label={t('Commands', 'فرمان‌ها')} trigger={t('Open commands', 'باز کردن فرمان‌ها')}
+      commands={[{id: 'new', label: t('New order', 'سفارش جدید')}, {id: 'history', label: t('Order history', 'سابقه سفارش')}]}/>,
     BaftTreeView: <Value initial={{selected: 'orders', expanded: ['projects']}} render={(value, set) =>
       <C.BaftTreeView label={t('Projects', 'پروژه‌ها')} nodes={treeNodes} selectedId={value.selected} expandedIds={value.expanded}
         onSelectedChange={selected => set({...value, selected})} onExpandedChange={expanded => set({...value, expanded})}/>}/>,

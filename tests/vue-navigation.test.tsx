@@ -23,6 +23,7 @@ test('Vue navigation exports every catalog component and renders without a brows
     BaftMenu: () => h(nav.BaftMenu, {label: 'Docs', mode: 'icons', links: [{label: 'Root', href: '/root'}, {label: 'Page', href: '/root/page'}],
       sectionHref: '/root', currentHref: '/root/page'}),
     BaftActionMenu: () => h(nav.BaftActionMenu, {label: 'Actions', actions: [{id: 'view', label: 'View'}]}),
+    BaftCommandPalette: () => h(nav.BaftCommandPalette, {label: 'Commands', commands: [{id: 'view', label: 'View'}], open: false}),
     BaftTreeView: () => h(nav.BaftTreeView, {label: 'Files', nodes: [{id: 'root', label: 'Root', children: [{id: 'file', label: 'File'}]}],
       expandedIds: ['root'], selectedId: 'file'}),
     CartMenu: () => h(nav.CartMenu, {emptyLabel: 'Cart is empty'}),
@@ -47,6 +48,7 @@ test('Vue navigation exports every catalog component and renders without a brows
   assert.match(markup.BaftTreeView, /role="tree".*aria-expanded="true".*role="group".*aria-selected="true"/);
   assert.doesNotMatch(markup.BaftMenu, /role="menu/);
   assert.match(markup.BaftActionMenu, /aria-haspopup="menu"[^>]*aria-expanded="false".*role="menu".*role="menuitem".*View/);
+  assert.match(markup.BaftCommandPalette, /<dialog[^>]*aria-label="Commands".*type="search".*data-command-id="view"/);
   assert.match(markup.CartMenu, /<details[^>]*><summary>.*Cart is empty/);
   assert.match(markup.QuickAccessMenu, /<a href="\/orders">Orders/);
   assert.match(markup.NotificationMenu, /۹۹\+.*role="status">Loading notices/);
