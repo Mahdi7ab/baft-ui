@@ -36,6 +36,20 @@ test('shared controls keep selection visible in forced colors and enlarge touch 
 
 const sheet = (name: string) => readFileSync(new URL(`../styles/${name}.css`, import.meta.url), 'utf8');
 
+test('reduced motion applies to nested Baft controls and scroll regions', {skip: !browser && 'Set CHROME_BIN to run'},
+  () => withChromiumBrowser(async ({send, evaluate}) => {
+    const html = '<style>' + sheet('tokens') + sheet('react') + sheet('accessibility') +
+      '.bf-fixture, .bf-fixture > div {scroll-behavior:smooth;transition:color .5s}</style>' +
+      '<section class="bf-fixture"><div><button class="bf-button">Save</button></div></section>';
+    await evaluate(`document.body.innerHTML = ${JSON.stringify(html)}`);
+    const read = () => evaluate(`[...document.querySelectorAll('.bf-fixture, .bf-fixture > div, .bf-button')].map(el => {
+      const style = getComputedStyle(el); return [style.scrollBehavior, style.transitionDuration];})`);
+    await send('Emulation.setEmulatedMedia', {features: [{name: 'prefers-reduced-motion', value: 'no-preference'}]});
+    assert.equal((await read())[0][0], 'smooth');
+    await send('Emulation.setEmulatedMedia', {features: [{name: 'prefers-reduced-motion', value: 'reduce'}]});
+    assert.deepEqual(await read(), [['auto', '0s'], ['auto', '0s'], ['auto', '0s']]);
+  }));
+
 test('scroll regions keep keyboard focus visible inside their clipped edges',
   {skip: !browser && 'Set CHROME_BIN to run'}, () => withChromiumBrowser(async ({send, evaluate}) => {
     const regions = ['bf-chart-scroll', 'bf-candles__scroll', 'bf-org__scroll', 'bf-code-content', 'ui-data-grid'];
