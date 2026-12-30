@@ -122,11 +122,20 @@ function createSamples(language: PreviewLanguage) {
     BaftDateTimeRangePicker: <C.BaftDateTimeRangePicker label={t('Booking window', 'بازهٔ رزرو')} locale={language} calendar={calendar} showCalendar
       defaultValue={{from: '2025-03-21T09:00', to: '2025-03-21T17:00'}}/>,
     BaftFileUpload: <Value initial={[] as File[]} render={(v, set) => <C.BaftFileUpload locale={language} label={t('Attachment', 'پیوست')} value={v} onChange={set}/>}/>,
+    BaftFileList: <Value initial={[
+      {id: '1', name: 'invoice.pdf', size: 245000, status: 'uploading', progress: 64},
+      {id: '2', name: 'receipt.pdf', size: 82000, status: 'error', error: t('Connection lost.', 'ارتباط قطع شد.')},
+    ] as C.BaftFileListItem[]} render={(items, setItems) => <C.BaftFileList locale={language} label={t('File status', 'وضعیت فایل‌ها')}
+      items={items} removable retryable onRemove={id => setItems(items.filter(item => item.id !== id))}
+      onRetry={id => setItems(items.map(item => item.id === id ? {...item, status: 'uploading', progress: 0, error: undefined} : item))}/>}/>,
     BaftMultiSelect: <Value initial={[1] as C.BaftFieldKey[]} render={(v, set) => <C.BaftMultiSelect locale={language} label={t('Destinations', 'مقصدها')} options={options} value={v} onChange={set}/>}/>,
     BaftLookup: <Value initial={1 as C.BaftFieldKey | null} render={(v, set) => <C.BaftLookup locale={language} label={t('Find a destination', 'جست‌وجوی مقصد')} options={options} value={v} onChange={set}/>}/>,
     BaftKeyHint: <C.BaftKeyHint keys={['Ctrl', 'S']} label={t('Save', 'ذخیره')}/>,
     BaftCapacityMeter: <C.BaftCapacityMeter label={t('Warehouse capacity', 'ظرفیت انبار')} value={65}/>,
     BaftAvatar: <C.BaftAvatar name={t('Sara Ahmadi', 'سارا احمدی')}/>,
+    BaftAvatarGroup: <C.BaftAvatarGroup locale={language} label={t('Team members', 'اعضای تیم')} maxVisible={3}
+      members={(english ? ['Sara Rezaei', 'Amir Karimi', 'Mina Ahmadi', 'Ali Nouri'] : ['سارا رضایی', 'امیر کریمی', 'مینا احمدی', 'علی نوری'])
+        .map((name, index) => ({id: String(index), name}))}/>,
     BaftCountBadge: <C.BaftCountBadge count={12}/>,
     BaftChip: <C.BaftChip locale={language} text={t('Ships today', 'ارسال امروز')}/>,
     StatusBadge: <C.StatusBadge label={t('Ready', 'آماده')} tone="success"/>,

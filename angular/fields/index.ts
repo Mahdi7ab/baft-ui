@@ -10,4 +10,5 @@ export * from './combobox';
 export * from './transfer-list';
 export * from './inline-edit';
 export * from './password-input';
+export * from './file-list';
 export type {BaftOptionFieldLocale} from './option-field-messages';

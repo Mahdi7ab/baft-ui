@@ -12,6 +12,8 @@ export {BaftTooltip} from './extra';
 export {BaftHeatmap} from './display/heatmap';
 export {BaftCodeBlock} from './display/code-block';
 export {BaftDiffViewer} from './diff-viewer';
+export {BaftAvatarGroup} from './avatar-group';
+export type {BaftAvatarGroupMember} from './avatar-group';
 export type {BaftDiffKind, BaftDiffLine, BaftTextDiff} from './diff-viewer';
 export {BaftSparkline} from './display/sparkline';
 export {BaftCopyButton} from './display/copy-button';

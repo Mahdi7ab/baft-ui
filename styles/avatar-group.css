@@ -1,0 +1,22 @@
+@import './presentation.css';
+
+.bf-avatar-group { min-inline-size: 0; max-inline-size: 100%; color: var(--ui-text); }
+.bf-avatar-group__row { display: flex; flex-wrap: wrap; align-items: start; gap: var(--ui-space-2, .5rem); }
+.bf-avatar-group__faces { display: flex; flex-wrap: wrap; align-items: center; list-style: none; padding: 0; margin: 0; }
+.bf-avatar-group__faces li { display: flex; }
+.bf-avatar-group__faces li + li { margin-inline-start: -.5rem; }
+.bf-avatar-group__faces .bf-avatar { border: 2px solid var(--ui-surface); }
+.bf-avatar-group__more { min-inline-size: 0; max-inline-size: 100%; }
+.bf-avatar-group__more summary { display: inline-flex; align-items: center; justify-content: center; min-inline-size: var(--ui-control-main, 2.5rem); min-block-size: var(--ui-control-main, 2.5rem); box-sizing: border-box; padding-inline: var(--ui-space-2, .5rem); border: 1px solid var(--ui-border-strong); border-radius: var(--ui-radius-sm, .5rem); background: var(--ui-surface-muted); color: var(--ui-text); cursor: pointer; font-variant-numeric: tabular-nums; list-style: none; }
+.bf-avatar-group__more summary::-webkit-details-marker { display: none; }
+.bf-avatar-group__more summary::after { content: ''; inline-size: .45em; block-size: .45em; margin-inline-start: .45em; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: rotate(45deg); }
+.bf-avatar-group__more[open] summary::after { transform: rotate(225deg); }
+.bf-avatar-group__more summary:focus-visible { outline: var(--ui-focus-width, 2px) solid var(--ui-primary); outline-offset: var(--ui-focus-offset, 2px); }
+.bf-avatar-group__more[open] summary { border-color: var(--ui-primary); }
+.bf-avatar-group__more ul { margin-block: var(--ui-space-2, .5rem) 0; padding-inline-start: 1.5em; overflow-wrap: anywhere; }
+.bf-avatar-group__empty { margin: 0; color: var(--ui-text-muted); font-size: var(--ui-font-sm, .875rem); }
+@media (pointer: coarse) { .bf-avatar-group__more summary { min-block-size: var(--ui-control-touch, 44px); } }
+@media (forced-colors: active) {
+  .bf-avatar-group__faces .bf-avatar { border-color: CanvasText; }
+  .bf-avatar-group__more summary:focus-visible { outline-color: Highlight; }
+}

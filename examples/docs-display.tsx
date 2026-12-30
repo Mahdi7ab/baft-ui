@@ -1,6 +1,7 @@
 import type {ComponentType} from 'react';
 import {carouselGuide} from './docs-carousel-drawer';
 import {diffViewerGuide} from './docs-password-diff';
+import {avatarGroupGuide} from './docs-file-list-avatar-group';
 import {newDisplayGuides} from './docs-new-components';
 import {compactDisplayGuides} from './docs-compact-components';
 import {moreGuides} from './docs-more';
@@ -113,6 +114,7 @@ function example(Preview: ComponentType, react: string, angular: string): Compon
 }
 
 const guides = {
+  'avatar-group': avatarGroupGuide,
   'diff-viewer': diffViewerGuide,
   ...compactDisplayGuides,
   ...newDisplayGuides,

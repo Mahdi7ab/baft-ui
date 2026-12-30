@@ -1,6 +1,8 @@
 import type {CatalogComponent} from './component-catalog';
 
 export const englishGuides = {
+  'file-list': {usage: 'Display host-managed file upload states. The host owns transfers and handles retry and remove requests.', accessibility: 'Each file has a text status and native progress indicator. Action names include the file name.'},
+  'avatar-group': {usage: 'Show a compact group of people and open the remaining member names when needed.', accessibility: 'Each avatar has a name. The native disclosure for additional members supports keyboard navigation.'},
   'password-input': {usage: 'Enter a password with an optional visibility control. Set autocomplete to current-password or new-password for the appropriate browser autofill behavior.', accessibility: 'The label stays visible. The show and hide button has a name that includes the field label. Hints and errors are associated with the input.'},
   'diff-viewer': {usage: 'Compare two plain-text values by line. The viewer reports added and removed lines and limits the displayed input for large texts.', accessibility: 'A named, keyboard-scrollable table includes line numbers and text labels for each change. Color is supplementary.'},
   'inline-edit': {usage: 'Edit a short value in place. The host owns the saved value and updates it after a successful synchronous or asynchronous save.', accessibility: 'The edit button names the field. Enter saves and Escape cancels. Errors are announced and the draft remains available for retry.'},

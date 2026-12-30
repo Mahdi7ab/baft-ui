@@ -175,6 +175,10 @@ test('built component guides at 320px: language, layout and automated accessibil
           'figcaption strong, figcaption span, .bf-chart-axis-y span, .bf-chart-axis-x span, .bf-chart-legend bdi, .bf-chart-scroll-hint, summary');
         if (id === 'heatmap') await checkTextContrast(page, '.bf-heatmap',
           'figcaption strong, figcaption span, th bdi, td[data-level] bdi, .bf-heatmap-legend > span:not([aria-hidden])');
+        if (id === 'diff-viewer') await checkTextContrast(page, '.bf-diff-viewer',
+          'header strong, header span, th, .bf-diff-viewer__number, .bf-diff-viewer__kind, code, .bf-diff-viewer__note');
+        if (id === 'file-list') await checkTextContrast(page, '.bf-file-status-list',
+          '.bf-file-status-list__title, .bf-file-status-list__name, .bf-file-status-list__meta > span, .bf-file-status-list__error');
         if (id === 'progress-ring') {
           await checkTextContrast(page, '.bf-progress-ring', '.bf-ring-graphic span, .bf-ring-label');
           await checkRingContrast(page);

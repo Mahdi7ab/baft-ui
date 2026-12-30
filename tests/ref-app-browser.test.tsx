@@ -1115,12 +1115,19 @@ test('reference app restores deep links and history and displays consistent demo
           await open(`?direct=forms-${component.id}#/docs/components/${component.id}`, component.nameFa);
           await selectFramework('React');
           const control = component.id === 'number-stepper' ? '.bf-stepper-controls button'
-            : component.id === 'inline-edit' ? '[data-inline-trigger]' : ':is(input,textarea,select)';
+            : component.id === 'inline-edit' ? '[data-inline-trigger]'
+            : component.id === 'file-list' ? '.bf-file-status-list button' : ':is(input,textarea,select)';
           await waitFor(`${component.id} live form`, async () => await evaluate(`Boolean(document.querySelector('${formPreview} ${control}'))`) || undefined);
           await expectExampleTab(0, false);
           assert.deepEqual(await evaluate(`Array.from(document.querySelectorAll('.ref-docs section h2'), heading => heading.textContent)`),
             ['نمونه و کد', 'ویژگی‌های اصلی React', 'دسترس‌پذیری'], component.id);
           switch (component.id) {
+            case 'file-list':
+              await focusForm('.bf-file-status-list li:last-child button');
+              await press('Enter');
+              await waitFor('file retry progress', async () => await evaluate(
+                `document.querySelectorAll('${formPreview} progress').length === 2`) || undefined);
+              break;
             case 'inline-edit':
               await focusForm('[data-inline-trigger]');
               await press('Enter');
