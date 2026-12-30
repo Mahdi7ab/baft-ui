@@ -113,6 +113,7 @@
 @media (pointer: coarse) {
   .bf-option-field :is(input[type=search],select), .bf-option-field > button,
   .bf-option-field fieldset label { min-block-size: var(--ui-control-touch); }
+  .bf-option-field :is(input[type=search],select) { font-size: max(1rem, 16px); }
   .bf-chip button { min-block-size: var(--ui-control-touch); min-inline-size: var(--ui-control-touch); }
 }
 @media (hover: none) and (pointer: coarse) { .bf-file-picker-hint { display: none; } }

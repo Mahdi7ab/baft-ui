@@ -25,6 +25,11 @@
   .baft-pattern-dialog { width: calc(100vw - 1rem); padding: var(--ui-space-4); }
   .baft-pattern-dialog footer button { min-block-size: var(--ui-control-touch); }
 }
+@media (pointer: coarse) {
+  .baft-pattern-dialog :is(button,input:not([type=checkbox]):not([type=radio]),select,textarea),
+  .baft-pattern-audit button { min-block-size: var(--ui-control-touch); }
+  .baft-pattern-dialog :is(input:not([type=checkbox]):not([type=radio]),select,textarea) { font-size: max(1rem, 16px); }
+}
 .baft-pattern-dialog table { width: 100%; border-collapse: collapse; text-align: start; margin-block: 1em; }
 .baft-pattern-dialog :is(th,td) { text-align: start; padding: var(--ui-space-2); border-block-end: 1px solid var(--ui-border); }
 .baft-pattern-dialog caption { text-align: start; font-weight: 600; padding-block-end: var(--ui-space-2); }

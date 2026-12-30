@@ -137,6 +137,16 @@ test('Angular native controls preserve forms, validation ownership and the date-
         assert.deepEqual(await durations(), ['0.15s, 0.15s', '0.75s', '1s']);
         await evaluate("document.querySelector('#loading').style.cssText = '--ui-motion-duration-control: 2s; --ui-motion-duration-spinner: 3s; --ui-motion-duration-busy: 4s'");
         assert.deepEqual(await durations(), ['2s, 2s', '3s', '4s']);
+        await send('Emulation.setTouchEmulationEnabled', {enabled: true, maxTouchPoints: 5});
+        const touch = await evaluate(`['#quantity', '#text', '#choice', '#grouped', '#price', '#exact', '#loading button', '#projected-input', '#projected-select'].map(selector => {
+          const el = document.querySelector(selector), style = getComputedStyle(el);
+          return [selector, parseFloat(style.minBlockSize), parseFloat(style.fontSize)];
+        })`);
+        for (const [selector, minHeight, fontSize] of touch.slice(0, 7)) {
+          assert.ok(minHeight >= 44, `${selector}: touch target ${minHeight}`);
+          if (selector !== '#loading button') assert.ok(fontSize >= 16, `${selector}: touch font ${fontSize}`);
+        }
+        for (const [selector, minHeight] of touch.slice(7)) assert.equal(minHeight, 0, `${selector}: Material owns sizing`);
       });
     } finally {
       for (const path of [scratch, dir]) await rm(path, {recursive: true, force: true, maxRetries: 5, retryDelay: 100});

@@ -51,6 +51,7 @@ baft-alert, baft-segmented-control, baft-tag-input { display: block; min-inline-
     min-block-size: var(--ui-control-touch);
   }
   .bf-alert-close, .bf-tag-list button, .bf-tooltip button { min-inline-size: var(--ui-control-touch); }
+  .bf-tag-input input { min-block-size: var(--ui-control-touch); font-size: max(1rem, 16px); }
 }
 @media (forced-colors: active) {
   .bf-segment input:checked + span { border: 2px solid Highlight; }

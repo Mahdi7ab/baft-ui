@@ -23,6 +23,10 @@
 :host(:disabled) { cursor: not-allowed; }
 :host([aria-invalid='true']) { border-color: var(--ui-control-danger, var(--ui-danger)); border-width: 2px; }
 :host(textarea) { min-height: 7rem; resize: vertical; }
+@media (pointer: coarse) {
+  :host(:not([matInput]):not([matNativeControl])) { font-size: max(1rem, 16px); }
+  :host(input:not([matInput]):not([matNativeControl])) { min-block-size: var(--ui-control-touch); }
+}
 @media (prefers-contrast: more) { :host { border-width: 2px; } }
 @media (forced-colors: active) {
   :host { background: Field; color: FieldText; border-color: FieldText; }

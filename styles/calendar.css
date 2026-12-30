@@ -184,7 +184,7 @@
 }
 .bf-calendar-apply:disabled { background: var(--ui-surface-muted); color: var(--ui-text-muted); }
 @media (pointer: coarse) {
-  .bf-calendar select { min-block-size: var(--ui-control-touch); }
+  .bf-calendar select { min-block-size: var(--ui-control-touch); font-size: max(1rem, 16px); }
   .bf-date-picker__days button { min-block-size: var(--ui-control-touch); }
   .bf-date-picker__trigger, .bf-calendar-clear, .bf-calendar-apply { min-block-size: var(--ui-control-touch); }
 }

@@ -248,8 +248,9 @@ input[app-choice] {
 .bf-choice:enabled { cursor: pointer; }
 .bf-choice:disabled { cursor: not-allowed; }
 @media (pointer: coarse) {
-  .bf-input { font-size: max(1rem, var(--ui-font-sm)); }
-  .bf-input:not(textarea) { min-block-size: var(--ui-control-touch); }
+  .bf-input { font-size: max(1rem, 16px); }
+  .bf-input:not(textarea)[data-size] { min-block-size: var(--ui-control-touch); }
+  .bf-button[data-size] { min-block-size: var(--ui-control-touch); }
 }
 .bf-badge {
   display: inline-flex;

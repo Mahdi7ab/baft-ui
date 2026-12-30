@@ -24,6 +24,7 @@
 .bf-editor-tools button[aria-pressed=true] { color: var(--ui-info); background: var(--ui-info-surface); }
 @media (pointer: coarse) {
   .bf-editor button { min-block-size: var(--ui-control-touch); min-inline-size: var(--ui-control-touch); }
+  .bf-editor-link input { min-block-size: var(--ui-control-touch); font-size: max(1rem, 16px); }
 }
 .bf-editor-tools svg { display: block; inline-size: 1.25rem; block-size: 1.25rem; margin: auto; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 .bf-editor-content [data-bf-image] { display: inline-block; max-inline-size: 100%; vertical-align: middle; background: var(--ui-surface-muted, #f1f5f9); }

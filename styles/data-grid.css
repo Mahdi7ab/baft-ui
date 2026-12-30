@@ -141,6 +141,8 @@
   .bf-grid-filter, .bf-grid-sort, tr:not(.bf-grid-record-virtual) > .ui-grid-toggle-cell > button, .bf-grid-settings label {
     min-block-size: var(--ui-control-touch);
   }
+  :is(.bf-grid-toolbar, .bf-grid-pager, .bf-grid-settings) :is(select, input:not([type=checkbox])),
+  .bf-grid-filter { font-size: max(1rem, 16px); }
 }
 :is(.ui-data-grid, .bf-grid-settings) input[type=checkbox] {
   inline-size: 1.125rem;

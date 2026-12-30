@@ -69,6 +69,13 @@ input[app-choice] {
 }
 input[app-choice]:disabled { cursor: not-allowed; }
 select[app-select]:not([matNativeControl]):focus-visible, input[app-choice]:focus-visible { outline: var(--ui-focus-width, 2px) solid var(--ui-primary); outline-offset: 3px; }
+@media (pointer: coarse) {
+  input[data-baft-numeric]:not([app-input], [matInput], [matNativeControl]),
+  select[app-select]:not([matNativeControl]) {
+    font-size: max(1rem, 16px);
+    min-block-size: var(--ui-control-touch);
+  }
+}
 @media (prefers-contrast: more) {
   select[app-select]:not([matNativeControl]) { border-width: 2px; }
   input[app-choice]:focus-visible { outline-width: 3px; }

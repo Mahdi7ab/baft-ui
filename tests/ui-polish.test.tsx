@@ -3,7 +3,7 @@ import {readFileSync} from 'node:fs';
 import test from 'node:test';
 import React from 'react';
 import {renderToStaticMarkup} from 'react-dom/server';
-import {BaftAlert, BaftDataGrid, BaftHeatmap, BaftPagination, BaftSegmentedControl, BaftTagInput, BaftTooltip} from '../react';
+import {BaftAlert, BaftDataGrid, BaftHeatmap, BaftPagination, BaftSegmentedControl, BaftTagInput, BaftTooltip, Button, Input, Select} from '../react';
 import {luminance} from './helpers/form-danger';
 import {browser, withChromiumBrowser} from './helpers/reference-browser';
 
@@ -14,6 +14,9 @@ test('interactive edges remain visible and touch controls fit a narrow navigatio
     const markup = renderToStaticMarkup(<>
       <BaftAlert title="Notice" onDismiss={() => {}}/>
       <BaftTooltip label="Help" text="More information"/>
+      <div id="compact-controls"><Input controlSize="sm" aria-label="Name"/>
+        <Select controlSize="sm" aria-label="Status"><option>Active</option></Select>
+        <Button size="sm">Save</Button></div>
       <BaftTagInput label="Tags" value={['Design']} locale="en"/>
       <BaftSegmentedControl label="View" value="a" options={[{value: 'a', label: 'A'}, {value: 'b', label: 'B'}]}/>
       <BaftHeatmap label="Activity" columns={['Saturday', 'Sunday']} rows={[{label: 'Morning', values: [4, 8]}]} interactive/>
@@ -23,7 +26,7 @@ test('interactive edges remain visible and touch controls fit a narrow navigatio
       <div id="virtual-grid"><BaftDataGrid rows={[{id: 1}]} columns={[{field: 'id', header: 'ID'}]}
         rowKey={row => row.id} renderDetail={() => 'Details'} virtual={{rowHeight: 36, viewportHeight: 100}}/></div>
     </>);
-    const styles = ['tokens', 'extra-components', 'heatmap', 'controls-extra', 'data-grid'].map(sheet).join('\n');
+    const styles = ['tokens', 'react', 'extra-components', 'heatmap', 'controls-extra', 'data-grid'].map(sheet).join('\n');
     const html = `<style>${styles}\n.bf-pagination { inline-size: 240px; }</style>${markup}`;
     await evaluate(`document.body.innerHTML = ${JSON.stringify(html)}`);
     for (const theme of ['light', 'dark']) {
@@ -55,6 +58,11 @@ test('interactive edges remain visible and touch controls fit a narrow navigatio
         total: getComputedStyle(nav.querySelector('[aria-current="page"]'), '::after').content, gridTargets};
     })()`);
     assert.equal(touch.coarse, true);
+    const compact = await evaluate(`Array.from(document.querySelectorAll('#compact-controls :is(input,select,button)'), el => {
+      const style = getComputedStyle(el); return [parseFloat(style.minBlockSize), parseFloat(style.fontSize)];
+    })`);
+    for (const [height, font] of compact) assert.ok(height >= 44, `Compact touch target: ${height}`);
+    for (const [, font] of compact.slice(0, 2)) assert.ok(font >= 16, `Editable touch font: ${font}`);
     for (const [selector, width, height] of touch.sizes) {
       assert.ok(height >= 44, `${selector} height ${height}`);
       if (['.bf-alert-close', '.bf-tooltip button', '.bf-tag-list button', '.bf-heatmap td button', '.bf-pagination button'].includes(selector)) {

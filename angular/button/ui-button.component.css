@@ -51,4 +51,7 @@
 
 :host(.icon-only) { padding: var(--ui-space-2); min-width: var(--ui-control-touch); min-height: var(--ui-control-touch); flex-shrink: 0; }
 :host([aria-disabled='true']) { cursor: not-allowed; background: var(--ui-surface-muted); color: var(--ui-text-muted); border-color: var(--ui-border-strong); box-shadow: none; }
+@media (pointer: coarse) {
+  :host([data-size]) { min-block-size: var(--ui-control-touch); }
+}
 @media (forced-colors: active) { :host([aria-disabled='true']) { color: GrayText; border-color: GrayText; } }
