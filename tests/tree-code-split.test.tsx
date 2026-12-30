@@ -1,5 +1,8 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+import {chromium} from 'playwright';
+import {browser} from './helpers/reference-browser';
 import React from 'react';
 import {renderToStaticMarkup} from 'react-dom/server';
 import {createSSRApp, h} from 'vue';
@@ -50,6 +53,26 @@ test('split pane clamps values and respects keyboard direction and bounds', () =
   assert.equal(splitKeyValue(40, 'Home', 20, 80, false, false), 20);
   assert.equal(splitKeyValue(40, 'End', 20, 80, false, false), 80);
   assert.equal(splitKeyValue(40, 'Tab', 20, 80, false, false), undefined);
+});
+
+test('split pane exposes a usable resize target for mouse and touch', {skip: !browser && 'Set CHROME_BIN to run'}, async () => {
+  const chrome = await chromium.launch({executablePath: browser});
+  try {
+    const css = (await Promise.all(['tokens', 'split-pane'].map(name =>
+      readFile(new URL(`../styles/${name}.css`, import.meta.url), 'utf8')))).join('\n');
+    const markup = renderToStaticMarkup(<ReactSplit value={40} label="Resize" primary="First" secondary="Second"/>);
+    for (const touch of [false, true]) {
+      const page = await chrome.newPage({hasTouch: touch});
+      try {
+        await page.setContent(`<html dir="rtl"><style>${css}</style><div style="width:300px;height:100px">${markup}</div></html>`);
+        const handle = page.locator('[role=separator]');
+        const target = await handle.boundingBox();
+        assert.ok(target && target.width >= (touch ? 44 : 24), `${touch ? 'touch' : 'mouse'} target: ${JSON.stringify(target)}`);
+        await page.keyboard.press('Tab');
+        assert.deepEqual(await handle.evaluate(el => [el.matches(':focus-visible'), getComputedStyle(el).outlineStyle]), [true, 'solid']);
+      } finally { await page.close(); }
+    }
+  } finally { await chrome.close(); }
 });
 
 test('code copy reports success and failure without modifying the source', async () => {
