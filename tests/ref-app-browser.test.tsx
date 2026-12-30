@@ -1116,12 +1116,18 @@ test('reference app restores deep links and history and displays consistent demo
           await selectFramework('React');
           const control = component.id === 'number-stepper' ? '.bf-stepper-controls button'
             : component.id === 'inline-edit' ? '[data-inline-trigger]'
-            : component.id === 'file-list' ? '.bf-file-status-list button' : ':is(input,textarea,select)';
+            : component.id === 'file-list' ? '.bf-file-status-list button'
+            : component.id === 'action-bar' ? '.bf-action-bar button' : ':is(input,textarea,select)';
           await waitFor(`${component.id} live form`, async () => await evaluate(`Boolean(document.querySelector('${formPreview} ${control}'))`) || undefined);
           await expectExampleTab(0, false);
           assert.deepEqual(await evaluate(`Array.from(document.querySelectorAll('.ref-docs section h2'), heading => heading.textContent)`),
             ['نمونه و کد', 'ویژگی‌های اصلی React', 'دسترس‌پذیری'], component.id);
           switch (component.id) {
+            case 'action-bar':
+              await focusForm('.bf-action-bar button');
+              await press('Enter');
+              assert.match(await formText(), /save/);
+              break;
             case 'file-list':
               await focusForm('.bf-file-status-list li:last-child button');
               await press('Enter');
@@ -1270,6 +1276,16 @@ test('reference app restores deep links and history and displays consistent demo
           assert.deepEqual(await evaluate(`Array.from(document.querySelectorAll('.ref-docs section h2'), heading => heading.textContent)`),
             ['نمونه و کد', 'ویژگی‌های اصلی React', 'دسترس‌پذیری'], component.id);
           switch (component.id) {
+            case 'date-calendar':
+              assert.deepEqual(await editingModel(), ['2025-03-21']);
+              await evaluate(`document.querySelector('${editingPreview} .bf-date-picker__days button[aria-pressed="true"]').focus()`);
+              await press('ArrowLeft');
+              await press('Enter');
+              assert.deepEqual(await editingModel(), ['2025-03-22']);
+              await evaluate(`document.querySelector('${editingPreview} .bf-calendar-clear').focus()`);
+              await press('Enter');
+              assert.deepEqual(await editingModel(), ['null']);
+              break;
             case 'date-picker':
               assert.deepEqual(await editingModel(), ['2025-03-21']);
               await changePickerPart(2, 2);
@@ -1326,7 +1342,7 @@ test('reference app restores deep links and history and displays consistent demo
               break;
             }
           }
-          if (component.id !== 'text-editor') {
+          if (component.id !== 'text-editor' && component.id !== 'date-calendar') {
             await changePickerPart(0, '');
             assert.deepEqual(await editingModel(), ['null'], `${component.id} clear`);
             assert.deepEqual(await evaluate(`performance.getEntriesByType('resource').map(entry => new URL(entry.name).pathname)

@@ -307,7 +307,7 @@ test('Vue editor uses the shared sanitizer and toolbar, and reconciles controlle
 
 test('Vue editing demos expose SFC snippets and mount with live state', {skip: !browser && 'Set CHROME_BIN to run'}, async () => {
   await runInBrowser(`
-    same(Object.keys(demos).sort(), ['date-picker', 'date-range-picker', 'date-time-picker', 'date-time-range-picker', 'text-editor', 'time-picker', 'time-range-picker'], 'Demo keys');
+    same(Object.keys(demos).sort(), ['date-calendar', 'date-picker', 'date-range-picker', 'date-time-picker', 'date-time-range-picker', 'text-editor', 'time-picker', 'time-range-picker'], 'Demo keys');
     for (const {code} of Object.values(demos)) {
       check(code.includes('<script setup lang="ts">') && code.includes("from '../baft-ui/vue'"), 'SFC imports the Vue editing adapter');
       check(code.slice(code.indexOf('<template>')).includes('v-model='), 'SFC uses v-model');
@@ -322,6 +322,12 @@ test('Vue editing demos expose SFC snippets and mount with live state', {skip: !
         document.execCommand('insertText', false, 'updated note');
         await nextTick();
         same(output.textContent, '<p>updated note</p>', id + ': live HTML');
+      } else if (id === 'date-calendar') {
+        const output = host.querySelector('[role=status] bdi');
+        same(output.textContent, '2025-03-21', 'Calendar initial model');
+        host.querySelector('.bf-calendar-clear').click();
+        await nextTick();
+        same(output.textContent, 'null', 'Calendar clear updates the demo model');
       } else {
         const select = host.querySelector('.bf-calendar select'), output = host.querySelector('[role=status] bdi');
         if (id === 'date-time-picker') {

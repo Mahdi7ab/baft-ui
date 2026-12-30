@@ -28,6 +28,7 @@ test('Angular date grids page, move by week and preserve selection within bounds
             ['gregorian', BaftDatePicker, {calendar: 'gregorian', min: '2024-01-15', max: '2025-03-10'}, '2024-01-31'],
             ['jalali', BaftDatePicker, {calendar: 'jalali'}, '2025-03-20'],
             ['hijri', BaftDatePicker, {calendar: 'islamic-civil'}, '2025-06-26'],
+            ['today', BaftDatePicker, {calendar: 'gregorian'}, null],
             ['range', BaftDateRangePicker, {calendar: 'gregorian', showCalendar: true}, {from: '2024-01-31', to: '2024-03-10'}],
           ]) {
             const host = document.getElementById(id);
@@ -46,7 +47,7 @@ test('Angular date grids page, move by week and preserve selection within bounds
       const html = join(dir, 'index.html');
       await writeFile(html, `<!doctype html><meta charset="utf-8"><link rel="stylesheet" href="tokens.css">
         <link rel="stylesheet" href="calendar.css"><main><div id="gregorian" dir="rtl"></div><div id="jalali"></div>
-        <div id="hijri"></div><div id="range"></div></main><output></output><script src="calendar.js"></script>`);
+        <div id="hijri"></div><div id="range"></div><div id="today"></div></main><output></output><script src="calendar.js"></script>`);
       await withChromiumBrowser(async ({send, evaluate}) => {
         await send('Page.navigate', {url: pathToFileURL(html).href});
         await waitFor('calendar fixtures', async () => await evaluate('Boolean(window.flushCalendar)') || undefined);
@@ -88,6 +89,9 @@ test('Angular date grids page, move by week and preserve selection within bounds
         assert.deepEqual(await evaluate('window.calendarChanges.range'), []);
         await key('Enter');
         assert.deepEqual(await evaluate('window.calendarChanges.range'), [{from: '2024-02-29', to: '2024-03-10'}]);
+        await open('today');
+        assert.equal(await evaluate(`document.querySelectorAll('#today button[aria-current="date"]').length`), 1);
+        assert.equal(await evaluate(`document.querySelector('#today button[aria-current="date"]').getAttribute('tabindex')`), '0');
       });
     } finally { await rm(dir, {recursive: true, force: true, maxRetries: 10, retryDelay: 100}); }
   });

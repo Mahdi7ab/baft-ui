@@ -86,6 +86,9 @@ function createSamples(language: PreviewLanguage) {
   // Use the real components, including their built-in copy where no override is exposed.
   return {
     Button: <C.Button>{t('Place order', 'ثبت سفارش')}</C.Button>,
+    BaftActionBar: <Value initial="" render={(last, set) => <><C.BaftActionBar locale={language} onAction={set} actions={[
+      {id: 'save', label: t('Save', 'ذخیره'), tone: 'primary'}, {id: 'cancel', label: t('Cancel', 'انصراف')},
+    ]}/>{last && <p role="status">{last}</p>}</>}/>,
     Input: <C.Input aria-label={t('Name', 'نام')} placeholder={t('Recipient name', 'نام گیرنده')}/>,
     Textarea: <C.Textarea aria-label={t('Notes', 'توضیحات')} placeholder={t('Delivery note', 'یادداشت تحویل')}/>,
     Select: <C.Select aria-label={t('Warehouse', 'انبار')}><option>{warehouse}</option></C.Select>,
@@ -113,6 +116,8 @@ function createSamples(language: PreviewLanguage) {
     BaftTextEditor: <C.BaftTextEditor label={t('Order note', 'یادداشت سفارش')} defaultValue={t('<p>Delivery in the morning</p>', '<p>تحویل در نوبت صبح</p>')}
       dir={dir} placeholder={english ? 'Write a note…' : undefined} labels={english ? englishEditorLabels : undefined} toolbar={['bold', 'italic', 'link', 'table']}/>,
     BaftDatePicker: <C.BaftDatePicker label={t('Date', 'تاریخ')} locale={language} calendar={calendar} defaultValue="2025-03-21" showCalendar/>,
+    BaftDateCalendar: <C.BaftDateCalendar label={t('Delivery date', 'تاریخ تحویل')} locale={language} calendar={calendar}
+      defaultValue="2025-03-21" min="2025-03-01" max="2025-04-30"/>,
     BaftTimePicker: <C.BaftTimePicker label={t('Time', 'ساعت')} locale={language} defaultValue="09:30"/>,
     BaftDateTimePicker: <C.BaftDateTimePicker label={t('Delivery time', 'زمان تحویل')} locale={language} calendar={calendar}
       defaultValue="2025-03-21T09:30" showCalendar/>,

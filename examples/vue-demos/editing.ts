@@ -5,6 +5,7 @@ import {
   type BaftCalendar, type BaftDateRange, type BaftTextEditorAction,
 } from '../../vue/editing';
 import {FormField, Select} from '../../vue/forms';
+import {dateCalendarActionDemos} from './date-calendar-action-bar';
 import {englishEditorLabels} from '../editor-labels';
 
 const translations = {
@@ -57,6 +58,7 @@ export const demos = bilingualDemos(english => {
   }
 
   return {
+    'date-calendar': dateCalendarActionDemos(english)['date-calendar'],
     'date-picker': {
       component: pickerDemo<string>('DatePickerDemo', date, (modelValue, update) =>
         h(BaftDatePicker, {label: t('تاریخ تحویل'), calendar: startCalendar, locale, modelValue, 'onUpdate:modelValue': update})),

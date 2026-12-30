@@ -23,6 +23,7 @@ function component<Id extends string, Category extends ComponentCategory, ReactE
  */
 export const componentCatalog = [
   component('button', 'forms', 'دکمه', 'Button', 'Button', 'UiButtonComponent'),
+  component('action-bar', 'forms', 'نوار عملیات', 'Action Bar', 'BaftActionBar', 'BaftActionBarComponent', ['Action Buttons', 'گروه عملیات']),
   // Angular's app-input handles both native input and textarea elements.
   component('input', 'forms', 'ورودی متن', 'Input', 'Input', 'UiInputComponent', ['Text Box', 'تکست باکس']),
   component('textarea', 'forms', 'ورودی چندخطی', 'Textarea', 'Textarea', 'UiInputComponent'),
@@ -45,6 +46,7 @@ export const componentCatalog = [
   component('grouped-number-input', 'forms', 'ورودی عدد با جداکننده', 'Grouped Number Input', 'GroupedNumberInput', 'GroupedNumberInputDirective'),
   component('text-editor', 'editing', 'ویرایشگر متن غنی', 'Rich Text Editor', 'BaftTextEditor', 'BaftTextEditorComponent', ['WYSIWYG', 'ادیتور متن']),
   component('date-picker', 'editing', 'انتخاب تاریخ', 'Date Picker', 'BaftDatePicker', 'BaftDatePicker', ['Calendar', 'تقویم']),
+  component('date-calendar', 'editing', 'تقویم انتخاب تاریخ', 'Date Calendar', 'BaftDateCalendar', 'BaftDateCalendarComponent', ['Inline Calendar', 'تقویم درون‌صفحه']),
   component('time-picker', 'editing', 'انتخاب ساعت', 'Time Picker', 'BaftTimePicker', 'BaftTimePicker'),
   component('date-time-picker', 'editing', 'انتخاب تاریخ و ساعت', 'Date and Time Picker', 'BaftDateTimePicker', 'BaftDateTimePicker'),
   component('date-range-picker', 'editing', 'انتخاب بازهٔ تاریخ', 'Date Range Picker', 'BaftDateRangePicker', 'BaftDateRangePicker'),

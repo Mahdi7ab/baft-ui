@@ -211,6 +211,10 @@
 .bf-calendar-disclosure { min-inline-size: 0; }
 .bf-calendar-disclosure > .bf-date-picker__trigger { inline-size: min(100%, 22rem); }
 .bf-calendar-disclosure .bf-date-picker__panel { inline-size: min(100%, 22rem); }
+.bf-date-calendar__panel {
+  box-sizing: border-box; inline-size: min(100%, 22rem); margin-block-start: var(--ui-space-2, .5rem);
+  padding: clamp(4px, 2%, var(--ui-space-2, .5rem));
+}
 .bf-calendar-grid__period {
   display: grid;
   grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
@@ -228,7 +232,7 @@
   outline: var(--ui-focus-width, 2px) solid var(--ui-primary);
   outline-offset: 1px;
 }
-.bf-calendar-disclosure .bf-date-picker__days button[aria-current='date']:not([aria-pressed='true']) {
+.bf-date-picker__days button[aria-current='date']:not([aria-pressed='true']) {
   border-color: var(--ui-primary);
 }
 .bf-calendar-grid__endpoint > .bf-calendar-time-fields {
@@ -237,5 +241,5 @@
 }
 @media (forced-colors: active) {
   .bf-calendar-disclosure button:focus-visible { outline-color: Highlight; }
-  .bf-calendar-disclosure .bf-date-picker__days button[aria-current='date'] { border-color: Highlight; }
+  .bf-date-picker__days button[aria-current='date'] { border-color: Highlight; }
 }

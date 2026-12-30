@@ -53,6 +53,7 @@ export abstract class CalendarPicker extends CalendarAccessor {
     return value && !validation(this.kind, value, this.bounds()) ? value : null;
   });
   protected readonly active = signal('');
+  protected get todayDate() { return today(); }
   protected readonly panelId = `${this.errorId}-month`;
   protected readonly english = computed(() => this.locale() === 'en');
   protected readonly inactive = computed(() => this.disabled() || this.formDisabled());

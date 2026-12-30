@@ -179,6 +179,10 @@ test('built component guides at 320px: language, layout and automated accessibil
           'header strong, header span, th, .bf-diff-viewer__number, .bf-diff-viewer__kind, code, .bf-diff-viewer__note');
         if (id === 'file-list') await checkTextContrast(page, '.bf-file-status-list',
           '.bf-file-status-list__title, .bf-file-status-list__name, .bf-file-status-list__meta > span, .bf-file-status-list__error');
+        if (id === 'date-calendar') await checkTextContrast(page, '.bf-date-calendar',
+          'legend, .bf-date-picker__days th, .bf-date-picker__days button[aria-pressed=true], .bf-calendar-grid__help');
+        if (id === 'action-bar') await checkTextContrast(page, '.bf-action-bar',
+          '.bf-action-bar__label, button:not(:disabled):not([aria-disabled=true])');
         if (id === 'progress-ring') {
           await checkTextContrast(page, '.bf-progress-ring', '.bf-ring-graphic span, .bf-ring-label');
           await checkRingContrast(page);

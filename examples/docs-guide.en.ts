@@ -1,6 +1,8 @@
 import type {CatalogComponent} from './component-catalog';
 
 export const englishGuides = {
+  'date-calendar': {usage: 'Choose a date in an always-visible calendar. Values and limits use Gregorian YYYY-MM-DD.', accessibility: 'Select a month or year with the labeled controls. Use arrow keys to move between days and Enter to select.'},
+  'action-bar': {usage: 'Show related actions as buttons that wrap on narrow screens. The host handles each action ID.', accessibility: 'Buttons support Tab, Enter and Space. Busy actions prevent repeated activation.'},
   'file-list': {usage: 'Display host-managed file upload states. The host owns transfers and handles retry and remove requests.', accessibility: 'Each file has a text status and native progress indicator. Action names include the file name.'},
   'avatar-group': {usage: 'Show a compact group of people and open the remaining member names when needed.', accessibility: 'Each avatar has a name. The native disclosure for additional members supports keyboard navigation.'},
   'password-input': {usage: 'Enter a password with an optional visibility control. Set autocomplete to current-password or new-password for the appropriate browser autofill behavior.', accessibility: 'The label stays visible. The show and hide button has a name that includes the field label. Hints and errors are associated with the input.'},

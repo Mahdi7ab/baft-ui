@@ -81,7 +81,8 @@
                 <td>
                   @if (day) {
                     <button type="button" [tabIndex]="day.iso === active() ? 0 : -1" [disabled]="day.disabled"
-                      [attr.aria-label]="day.name" [attr.aria-pressed]="day.iso === calendarSelection()" (click)="choose(day.iso)">{{ day.value }}</button>
+                      [attr.aria-label]="day.name" [attr.aria-pressed]="day.iso === calendarSelection()"
+                      [attr.aria-current]="day.iso === todayDate ? 'date' : null" (click)="choose(day.iso)">{{ day.value }}</button>
                   }
                 </td>
               }</tr>

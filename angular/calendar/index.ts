@@ -1,4 +1,5 @@
 export { BaftDatePicker, BaftDatePicker as BaftDatePickerComponent } from './date-picker.component';
+export {BaftDateCalendarComponent} from './date-calendar';
 export { BaftTimePicker, BaftTimePicker as BaftTimePickerComponent } from './time-picker.component';
 export { BaftDateRangePicker, BaftDateRangePicker as BaftDateRangePickerComponent } from './date-range-picker.component';
 export { BaftDateTimePicker, BaftDateTimePicker as BaftDateTimePickerComponent } from './date-time-picker.component';

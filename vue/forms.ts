@@ -15,6 +15,8 @@ export {BaftTransferList} from './transfer-list';
 export {BaftInlineEdit} from './inline-edit';
 export {BaftPasswordInput} from './password-input';
 export {BaftFileList} from './file-list';
+export {BaftActionBar} from './action-bar';
+export type {BaftActionBarAlign, BaftActionBarItem, BaftActionBarTone} from './action-bar';
 export type {BaftFileListItem, BaftFileStatus} from './file-list';
 export type {BaftPasswordAutocomplete} from './password-input';
 export type {BaftInlineSave} from './inline-edit';

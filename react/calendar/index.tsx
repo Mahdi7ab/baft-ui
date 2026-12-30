@@ -1,6 +1,7 @@
 import React from 'react';
 import { Picker, type CalendarPickerProps } from './picker';
 export type { CalendarPickerProps } from './picker';
+export {BaftDateCalendar, type BaftDateCalendarProps} from './date-calendar';
 export function BaftDatePicker(props: CalendarPickerProps) { return <Picker {...props} kind="date" />; }
 export function BaftTimePicker(props: CalendarPickerProps) { return <Picker {...props} kind="time" />; }
 import type { BaftDateRange, BaftDateTimeRange, BaftTimeRange } from '../../shared/calendar/composition';
