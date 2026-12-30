@@ -36,6 +36,24 @@ test('shared controls keep selection visible in forced colors and enlarge touch 
 
 const sheet = (name: string) => readFileSync(new URL(`../styles/${name}.css`, import.meta.url), 'utf8');
 
+test('scroll regions keep keyboard focus visible inside their clipped edges',
+  {skip: !browser && 'Set CHROME_BIN to run'}, () => withChromiumBrowser(async ({send, evaluate}) => {
+    const regions = ['bf-chart-scroll', 'bf-candles__scroll', 'bf-org__scroll', 'bf-code-content', 'ui-data-grid'];
+    const markup = '<style>' + sheet('tokens') + sheet('accessibility') + '</style>' +
+      regions.map(name => `<div class="${name}" tabindex="0" style="width:100px;height:30px;overflow:auto">Content</div>`).join('');
+    for (const forced of [false, true]) {
+      await send('Emulation.setEmulatedMedia', {features: forced ? [{name: 'forced-colors', value: 'active'}] : []});
+      await evaluate(`document.body.innerHTML = ${JSON.stringify(markup)}`);
+      for (const name of regions) {
+        await pressReferenceKey(send, 'Tab');
+        const focus = await evaluate(`(() => {const el = document.querySelector('.${name}'), style = getComputedStyle(el);
+          return [document.activeElement === el, el.matches(':focus-visible'), style.outlineStyle, style.outlineOffset, parseFloat(style.outlineWidth)];})()`);
+        assert.deepEqual(focus.slice(0, 4), [true, true, 'solid', '-3px'], name + ' forced=' + forced);
+        assert.ok(focus[4] >= 2);
+      }
+    }
+  }));
+
 test('shared labels wrap and scrollbars follow the theme and system contrast', {
   skip: !browser && 'Set CHROME_BIN to run',
 }, () => withChromiumBrowser(async ({send, evaluate}) => {

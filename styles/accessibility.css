@@ -78,6 +78,16 @@
   scroll-padding-block-start: calc(var(--ui-table-header, 3rem) + var(--ui-space-2, .5rem));
 }
 
+/* Keep the keyboard focus ring inside scrollports that clip their contents. */
+:is(.bf-chart-scroll, .bf-chart-table-wrap, .bf-code-content, .bf-diff-viewer__scroll,
+  .bf-calendar-heatmap__scroll, .bf-calendar-heatmap__table, .bf-candles__scroll, .bf-candles__table,
+  .bf-org__scroll, .bf-heatmap-scroll, .bf-comparison-table__scroll, .bf-pareto__scroll,
+  .bf-pareto__table, .bf-histogram__table-wrap, .bf-scatter__table-wrap, .baft-crud-scroll,
+  .ui-data-grid):focus-visible {
+  outline: var(--ui-focus-width, 2px) solid var(--ui-primary, #2563eb);
+  outline-offset: -3px;
+}
+
 @media (prefers-contrast: more) {
   /* Component-specific rings use this token too, including rings drawn around wrappers. */
   :root { --ui-focus-width: 3px; }
@@ -93,6 +103,11 @@
 }
 
 @media (forced-colors: active) {
+  :is(.bf-chart-scroll, .bf-chart-table-wrap, .bf-code-content, .bf-diff-viewer__scroll,
+    .bf-calendar-heatmap__scroll, .bf-calendar-heatmap__table, .bf-candles__scroll, .bf-candles__table,
+    .bf-org__scroll, .bf-heatmap-scroll, .bf-comparison-table__scroll, .bf-pareto__scroll,
+    .bf-pareto__table, .bf-histogram__table-wrap, .bf-scatter__table-wrap, .baft-crud-scroll,
+    .ui-data-grid):focus-visible { outline-color: Highlight; }
   :where([class^='bf-'], [class*=' bf-'], .baft-crud-scroll, .ui-data-grid) { scrollbar-color: auto; }
   /* Selection must remain visible when shadows and background fills are removed. */
   :where([class^='bf-'], [class*=' bf-']) :where(button[aria-pressed=true], button[aria-selected=true], [role=tab][aria-selected=true], a[aria-current=page]):not(:focus-visible) {
