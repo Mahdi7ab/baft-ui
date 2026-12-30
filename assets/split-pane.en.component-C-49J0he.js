@@ -1,7 +1,0 @@
-import{a1 as p}from"./exact-amount.directive-D7gEIk5a.js";import{s as r,f as o,h as t,n as m,k as s,m as l,p as c,H as _,a as u,y as f,z as g}from"./_dom_renderer-chunk-BDgSXz_Y.js";class e{size=r(40,...ngDevMode?[{debugName:"size"}]:[]);static ɵfac=function(a){return new(a||e)};static ɵcmp=o({type:e,selectors:[["app-docs-split-pane-demo"]],decls:6,vars:1,consts:[["lang","en","dir","ltr","data-example","split-pane"],["label","Resize panels",3,"valueChange","value"],["splitPrimary","",2,"padding","1rem"],["splitSecondary","",2,"padding","1rem"]],template:function(a,n){a&1&&(t(0,"div",0)(1,"baft-split-pane",1),m("valueChange",function(d){return n.size.set(d)}),t(2,"p",2),s(3,"Order list"),l(),t(4,"p",3),s(5,"Order 1042 details"),l()()()),a&2&&(c(),_("value",n.size()))},dependencies:[p],encapsulation:2})}(typeof ngDevMode>"u"||ngDevMode)&&u(e,[{type:f,args:[{selector:"app-docs-split-pane-demo",standalone:!0,imports:[p],template:`
-    <div lang="en" dir="ltr" data-example="split-pane">
-      <baft-split-pane label="Resize panels" [value]="size()" (valueChange)="size.set($event)">
-        <p splitPrimary style="padding: 1rem">Order list</p>
-        <p splitSecondary style="padding: 1rem">Order 1042 details</p>
-      </baft-split-pane>
-    </div>`}]}],null,null);(typeof ngDevMode>"u"||ngDevMode)&&g(e,{className:"SplitPaneDemo",filePath:"examples/docs-display/split-pane.en.component.ts",lineNumber:14});export{e as SplitPaneDemo};

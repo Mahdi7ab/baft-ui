@@ -1,7 +1,0 @@
-import{a1 as p}from"./exact-amount.directive-D7gEIk5a.js";import{s as o,f as d,h as t,n as r,k as s,m as u,p as m,H as c,a as f,y as _,z as g}from"./_dom_renderer-chunk-BDgSXz_Y.js";class e{size=o(40,...ngDevMode?[{debugName:"size"}]:[]);static ɵfac=function(a){return new(a||e)};static ɵcmp=d({type:e,selectors:[["app-docs-split-pane-demo"]],decls:6,vars:1,consts:[["lang","fa","dir","rtl","data-example","split-pane"],["label","تغییر اندازهٔ بخش‌ها",3,"valueChange","value"],["splitPrimary","",2,"padding","1rem"],["splitSecondary","",2,"padding","1rem"]],template:function(a,n){a&1&&(t(0,"div",0)(1,"baft-split-pane",1),r("valueChange",function(i){return n.size.set(i)}),t(2,"p",2),s(3,"فهرست سفارش‌ها"),u(),t(4,"p",3),s(5,"جزئیات سفارش ۱۰۴۲"),u()()()),a&2&&(m(),c("value",n.size()))},dependencies:[p],encapsulation:2})}(typeof ngDevMode>"u"||ngDevMode)&&f(e,[{type:_,args:[{selector:"app-docs-split-pane-demo",standalone:!0,imports:[p],template:`
-    <div lang="fa" dir="rtl" data-example="split-pane">
-      <baft-split-pane label="تغییر اندازهٔ بخش‌ها" [value]="size()" (valueChange)="size.set($event)">
-        <p splitPrimary style="padding: 1rem">فهرست سفارش‌ها</p>
-        <p splitSecondary style="padding: 1rem">جزئیات سفارش ۱۰۴۲</p>
-      </baft-split-pane>
-    </div>`}]}],null,null);(typeof ngDevMode>"u"||ngDevMode)&&g(e,{className:"SplitPaneDemo",filePath:"examples/docs-display/split-pane.component.ts",lineNumber:14});export{e as SplitPaneDemo};

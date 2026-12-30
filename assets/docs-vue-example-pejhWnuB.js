@@ -1,1 +1,0 @@
-import{j as e}from"./index-BYrlZbPZ.js";import{V as s}from"./vue-mount-Dp4Pmcsl.js";import"./runtime-dom.esm-bundler-k11NJNRR.js";import"./runtime-core.esm-bundler-D_1FNXG4.js";function a({component:r}){return e.jsx("div",{className:"ref-docs-vue-example",children:e.jsx("div",{className:"ref-docs-vue-preview",children:e.jsx(s,{component:r})})})}export{a as default};
