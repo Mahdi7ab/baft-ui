@@ -1,5 +1,5 @@
 import {RefIcon} from './ref-icon';
-import React, {useState,type ReactNode} from 'react';
+import React, {createContext, useContext, useEffect, useState, type ReactNode} from 'react';
 import {createPortal} from 'react-dom';
 import * as C from '../react';
 import {componentCatalog, componentCategories, componentCount, type CatalogReactExport, type ComponentCategory} from './component-catalog';
@@ -9,6 +9,15 @@ import {categoryIcons, componentHref, iconForComponent} from './routes';
 import {workspaceCategories} from './workspace-navigation';
 const noop = () => {};
 const englishThemeLabels = {light: 'Light', dark: 'Dark', system: 'System'} satisfies C.BaftThemeModeLabels;
+const GalleryTheme = createContext<C.BaftThemeMode>('light');
+
+function GalleryAppShell({brand, themeLabel, themeModeLabels, loadingLabel, skipLabel, children}: C.BaftAppShellProps) {
+  const inherited = useContext(GalleryTheme);
+  const [theme, setTheme] = useState(inherited);
+  useEffect(() => {setTheme(inherited);}, [inherited]);
+  return <C.BaftAppShell brand={brand} theme={theme} onThemeChange={setTheme} themeLabel={themeLabel}
+    themeModeLabels={themeModeLabels} loadingLabel={loadingLabel} skipLabel={skipLabel}>{children}</C.BaftAppShell>;
+}
 
 function DialogSample({triggerLabel, language, show}: {triggerLabel: string; language: PreviewLanguage; show: (close: () => void) => ReactNode}) {
   const [open, setOpen] = useState(false), [frame, setFrame] = useState<Document | null>(null);
@@ -176,8 +185,8 @@ function createSamples(language: PreviewLanguage) {
     } : {})}/>,
     WorkspaceMenu: <C.WorkspaceMenu allowed><a href="#/overview">{t('Operations workspace', 'میز عملیات')}</a></C.WorkspaceMenu>,
     BaftThemeToggle: <C.BaftThemeToggle defaultValue="dark" label={themeLabel} labels={themeLabels}/>,
-    BaftAppShell: <C.BaftAppShell brand={t('Baft', 'بافت')} themeLabel={themeLabel} themeModeLabels={themeLabels}
-      loadingLabel={loadingLabel} skipLabel={english ? 'Skip to content' : undefined}>{t('Operations workspace', 'میز عملیات')}</C.BaftAppShell>,
+    BaftAppShell: <GalleryAppShell brand={t('Baft', 'بافت')} themeLabel={themeLabel} themeModeLabels={themeLabels}
+      loadingLabel={loadingLabel} skipLabel={english ? 'Skip to content' : undefined}>{t('Operations workspace', 'میز عملیات')}</GalleryAppShell>,
     PlatformAdminPageShell: <C.PlatformAdminPageShell title={t('Manage orders', 'مدیریت سفارش‌ها')} eyebrow={english ? 'Platform administration' : undefined}/>,
     BaftSplash: <C.BaftSplash>{english ? 'Loading…' : undefined}</C.BaftSplash>,
     BaftLoadingBar: <C.BaftLoadingBar label={loadingLabel}/>,
@@ -217,7 +226,11 @@ const number = new Intl.NumberFormat('fa');
 
 type GallerySearch = {query: string; setQuery: (value: string) => void; focus: () => void};
 
-export function Gallery({english = false, search}: {english?: boolean; search?: GallerySearch}) {
+export function Gallery({theme = 'light', ...props}: {english?: boolean; search?: GallerySearch; theme?: C.BaftThemeMode}) {
+  return <GalleryTheme.Provider value={theme}><GalleryContent {...props}/></GalleryTheme.Provider>;
+}
+
+function GalleryContent({english = false, search}: {english?: boolean; search?: GallerySearch}) {
   const t = (en: string, fa: string) => english ? en : fa;
   const language = english ? 'en' : 'fa';
   const previews = english ? englishSamples : samples;

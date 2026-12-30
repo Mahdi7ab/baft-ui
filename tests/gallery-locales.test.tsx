@@ -51,3 +51,16 @@ test('gallery previews use the selected language for built-in controls, names an
     }
   }
 });
+
+test('the gallery shell preview starts in the surrounding theme', t => {
+  const previous = Object.getOwnPropertyDescriptor(globalThis, 'location');
+  Object.defineProperty(globalThis, 'location', {configurable: true, value: new URL('http://localhost/#/gallery')});
+  t.after(() => {
+    if (previous) Object.defineProperty(globalThis, 'location', previous);
+    else Reflect.deleteProperty(globalThis, 'location');
+  });
+  for (const theme of ['light', 'dark'] as const) {
+    const html = renderToStaticMarkup(<Gallery english theme={theme} search={{query: 'App Shell', setQuery() {}, focus() {}}}/>);
+    assert.match(html, new RegExp(`class="bf-shell" data-theme="${theme}"`));
+  }
+});
