@@ -87,6 +87,7 @@ const componentIcons: Partial<Record<CatalogComponent['id'], BaftMenuIcon>> = {
   'audit-log-table': icons.clock, 'price-tier-display': icons.tag,
   menu: icons.menu, tabs: icons.tabs, stepbar: icons.steps, breadcrumb: icons.trail, 'cart-menu': icons.cart,
   'tree-view': icons.folder, 'code-block': icons.edit, 'split-pane': icons.panel,
+  'number-stepper': icons.numbers, sparkline: icons.chart, 'copy-button': icons.edit,
   'quick-access-menu': icons.star, 'notification-menu': icons.bell, 'global-search': icons.search,
   'smart-guide-assistant': icons.chat, 'workspace-menu': icons.folder, 'theme-toggle': icons.sun, 'app-shell': icons.panel, 'platform-admin-page-shell': icons.dashboard,
   'key-hint': icons.button, 'capacity-meter': icons.steps, avatar: icons.user, 'count-badge': icons.numbers,
@@ -106,7 +107,7 @@ const docsTopics = {
   forms: [
     ['ورودی‌ها و فیلدها', icons.input, ['button', 'input', 'textarea', 'form-field', 'masked-input']],
     ['انتخاب و فایل', icons.select, ['select', 'choice', 'switch', 'segmented-control', 'tag-input', 'file-upload', 'multi-select', 'lookup']],
-    ['عدد و مبلغ', icons.numbers, ['slider', 'price-input', 'grouped-number-input']],
+    ['عدد و مبلغ', icons.numbers, ['slider', 'number-stepper', 'price-input', 'grouped-number-input']],
   ],
   editing: [
     ['تاریخ و زمان', icons.calendar, ['date-picker', 'time-picker', 'date-time-picker', 'date-range-picker']],
@@ -123,8 +124,8 @@ const docsTopics = {
   ],
   display: [
     ['نشان‌ها و برچسب‌ها', icons.tag, ['key-hint', 'avatar', 'count-badge', 'chip', 'status-badge', 'rating', 'tooltip']],
-    ['کارت‌ها و جزئیات', icons.panel, ['card', 'action-card', 'widget-shell', 'accordion', 'record-details', 'split-pane', 'code-block']],
-    ['آمار و روند', icons.chart, ['capacity-meter', 'stat-card', 'chart', 'heatmap', 'timeline']],
+    ['کارت‌ها و جزئیات', icons.panel, ['card', 'action-card', 'widget-shell', 'accordion', 'record-details', 'split-pane', 'code-block', 'copy-button']],
+    ['آمار و روند', icons.chart, ['capacity-meter', 'stat-card', 'chart', 'sparkline', 'heatmap', 'timeline']],
   ],
   feedback: [
     ['بارگذاری و وضعیت', icons.clock, ['splash', 'loading-bar', 'progress-ring', 'alert', 'skeleton', 'busy-indicator', 'data-state', 'error-summary']],

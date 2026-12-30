@@ -1,5 +1,6 @@
 import type {ComponentType} from 'react';
 import {newDisplayGuides} from './docs-new-components';
+import {compactDisplayGuides} from './docs-compact-components';
 import {moreGuides} from './docs-more';
 import type {CatalogComponent} from './component-catalog';
 import {DocsComponentGuide, type ComponentGuide} from './docs-component-guide';
@@ -110,6 +111,7 @@ function example(Preview: ComponentType, react: string, angular: string): Compon
 }
 
 const guides = {
+  ...compactDisplayGuides,
   ...newDisplayGuides,
   tooltip: moreGuides.tooltip,
   'key-hint': {

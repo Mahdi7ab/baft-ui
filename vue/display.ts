@@ -11,5 +11,8 @@ export {BaftRating} from './display/rating';
 export {BaftTooltip} from './extra';
 export {BaftHeatmap} from './display/heatmap';
 export {BaftCodeBlock} from './display/code-block';
+export {BaftSparkline} from './display/sparkline';
+export {BaftCopyButton} from './display/copy-button';
+export type {BaftSparklineValue} from '../shared/sparkline';
 export {BaftSplitPane} from './display/split-pane';
 export type {BaftHeatmapCell, BaftHeatmapOptions, BaftHeatmapRow} from '../shared/heatmap';

@@ -749,7 +749,7 @@ test('reference app restores deep links and history and displays consistent demo
           document.querySelector('${searchField}').value, !!document.querySelector('.ref-docs-component-name')]`),
           [dataGridHref, true, '', true]);
         await typeDocsQuery('دكمه');
-        await expectDocsResults(['#/docs/components/button']);
+        await expectDocsResults(['#/docs/components/button', '#/docs/components/copy-button']);
         await evaluate('history.back()');
         await expectPage('#/docs', 'مستندات', true);
         assert.equal(await evaluate(`document.querySelector('${searchField}').value`), '');
@@ -762,7 +762,7 @@ test('reference app restores deep links and history and displays consistent demo
         await expectPage(dataCategoryHref, 'داده و گردش‌کار', true);
         await expectSidebar('منوی مستندات', docsSidebarLinks, [dataCategoryHref]);
         await typeDocsQuery('دکمه');
-        await expectDocsResults(['#/docs/components/button']);
+        await expectDocsResults(['#/docs/components/button', '#/docs/components/copy-button']);
         await evaluate(`document.querySelector('${clearSearch}').click()`);
         assert.equal(await evaluate(`document.querySelector('.ref-docs h2 + .ref-lead').textContent`), `${docsCount('data')} کامپوننت`);
         assert.deepEqual(await evaluate(`Array.from(document.querySelectorAll('${directory}'), a =>
@@ -1114,7 +1114,8 @@ test('reference app restores deep links and history and displays consistent demo
         for (const component of componentCatalog.filter(entry => entry.category === 'forms' && entry.id !== 'button')) {
           await open(`?direct=forms-${component.id}#/docs/components/${component.id}`, component.nameFa);
           await selectFramework('React');
-          await waitFor(`${component.id} live form`, async () => await evaluate(`Boolean(document.querySelector('${formPreview} :is(input,textarea,select)'))`) || undefined);
+          const control = component.id === 'number-stepper' ? '.bf-stepper-controls button' : ':is(input,textarea,select)';
+          await waitFor(`${component.id} live form`, async () => await evaluate(`Boolean(document.querySelector('${formPreview} ${control}'))`) || undefined);
           await expectExampleTab(0, false);
           assert.deepEqual(await evaluate(`Array.from(document.querySelectorAll('.ref-docs section h2'), heading => heading.textContent)`),
             ['نمونه و کد', 'ویژگی‌های اصلی React', 'دسترس‌پذیری'], component.id);
@@ -1143,6 +1144,14 @@ test('reference app restores deep links and history and displays consistent demo
               assert.notEqual(await formText(), initial);
               break;
             }
+            case 'number-stepper':
+              await focusForm('.bf-stepper-controls button:last-child');
+              await press('Enter');
+              assert.equal(await evaluate(`document.querySelector('${formPreview} output').textContent`), '۴');
+              await focusForm('.bf-stepper-controls button:first-child');
+              await press('Enter');
+              assert.equal(await evaluate(`document.querySelector('${formPreview} output').textContent`), '۳');
+              break;
             case 'form-field':
               await focusForm('button[type="submit"]');
               await press('Enter');

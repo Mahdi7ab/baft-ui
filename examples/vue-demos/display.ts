@@ -1,5 +1,6 @@
 import {bilingualDemos, demoLocale} from './bilingual';
 import {newDisplayDemos} from './new-components';
+import {compactDisplayDemos} from './compact-components';
 import {moreDemo} from './controls-more';
 import {defineComponent, h, ref, type VNode} from 'vue';
 import {
@@ -157,6 +158,7 @@ import '../baft-ui/styles/vue.css';${script ? `\n\n${script}` : ''}
 
   return {
     ...newDisplayDemos(english),
+    ...compactDisplayDemos(english),
     tooltip: moreDemo('tooltip', english),
     'key-hint': {
       component: staticDemo('KeyHintDemo', () => h(BaftKeyHint, {label: t('ذخیرهٔ سفارش'), keys: chord})),

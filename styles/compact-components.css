@@ -1,0 +1,30 @@
+.bf-compact-sr { position: absolute; inline-size: 1px; block-size: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+.bf-sparkline { margin: 0; min-inline-size: 0; display: grid; gap: var(--ui-space-2, .5rem); color: var(--ui-text); }
+.bf-sparkline figcaption { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--ui-space-2, .5rem); font-weight: 600; }
+.bf-sparkline-value { color: var(--ui-text-muted); font-variant-numeric: tabular-nums; }
+.bf-sparkline svg { display: block; inline-size: 100%; block-size: 3rem; overflow: visible; }
+.bf-sparkline:dir(rtl) svg { transform: scaleX(-1); }
+.bf-sparkline path { fill: none; stroke: var(--ui-primary); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.bf-sparkline circle { fill: var(--ui-primary); }
+.bf-number-stepper { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: start; min-inline-size: 0; max-inline-size: 100%; gap: var(--ui-space-2, .5rem); color: var(--ui-text); }
+.bf-stepper-label { max-inline-size: 100%; overflow-wrap: anywhere; font-weight: 600; }
+.bf-stepper-controls { --bf-step-button-size: 2.5rem; display: inline-grid; grid-template-columns: minmax(0, var(--bf-step-button-size)) minmax(0, auto) minmax(0, var(--bf-step-button-size)); align-items: center; gap: var(--ui-space-1, .25rem); inline-size: max-content; max-inline-size: 100%; box-sizing: border-box; padding: .2rem; border: 1px solid var(--ui-border); border-radius: var(--ui-radius-md, .5rem); background: var(--ui-surface); }
+.bf-stepper-controls button, .bf-copy-button { display: inline-flex; align-items: center; justify-content: center; border: 1px solid transparent; border-radius: var(--ui-radius-sm, .375rem); color: var(--ui-text); background: transparent; font: inherit; cursor: pointer; }
+.bf-stepper-controls button { inline-size: 100%; min-inline-size: 0; block-size: var(--bf-step-button-size); padding: 0; line-height: 1; }
+.bf-stepper-controls button svg { inline-size: 1.25rem; block-size: 1.25rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+.bf-stepper-controls output { min-inline-size: 0; padding-inline: .25rem; overflow-wrap: anywhere; text-align: center; font-variant-numeric: tabular-nums; }
+.bf-copy-control { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--ui-space-2, .5rem); }
+.bf-copy-button { min-block-size: 2.5rem; padding: .375rem .75rem; gap: .4rem; border-color: var(--ui-border); background: var(--ui-surface); }
+.bf-copy-button svg { inline-size: 1.15rem; block-size: 1.15rem; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.bf-copy-status { color: var(--ui-text-muted); font-size: var(--ui-font-sm, .875rem); }
+.bf-stepper-controls button:hover:not(:disabled):not([aria-disabled]), .bf-copy-button:hover:not(:disabled) { background: var(--ui-surface-hover, var(--ui-surface-muted)); }
+.bf-stepper-controls button:focus-visible, .bf-copy-button:focus-visible { outline: var(--ui-focus-width, 2px) solid var(--ui-primary); outline-offset: var(--ui-focus-offset, 2px); }
+.bf-stepper-controls button:disabled, .bf-copy-button:disabled { opacity: .6; cursor: not-allowed; }
+.bf-stepper-controls button[aria-disabled], .bf-copy-button[aria-disabled] { color: var(--ui-text-muted); cursor: default; }
+@media (pointer: coarse) { .bf-stepper-controls { --bf-step-button-size: max(44px, 2.75rem); } .bf-copy-button { min-block-size: 44px; } }
+@media (forced-colors: active) {
+  .bf-sparkline path { stroke: CanvasText; } .bf-sparkline circle { fill: CanvasText; }
+  .bf-stepper-controls, .bf-copy-button { border-color: ButtonText; }
+  .bf-stepper-controls button[aria-disabled] svg { stroke: GrayText; }
+  .bf-stepper-controls button:focus-visible, .bf-copy-button:focus-visible { outline-color: Highlight; }
+}

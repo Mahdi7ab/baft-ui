@@ -17,7 +17,7 @@ test('every catalog entry is discoverable by both names, its stable ID and publi
 
 test('Persian and Arabic yeh/kaf give identical ranked results', () => {
   for (const [persian, arabic, expected] of [
-    ['دکمه', 'دكمه', ['button']],
+    ['دکمه', 'دكمه', ['button', 'copy-button']],
     ['گرید داده', 'گريد داده', ['data-grid']],
     ['کارت آمار', 'كارت آمار', ['stat-card']],
     ['لوکاپ', 'لوكاپ', ['lookup']],

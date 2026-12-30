@@ -1,6 +1,9 @@
 import type {CatalogComponent} from './component-catalog';
 
 export const englishGuides = {
+  sparkline: {usage: 'Show a compact trend alongside a metric. Missing values break the line.', accessibility: 'A text summary provides the minimum, maximum and overall direction.'},
+  'copy-button': {usage: 'Copy a short text value to the clipboard. The browser must permit clipboard access.', accessibility: 'The button supports keyboard activation and announces the result.'},
+  'number-stepper': {usage: 'Adjust a controlled numeric value in fixed increments.', accessibility: 'Named buttons support keyboard use and indicate bounds. The updated value is announced.'},
   "code-block": {usage: "Display a readable code snippet with optional copying and line wrapping.", accessibility: "The buttons have accessible names and copy results are announced. The code area is keyboard-scrollable."},
   "split-pane": {usage: "Use a split pane for two adjacent regions whose relative sizes the user can adjust.", accessibility: "The separator accepts focus. Arrow keys, Home and End adjust its value, and Shift increases the step size."},
   "tree-view": {usage: "Browse hierarchical structures such as folders. Each node ID must be unique across the tree. Disabling a branch also disables its descendants.", accessibility: "Tab enters the tree. Use arrow keys to move through nodes and expand or collapse branches. Enter or Space selects a node. Expansion follows the writing direction."},
