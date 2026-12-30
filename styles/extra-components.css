@@ -38,12 +38,14 @@ baft-alert, baft-segmented-control, baft-tag-input { display: block; min-inline-
 .bf-tag-list button { min-inline-size: 2rem; min-block-size: 2rem; border-radius: var(--ui-radius-sm); }
 .bf-tooltip { position: relative; display: inline-flex; color: var(--ui-text); vertical-align: middle; }
 .bf-tooltip button { display: grid; place-items: center; inline-size: 2rem; block-size: 2rem; border: 1px solid var(--ui-control-border, var(--ui-border-strong)); border-radius: 50%; background: var(--ui-surface-muted); font-weight: 700; }
-.bf-tooltip-text { position: absolute; z-index: 20; inset-inline-start: 0; top: 100%; width: max-content; max-width: min(18rem, 75vw);
+.bf-tooltip-text { position: fixed; z-index: 1000; left: var(--bf-tooltip-x, 0px); top: var(--bf-tooltip-y, 0px);
+  width: max-content; max-width: min(18rem, calc(100vw - 16px)); visibility: hidden;
   box-sizing: border-box; padding: var(--ui-space-2) var(--ui-space-3); border-radius: var(--ui-radius-md); background: var(--ui-text); color: var(--ui-surface);
-  font-size: var(--ui-font-sm); overflow-wrap: anywhere; }
+  font-size: var(--ui-font-sm); line-height: var(--ui-line-normal); text-align: start; white-space: normal;
+  overflow-wrap: anywhere; box-shadow: var(--ui-shadow-md); }
+.bf-tooltip-text[data-positioned] { visibility: visible; }
 .bf-tooltip-text::before { content: ''; position: absolute; inset-inline: 0; block-size: 4px; top: -4px; }
-.bf-tooltip[data-placement='top'] .bf-tooltip-text { top: auto; bottom: 100%; }
-.bf-tooltip[data-placement='top'] .bf-tooltip-text::before { top: auto; bottom: -4px; }
+.bf-tooltip-text[data-side='top']::before { top: auto; bottom: -4px; }
 @media (pointer: coarse) {
   .bf-segment span, .bf-tag-actions button, .bf-alert-close, .bf-tag-list button, .bf-tooltip button {
     min-block-size: var(--ui-control-touch);

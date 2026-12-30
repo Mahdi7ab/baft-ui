@@ -1,8 +1,9 @@
-import {defineComponent, h, onBeforeUnmount, onMounted, ref, type PropType} from 'vue';
+import {defineComponent, h, onBeforeUnmount, onMounted, ref, watch, type PropType} from 'vue';
 import {useBaftId} from './ids';
 import {navigateSegments, segmentOptions, type BaftSegmentOption} from '../shared/segments';
 import {addTags, tagLabels, type TagIssue} from '../shared/tag-input';
 import type {BaftAlertTone} from '../shared/alert';
+import {observeTooltip, type TooltipPlacement} from '../shared/tooltip';
 export type {BaftAlertTone} from '../shared/alert';
 export type {BaftSegmentOption} from '../shared/segments';
 
@@ -69,21 +70,25 @@ export const BaftTagInput = defineComponent({name: 'BaftTagInput',
 
 export const BaftTooltip = defineComponent({name: 'BaftTooltip',
   props: {label: {type: String, required: true}, text: {type: String, required: true},
-    placement: {type: String as PropType<'top' | 'bottom'>, default: 'bottom'}},
+    placement: {type: String as PropType<TooltipPlacement>, default: 'bottom'}},
   setup(p) {
     const {id, anchor} = useBaftId(), hover = ref(false), focus = ref(false), dismissed = ref(false);
+    const trigger = ref<HTMLButtonElement | null>(null), tooltip = ref<HTMLSpanElement | null>(null);
     const open = () => (hover.value || focus.value) && !dismissed.value;
+    watch(() => [open(), p.placement, trigger.value, tooltip.value] as const, ([visible, placement, button, tip], _, onCleanup) => {
+      if (visible && button && tip) onCleanup(observeTooltip(button, tip, placement));
+    }, {flush: 'post'});
     function escape(e: KeyboardEvent) { if (e.key === 'Escape' && open()) { e.stopPropagation(); dismissed.value = true; } }
     onMounted(() => document.addEventListener('keydown', escape, true));
     onBeforeUnmount(() => document.removeEventListener('keydown', escape, true));
     return () => h('span', {...anchor, class: 'bf-tooltip', 'data-placement': p.placement,
       onMouseenter: () => { hover.value = true; if (!focus.value) dismissed.value = false; },
       onMouseleave: () => { hover.value = false; if (!focus.value) dismissed.value = false; }}, [
-      h('button', {type: 'button', 'aria-label': p.label, 'aria-describedby': id,
+      h('button', {ref: trigger, type: 'button', 'aria-label': p.label, 'aria-describedby': id,
         onClick: (event: MouseEvent) => { dismissed.value = false; (event.currentTarget as HTMLButtonElement).focus(); },
         onFocus: () => { focus.value = true; if (!hover.value) dismissed.value = false; },
         onBlur: () => { focus.value = false; if (!hover.value) dismissed.value = false; }}, '?'),
-      h('span', {id, class: 'bf-tooltip-text', role: 'tooltip', hidden: !open()}, p.text),
+      h('span', {ref: tooltip, id, class: 'bf-tooltip-text', role: 'tooltip', hidden: !open()}, p.text),
     ]);
   },
 });

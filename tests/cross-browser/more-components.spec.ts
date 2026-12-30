@@ -31,6 +31,17 @@ for (const framework of ['Angular', 'React', 'Vue']) for (const language of ['en
     await page.keyboard.press('Escape'); await expect(tooltip.getByRole('tooltip')).toBeHidden();
     await trigger.click(); await expect(trigger).toBeFocused();
     await expect(tooltip.getByRole('tooltip')).toBeVisible();
+    await trigger.evaluate(button => {
+      const wrapper = button.closest<HTMLElement>('.bf-tooltip')!;
+      Object.assign(wrapper.style, {position: 'fixed', right: '4px', top: 'calc(100vh - 45px)'});
+      window.dispatchEvent(new Event('resize'));
+    });
+    const tip = tooltip.getByRole('tooltip');
+    await expect(tip).toHaveAttribute('data-side', 'top');
+    const bounds = await tip.boundingBox();
+    expect(bounds).not.toBeNull();
+    expect(bounds!.x).toBeGreaterThanOrEqual(7);
+    expect(bounds!.x + bounds!.width).toBeLessThanOrEqual(313);
 
     const alert = await open('alert');
     await expect(alert.getByRole('status')).toBeVisible();
