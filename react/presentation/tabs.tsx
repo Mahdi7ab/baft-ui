@@ -48,5 +48,5 @@ export function BaftTabs({idPrefix, tabs, label = 'زبانه‌ها', disabled,
       aria-controls={`${idPrefix}-panel-${i}`} aria-selected={active === i} tabIndex={!disabled && active === i ? 0 : -1}
       disabled={disabled || tab.disabled} ref={el => {refs.current[i] = el;}}
       onClick={() => select(i)} onKeyDown={e => navigate(e, i)}>{tab.label}</button>)}
-  </div>{tabs.map((tab, i) => <div key={i} role="tabpanel" id={`${idPrefix}-panel-${i}`} aria-labelledby={`${idPrefix}-tab-${i}`} hidden={active !== i} tabIndex={0}>{tab.content}</div>)}</>;
+  </div>{tabs.map((tab, i) => <div key={i} className="bf-tabpanel" role="tabpanel" id={`${idPrefix}-panel-${i}`} aria-labelledby={`${idPrefix}-tab-${i}`} hidden={active !== i} tabIndex={0}>{tab.content}</div>)}</>;
 }

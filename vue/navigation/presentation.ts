@@ -67,7 +67,7 @@ export const BaftTabs = defineComponent({
             disabled: props.disabled || tab.disabled, onClick: () => select(i), onKeydown: (e: KeyboardEvent) => navigate(e, i),
           }, tab.label))),
         ...props.tabs.map((tab, i) => h('div', {
-          key: i, role: 'tabpanel', id: `${prefix}-panel-${i}`, 'aria-labelledby': `${prefix}-tab-${i}`,
+          key: i, class: 'bf-tabpanel', role: 'tabpanel', id: `${prefix}-panel-${i}`, 'aria-labelledby': `${prefix}-tab-${i}`,
           hidden: active.value !== i, tabindex: 0,
         }, [tab.content])),
       ];

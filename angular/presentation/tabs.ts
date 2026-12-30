@@ -12,7 +12,7 @@ export interface BaftTabItem { label: string; disabled?: boolean; content?: stri
     }
   </div>
   @for (tab of tabs(); track $index; let i = $index) {
-    <div role="tabpanel" [id]="idPrefix()+'-panel-'+i" [attr.aria-labelledby]="idPrefix()+'-tab-'+i" [hidden]="active() !== i" tabindex="0">
+    <div class="bf-tabpanel" role="tabpanel" [id]="idPrefix()+'-panel-'+i" [attr.aria-labelledby]="idPrefix()+'-tab-'+i" [hidden]="active() !== i" tabindex="0">
       @if (template(tab.content); as tpl) { <ng-container [ngTemplateOutlet]="tpl"/> } @else { {{tab.content}} }
     </div>
   }`})
