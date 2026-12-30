@@ -12,6 +12,20 @@ for (const framework of ['React', 'Angular', 'Vue']) for (const language of ['en
     const list = page.locator('.bf-file-status-list');
     const retry = list.getByRole('button', {name: language === 'en' ? 'Retry receipt.pdf' : 'تلاش دوباره برای receipt.pdf'});
     const remove = list.getByRole('button', {name: language === 'en' ? 'Remove invoice.pdf' : 'حذف invoice.pdf'});
+    await list.evaluate(el => { (el as HTMLElement).style.maxInlineSize = '180px'; });
+    const splitWords = await list.locator('button').evaluateAll(buttons => buttons.flatMap(button => {
+      const walker = document.createTreeWalker(button, NodeFilter.SHOW_TEXT);
+      const split: string[] = [];
+      for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+        for (const word of (node.textContent ?? '').matchAll(/\S+/gu)) {
+          const range = document.createRange();
+          range.setStart(node, word.index!); range.setEnd(node, word.index! + word[0].length);
+          if (new Set(Array.from(range.getClientRects(), rect => Math.round(rect.top))).size > 1) split.push(word[0]);
+        }
+      }
+      return split;
+    }));
+    expect(splitWords).toEqual([]);
     await expect(retry).toBeVisible(); await retry.press('Enter');
     await expect(list.getByRole('progressbar')).toHaveCount(2);
     await expect(list.locator('li').filter({hasText: 'receipt.pdf'})).toBeFocused();
