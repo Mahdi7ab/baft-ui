@@ -3,6 +3,8 @@
 @import './file-list.css';
 @import './avatar-group.css';
 @import './action-bar.css';
+@import './waterfall-chart.css';
+@import './range-slider.css';
 @import './accessibility.css';
 @import './choice.css';
 @import './rating.css';

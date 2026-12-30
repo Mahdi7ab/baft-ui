@@ -9,6 +9,7 @@ import {inlineEditDemo} from './action-inline';
 import {passwordDiffDemos} from './password-diff';
 import {fileListAvatarDemos} from './file-list-avatar-group';
 import {dateCalendarActionDemos} from './date-calendar-action-bar';
+import {rangeWaterfallDemos} from './range-waterfall';
 import {defineComponent, h, shallowRef, type Component} from 'vue';
 import {BaftFileUpload, BaftLookup, BaftMaskedInput, BaftMultiSelect, Button, Choice, FormField, GroupedNumberInput, Input, PriceInput, Select, Textarea} from '../../vue/forms';
 
@@ -84,6 +85,7 @@ export const demos = bilingualDemos(english => {
     'file-list': fileListAvatarDemos(english)['file-list'],
     'action-bar': dateCalendarActionDemos(english)['action-bar'],
     switch: extraDemo('switch', english), slider: extraDemo('slider', english),
+    'range-slider': rangeWaterfallDemos(english)['range-slider'],
     'segmented-control': moreDemo('segmented-control', english), 'tag-input': moreDemo('tag-input', english),
     button: {component: button, code: t(wrapCode('Button', 'const count = ref(0)', `<Button @click="count++">افزایش شمارنده</Button>
   ${statusCode('count')}`))},

@@ -30,6 +30,8 @@ import '../styles/accordion.css';
 import '../styles/skeleton.css';
 import '../styles/indicators.css';
 import '../styles/chart.css';
+import '../styles/range-slider.css';
+import '../styles/waterfall-chart.css';
 import '../styles/rating.css';
 import '../styles/heatmap.css';
 import '../styles/tree-view.css';

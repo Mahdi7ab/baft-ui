@@ -1,4 +1,5 @@
 import type {ComponentType} from 'react';
+import {rangeSliderGuide} from './docs-range-waterfall';
 import {comboboxGuide} from './docs-combobox-popover';
 import {transferListGuide} from './docs-transfer-filter';
 import {inlineEditGuide} from './docs-action-inline';
@@ -104,7 +105,7 @@ const guides = {
   'inline-edit': inlineEditGuide,
   ...compactFormGuides,
   ...entryFormGuides,
-  switch: extraGuides.switch, slider: extraGuides.slider,
+  switch: extraGuides.switch, slider: extraGuides.slider, 'range-slider': rangeSliderGuide,
   'segmented-control': moreGuides['segmented-control'], 'tag-input': moreGuides['tag-input'],
   'input': {
     usage: 'برای دادهٔ تک‌خطی مثل نام گیرنده از ورودی متن استفاده کنید. در این نمونه، نام واردشده را بلافاصله زیر ورودی می‌بینید.',

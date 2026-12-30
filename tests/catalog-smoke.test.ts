@@ -116,6 +116,14 @@ async function checkPaginationNames(page: Page, lang: 'en' | 'fa') {
   assert.equal(buttons.at(-1)?.name, lang === 'en' ? 'Next page' : 'صفحهٔ بعد');
 }
 
+// axe cannot compare localized numeral glyphs reliably. Check the actual names.
+async function checkCalendarNames(page: Page) {
+  const days = await page.locator(panel).locator('.bf-date-picker__days button').evaluateAll(nodes =>
+    nodes.map(node => ({text: node.textContent?.trim(), name: node.getAttribute('aria-label')})));
+  assert.ok(days.length > 0);
+  for (const day of days) assert.ok(day.text && day.name?.includes(day.text), JSON.stringify(day));
+}
+
 // Text entry should remain at least as large as the user's root text size.
 async function checkInputTextSize(page: Page, id: 'input' | 'textarea' | 'select') {
   const sizes = await page.locator(panel).locator('input, textarea, select').evaluateAll(nodes => ({
@@ -173,14 +181,23 @@ test('built component guides at 320px: language, layout and automated accessibil
         if (id === 'chip') t.diagnostic('Removable chip contrast: ' + (await checkChip(page)).toFixed(2) + ':1');
         if (id === 'chart') await checkTextContrast(page, '.bf-chart',
           'figcaption strong, figcaption span, .bf-chart-axis-y span, .bf-chart-axis-x span, .bf-chart-legend bdi, .bf-chart-scroll-hint, summary');
+        if (id === 'waterfall-chart') await checkTextContrast(page, '.bf-waterfall',
+          'figcaption strong, figcaption span, .bf-waterfall__heading strong, .bf-waterfall__heading span, .bf-waterfall__balance');
+        if (id === 'range-slider') await checkTextContrast(page, '.bf-range-slider',
+          'legend, .bf-range-slider__handle strong, .bf-range-slider__handle bdi');
         if (id === 'heatmap') await checkTextContrast(page, '.bf-heatmap',
           'figcaption strong, figcaption span, th bdi, td[data-level] bdi, .bf-heatmap-legend > span:not([aria-hidden])');
         if (id === 'diff-viewer') await checkTextContrast(page, '.bf-diff-viewer',
           'header strong, header span, th, .bf-diff-viewer__number, .bf-diff-viewer__kind, code, .bf-diff-viewer__note');
         if (id === 'file-list') await checkTextContrast(page, '.bf-file-status-list',
           '.bf-file-status-list__title, .bf-file-status-list__name, .bf-file-status-list__meta > span, .bf-file-status-list__error');
-        if (id === 'date-calendar') await checkTextContrast(page, '.bf-date-calendar',
-          'legend, .bf-date-picker__days th, .bf-date-picker__days button[aria-pressed=true], .bf-calendar-grid__help');
+        if (id === 'date-calendar') {
+          await checkCalendarNames(page);
+          await checkTextContrast(page, '.bf-date-calendar',
+            'legend, .bf-date-picker__days th, .bf-date-picker__days button[aria-pressed=true], .bf-calendar-grid__help');
+        }
+        if (id === 'text-editor') await checkTextContrast(page, '.bf-editor',
+          '.bf-editor-label, .bf-editor-content p, .bf-editor-content strong, .bf-editor-footer');
         if (id === 'action-bar') await checkTextContrast(page, '.bf-action-bar',
           '.bf-action-bar__label, button:not(:disabled):not([aria-disabled=true])');
         if (id === 'progress-ring') {

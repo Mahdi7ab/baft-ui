@@ -95,6 +95,7 @@ function createSamples(language: PreviewLanguage) {
     Choice: <label><C.Choice defaultChecked/> {t('Active', 'فعال')}</label>,
     BaftSwitch: <Value initial={true} render={(v, set) => <C.BaftSwitch label={t('Status notifications', 'اعلان تغییر وضعیت')} checked={v} onCheckedChange={set}/>}/>,
     BaftSlider: <Value initial={35} render={(v, set) => <C.BaftSlider label={t('Brightness', 'درصد روشنایی')} value={v} step={5} locale={language} onValueChange={set}/>}/>,
+    BaftRangeSlider: <Value initial={{from: 20, to: 70}} render={(v, set) => <C.BaftRangeSlider label={t('Price range', 'بازهٔ قیمت')} value={v} step={5} locale={language} onValueChange={set}/>}/>,
     BaftNumberStepper: <Value initial={3} render={(v, set) => <C.BaftNumberStepper label={t('Item quantity', 'تعداد کالا')} value={v} max={10} locale={language} onValueChange={set}/>}/>,
     BaftSegmentedControl: <Value initial="day" render={(v, set) => <C.BaftSegmentedControl label={t('Report period', 'بازهٔ گزارش')} value={v} onValueChange={set}
       options={[{value: 'day', label: t('Day', 'روز')}, {value: 'week', label: t('Week', 'هفته')}]}/>}/>,
@@ -150,6 +151,10 @@ function createSamples(language: PreviewLanguage) {
     BaftChart: <C.BaftChart label={t('Orders placed', 'سفارش‌های ثبت‌شده')} locale={language}
       categories={english ? ['Jan', 'Feb', 'Mar'] : ['فروردین', 'اردیبهشت', 'خرداد']}
       series={[{label: t('Order count', 'تعداد سفارش'), values: [24, 32, 28]}]}/>,
+    BaftWaterfallChart: <C.BaftWaterfallChart label={t('Stock movement', 'تغییر موجودی')} locale={language} items={[
+      {label: t('Opening stock', 'موجودی آغاز'), value: 100, kind: 'total'}, {label: t('Received', 'دریافت'), value: 30},
+      {label: t('Shipped', 'ارسال'), value: -15}, {label: t('Closing stock', 'موجودی پایان'), value: 115, kind: 'total'},
+    ]}/>,
     BaftHeatmap: <C.BaftHeatmap label={t('Orders by shift', 'سفارش‌ها بر اساس نوبت')} locale={language}
       columns={english ? ['Sat', 'Sun', 'Mon'] : ['شنبه', 'یکشنبه', 'دوشنبه']}
       rows={[{label: t('Morning', 'صبح'), values: [4, 8, 12]}, {label: t('Evening', 'عصر'), values: [9, 5, 15]}]}/>,

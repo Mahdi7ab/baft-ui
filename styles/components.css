@@ -13,6 +13,8 @@
 @import './skeleton.css';
 @import './indicators.css';
 @import './chart.css';
+@import './waterfall-chart.css';
+@import './range-slider.css';
 @import './rating.css';
 @import './heatmap.css';
 @import './tree-view.css';

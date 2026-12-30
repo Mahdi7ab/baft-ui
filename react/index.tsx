@@ -38,6 +38,8 @@ export * from './diff-viewer';
 export * from './file-list';
 export * from './avatar-group';
 export * from './action-bar';
+export * from './range-slider';
+export * from './waterfall-chart';
 export * from './copy-button';
 export type {BaftSparklineValue} from '../shared/sparkline';
 export * from './split-pane';

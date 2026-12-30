@@ -5,6 +5,7 @@ import {moreDemo} from './controls-more';
 import {carouselDemo} from './carousel-drawer';
 import {passwordDiffDemos} from './password-diff';
 import {fileListAvatarDemos} from './file-list-avatar-group';
+import {rangeWaterfallDemos} from './range-waterfall';
 import {defineComponent, h, ref, type VNode} from 'vue';
 import {
   ActionCard, BaftAccordion, BaftAvatar, BaftCapacityMeter, BaftCard, BaftChart, BaftChip, BaftCountBadge, BaftKeyHint,
@@ -275,6 +276,7 @@ const profileImage = 'data:image/svg+xml,' + encodeURIComponent(\`${profileSvg}\
       <p class="bf-support">نوبت بعدازظهر، انبار مرکزی تهران</p>
     </StatCard>`)),
     },
+    'waterfall-chart': rangeWaterfallDemos(english)['waterfall-chart'],
     chart: {
       component: defineComponent({
         name: 'ChartDemo',

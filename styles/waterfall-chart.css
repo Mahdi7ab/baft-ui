@@ -1,0 +1,24 @@
+@import './accessibility.css';
+
+.bf-waterfall { container-type: inline-size; display: grid; gap: var(--ui-space-3, .75rem); margin: 0; min-inline-size: 0; max-inline-size: 100%; color: var(--ui-text); font-variant-numeric: tabular-nums; }
+.bf-waterfall figcaption { display: grid; gap: var(--ui-space-1, .25rem); overflow-wrap: anywhere; }
+.bf-waterfall figcaption strong { font-size: var(--ui-font-lg, 1.125rem); }
+.bf-waterfall figcaption span, .bf-waterfall__balance { color: var(--ui-text-muted); font-size: var(--ui-font-sm, .875rem); }
+.bf-waterfall__rows { display: grid; gap: var(--ui-space-3, .75rem); list-style: none; padding: 0; margin: 0; min-inline-size: 0; }
+.bf-waterfall__row { display: grid; gap: var(--ui-space-1, .25rem); min-inline-size: 0; border-block-end: 1px solid var(--ui-border); padding-block-end: var(--ui-space-2, .5rem); }
+.bf-waterfall__heading { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: var(--ui-space-1, .25rem); overflow-wrap: anywhere; }
+.bf-waterfall__heading span { font-size: var(--ui-font-sm, .875rem); }
+.bf-waterfall__track { position: relative; block-size: 1rem; background: var(--ui-surface-muted); border: 1px solid var(--ui-border-strong); border-radius: var(--ui-radius-sm, .5rem); }
+.bf-waterfall__zero { position: absolute; inset-block: -.2rem; border-inline-start: 1px solid var(--ui-text-muted); z-index: 1; }
+.bf-waterfall__bar { position: absolute; inset-block: 0; background: var(--ui-primary); border-radius: .2rem; }
+.bf-waterfall__row[data-kind='decrease'] .bf-waterfall__bar { background: var(--ui-danger); }
+.bf-waterfall__row[data-kind='total'] .bf-waterfall__bar { background: var(--ui-text-muted); }
+.bf-waterfall__empty { margin: 0; padding: var(--ui-space-3, .75rem); background: var(--ui-surface-muted); border-radius: var(--ui-radius-sm, .5rem); }
+@container (min-width: 32rem) {
+  .bf-waterfall__row { grid-template-columns: minmax(8rem, 1fr) minmax(12rem, 2fr) minmax(6rem, 1fr); align-items: center; gap: var(--ui-space-3, .75rem); }
+  .bf-waterfall__heading { display: grid; }
+}
+@media (forced-colors: active) {
+  .bf-waterfall__bar { background: Highlight; forced-color-adjust: none; }
+  .bf-waterfall__zero, .bf-waterfall__track { border-color: CanvasText; }
+}

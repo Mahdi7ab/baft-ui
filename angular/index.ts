@@ -47,6 +47,8 @@ export type {BaftSparklineValue} from '../shared/sparkline';
 export * from './split-pane';
 export * from './switch';
 export * from './slider';
+export * from './range-slider';
+export * from './waterfall-chart';
 export * from './pagination';
 export * from './progress-ring';
 export * from './alert';

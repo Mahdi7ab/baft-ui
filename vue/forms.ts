@@ -16,6 +16,8 @@ export {BaftInlineEdit} from './inline-edit';
 export {BaftPasswordInput} from './password-input';
 export {BaftFileList} from './file-list';
 export {BaftActionBar} from './action-bar';
+export {BaftRangeSlider} from './range-slider';
+export type {BaftRangeSliderValue} from './range-slider';
 export type {BaftActionBarAlign, BaftActionBarItem, BaftActionBarTone} from './action-bar';
 export type {BaftFileListItem, BaftFileStatus} from './file-list';
 export type {BaftPasswordAutocomplete} from './password-input';

@@ -22,3 +22,5 @@ export {BaftSplitPane} from './display/split-pane';
 export {BaftCarousel} from './carousel';
 export type {BaftCarouselSlide} from './carousel';
 export type {BaftHeatmapCell, BaftHeatmapOptions, BaftHeatmapRow} from '../shared/heatmap';
+export {BaftWaterfallChart} from './waterfall-chart';
+export type {BaftWaterfallItem} from './waterfall-chart';

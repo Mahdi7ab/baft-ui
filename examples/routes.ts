@@ -76,7 +76,7 @@ export const categoryIcons: Record<ComponentCategory, BaftMenuIcon> = {
   forms: icons.fields, editing: icons.edit, data: icons.table, navigation: icons.panel, display: icons.display, feedback: icons.chat,
 };
 const componentIcons: Partial<Record<CatalogComponent['id'], BaftMenuIcon>> = {
-  switch: icons.check, slider: icons.input, pagination: icons.trail, 'progress-ring': icons.clock,
+  switch: icons.check, slider: icons.input, 'range-slider': icons.input, pagination: icons.trail, 'progress-ring': icons.clock,
   'segmented-control': icons.select, 'tag-input': icons.tag, tooltip: icons.chat, alert: icons.bell,
   button: icons.button, input: icons.input, textarea: icons.fields, select: icons.select, choice: icons.check,
   'form-field': icons.panel, 'file-upload': icons.upload, 'action-bar': icons.button, 'multi-select': icons.list, lookup: icons.search,
@@ -94,7 +94,7 @@ const componentIcons: Partial<Record<CatalogComponent['id'], BaftMenuIcon>> = {
   'quick-access-menu': icons.star, 'notification-menu': icons.bell, 'global-search': icons.search,
   'smart-guide-assistant': icons.chat, 'workspace-menu': icons.folder, 'theme-toggle': icons.sun, 'app-shell': icons.panel, 'platform-admin-page-shell': icons.dashboard,
   'key-hint': icons.button, 'capacity-meter': icons.steps, avatar: icons.user, 'count-badge': icons.numbers,
-  chip: icons.tag, 'status-badge': icons.check, rating: icons.star, card: icons.panel, 'action-card': icons.star, 'stat-card': icons.dashboard, chart: icons.chart, heatmap: icons.grid,
+  chip: icons.tag, 'status-badge': icons.check, rating: icons.star, card: icons.panel, 'action-card': icons.star, 'stat-card': icons.dashboard, chart: icons.chart, 'waterfall-chart': icons.chart, heatmap: icons.grid,
   'widget-shell': icons.display, accordion: icons.select, 'record-details': icons.fields, carousel: icons.display, timeline: icons.clock,
   splash: icons.star, 'loading-bar': icons.input, skeleton: icons.fields, 'busy-indicator': icons.clock, 'data-state': icons.folder,
   'error-summary': icons.list, notification: icons.bell, 'notification-outlet': icons.panel, dialog: icons.chat, drawer: icons.panel, popover: icons.panel, 'filter-bar': icons.list,
@@ -110,7 +110,7 @@ const docsTopics = {
   forms: [
     ['ورودی‌ها و فیلدها', icons.input, ['button', 'action-bar', 'input', 'textarea', 'form-field', 'masked-input', 'pin-input', 'password-input', 'color-picker', 'combobox', 'inline-edit']],
     ['انتخاب و فایل', icons.select, ['select', 'choice', 'switch', 'segmented-control', 'tag-input', 'file-upload', 'file-list', 'multi-select', 'lookup', 'transfer-list']],
-    ['عدد و مبلغ', icons.numbers, ['slider', 'number-stepper', 'price-input', 'grouped-number-input']],
+    ['عدد و مبلغ', icons.numbers, ['slider', 'range-slider', 'number-stepper', 'price-input', 'grouped-number-input']],
   ],
   editing: [
     ['تاریخ و زمان', icons.calendar, ['date-picker', 'date-calendar', 'time-picker', 'date-time-picker', 'date-range-picker', 'time-range-picker', 'date-time-range-picker']],
@@ -128,7 +128,7 @@ const docsTopics = {
   display: [
     ['نشان‌ها و برچسب‌ها', icons.tag, ['key-hint', 'avatar', 'avatar-group', 'count-badge', 'chip', 'status-badge', 'rating', 'tooltip']],
     ['کارت‌ها و جزئیات', icons.panel, ['card', 'action-card', 'widget-shell', 'accordion', 'record-details', 'carousel', 'split-pane', 'code-block', 'diff-viewer', 'copy-button']],
-    ['آمار و روند', icons.chart, ['capacity-meter', 'stat-card', 'chart', 'sparkline', 'heatmap', 'timeline']],
+    ['آمار و روند', icons.chart, ['capacity-meter', 'stat-card', 'chart', 'waterfall-chart', 'sparkline', 'heatmap', 'timeline']],
   ],
   feedback: [
     ['بارگذاری و وضعیت', icons.clock, ['splash', 'loading-bar', 'progress-ring', 'alert', 'skeleton', 'busy-indicator', 'data-state', 'error-summary', 'filter-bar']],

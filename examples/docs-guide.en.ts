@@ -1,6 +1,8 @@
 import type {CatalogComponent} from './component-catalog';
 
 export const englishGuides = {
+  'range-slider': {usage: 'Choose a lower and upper numeric bound on a shared step grid.', accessibility: 'Each native slider has its own label and value. The handles cannot cross.'},
+  'waterfall-chart': {usage: 'Show cumulative changes and absolute totals, such as stock received and shipped.', accessibility: 'Each row includes its change type, value and running balance in text. Color is supplementary.'},
   'date-calendar': {usage: 'Choose a date in an always-visible calendar. Values and limits use Gregorian YYYY-MM-DD.', accessibility: 'Select a month or year with the labeled controls. Use arrow keys to move between days and Enter to select.'},
   'action-bar': {usage: 'Show related actions as buttons that wrap on narrow screens. The host handles each action ID.', accessibility: 'Buttons support Tab, Enter and Space. Busy actions prevent repeated activation.'},
   'file-list': {usage: 'Display host-managed file upload states. The host owns transfers and handles retry and remove requests.', accessibility: 'Each file has a text status and native progress indicator. Action names include the file name.'},
