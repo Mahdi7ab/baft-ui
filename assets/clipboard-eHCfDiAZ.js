@@ -1,0 +1,1 @@
+import{c as o}from"./control-locale-BDvF_iUQ.js";async function e(a){try{return globalThis.navigator?.clipboard?.writeText?(await navigator.clipboard.writeText(a),!0):!1}catch{return!1}}function r(a="fa"){return o(a).fa?{copy:"کپی",copied:"متن کپی شد.",failed:"کپی ممکن نشد."}:{copy:"Copy",copied:"Text copied.",failed:"Copy failed."}}export{e as a,r as c};

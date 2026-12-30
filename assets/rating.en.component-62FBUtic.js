@@ -1,0 +1,5 @@
+import{X as t}from"./exact-amount.directive-DBXdflqm.js";import{s as i,f as o,h as r,n as d,m as p,p as g,H as m,a as u,y as v,z as c}from"./_dom_renderer-chunk-BDgSXz_Y.js";class e{value=i(4,...ngDevMode?[{debugName:"value"}]:[]);static ɵfac=function(a){return new(a||e)};static ɵcmp=o({type:e,selectors:[["app-docs-rating-demo"]],decls:2,vars:1,consts:[["lang","en","dir","ltr","data-example","rating"],["label","Delivery rating","locale","en",3,"valueChange","value"]],template:function(a,n){a&1&&(r(0,"div",0)(1,"baft-rating",1),d("valueChange",function(s){return n.value.set(s)}),p()()),a&2&&(g(),m("value",n.value()))},dependencies:[t],encapsulation:2})}(typeof ngDevMode>"u"||ngDevMode)&&u(e,[{type:v,args:[{selector:"app-docs-rating-demo",standalone:!0,imports:[t],template:`
+    <div lang="en" dir="ltr" data-example="rating">
+      <baft-rating label="Delivery rating" locale="en" [value]="value()" (valueChange)="value.set($event)"/>
+    </div>
+  `}]}],null,null);(typeof ngDevMode>"u"||ngDevMode)&&c(e,{className:"RatingDemo",filePath:"examples/docs-display/rating.en.component.ts",lineNumber:13});export{e as RatingDemo};
