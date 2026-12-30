@@ -13,6 +13,7 @@ import {scheduleChartDemos} from './schedule-charts';
 import {boardCalendarDemos} from './board-calendar';
 import {checklistGaugeDemos} from './checklist-gauge';
 import {agendaTreemapDemos} from './agenda-treemap';
+import {candleOrgDemos} from './candle-org';
 import {searchRatingDemos} from './search-ratings';
 import {defineComponent, h, ref, type VNode} from 'vue';
 import {
@@ -297,6 +298,8 @@ const profileImage = 'data:image/svg+xml,' + encodeURIComponent(\`${profileSvg}\
     'gauge-chart': checklistGaugeDemos(english)['gauge-chart'],
     treemap: agendaTreemapDemos(english).treemap,
     agenda: agendaTreemapDemos(english).agenda,
+    'candlestick-chart': candleOrgDemos(english)['candlestick-chart'],
+    'org-chart': candleOrgDemos(english)['org-chart'],
     'comparison-table': discoveryDemos(english)['comparison-table'],
     chart: {
       component: defineComponent({

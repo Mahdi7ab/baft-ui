@@ -7,6 +7,7 @@ import {paretoGuide, ganttGuide} from './docs-schedule-charts';
 import {calendarHeatmapGuide} from './docs-board-calendar';
 import {gaugeGuide} from './docs-checklist-gauge';
 import {agendaGuide, treemapGuide} from './docs-agenda-treemap';
+import {candlestickGuide, orgChartGuide} from './docs-candle-org';
 import {ratingDistributionGuide} from './docs-search-ratings';
 import {carouselGuide} from './docs-carousel-drawer';
 import {diffViewerGuide} from './docs-password-diff';
@@ -132,6 +133,8 @@ const guides = {
   'gauge-chart': gaugeGuide,
   'treemap': treemapGuide,
   'agenda': agendaGuide,
+  'candlestick-chart': candlestickGuide,
+  'org-chart': orgChartGuide,
   'waterfall-chart': waterfallChartGuide,
   'avatar-group': avatarGroupGuide,
   'diff-viewer': diffViewerGuide,

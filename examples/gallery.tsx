@@ -156,6 +156,11 @@ function createSamples(language: PreviewLanguage) {
     BaftChart: <C.BaftChart label={t('Orders placed', 'سفارش‌های ثبت‌شده')} locale={language}
       categories={english ? ['Jan', 'Feb', 'Mar'] : ['فروردین', 'اردیبهشت', 'خرداد']}
       series={[{label: t('Order count', 'تعداد سفارش'), values: [24, 32, 28]}]}/>,
+    BaftCandlestickChart: <C.BaftCandlestickChart label={t('Daily prices', 'قیمت روزانه')} locale={language} values={[
+      {date: '2026-05-18', open: 100, high: 112, low: 97, close: 108},
+      {date: '2026-05-19', open: 108, high: 115, low: 101, close: 104},
+      {date: '2026-05-20', open: 104, high: 110, low: 100, close: 109},
+    ]}/>,
     BaftWaterfallChart: <C.BaftWaterfallChart label={t('Stock movement', 'تغییر موجودی')} locale={language} items={[
       {label: t('Opening stock', 'موجودی آغاز'), value: 100, kind: 'total'}, {label: t('Received', 'دریافت'), value: 30},
       {label: t('Shipped', 'ارسال'), value: -15}, {label: t('Closing stock', 'موجودی پایان'), value: 115, kind: 'total'},
@@ -217,6 +222,12 @@ function createSamples(language: PreviewLanguage) {
       selectable selectedId={selected} onEventSelect={set} events={[
         {id: 'review', date: '2026-05-18', start: '09:00', end: '10:00', title: t('Design review', 'بازبینی طراحی')},
         {id: 'planning', date: '2026-05-18', start: '11:00', title: t('Planning', 'برنامه‌ریزی')},
+      ]}/>}/>,
+    BaftOrgChart: <Value initial="design" render={(selected, set) => <C.BaftOrgChart label={t('Team structure', 'ساختار تیم')}
+      locale={language} selectable selectedId={selected} onNodeSelect={set} nodes={[
+        {id: 'lead', name: t('Team lead', 'سرپرست تیم'), children: [
+          {id: 'design', name: t('Design', 'طراحی')}, {id: 'engineering', name: t('Engineering', 'مهندسی')},
+        ]},
       ]}/>}/>,
     BaftDataGrid: <C.BaftDataGrid language={language} rows={rows} columns={[{field: 'name', header: title}]} rowKey={row => row.name}/>,
     GenericCrudTable: <C.GenericCrudTable title={order} rows={rows} columns={fields} rowKey={row => row.name} locale={language}/>,

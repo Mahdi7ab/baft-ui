@@ -1,6 +1,8 @@
 import type {CatalogComponent} from './component-catalog';
 
 export const englishGuides = {
+  'candlestick-chart': {usage: 'Show daily open, high, low and close prices. Dates are sorted chronologically.', accessibility: 'Open the data table for exact prices. The chart can be scrolled with a keyboard.'},
+  'org-chart': {usage: 'Show reporting relationships using nested members. Enable selection to request a member ID.', accessibility: 'Native disclosures expand direct reports. Selectable cards are keyboard-operable buttons.'},
   'treemap': {usage: 'Show hierarchical values as proportional areas. Group values are calculated from their children.', accessibility: 'Open the data table for names, values and shares, including small tiles.'},
   'agenda': {usage: 'Group scheduled events by civil date and time. Enable selection to request an event ID from the host.', accessibility: 'Events use native buttons when selectable. The selected event is announced as pressed.'},
   'checklist': {usage: 'Show a controlled list of tasks with optional select all. Update checked IDs when a change is requested.', accessibility: 'Native checkboxes support keyboard navigation and announce the mixed selection state.'},

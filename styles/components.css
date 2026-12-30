@@ -26,6 +26,8 @@
 @import './gauge-chart.css';
 @import './agenda.css';
 @import './treemap.css';
+@import './candlestick-chart.css';
+@import './org-chart.css';
 @import './comparison-table.css';
 @import './search-input.css';
 @import './rating-distribution.css';
