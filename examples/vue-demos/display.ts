@@ -2,6 +2,7 @@ import {bilingualDemos, demoLocale} from './bilingual';
 import {newDisplayDemos} from './new-components';
 import {compactDisplayDemos} from './compact-components';
 import {moreDemo} from './controls-more';
+import {carouselDemo} from './carousel-drawer';
 import {defineComponent, h, ref, type VNode} from 'vue';
 import {
   ActionCard, BaftAccordion, BaftAvatar, BaftCapacityMeter, BaftCard, BaftChart, BaftChip, BaftCountBadge, BaftKeyHint,
@@ -390,6 +391,7 @@ const cell = ref<BaftHeatmapCell>();`, true),
       code: sfc('BaftRating', `<BaftRating label="${english ? 'Delivery rating' : 'امتیاز تحویل'}" locale="${lang}" v-model:value="value" />`,
         'const value = ref(4);', true),
     },
+    carousel: carouselDemo(english),
     'record-details': {
       component: staticDemo('RecordDetailsDemo', () => h(BaftRecordDetails, {label: t('جزئیات سفارش'), fields, missingValue: english ? 'Not available' : undefined})),
       code: t(sfc('BaftRecordDetails', `<BaftRecordDetails label="جزئیات سفارش"${english ? ' missing-value="Not available"' : ''} :fields="fields" />`,

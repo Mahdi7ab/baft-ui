@@ -15,4 +15,6 @@ export {BaftSparkline} from './display/sparkline';
 export {BaftCopyButton} from './display/copy-button';
 export type {BaftSparklineValue} from '../shared/sparkline';
 export {BaftSplitPane} from './display/split-pane';
+export {BaftCarousel} from './carousel';
+export type {BaftCarouselSlide} from './carousel';
 export type {BaftHeatmapCell, BaftHeatmapOptions, BaftHeatmapRow} from '../shared/heatmap';

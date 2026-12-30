@@ -94,9 +94,9 @@ const componentIcons: Partial<Record<CatalogComponent['id'], BaftMenuIcon>> = {
   'smart-guide-assistant': icons.chat, 'workspace-menu': icons.folder, 'theme-toggle': icons.sun, 'app-shell': icons.panel, 'platform-admin-page-shell': icons.dashboard,
   'key-hint': icons.button, 'capacity-meter': icons.steps, avatar: icons.user, 'count-badge': icons.numbers,
   chip: icons.tag, 'status-badge': icons.check, rating: icons.star, card: icons.panel, 'action-card': icons.star, 'stat-card': icons.dashboard, chart: icons.chart, heatmap: icons.grid,
-  'widget-shell': icons.display, accordion: icons.select, 'record-details': icons.fields, timeline: icons.clock,
+  'widget-shell': icons.display, accordion: icons.select, 'record-details': icons.fields, carousel: icons.display, timeline: icons.clock,
   splash: icons.star, 'loading-bar': icons.input, skeleton: icons.fields, 'busy-indicator': icons.clock, 'data-state': icons.folder,
-  'error-summary': icons.list, notification: icons.bell, 'notification-outlet': icons.panel, dialog: icons.chat,
+  'error-summary': icons.list, notification: icons.bell, 'notification-outlet': icons.panel, dialog: icons.chat, drawer: icons.panel,
   'message-box': icons.display, 'confirm-dialog': icons.check, 'notification-details-dialog': icons.fields,
   'setup-prerequisite-dialog': icons.steps, 'select-public-product-dialog': icons.cart,
 };
@@ -126,13 +126,13 @@ const docsTopics = {
   ],
   display: [
     ['نشان‌ها و برچسب‌ها', icons.tag, ['key-hint', 'avatar', 'count-badge', 'chip', 'status-badge', 'rating', 'tooltip']],
-    ['کارت‌ها و جزئیات', icons.panel, ['card', 'action-card', 'widget-shell', 'accordion', 'record-details', 'split-pane', 'code-block', 'copy-button']],
+    ['کارت‌ها و جزئیات', icons.panel, ['card', 'action-card', 'widget-shell', 'accordion', 'record-details', 'carousel', 'split-pane', 'code-block', 'copy-button']],
     ['آمار و روند', icons.chart, ['capacity-meter', 'stat-card', 'chart', 'sparkline', 'heatmap', 'timeline']],
   ],
   feedback: [
     ['بارگذاری و وضعیت', icons.clock, ['splash', 'loading-bar', 'progress-ring', 'alert', 'skeleton', 'busy-indicator', 'data-state', 'error-summary']],
     ['اعلان‌ها', icons.bell, ['notification', 'notification-outlet', 'notification-details-dialog']],
-    ['پنجره‌های گفت‌وگو', icons.chat, ['dialog', 'message-box', 'confirm-dialog', 'setup-prerequisite-dialog', 'select-public-product-dialog']],
+    ['پنجره‌های گفت‌وگو', icons.chat, ['dialog', 'drawer', 'message-box', 'confirm-dialog', 'setup-prerequisite-dialog', 'select-public-product-dialog']],
   ],
 } as const satisfies Record<ComponentCategory, readonly DocsTopic[]>;
 

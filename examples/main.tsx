@@ -18,6 +18,7 @@ import baftMark from "./assets/baft-mark.svg?no-inline";
 import { DispatchControls } from './dispatch-controls';
 import '../styles/presentation.css';
 import '../styles/calendar.css';
+import '../styles/carousel.css';
 import '../styles/fields.css';
 import '../styles/entry-controls.css';
 import '../styles/accessibility.css';

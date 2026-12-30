@@ -10,10 +10,19 @@ import {workspaceCategories} from './workspace-navigation';
 const noop = () => {};
 const englishThemeLabels = {light: 'Light', dark: 'Dark', system: 'System'} satisfies C.BaftThemeModeLabels;
 
-function DialogSample({triggerLabel, show}: {triggerLabel: string; show: (close: () => void) => ReactNode}) {
+function DialogSample({triggerLabel, language, show}: {triggerLabel: string; language: PreviewLanguage; show: (close: () => void) => ReactNode}) {
   const [open, setOpen] = useState(false), [frame, setFrame] = useState<Document | null>(null);
   // Each poster dialog needs its own top layer; otherwise it obscures the whole sheet.
-  if (new URLSearchParams(location.search).has('poster')) return <><iframe title="نمونهٔ گفت‌وگو" srcDoc={'<!doctype html><html dir="rtl" lang="fa"><head>'+Array.from(document.querySelectorAll('link[rel=stylesheet],style')).map(el=>el.outerHTML).join('')+'</head><body></body></html>'} onLoad={e=>setFrame(e.currentTarget.contentDocument)}/>{frame && createPortal(show(noop),frame.body)}</>;
+  if (new URLSearchParams(location.search).has('poster')) return <><iframe title={language === 'en' ? 'Dialog example' : 'نمونهٔ گفت‌وگو'}
+    srcDoc={'<!doctype html><html dir="' + (language === 'en' ? 'ltr' : 'rtl') + '" lang="' + language + '"><head>' +
+      Array.from(document.querySelectorAll('link[rel=stylesheet],style')).map(el => el.outerHTML).join('') + '</head><body style="margin:0"></body></html>'}
+    onLoad={e => {
+      const doc = e.currentTarget.contentDocument, shell = e.currentTarget.closest<HTMLElement>('.bf-shell');
+      if (!doc) return;
+      if (shell?.dataset.theme) doc.documentElement.dataset.theme = shell.dataset.theme;
+      if (shell?.dataset.palette) doc.documentElement.dataset.palette = shell.dataset.palette;
+      setFrame(doc);
+    }}/>{frame && createPortal(show(noop), frame.body)}</>;
   return <><C.Button onClick={() => setOpen(true)}><RefIcon name="play" />{triggerLabel}</C.Button>{open && show(() => setOpen(false))}</>;
 }
 
@@ -44,7 +53,7 @@ function createSamples(language: PreviewLanguage) {
   const title = t('Title', 'عنوان');
   const closeLabel = english ? 'Close' : undefined;
   const dismissLabel = english ? 'Dismiss' : undefined;
-  const dialog = {triggerLabel: t('Show example', 'نمایش نمونه')};
+  const dialog = {triggerLabel: t('Show example', 'نمایش نمونه'), language};
   const options = [{key: 1, label: warehouse}, {key: 2, label: t('West warehouse', 'انبار غرب')}];
   const notice = {id: '1', title: t('Ready to ship', 'آمادهٔ ارسال'), message: t('The order was reviewed.', 'سفارش بررسی شد.'), isRead: false};
   const fields = [{key: 'name', header: title}] as const;
@@ -58,6 +67,11 @@ function createSamples(language: PreviewLanguage) {
       {id: 'orders', label: t('Orders', 'سفارش‌ها')}, {id: 'reports', label: t('Reports', 'گزارش‌ها')},
     ]},
     {id: 'settings', label: t('Settings', 'تنظیمات')},
+  ];
+  const slides: readonly C.BaftCarouselSlide[] = [
+    {id: 'placed', title: t('Order placed', 'ثبت سفارش'), description: t('The order was received.', 'سفارش دریافت شد.')},
+    {id: 'packed', title: t('Preparing', 'آماده‌سازی'), description: t('Items are being packed.', 'کالاها در حال بسته‌بندی هستند.')},
+    {id: 'shipped', title: t('Shipped', 'ارسال'), description: t('The courier has the order.', 'سفارش به پیک تحویل شد.')},
   ];
 
   // Use the real components, including their built-in copy where no override is exposed.
@@ -121,6 +135,7 @@ function createSamples(language: PreviewLanguage) {
     WidgetShell: <C.WidgetShell title={t('Daily report', 'گزارش روز')}>{t('4 shipments recorded.', '۴ ارسال ثبت شد.')}</C.WidgetShell>,
     BaftAccordion: <C.BaftAccordion items={[{id: 'more', label: t('Delivery details', 'جزئیات تحویل'), content: morning}]}/>,
     BaftRecordDetails: <C.BaftRecordDetails label={english ? 'Record details' : undefined} fields={[{label: t('Recipient', 'گیرنده'), value: t('Aban Store', 'فروشگاه آبان')}]}/>,
+    BaftCarousel: <C.BaftCarousel label={t('Shipping updates', 'پیگیری ارسال')} slides={slides} locale={language}/>,
     BaftTimeline: <C.BaftTimeline label={english ? 'Timeline' : undefined} events={[{title: t('Order placed', 'ثبت سفارش'), dateTime: '2026-01-01', timeLabel: t('8:30', '۸:۳۰')}]}/>,
     BaftDataGrid: <C.BaftDataGrid language={language} rows={rows} columns={[{field: 'name', header: title}]} rowKey={row => row.name}/>,
     GenericCrudTable: <C.GenericCrudTable title={order} rows={rows} columns={fields} rowKey={row => row.name} locale={language}/>,
@@ -171,6 +186,7 @@ function createSamples(language: PreviewLanguage) {
     BaftNotification: <C.BaftNotification item={{id: 1, message: t('Order placed.', 'سفارش ثبت شد.'), variant: 'success'}} onDismiss={noop} dismissLabel={dismissLabel}/>,
     BaftNotificationOutlet: <Outlet message={t('Changes saved.', 'تغییرات ذخیره شد')} dismissLabel={dismissLabel}/>,
     BaftDialog: <DialogSample {...dialog} show={close => <C.BaftDialog title={t('Details', 'جزئیات')} closeLabel={closeLabel} onDismiss={close}>{t('The order is ready.', 'سفارش آماده است.')}</C.BaftDialog>}/>,
+    BaftDrawer: <DialogSample {...dialog} show={close => <C.BaftDrawer title={t('Order details', 'جزئیات سفارش')} locale={language} onDismiss={close}><p>{t('The order is ready to ship.', 'سفارش آمادهٔ ارسال است.')}</p></C.BaftDrawer>}/>,
     BaftMessageBox: <DialogSample {...dialog} show={close => <C.BaftMessageBox title={t('Message', 'پیام')} message={t('The order was placed.', 'ثبت انجام شد.')}
       actions={english ? [{value: 'ok', label: 'OK'}] : undefined} onResult={close}/>}/>,
     ConfirmDialog: <DialogSample {...dialog} show={close => <C.ConfirmDialog data={{title: t('Finalize order', 'ثبت نهایی'), message: t('Place this order?', 'سفارش ثبت شود؟'),

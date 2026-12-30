@@ -1877,6 +1877,16 @@ test('reference app restores deep links and history and displays consistent demo
               assert.equal(await displayText('details[open] summary'), undefined);
               break;
             }
+            case 'carousel': {
+              await focusDisplay('.bf-carousel__nav button:last-child');
+              await press('ArrowLeft');
+              assert.match(await displayText('.bf-carousel__status'), /اسلاید ۲ از ۳/);
+              await press('End');
+              assert.match(await displayText('.bf-carousel__status'), /اسلاید ۳ از ۳/);
+              await press('Home');
+              assert.match(await displayText('.bf-carousel__status'), /اسلاید ۱ از ۳/);
+              break;
+            }
             case 'record-details': {
               const field = (index: number) => `.bf-record-details-field:nth-child(${index})`;
               const orderId = `${field(1)} dd bdi`;
@@ -1937,6 +1947,7 @@ test('reference app restores deep links and history and displays consistent demo
         const openFeedbackCategory = '#/docs/categories/feedback';
         const modalCloseLabels: Partial<Record<string, string>> = {
           dialog: 'بستن',
+          drawer: 'بستن',
           'message-box': 'تأیید',
           'confirm-dialog': 'انصراف',
           'notification-details-dialog': 'بستن',
@@ -2175,6 +2186,11 @@ test('reference app restores deep links and history and displays consistent demo
         assert.deepEqual(poster.specimens, componentCatalog.map(({reactExport}) => reactExport));
         await waitFor('gallery poster dialogs', async () => await evaluate(`(() => {
           const frames = [...document.querySelectorAll('.catalog[data-poster] iframe')];
-          return frames.length === 6 && frames.every(frame => frame.contentDocument?.querySelector('dialog[open]'));
+          const shell = document.querySelector('.bf-shell[data-theme]');
+          return frames.length === 7 && frames.every(frame => {
+            const doc = frame.contentDocument;
+            return doc?.querySelector('dialog[open]') && doc.documentElement.dataset.theme === shell?.dataset.theme &&
+              doc.documentElement.dataset.palette === shell?.dataset.palette;
+          });
         })()`) || undefined);
     }));

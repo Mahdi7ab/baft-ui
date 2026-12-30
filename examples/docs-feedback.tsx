@@ -1,4 +1,5 @@
 import type {ComponentType} from 'react';
+import {drawerGuide} from './docs-carousel-drawer';
 import {extraGuides} from './docs-extra';
 import {moreGuides} from './docs-more';
 import type {CatalogComponent} from './component-catalog';
@@ -221,6 +222,7 @@ const guides = {
     ],
     accessibility: <>جایگاه، افزوده‌شدن پیام‌ها را با اولویت معمول اعلام می‌کند و به‌خودی‌خود فوکوس نمی‌گیرد. اگر نشانگر یا فوکوس روی اعلان زمان‌دار باشد، زمان آن متوقف می‌شود. پس از خروج هر دو، فقط زمان باقی‌مانده ادامه پیدا می‌کند. برای حذف دستی اعلانِ دارای فوکوس، مقصد جایگزین داشته باشید.</>,
   },
+  drawer: drawerGuide,
   dialog: {
     usage: 'برای کاری که باید پیش از ادامه در یک پنجره انجام شود از دیالوگ استفاده کنید. برنامه هنگام درخواست بستن، نمونه را از صفحه برمی‌دارد.',
     example: example(DialogDemo, DialogReact, DialogAngular,

@@ -1,6 +1,7 @@
 /* Reusable Baft controls. Load after tokens and the adapter base stylesheet. */
 @import './presentation.css';
 @import './calendar.css';
+@import './carousel.css';
 @import './editor.css';
 @import './fields.css';
 @import './entry-controls.css';

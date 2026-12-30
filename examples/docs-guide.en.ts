@@ -1,6 +1,8 @@
 import type {CatalogComponent} from './component-catalog';
 
 export const englishGuides = {
+  carousel: {usage: 'Let people browse related slides manually. Make each slide understandable on its own.', accessibility: 'Use the previous and next buttons or the arrow keys in the navigation. Home and End go to the first and last slides. The current slide is announced.'},
+  drawer: {usage: 'Open related details and actions in a panel at the edge of the screen. Mount the drawer to open it.', accessibility: 'Give the drawer a clear title. Focus stays inside while it is open and returns to the opener on close. Escape requests dismissal.'},
   'pin-input': {usage: 'Enter a numeric one-time code. Leading zeroes are preserved, and Persian and Arabic digits are normalized.', accessibility: 'The native input has a label and a length hint and supports one-time-code autofill.'},
   'color-picker': {usage: 'Choose a brand color from a palette or the browser color picker. Values use #RRGGBB notation.', accessibility: 'Each swatch has a text name and selected state. The selected hex value is also visible.'},
   sparkline: {usage: 'Show a compact trend alongside a metric. Missing values break the line.', accessibility: 'A text summary provides the minimum, maximum and overall direction.'},

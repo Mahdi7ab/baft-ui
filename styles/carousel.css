@@ -1,0 +1,28 @@
+.bf-carousel {
+  box-sizing: border-box; display: grid; gap: var(--ui-space-3, .75rem); min-inline-size: 0; max-inline-size: 100%;
+  padding: var(--ui-space-3, .75rem); border: 1px solid var(--ui-border); border-radius: var(--ui-radius-md, .75rem);
+  background: var(--ui-surface); color: var(--ui-text); overflow-wrap: anywhere;
+}
+.bf-carousel__slide { min-inline-size: 0; overflow: hidden; border-radius: var(--ui-radius-sm, .5rem); background: var(--ui-surface-muted); }
+.bf-carousel__image { display: block; inline-size: 100%; aspect-ratio: 16 / 9; max-block-size: 20rem; object-fit: contain; background: var(--ui-page); }
+.bf-carousel__content { padding: var(--ui-space-3, .75rem); }
+.bf-carousel__content h3, .bf-carousel__content p, .bf-carousel__empty { margin: 0; }
+.bf-carousel__content h3 { font-size: var(--ui-font-lg, 1.125rem); line-height: 1.4; }
+.bf-carousel__content p { margin-block-start: var(--ui-space-1, .25rem); color: var(--ui-text-muted); }
+.bf-carousel__nav { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: var(--ui-space-2, .5rem); }
+.bf-carousel__nav button {
+  min-block-size: var(--ui-control-main, 2.5rem); padding-inline: var(--ui-space-3, .75rem); font: inherit;
+  border: 1px solid var(--ui-control-border, var(--ui-border-strong)); border-radius: var(--ui-radius-sm, .5rem);
+  color: var(--ui-text); background: var(--ui-surface); cursor: pointer;
+}
+.bf-carousel__nav button:hover:not([aria-disabled=true]) { background: var(--ui-surface-muted); border-color: var(--ui-primary); }
+.bf-carousel__nav button[aria-disabled=true] { color: var(--ui-text-muted); cursor: default; }
+.bf-carousel__nav button:focus-visible { outline: var(--ui-focus-width, 2px) solid var(--ui-primary); outline-offset: var(--ui-focus-offset, 2px); }
+.bf-carousel__count { color: var(--ui-text-muted); font-variant-numeric: tabular-nums; }
+.bf-carousel__status { position: absolute; inline-size: 1px; block-size: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+@media (pointer: coarse) { .bf-carousel__nav button { min-block-size: 44px; } }
+@media (forced-colors: active) {
+  .bf-carousel__nav button { border-color: ButtonText; }
+  .bf-carousel__nav button[aria-disabled=true] { color: GrayText; border-color: GrayText; }
+  .bf-carousel__nav button:focus-visible { outline-color: Highlight; }
+}

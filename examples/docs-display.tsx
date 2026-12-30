@@ -1,4 +1,5 @@
 import type {ComponentType} from 'react';
+import {carouselGuide} from './docs-carousel-drawer';
 import {newDisplayGuides} from './docs-new-components';
 import {compactDisplayGuides} from './docs-compact-components';
 import {moreGuides} from './docs-more';
@@ -350,6 +351,7 @@ const guides = {
     ],
     accessibility: <>با <kbd dir="ltr" lang="en">Tab</kbd> به عنوان بروید و با <kbd dir="ltr" lang="en">Enter</kbd> یا <kbd dir="ltr" lang="en">Space</kbd> بخش را باز یا بسته کنید. بازبودن پنل به‌صورت بومی اعلام می‌شود و آیکون پیکان تزئینی است. در حالت کنتراست بالای سیستم، عنوان بخش باز علاوه بر چرخش پیکان، نشانه‌ای مستقل از رنگ پس‌زمینه دارد.</>,
   },
+  carousel: carouselGuide,
   'record-details': {
     usage: 'وقتی جزئیات یک رکورد خواندنی است و نیاز به ویرایش ندارد، آن را به شکل جفتِ برچسب و مقدار نشان دهید، نه به شکل فرم غیرفعال.',
     example: {

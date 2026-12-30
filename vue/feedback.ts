@@ -2,6 +2,8 @@ export { BaftSplash, BaftLoadingBar, BaftSkeleton, BaftBusyIndicator, DataState,
 export type { BaftErrorSummaryProps, DataStateValue } from './feedback/status';
 export { BaftNotification, BaftNotificationOutlet } from './feedback/notifications';
 export { BaftDialog, BaftMessageBox } from './feedback/dialog';
+export {BaftDrawer} from './drawer';
+export type {BaftDrawerSide} from './drawer';
 export { ConfirmDialog, NotificationDetailsDialog, SetupPrerequisiteDialog } from './feedback/patterns';
 export type { CodeChange, ConfirmDialogData, NotificationDetailsItem, PriceWarning } from './feedback/patterns';
 export { SelectPublicProductDialog } from './feedback/product-picker';

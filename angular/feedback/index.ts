@@ -17,3 +17,4 @@ export {
   MessageBoxComponent as BaftMessageBox, MessageBoxComponent as BaftMessageBoxComponent,
 } from './dialog';
 export { BusyIndicatorComponent as BaftBusyIndicator, BusyIndicatorComponent as BaftBusyIndicatorComponent } from './busy';
+export * from './drawer';
