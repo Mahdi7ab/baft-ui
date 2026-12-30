@@ -178,7 +178,7 @@ export const BaftFileUpload = defineComponent({
     maxFiles: Number, maxBytes: Number, allowedTypes: Array as PropType<readonly string[]>, accept: String, disabled: Boolean},
   emits: {'update:modelValue': (_files: File[]) => true},
   setup(p, {emit}) {
-    const issues = ref<FileIssue[]>([]), dragging = ref(false);
+    const issues = ref<FileIssue[]>([]), dragging = ref(false), picker = ref<HTMLInputElement | null>(null);
     const addFiles = (files: readonly File[]) => {
       const result = selectFiles(p.modelValue, files, p);
       issues.value = result.issues;
@@ -199,7 +199,7 @@ export const BaftFileUpload = defineComponent({
         ])]),
         h('strong', fieldMessages[p.locale].chooseFile(p.maxFiles !== 1)),
         h('span', {class: 'bf-file-picker-hint'}, fieldMessages[p.locale].dropFile(p.maxFiles !== 1)),
-        h('input', {type: 'file', 'aria-label': fieldMessages[p.locale].chooseFile(p.maxFiles !== 1),
+        h('input', {ref: picker, type: 'file', 'aria-label': fieldMessages[p.locale].chooseFile(p.maxFiles !== 1),
           accept: p.accept ?? p.allowedTypes?.join(','), multiple: p.maxFiles !== 1, onChange(event: Event) {
             const input = event.currentTarget as HTMLInputElement;
             const files = Array.from(input.files ?? []); input.value = ''; addFiles(files);
@@ -208,7 +208,7 @@ export const BaftFileUpload = defineComponent({
       h('ul', {class: 'bf-file-list'}, p.modelValue.map((file, index) => h('li', {key: JSON.stringify([file.name, file.lastModified, file.size, file.type, index])}, [
         file.type.startsWith('image/') ? h(ImagePreview, {file}) : null,
         h(BaftChip, {text: file.name, locale: p.locale, disabled: p.disabled,
-          onRemove: () => {issues.value = []; emit('update:modelValue', p.modelValue.filter((_, i) => i !== index));}}),
+          onRemove: () => {if (p.disabled) return; picker.value?.focus(); issues.value = []; emit('update:modelValue', p.modelValue.filter((_, i) => i !== index));}}),
       ]))),
     ]);
   },

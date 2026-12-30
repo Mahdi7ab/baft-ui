@@ -187,6 +187,9 @@ test('switching locale relabels active upload errors and removal without changin
           await expect(zone).not.toHaveAttribute('data-dragging');
           await expect(host.getByRole('status')).toHaveText('bad: File type is not allowed');
           await expect(host.getByRole('button', {name: 'Remove ok'})).toBeEnabled();
+          await host.getByRole('button', {name: 'Remove ok'}).press('Enter');
+          await expect(host.getByLabel('Choose files', {exact: true})).toBeFocused();
+          await expect(host.getByRole('button', {name: 'Remove ok'})).toHaveCount(0);
         }
         await page.locator('#disable').click();
         for (const host of hosts) {

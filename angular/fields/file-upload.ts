@@ -29,7 +29,7 @@ export class BaftFilePreviewComponent {
     <span class="bf-file-status" role="status">{{error()}}</span>
     <ul class="bf-file-list">@for (f of value(); track f; let i = $index) { <li>
       @if (f.type.startsWith('image/')) { <baft-file-preview [file]="f"/> }
-      <baft-chip [text]="f.name" [locale]="locale()" removable (remove)="removeAt(i)"/>
+      <baft-chip [text]="f.name" [locale]="locale()" removable (remove)="removeAt(i, picker)"/>
     </li> }</ul></fieldset>`})
 export class BaftFileUploadComponent extends BaftFieldAccessor<readonly File[]> {
   protected readonly empty = [];
@@ -62,5 +62,8 @@ export class BaftFileUploadComponent extends BaftFieldAccessor<readonly File[]> 
     this.dragging.set(false);
     if (acceptFileDrag(event, this.inactive()) && !this.inactive()) this.addFiles(Array.from(event.dataTransfer?.files ?? []));
   }
-  removeAt(i: number) { this.issues.set([]); this.commit(this.value().filter((_,j) => i !== j)); }
+  removeAt(i: number, picker: HTMLInputElement) {
+    if (this.inactive()) return;
+    picker.focus(); this.issues.set([]); this.commit(this.value().filter((_,j) => i !== j));
+  }
 }
