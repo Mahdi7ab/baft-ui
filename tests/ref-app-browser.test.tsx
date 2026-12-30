@@ -1280,6 +1280,16 @@ test('reference app restores deep links and history and displays consistent demo
               for (const [index, value] of [1404, 1, 6].entries()) await changePickerPart(index + 3, value);
               assert.deepEqual(await editingModel(), ['2025-03-22', '2025-03-26']);
               break;
+            case 'time-range-picker':
+              assert.deepEqual(await editingModel(), ['09:00', '17:00']);
+              await changePickerPart(1, 15);
+              assert.deepEqual(await editingModel(), ['09:15', '17:00']);
+              break;
+            case 'date-time-range-picker':
+              assert.deepEqual(await editingModel(), ['2025-03-21T09:00', '2025-03-21T17:00']);
+              await changePickerPart(0, 10);
+              assert.deepEqual(await editingModel(), ['2025-03-21T10:00', '2025-03-21T17:00']);
+              break;
             case 'text-editor': {
               const textbox = `${editingPreview} .bf-editor-content`;
               const html = `${editingPreview} figure pre code`;

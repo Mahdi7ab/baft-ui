@@ -97,7 +97,7 @@
           @let current = panelParts()[timeOffset() + field.index];
           <label><span [id]="panelId + '-time-' + field.index">{{ field.label }}</span>
             <select #control [attr.aria-labelledby]="panelId + '-time-' + field.index"
-              [attr.aria-invalid]="invalid() || error() ? 'true' : null" [attr.aria-describedby]="error() ? errorId : null" [disabled]="!available.length" (change)="editTime(field.index, control)">
+              [attr.aria-invalid]="invalid() || error() ? 'true' : null" [attr.aria-describedby]="describedBy" [disabled]="!available.length" (change)="editTime(field.index, control)">
               <option value="" [selected]="current == null">—</option>
               @for (n of available; track n) {
                 <option [value]="n" [selected]="current === n">{{ fieldText(field, n, bounds().calendar, locale()) }}</option>
@@ -112,5 +112,5 @@
       </div>
     }
   </ng-template>
-  @if (error()) { <p class="bf-calendar-error" [id]="errorId">{{ error() }}</p> }
+  @if (message()) { <p class="bf-calendar-error" [id]="errorId">{{ message() }}</p> }
 </fieldset>

@@ -71,6 +71,14 @@ export const englishGuides = {
     usage: 'Set the start and end dates for a report. A complete range contains two Gregorian dates in YYYY-MM-DD format, and the end cannot precede the start.',
     accessibility: 'Use distinct start and end labels. Explain that both dates are required and identify which one needs correction if the range is invalid.',
   },
+  'time-range-picker': {
+    usage: 'Choose a start and end time within the same day. Values use HH:mm and the end cannot precede the start.',
+    accessibility: 'Label the time window and identify its start and end. State the 24-hour format and any limits.',
+  },
+  'date-time-range-picker': {
+    usage: 'Choose both dates and times for a booking or reporting window. Values use Gregorian YYYY-MM-DDTHH:mm without a time zone.',
+    accessibility: 'Give each endpoint a distinct label. Specify the relevant time zone in nearby text when the window refers to a location.',
+  },
   'file-upload': {
     usage: 'Let people select, review, and remove local attachments before submitting. Your app handles the upload, and the server must validate the files again.',
     accessibility: 'List accepted file types and limits on file count and total size up front. Name each Remove button for its file and explain errors in text.',

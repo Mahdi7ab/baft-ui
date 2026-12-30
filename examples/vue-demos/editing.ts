@@ -1,7 +1,7 @@
 import {bilingualDemos, demoLocale} from './bilingual';
 import {defineComponent, h, ref, shallowRef, type VNode} from 'vue';
 import {
-  BaftDatePicker, BaftDateRangePicker, BaftDateTimePicker, BaftTextEditor, BaftTimePicker,
+  BaftDatePicker, BaftDateRangePicker, BaftDateTimePicker, BaftTextEditor, BaftTimePicker, BaftTimeRangePicker, BaftDateTimeRangePicker,
   type BaftCalendar, type BaftDateRange, type BaftTextEditorAction,
 } from '../../vue/editing';
 import {FormField, Select} from '../../vue/forms';
@@ -19,6 +19,8 @@ const translations = {
   'هجری قمری (محاسباتی)': 'Islamic civil',
   'تاریخ و ساعت تحویل': 'Delivery date and time',
   'بازهٔ تاریخ گزارش': 'Report date range',
+  'بازهٔ کاری': 'Working hours',
+  'بازهٔ رزرو': 'Booking window',
   'یادداشت سفارش': 'Order note',
   'خروجی ': 'Output: ',
   '<p>تحویل در <strong>نوبت صبح</strong> انجام می‌شود.</p>': '<p>Delivery is scheduled for the <strong>morning shift</strong>.</p>',
@@ -158,6 +160,42 @@ const range = ref<BaftDateRange | null>({from: '${range.from}', to: '${range.to}
     </p>
   </div>
 </template>`),
+    },
+    'time-range-picker': {
+      component: pickerDemo('TimeRangePickerDemo', {from: '09:00', to: '17:00'}, (modelValue, update) =>
+        h(BaftTimeRangePicker, {label: t('بازهٔ کاری'), locale, clearable: true, modelValue, 'onUpdate:modelValue': update})),
+      code: `<script setup lang="ts">
+import {ref} from 'vue';
+import {BaftTimeRangePicker, type BaftTimeRange} from '../baft-ui/vue';
+import '../baft-ui/styles/vue.css';
+
+const range = ref<BaftTimeRange | null>({from: '09:00', to: '17:00'});
+</script>
+
+<template>
+  <div dir="${dir}" lang="${lang}">
+    <BaftTimeRangePicker v-model="range" label="${t('بازهٔ کاری')}"${localeAttr} clearable />
+    <p role="status"><bdi dir="ltr">{{ range?.from ?? '—' }} – {{ range?.to ?? '—' }}</bdi></p>
+  </div>
+</template>`,
+    },
+    'date-time-range-picker': {
+      component: pickerDemo('DateTimeRangePickerDemo', {from: '2025-03-21T09:00', to: '2025-03-21T17:00'}, (modelValue, update) =>
+        h(BaftDateTimeRangePicker, {label: t('بازهٔ رزرو'), calendar: startCalendar, locale, showCalendar: true, clearable: true, modelValue, 'onUpdate:modelValue': update})),
+      code: `<script setup lang="ts">
+import {ref} from 'vue';
+import {BaftDateTimeRangePicker, type BaftDateTimeRange} from '../baft-ui/vue';
+import '../baft-ui/styles/vue.css';
+
+const range = ref<BaftDateTimeRange | null>({from: '2025-03-21T09:00', to: '2025-03-21T17:00'});
+</script>
+
+<template>
+  <div dir="${dir}" lang="${lang}">
+    <BaftDateTimeRangePicker v-model="range" label="${t('بازهٔ رزرو')}"${dateAttrs} show-calendar clearable />
+    <p role="status"><bdi dir="ltr">{{ range?.from ?? '—' }} – {{ range?.to ?? '—' }}</bdi></p>
+  </div>
+</template>`,
     },
     'text-editor': {
       component: defineComponent({

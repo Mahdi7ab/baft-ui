@@ -83,6 +83,7 @@ const componentIcons: Partial<Record<CatalogComponent['id'], BaftMenuIcon>> = {
   'masked-input': icons.shapes, 'price-input': icons.tag, 'grouped-number-input': icons.numbers,
   'text-editor': icons.edit, 'date-picker': icons.calendar, 'time-picker': icons.clock,
   'date-time-picker': icons.schedule, 'date-range-picker': icons.calendarRange,
+  'time-range-picker': icons.clock, 'date-time-range-picker': icons.calendarRange,
   'data-grid': icons.grid, 'crud-table': icons.table, 'crud-form': icons.fields, 'crud-wizard': icons.steps,
   'audit-log-table': icons.clock, 'price-tier-display': icons.tag,
   menu: icons.menu, tabs: icons.tabs, stepbar: icons.steps, breadcrumb: icons.trail, 'cart-menu': icons.cart,
@@ -110,7 +111,7 @@ const docsTopics = {
     ['عدد و مبلغ', icons.numbers, ['slider', 'number-stepper', 'price-input', 'grouped-number-input']],
   ],
   editing: [
-    ['تاریخ و زمان', icons.calendar, ['date-picker', 'time-picker', 'date-time-picker', 'date-range-picker']],
+    ['تاریخ و زمان', icons.calendar, ['date-picker', 'time-picker', 'date-time-picker', 'date-range-picker', 'time-range-picker', 'date-time-range-picker']],
     ['ویرایش محتوا', icons.edit, ['text-editor']],
   ],
   data: [

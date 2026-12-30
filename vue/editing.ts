@@ -1,6 +1,6 @@
 export {BaftTextEditor} from './editing/text-editor';
-export {BaftDatePicker, BaftTimePicker, BaftDateTimePicker, BaftDateRangePicker} from './editing/calendar';
-export type {BaftDateRange} from '../shared/calendar/composition';
+export {BaftDatePicker, BaftTimePicker, BaftDateTimePicker, BaftDateRangePicker, BaftTimeRangePicker, BaftDateTimeRangePicker} from './editing/calendar';
+export type {BaftDateRange, BaftTimeRange, BaftDateTimeRange} from '../shared/calendar/composition';
 export type {BaftTextEditorAction, BaftTextEditorLabels} from '../shared/editor/toolbar';
 export {BAFT_TEXT_EDITOR_DEFAULT_TOOLBAR} from '../shared/editor/toolbar';
 export type {BaftCalendar, BaftCalendarLocale} from '../shared/calendar';

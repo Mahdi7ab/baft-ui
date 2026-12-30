@@ -6,10 +6,13 @@ import type {CatalogReactExport} from '../examples/component-catalog';
 import {Gallery} from '../examples/gallery';
 
 const previews: [CatalogReactExport, string[], string[]][] = [
-  ['BaftDatePicker', ['Year', 'January'], ['سال', 'فروردین']],
+  ['BaftDatePicker', ['Date', 'March 21, 2025'], ['تاریخ', 'فروردین']],
   ['BaftTimePicker', ['Hour', 'Minute'], ['ساعت', 'دقیقه']],
-  ['BaftDateTimePicker', ['January', 'Minute'], ['فروردین', 'دقیقه']],
-  ['BaftDateRangePicker', ['Start year', 'End day'], ['سال آغاز', 'روز پایان']],
+  ['BaftDateTimePicker', ['March 21, 2025', 'Minute'], ['فروردین', 'دقیقه']],
+  ['BaftDateRangePicker', ['Start date', 'End date'], ['تاریخ آغاز', 'تاریخ پایان']],
+  ['BaftTimeRangePicker', ['Start time', 'End time'], ['زمان آغاز', 'زمان پایان']],
+  ['BaftDateTimeRangePicker', ['Start date and time', 'End date and time'], ['تاریخ و زمان آغاز', 'تاریخ و زمان پایان']],
+  ['GenericCrudTable', ['Search'], ['جست‌وجو']],
   ['BaftFileUpload', ['Choose files'], ['انتخاب فایل']],
   ['BaftMultiSelect', ['Search', 'Select results', 'Ungrouped'], ['جستجو', 'انتخاب نتایج', 'بدون گروه']],
   ['BaftLookup', ['Search', 'No selection'], ['جستجو', 'بدون انتخاب']],

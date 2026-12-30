@@ -42,6 +42,8 @@ export const componentCatalog = [
   component('time-picker', 'editing', 'انتخاب ساعت', 'Time Picker', 'BaftTimePicker', 'BaftTimePicker'),
   component('date-time-picker', 'editing', 'انتخاب تاریخ و ساعت', 'Date and Time Picker', 'BaftDateTimePicker', 'BaftDateTimePicker'),
   component('date-range-picker', 'editing', 'انتخاب بازهٔ تاریخ', 'Date Range Picker', 'BaftDateRangePicker', 'BaftDateRangePicker'),
+  component('time-range-picker', 'editing', 'انتخاب بازهٔ ساعت', 'Time Range Picker', 'BaftTimeRangePicker', 'BaftTimeRangePicker'),
+  component('date-time-range-picker', 'editing', 'انتخاب بازهٔ تاریخ و ساعت', 'Date and Time Range Picker', 'BaftDateTimeRangePicker', 'BaftDateTimeRangePicker'),
   component('file-upload', 'forms', 'بارگذاری فایل', 'File Upload', 'BaftFileUpload', 'BaftFileUploadComponent', ['Attachment', 'آپلود فایل', 'پیوست']),
   component('multi-select', 'forms', 'انتخاب چندتایی', 'Multi-select', 'BaftMultiSelect', 'BaftMultiSelectComponent'),
   component('lookup', 'forms', 'انتخاب با جست‌وجو', 'Lookup', 'BaftLookup', 'BaftLookupComponent', ['Entity Picker', 'لوکاپ']),

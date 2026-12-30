@@ -1,7 +1,7 @@
 import { booleanAttribute, computed, Directive, input, signal, type OnChanges, type SimpleChanges } from '@angular/core';
 import type { AbstractControl, ControlValueAccessor, Validator } from '@angular/forms';
 import type { BaftCalendar, BaftCalendarLocale, Parts } from '../../shared/calendar';
-import { decode, edit, encode, fields, fieldText, limits, options, pickerClearLabel, pickerTitle, validation, type CalendarKind, type CalendarValue } from '../../shared/calendar/composition';
+import { decode, edit, encode, fields, fieldText, limits, options, pickerClearLabel, pickerTitle, validation, validationMessage, type CalendarKind, type CalendarValue } from '../../shared/calendar/composition';
 
 @Directive()
 export abstract class CalendarAccessor implements ControlValueAccessor, Validator, OnChanges {
@@ -23,6 +23,7 @@ export abstract class CalendarAccessor implements ControlValueAccessor, Validato
   private readonly model = signal<unknown>(null);
   private readonly draft = signal<Parts | null>(null);
   readonly invalid = computed(() => validation(this.kind, this.model(), this.bounds()));
+  readonly message = computed(() => this.error() || validationMessage(this.kind, this.invalid(), this.locale()));
   readonly parts = computed(() => this.draft() ?? decode(this.kind, this.invalid() ? null : this.model(), this.bounds().calendar));
   readonly fields = computed(() => fields(this.kind, this.locale()));
   readonly canClear = computed(() => (this.model() != null && this.model() !== '') || this.parts().some(part => part != null));
@@ -30,7 +31,7 @@ export abstract class CalendarAccessor implements ControlValueAccessor, Validato
   readonly clearLabel = computed(() => pickerClearLabel(this.kind, this.locale()));
   protected get triggerLabel(): string | null { return null; }
   protected get ariaInvalid(): string | null { return this.invalid() || this.error() ? 'true' : null; }
-  protected get describedBy(): string | null { return this.error() ? this.errorId : null; }
+  protected get describedBy(): string | null { return this.message() ? this.errorId : null; }
   readonly options = options;
   readonly fieldText = fieldText;
   private change: (value: CalendarValue | null) => void = () => {};
@@ -85,7 +86,7 @@ export const template = `
         @for (end of endpoints(); track end.offset) {
           <baft-range-endpoint [label]="end.label" [locale]="locale()" [calendar]="calendar()" [presentation]="presentation()"
             [firstControlId]="end.offset === 0 ? firstControlId() : undefined"
-            [disabled]="disabled() || formDisabled()" [min]="end.min" [max]="end.max" [value]="end.value" [anchor]="end.other"
+            [disabled]="disabled() || formDisabled() || bounds().invalid" [min]="end.min" [max]="end.max" [value]="end.value" [anchor]="end.other"
             [rangeInvalid]="ariaInvalid" [rangeErrorId]="describedBy" (picked)="pick(end.offset, $event)" />
         }
       </div>
@@ -107,5 +108,5 @@ export const template = `
       <button class="bf-calendar-clear" type="button" [attr.aria-disabled]="canClear() ? null : 'true'"
         (click)="canClear() && select(0, '')">{{ clearLabel() }}</button>
     }
-    @if (error()) { <p class="bf-calendar-error" [id]="errorId">{{ error() }}</p> }
+    @if (message()) { <p class="bf-calendar-error" [id]="errorId">{{ message() }}</p> }
   </fieldset>`;

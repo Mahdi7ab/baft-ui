@@ -27,6 +27,18 @@ import DateRangePickerAngular from './docs-editing/date-range-picker.component.t
 import DateRangePickerEnglish from './docs-editing/date-range-picker.en';
 import DateRangePickerEnglishReact from './docs-editing/date-range-picker.en.tsx?raw';
 import DateRangePickerEnglishAngular from './docs-editing/date-range-picker.en.component.ts?raw';
+import TimeRangePicker from './docs-editing/time-range-picker';
+import TimeRangePickerReact from './docs-editing/time-range-picker.tsx?raw';
+import TimeRangePickerAngular from './docs-editing/time-range-picker.component.ts?raw';
+import TimeRangePickerEnglish from './docs-editing/time-range-picker.en';
+import TimeRangePickerEnglishReact from './docs-editing/time-range-picker.en.tsx?raw';
+import TimeRangePickerEnglishAngular from './docs-editing/time-range-picker.en.component.ts?raw';
+import DateTimeRangePicker from './docs-editing/date-time-range-picker';
+import DateTimeRangePickerReact from './docs-editing/date-time-range-picker.tsx?raw';
+import DateTimeRangePickerAngular from './docs-editing/date-time-range-picker.component.ts?raw';
+import DateTimeRangePickerEnglish from './docs-editing/date-time-range-picker.en';
+import DateTimeRangePickerEnglishReact from './docs-editing/date-time-range-picker.en.tsx?raw';
+import DateTimeRangePickerEnglishAngular from './docs-editing/date-time-range-picker.en.component.ts?raw';
 
 type PickerGuideId = Exclude<Extract<CatalogComponent, {category: 'editing'}>['id'], 'text-editor'>;
 
@@ -149,6 +161,36 @@ const guides = {
     ],
     accessibility: <RangePickerAccessibility />,
   },
+  'time-range-picker': {
+    usage: <>برای انتخاب ساعت آغاز و پایان در یک روز، هر دو زمان را با قالب ۲۴ساعته وارد کنید. بازه از نیمه‌شب عبور نمی‌کند.</>,
+    example: example([TimeRangePicker, TimeRangePickerReact, TimeRangePickerAngular], [TimeRangePickerEnglish, TimeRangePickerEnglishReact, TimeRangePickerEnglishAngular]),
+    api: [
+      {name: 'value / onChange', values: 'BaftTimeRange | null / callback',
+        description: 'آغاز و پایان با قالب HH:mm و بدون منطقهٔ زمانی هستند. پایان نباید پیش از آغاز باشد.',
+        descriptionEn: 'Start and end use HH:mm without a time zone. The end must be at or after the start.'},
+      {name: 'min / max', values: 'HH:mm',
+        description: 'حدود مجاز هر دو زمان را به‌صورت فراگیر تعیین می‌کند.',
+        descriptionEn: 'Inclusive limits for both times.'},
+    ],
+    accessibility: <RangePickerAccessibility />,
+  },
+  'date-time-range-picker': {
+    usage: <>برای رزرو یا گزارش، تاریخ و ساعت آغاز و پایان را انتخاب کنید. هر سر بازه یک تاریخ و ساعت محلی با قالب
+      {' '}<code dir="ltr">YYYY-MM-DDTHH:mm</code> است.</>,
+    example: example([DateTimeRangePicker, DateTimeRangePickerReact, DateTimeRangePickerAngular], [DateTimeRangePickerEnglish, DateTimeRangePickerEnglishReact, DateTimeRangePickerEnglishAngular]),
+    api: [
+      {name: 'value / onChange', values: 'BaftDateTimeRange | null / callback',
+        description: 'هر دو سر بازه میلادی و بدون منطقهٔ زمانی هستند. تا کامل‌شدن هر دو سر، مقدار جدید منتشر نمی‌شود.',
+        descriptionEn: 'Both endpoints are Gregorian local date-times without a time zone. A new range is emitted when both are complete.'},
+      {name: 'calendar', values: "'jalali' | 'gregorian' | 'islamic-civil'",
+        description: 'تقویم نمایشی هر دو سر بازه را تعیین می‌کند. خروجی همواره میلادی است.',
+        descriptionEn: 'Sets the display calendar for both endpoints. The model stays Gregorian.'},
+      {name: 'min / max', values: 'YYYY-MM-DD | YYYY-MM-DDTHH:mm',
+        description: 'حدود فراگیر بازه را با تاریخ یا تاریخ و ساعت محلی میلادی تعیین کنید.',
+        descriptionEn: 'Set inclusive Gregorian date or local date-time limits.'},
+    ],
+    accessibility: <RangePickerAccessibility />,
+  },
 } satisfies Record<PickerGuideId, ComponentGuide>;
 
 const pickerNames = {
@@ -156,6 +198,8 @@ const pickerNames = {
   'time-picker': 'BaftTimePicker',
   'date-time-picker': 'BaftDateTimePicker',
   'date-range-picker': 'BaftDateRangePicker',
+  'time-range-picker': 'BaftTimeRangePicker',
+  'date-time-range-picker': 'BaftDateTimeRangePicker',
 } satisfies Record<PickerGuideId, string>;
 
 const presentationApi = {
@@ -169,17 +213,24 @@ const rangeCalendarApi = {
   description: 'برای انتخاب روز آغاز و پایان با دو تقویم فعال کنید. بدون این ورودی، فهرست‌های سال، ماه و روز حفظ می‌شوند. presentation روی تقویم‌ها اعمال می‌شود.',
   descriptionEn: 'Enable separate start and end calendars. Without this input the year, month and day lists are retained. The presentation setting applies to the calendars.',
 };
+const inlineCalendarApi = {
+  name: 'showCalendar', values: 'boolean (default: false)',
+  description: 'در React و Vue تقویم بازشوندهٔ داخل صفحه را جایگزین فهرست‌های تاریخ می‌کند. ساعت با فهرست ساعت و دقیقه انتخاب می‌شود.',
+  descriptionEn: 'In React and Vue, show inline calendar disclosures for dates. Time fields remain hour and minute lists.',
+};
 
 function pickerApi(id: PickerGuideId, api: DocsApiRows): DocsFrameworkApi {
   const component = pickerNames[id];
-  const binding = id === 'date-range-picker' ? 'BaftDateRange | null' : 'string | null';
+  const binding = id === 'date-range-picker' ? 'BaftDateRange | null' : id === 'time-range-picker' ? 'BaftTimeRange | null'
+    : id === 'date-time-range-picker' ? 'BaftDateTimeRange | null' : 'string | null';
   const members = [...api, ...commonOptions];
+  const dateFields = id !== 'time-picker' && id !== 'time-range-picker';
   return {
-    React: {component, members},
+    React: {component, members: [...members, ...(dateFields ? [inlineCalendarApi] : [])]},
     Angular: {component, selector: `baft-${id}`, members: [...members.map(row => row.name === 'value / onChange'
       ? {...row, name: '[formControl]', values: `FormControl<${binding}>`} : row), ...(id === 'date-range-picker' ? [rangeCalendarApi] : []), presentationApi]},
-    Vue: {component, members: members.map(row => row.name === 'value / onChange'
-      ? {...row, name: 'v-model', values: binding} : row)},
+    Vue: {component, members: [...members.map(row => row.name === 'value / onChange'
+      ? {...row, name: 'v-model', values: binding} : row), ...(dateFields ? [inlineCalendarApi] : [])]},
   };
 }
 

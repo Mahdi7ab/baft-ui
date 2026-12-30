@@ -167,6 +167,20 @@
   display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
   gap: var(--ui-space-3); max-inline-size: 45rem; margin-block: var(--ui-space-2) var(--ui-space-4);
 }
+.bf-calendar-range__section {
+  min-inline-size: 0;
+  padding: var(--ui-space-3, .75rem);
+  border: 1px solid var(--ui-border, #dbe3ee);
+  border-radius: var(--ui-radius-md, .75rem);
+  background: var(--ui-surface);
+}
+.bf-calendar-range__heading {
+  margin: 0 0 var(--ui-space-2, .5rem);
+  color: var(--ui-text);
+  font-size: var(--ui-font-sm);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
 .bf-calendar-range__pickers .bf-date-picker__trigger {
   inline-size: 100%; min-inline-size: 0; min-block-size: var(--ui-control-touch);
   text-align: start; overflow-wrap: anywhere;
@@ -191,4 +205,37 @@
 @media (forced-colors: active) {
   .bf-calendar-apply { border-color: ButtonText; }
   .bf-calendar-apply:disabled { border-color: GrayText; color: GrayText; }
+}
+
+.bf-calendar-grid__endpoint { min-inline-size: 0; }
+.bf-calendar-disclosure { min-inline-size: 0; }
+.bf-calendar-disclosure > .bf-date-picker__trigger { inline-size: min(100%, 22rem); }
+.bf-calendar-disclosure .bf-date-picker__panel { inline-size: min(100%, 22rem); }
+.bf-calendar-grid__period {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  gap: var(--ui-space-2, .5rem);
+  margin-block-end: var(--ui-space-2, .5rem);
+}
+.bf-calendar-grid__help {
+  margin: var(--ui-space-2, .5rem) 0 0;
+  color: var(--ui-text-muted);
+  font-size: var(--ui-font-sm);
+  overflow-wrap: anywhere;
+}
+.bf-calendar-disclosure button:enabled { cursor: pointer; }
+.bf-calendar-disclosure button:focus-visible {
+  outline: var(--ui-focus-width, 2px) solid var(--ui-primary);
+  outline-offset: 1px;
+}
+.bf-calendar-disclosure .bf-date-picker__days button[aria-current='date']:not([aria-pressed='true']) {
+  border-color: var(--ui-primary);
+}
+.bf-calendar-grid__endpoint > .bf-calendar-time-fields {
+  max-inline-size: 22rem;
+  margin-block-end: var(--ui-space-2, .5rem);
+}
+@media (forced-colors: active) {
+  .bf-calendar-disclosure button:focus-visible { outline-color: Highlight; }
+  .bf-calendar-disclosure .bf-date-picker__days button[aria-current='date'] { border-color: Highlight; }
 }

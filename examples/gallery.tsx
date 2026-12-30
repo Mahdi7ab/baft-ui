@@ -79,10 +79,15 @@ function createSamples(language: PreviewLanguage) {
     GroupedNumberInput: <Value initial={1200 as number | null} render={(v, set) => <C.GroupedNumberInput aria-label={t('Quantity', 'تعداد')} value={v} onValueChange={set}/>}/>,
     BaftTextEditor: <C.BaftTextEditor label={t('Order note', 'یادداشت سفارش')} defaultValue={t('<p>Delivery in the morning</p>', '<p>تحویل در نوبت صبح</p>')}
       dir={dir} placeholder={english ? 'Write a note…' : undefined} labels={english ? englishEditorLabels : undefined} toolbar={['bold', 'italic', 'link', 'table']}/>,
-    BaftDatePicker: <C.BaftDatePicker label={t('Date', 'تاریخ')} locale={language} calendar={calendar}/>,
-    BaftTimePicker: <C.BaftTimePicker label={t('Time', 'ساعت')} locale={language}/>,
-    BaftDateTimePicker: <C.BaftDateTimePicker label={t('Delivery time', 'زمان تحویل')} locale={language} calendar={calendar}/>,
-    BaftDateRangePicker: <C.BaftDateRangePicker label={t('Date range', 'بازه')} locale={language} calendar={calendar}/>,
+    BaftDatePicker: <C.BaftDatePicker label={t('Date', 'تاریخ')} locale={language} calendar={calendar} defaultValue="2025-03-21" showCalendar/>,
+    BaftTimePicker: <C.BaftTimePicker label={t('Time', 'ساعت')} locale={language} defaultValue="09:30"/>,
+    BaftDateTimePicker: <C.BaftDateTimePicker label={t('Delivery time', 'زمان تحویل')} locale={language} calendar={calendar}
+      defaultValue="2025-03-21T09:30" showCalendar/>,
+    BaftDateRangePicker: <C.BaftDateRangePicker label={t('Date range', 'بازه')} locale={language} calendar={calendar} showCalendar
+      defaultValue={{from: '2025-03-21', to: '2025-03-25'}}/>,
+    BaftTimeRangePicker: <C.BaftTimeRangePicker label={t('Time range', 'بازهٔ ساعت')} locale={language} defaultValue={{from: '09:00', to: '17:00'}}/>,
+    BaftDateTimeRangePicker: <C.BaftDateTimeRangePicker label={t('Booking window', 'بازهٔ رزرو')} locale={language} calendar={calendar} showCalendar
+      defaultValue={{from: '2025-03-21T09:00', to: '2025-03-21T17:00'}}/>,
     BaftFileUpload: <Value initial={[] as File[]} render={(v, set) => <C.BaftFileUpload locale={language} label={t('Attachment', 'پیوست')} value={v} onChange={set}/>}/>,
     BaftMultiSelect: <Value initial={[1] as C.BaftFieldKey[]} render={(v, set) => <C.BaftMultiSelect locale={language} label={t('Destinations', 'مقصدها')} options={options} value={v} onChange={set}/>}/>,
     BaftLookup: <Value initial={1 as C.BaftFieldKey | null} render={(v, set) => <C.BaftLookup locale={language} label={t('Find a destination', 'جست‌وجوی مقصد')} options={options} value={v} onChange={set}/>}/>,
@@ -116,7 +121,7 @@ function createSamples(language: PreviewLanguage) {
     BaftRecordDetails: <C.BaftRecordDetails label={english ? 'Record details' : undefined} fields={[{label: t('Recipient', 'گیرنده'), value: t('Aban Store', 'فروشگاه آبان')}]}/>,
     BaftTimeline: <C.BaftTimeline label={english ? 'Timeline' : undefined} events={[{title: t('Order placed', 'ثبت سفارش'), dateTime: '2026-01-01', timeLabel: t('8:30', '۸:۳۰')}]}/>,
     BaftDataGrid: <C.BaftDataGrid language={language} rows={rows} columns={[{field: 'name', header: title}]} rowKey={row => row.name}/>,
-    GenericCrudTable: <C.GenericCrudTable title={order} rows={rows} columns={fields} rowKey={row => row.name}/>,
+    GenericCrudTable: <C.GenericCrudTable title={order} rows={rows} columns={fields} rowKey={row => row.name} locale={language}/>,
     CrudSimpleForm: <Value initial={{} as C.CrudValues} render={(v, set) => <C.CrudSimpleForm fields={fields} values={v} onValuesChange={set} onSave={noop} messages={formMessages}/>}/>,
     CrudWizard: <Value initial={{} as C.CrudValues} render={(v, set) => <C.CrudWizard fields={fields} values={v} onValuesChange={set} onSave={noop} messages={formMessages}/>}/>,
     PriceTierDisplay: <C.PriceTierDisplay locale={language} tiers={[{minQuantity: 5, unitPrice: 20000}]}/>,

@@ -27,8 +27,9 @@ test('Vue calendar SSR uses shared Persian labels and canonical form values', as
   assert.match(html, /aria-invalid="true"><legend>تاریخ و زمان/);
   assert.doesNotMatch(html, /2025-03-21T08:59/);
   const errors = Array.from(html.matchAll(/class="bf-calendar-error" id="([^"]+)"/g), match => match[1]);
-  assert.equal(errors.length, 2);
-  assert.notEqual(errors[0], errors[1]);
+  assert.equal(errors.length, 3);
+  assert.equal(new Set(errors).size, errors.length);
+  assert.match(html, /مقداری برابر یا پس از/);
   assert.ok(html.includes(`id="delivery-date" aria-invalid="true" aria-describedby="${errors[0]}"`));
 });
 
@@ -304,9 +305,9 @@ test('Vue editor uses the shared sanitizer and toolbar, and reconciles controlle
   `);
 });
 
-test('the five Vue editing demos expose SFC snippets and mount with live state', {skip: !browser && 'Set CHROME_BIN to run'}, async () => {
+test('Vue editing demos expose SFC snippets and mount with live state', {skip: !browser && 'Set CHROME_BIN to run'}, async () => {
   await runInBrowser(`
-    same(Object.keys(demos).sort(), ['date-picker', 'date-range-picker', 'date-time-picker', 'text-editor', 'time-picker'], 'Demo keys');
+    same(Object.keys(demos).sort(), ['date-picker', 'date-range-picker', 'date-time-picker', 'date-time-range-picker', 'text-editor', 'time-picker', 'time-range-picker'], 'Demo keys');
     for (const {code} of Object.values(demos)) {
       check(code.includes('<script setup lang="ts">') && code.includes("from '../baft-ui/vue'"), 'SFC imports the Vue editing adapter');
       check(code.slice(code.indexOf('<template>')).includes('v-model='), 'SFC uses v-model');
