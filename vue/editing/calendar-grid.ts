@@ -37,7 +37,7 @@ export const CalendarGrid = defineComponent({
       focusDay();
     }
     function move(event: KeyboardEvent) {
-      if (event.altKey || event.ctrlKey || event.metaKey) return;
+      if (event.defaultPrevented || event.isComposing || event.keyCode === 229 || event.altKey || event.ctrlKey || event.metaKey) return;
       const rtl = getComputedStyle(event.currentTarget as HTMLElement).direction === 'rtl';
       const next = moveCalendarDate(props.calendar, current.value, event.key, event.shiftKey, rtl, props.min, props.max);
       if (!next) return;
@@ -62,7 +62,10 @@ export const CalendarGrid = defineComponent({
           'aria-hidden': 'true', focusable: 'false'}, [h('rect', {x: 3, y: 5, width: 18, height: 16, rx: 2}), h('path', {d: 'M7 3v4m10-4v4M3 10h18'})]),
           h('bdi', date)]),
         (props.inline || (open.value && !props.disabled)) ? h('div', {ref: panel, id, class: props.inline ? 'bf-date-picker__panel bf-date-calendar__panel' : 'bf-date-picker__panel', onKeydown(event: KeyboardEvent) {
-          if (!props.inline && event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); close(); }
+          if (!props.inline && event.key === 'Escape' && !event.defaultPrevented && !event.isComposing &&
+            event.keyCode !== 229 && !event.shiftKey && !event.altKey && !event.ctrlKey && !event.metaKey) {
+            event.preventDefault(); event.stopPropagation(); close();
+          }
         }}, [
           h('div', {class: 'bf-calendar-grid__period'}, [
             h('select', {disabled: props.disabled, 'aria-label': english ? 'Month' : 'ماه', value: grid.month,

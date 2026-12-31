@@ -1,4 +1,4 @@
-import {afterNextRender, booleanAttribute, ChangeDetectionStrategy, Component, computed, forwardRef, inject, Injector, input, linkedSignal, output, signal, viewChild, type ElementRef, type OnChanges, type SimpleChanges} from '@angular/core';
+import {afterNextRender, booleanAttribute, ChangeDetectionStrategy, ChangeDetectorRef, Component, computed, forwardRef, inject, Injector, input, linkedSignal, output, signal, viewChild, type ElementRef, type OnChanges, type SimpleChanges} from '@angular/core';
 import {NG_VALIDATORS, NG_VALUE_ACCESSOR, type AbstractControl, type ControlValueAccessor, type ValidationErrors, type Validator} from '@angular/forms';
 import {limits, pickerClearLabel, validation} from '../../shared/calendar/composition';
 import {dateCalendarState, dateCalendarTitle} from '../../shared/calendar/date-calendar';
@@ -57,7 +57,9 @@ export class BaftDateCalendarComponent implements ControlValueAccessor, Validato
   private readonly formValue = signal<string | null | undefined>(undefined);
   private readonly formDisabled = signal(false);
   private readonly injector = inject(Injector);
+  private readonly changeDetector = inject(ChangeDetectorRef);
   private readonly days = viewChild<ElementRef<HTMLTableElement>>('days');
+  private pendingDayFocus: EventTarget | null = null;
   private change: (value: string | null) => void = () => {};
   private touch = () => {};
   private validatorChange = () => {};
@@ -85,26 +87,39 @@ export class BaftDateCalendarComponent implements ControlValueAccessor, Validato
   protected monthName(month: number) {return dateMonthName(this.state().calendar, month, this.locale());}
   protected number(value: number) {return optionText('date', 2, value, this.state().calendar, this.locale());}
   protected page(year: number, month: number) {
-    if (!this.inactive()) this.active.set(changeCalendarPage(this.state().calendar, this.current(), year, month, this.state().min, this.state().max));
+    if (this.inactive()) return;
+    this.pendingDayFocus = null;
+    this.active.set(changeCalendarPage(this.state().calendar, this.current(), year, month, this.state().min, this.state().max));
+    // Update the day buttons before focus can move from the period selectors into the grid.
+    this.changeDetector.detectChanges();
   }
   protected pageYear(year: number) {
     const first = year === this.first()[0] ? this.first()[1] : 1, last = year === this.last()[0] ? this.last()[1] : 12;
     this.page(year, Math.min(last, Math.max(first, this.grid().month)));
   }
   protected move(event: KeyboardEvent) {
-    if (this.inactive() || event.altKey || event.ctrlKey || event.metaKey) return;
-    if (event.key === 'Enter' || event.key === ' ') {
-      event.preventDefault();
-      this.choose(this.current());
-      return;
+    if (this.inactive() || event.defaultPrevented || event.isComposing || event.keyCode === 229 || event.altKey || event.ctrlKey || event.metaKey) return;
+    // Navigation can precede the render that moves focus to the new day.
+    if (this.pendingDayFocus === event.target && this.pendingDayFocus && !event.shiftKey && (event.key === 'Enter' || event.key === ' ')) {
+      event.preventDefault(); this.choose(this.current()); return;
     }
+    // Otherwise the focused day button handles Enter and Space natively.
     const rtl = getComputedStyle(event.currentTarget as HTMLElement).direction === 'rtl';
     const next = moveCalendarDate(this.state().calendar, this.current(), event.key, event.shiftKey, rtl, this.state().min, this.state().max);
     if (!next) return;
     event.preventDefault();
     if (next === this.current()) return;
+    const origin = event.target;
+    this.pendingDayFocus = origin;
     this.active.set(next);
-    afterNextRender(() => this.days()?.nativeElement.querySelector<HTMLButtonElement>('button[tabindex="0"]')?.focus({preventScroll: true}), {injector: this.injector});
+    afterNextRender(() => {
+      const table = this.days()?.nativeElement;
+      const focused = table?.ownerDocument.activeElement;
+      if (this.pendingDayFocus === origin && table && (focused === origin || focused === table.ownerDocument.body)) {
+        table.querySelector<HTMLButtonElement>('button[tabindex="0"]')?.focus({preventScroll: true});
+      }
+      if (this.pendingDayFocus === origin) this.pendingDayFocus = null;
+    }, {injector: this.injector});
   }
   protected choose(date: string | null) {
     if (this.inactive() || this.state().invalidBounds) return;

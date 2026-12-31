@@ -43,7 +43,7 @@ export function CalendarGrid({calendar, locale, selected, min, max, label, id: c
     setOpen(true);
   }
   function move(event: React.KeyboardEvent) {
-    if (event.altKey || event.ctrlKey || event.metaKey) return;
+    if (event.defaultPrevented || event.nativeEvent.isComposing || event.keyCode === 229 || event.altKey || event.ctrlKey || event.metaKey) return;
     const rtl = getComputedStyle(event.currentTarget).direction === 'rtl';
     const next = moveCalendarDate(calendar, current, event.key, event.shiftKey, rtl, min, max);
     if (!next) return;
@@ -65,7 +65,10 @@ export function CalendarGrid({calendar, locale, selected, min, max, label, id: c
       <bdi>{selected ? formatDate(selected, calendar, locale) : english ? 'Choose date' : 'انتخاب تاریخ'}</bdi>
     </button>}
     {(inline || (open && !disabled)) && <div ref={panel} id={id} className={inline ? 'bf-date-picker__panel bf-date-calendar__panel' : 'bf-date-picker__panel'} onKeyDown={event => {
-      if (!inline && event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); close(); }
+      if (!inline && event.key === 'Escape' && !event.defaultPrevented && !event.nativeEvent.isComposing &&
+        event.keyCode !== 229 && !event.shiftKey && !event.altKey && !event.ctrlKey && !event.metaKey) {
+        event.preventDefault(); event.stopPropagation(); close();
+      }
     }}>
       <div className="bf-calendar-grid__period">
         <select disabled={disabled} aria-label={english ? 'Month' : 'ماه'} value={grid.month} onChange={event => page(grid.year, +event.target.value)}>

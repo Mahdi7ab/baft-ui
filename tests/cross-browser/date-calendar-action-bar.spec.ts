@@ -19,6 +19,7 @@ for (const framework of ['React', 'Angular', 'Vue']) for (const language of ['en
     await expect(status).toContainText('2025-03-22');
     const day = calendar.locator('.bf-date-picker__days button:enabled').first();
     await day.press('Enter');
+    await expect(day).toHaveAttribute('aria-pressed', 'true');
     await expect(status).not.toContainText('2025-03-22');
     await calendar.getByRole('button', {name: language === 'en' ? 'Clear date' : 'پاک کردن تاریخ'}).press('Enter');
     await expect(status).toContainText('null');

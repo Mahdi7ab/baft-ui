@@ -36,6 +36,7 @@ export abstract class CalendarPicker extends CalendarAccessor {
   protected readonly surface = signal<CalendarSurface>('inline');
   private readonly trigger = viewChild<ElementRef<HTMLButtonElement>>('trigger');
   private readonly daysTable = viewChild<ElementRef<HTMLTableElement>>('daysTable');
+  private pendingDayFocus: EventTarget | null = null;
   private readonly monthButton = viewChild<ElementRef<HTMLButtonElement>>('monthButton');
   private readonly yearButton = viewChild<ElementRef<HTMLButtonElement>>('yearButton');
   private readonly periodPicker = viewChild<ElementRef<HTMLElement>>('periodPicker');
@@ -176,7 +177,9 @@ export abstract class CalendarPicker extends CalendarAccessor {
     }
   }
   protected escape(event: Event) {
-    if (!this.open()) return;
+    const key = event as KeyboardEvent;
+    if (!this.open() || event.defaultPrevented || key.isComposing || key.keyCode === 229 ||
+      key.shiftKey || key.altKey || key.ctrlKey || key.metaKey) return;
     event.preventDefault();
     event.stopPropagation();
     if (this.period()) this.dismissPeriod();
@@ -184,6 +187,7 @@ export abstract class CalendarPicker extends CalendarAccessor {
   }
   protected close(restoreFocus = true) {
     if (!this.open()) return;
+    this.pendingDayFocus = null;
     this.open.set(false);
     this.period.set(null);
     this.stopPositioning?.();
@@ -276,7 +280,8 @@ export abstract class CalendarPicker extends CalendarAccessor {
   }
   protected movePeriod(event: KeyboardEvent) {
     const period = this.period();
-    if (!period || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    if (!period || event.defaultPrevented || event.isComposing || event.keyCode === 229 ||
+      event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
     const options = period === 'year' ? this.years() : this.months();
     const rtl = getComputedStyle(event.currentTarget as HTMLElement).direction === 'rtl';
     const delta = ({ArrowLeft: rtl ? 1 : -1, ArrowRight: rtl ? -1 : 1, ArrowUp: -3, ArrowDown: 3} as Record<string, number>)[event.key];
@@ -330,7 +335,10 @@ export abstract class CalendarPicker extends CalendarAccessor {
     this.changePage(year, month);
   }
   protected moveDay(event: KeyboardEvent) {
-    if (event.altKey || event.ctrlKey || event.metaKey) return;
+    if (event.defaultPrevented || event.isComposing || event.keyCode === 229 || event.altKey || event.ctrlKey || event.metaKey) return;
+    if (this.pendingDayFocus === event.target && this.pendingDayFocus && !event.shiftKey && (event.key === 'Enter' || event.key === ' ')) {
+      event.preventDefault(); this.choose(this.active()); return;
+    }
     const rtl = getComputedStyle(event.currentTarget as HTMLElement).direction === 'rtl';
     const delta = ({ArrowLeft: rtl ? 1 : -1, ArrowRight: rtl ? -1 : 1, ArrowUp: -7, ArrowDown: 7} as Record<string, number>)[event.key];
     const active = this.active();
@@ -345,8 +353,12 @@ export abstract class CalendarPicker extends CalendarAccessor {
       next = isoAt(stamp(active) + days * DAY);
     }
     event.preventDefault();
-    if (next) this.active.set(this.clamp(next));
-    this.focusDay();
+    if (next) {
+      const date = this.clamp(next);
+      if (date !== active) this.pendingDayFocus = event.target;
+      this.active.set(date);
+    }
+    this.focusDay(event.target);
   }
   private focusActiveDay() {
     const day = this.daysTable()?.nativeElement.querySelector<HTMLButtonElement>('button[tabindex="0"]');
@@ -360,5 +372,11 @@ export abstract class CalendarPicker extends CalendarAccessor {
     if (rect.bottom > panelRect.bottom - 4) panel.scrollTop += rect.bottom - panelRect.bottom + 4;
     else if (rect.top < panelRect.top + 4) panel.scrollTop -= panelRect.top + 4 - rect.top;
   }
-  private focusDay() { afterNextRender(() => this.focusActiveDay(), {injector: this.injector}); }
+  private focusDay(origin?: EventTarget | null) {
+    afterNextRender(() => {
+      const table = this.daysTable()?.nativeElement, focused = table?.ownerDocument.activeElement;
+      if (!origin || focused === origin || focused === table?.ownerDocument.body) this.focusActiveDay();
+      if (!origin || this.pendingDayFocus === origin) this.pendingDayFocus = null;
+    }, {injector: this.injector});
+  }
 }
