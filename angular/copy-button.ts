@@ -1,4 +1,4 @@
-import {ChangeDetectionStrategy, Component, computed, DestroyRef, inject, input, signal} from '@angular/core';
+import {ChangeDetectionStrategy, Component, computed, DestroyRef, effect, inject, input, signal} from '@angular/core';
 import {copyButtonLabels, copyText} from '../shared/clipboard';
 
 @Component({selector: 'baft-copy-button', standalone: true, changeDetection: ChangeDetectionStrategy.OnPush, template: `
@@ -14,12 +14,15 @@ export class BaftCopyButtonComponent {
   protected readonly labels = computed(() => copyButtonLabels(this.locale()));
   protected readonly status = signal('');
   protected readonly pending = signal(false);
-  private alive = true;
-  constructor() { inject(DestroyRef).onDestroy(() => { this.alive = false; }); }
+  private request = 0;
+  constructor() {
+    effect(() => {this.text(); this.locale(); this.request++; this.pending.set(false); this.status.set('');});
+    inject(DestroyRef).onDestroy(() => {this.request++;});
+  }
   protected async copy() {
     if (this.disabled() || this.pending()) return;
-    this.pending.set(true); this.status.set('');
+    const token = ++this.request; this.pending.set(true); this.status.set('');
     const success = await copyText(this.text());
-    if (this.alive) { this.pending.set(false); this.status.set(success ? this.labels().copied : this.labels().failed); }
+    if (token === this.request) {this.pending.set(false); this.status.set(success ? this.labels().copied : this.labels().failed);}
   }
 }

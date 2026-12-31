@@ -4,14 +4,16 @@ import {copyButtonLabels, copyText} from '../shared/clipboard';
 export interface BaftCopyButtonProps {text: string; label?: string; locale?: string; disabled?: boolean}
 export function BaftCopyButton({text, label, locale = 'fa', disabled = false}: BaftCopyButtonProps) {
   const labels = copyButtonLabels(locale), [status, setStatus] = useState(''), [pending, setPending] = useState(false);
-  const busy = useRef(false), alive = useRef(true);
-  useEffect(() => { alive.current = true; return () => { alive.current = false; }; }, []);
+  const request = useRef(0);
+  useEffect(() => {
+    request.current++; setPending(false); setStatus('');
+    return () => {request.current++;};
+  }, [text, locale]);
   async function copy() {
-    if (disabled || busy.current) return;
-    busy.current = true; setPending(true); setStatus('');
+    if (disabled || pending) return;
+    const token = ++request.current; setPending(true); setStatus('');
     const success = await copyText(text);
-    busy.current = false;
-    if (alive.current) { setPending(false); setStatus(success ? labels.copied : labels.failed); }
+    if (token === request.current) {setPending(false); setStatus(success ? labels.copied : labels.failed);}
   }
   return <span className="bf-copy-control">
     <button className="bf-copy-button" type="button" disabled={disabled} aria-busy={pending || undefined} aria-disabled={pending || undefined} onClick={copy}>

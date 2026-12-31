@@ -1,4 +1,4 @@
-import {defineComponent, h, onBeforeUnmount, ref} from 'vue';
+import {defineComponent, h, onBeforeUnmount, ref, watch} from 'vue';
 import {copyButtonLabels, copyText} from '../../shared/clipboard';
 
 export const BaftCopyButton = defineComponent({
@@ -6,13 +6,14 @@ export const BaftCopyButton = defineComponent({
   props: {text: {type: String, required: true}, label: String, locale: {type: String, default: 'fa'}, disabled: Boolean},
   setup: p => {
     const status = ref(''), pending = ref(false);
-    let alive = true;
-    onBeforeUnmount(() => { alive = false; });
+    let request = 0;
+    watch([() => p.text, () => p.locale], () => {request++; pending.value = false; status.value = '';}, {flush: 'sync'});
+    onBeforeUnmount(() => {request++;});
     async function copy() {
       if (p.disabled || pending.value) return;
-      pending.value = true; status.value = '';
+      const token = ++request; pending.value = true; status.value = '';
       const success = await copyText(p.text);
-      if (alive) { pending.value = false; const labels = copyButtonLabels(p.locale); status.value = success ? labels.copied : labels.failed; }
+      if (token === request) {pending.value = false; const labels = copyButtonLabels(p.locale); status.value = success ? labels.copied : labels.failed;}
     }
     return () => h('span', {class: 'bf-copy-control'}, [
       h('button', {class: 'bf-copy-button', type: 'button', disabled: p.disabled, 'aria-busy': pending.value ? 'true' : undefined,
