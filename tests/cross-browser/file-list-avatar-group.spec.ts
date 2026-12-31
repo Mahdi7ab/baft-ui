@@ -44,6 +44,7 @@ for (const framework of ['React', 'Angular', 'Vue']) for (const language of ['en
 test('gallery file status preview supports retry and removal', async ({page, pagesBase}) => {
   await page.goto(`${pagesBase}?lang=en#/gallery`);
   const card = page.locator('.ref-library-items > li').filter({has: page.getByRole('link', {name: 'File Status List', exact: true})});
+  await card.locator('summary').scrollIntoViewIfNeeded();
   const list = card.locator('.bf-file-status-list');
   await list.getByRole('button', {name: 'Retry receipt.pdf'}).press('Enter');
   await expect(list.getByRole('progressbar')).toHaveCount(2);

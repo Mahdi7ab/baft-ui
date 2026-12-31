@@ -1,5 +1,5 @@
 import {RefIcon} from './ref-icon';
-import React, {createContext, useContext, useEffect, useState, type ReactNode} from 'react';
+import React, {createContext, useContext, useEffect, useRef, useState, useSyncExternalStore, type ReactNode} from 'react';
 import {createPortal} from 'react-dom';
 import * as C from '../react';
 import {demoGalleryImages} from './gallery-art';
@@ -447,6 +447,37 @@ const number = new Intl.NumberFormat('fa');
 
 type GallerySearch = {query: string; setQuery: (value: string) => void; focus: () => void};
 
+const subscribeToHydration = () => () => {};
+const getClientSnapshot = () => true;
+const getServerSnapshot = () => false;
+
+function GalleryPreview({view, language, label, children}: {
+  view: 'list' | 'grid'; language: PreviewLanguage; label: string; children: ReactNode;
+}) {
+  const client = useSyncExternalStore(subscribeToHydration, getClientSnapshot, getServerSnapshot);
+  const [mounted, setMounted] = useState(false);
+  const sample = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!client || mounted || view !== 'grid' || !sample.current) return;
+    if (typeof IntersectionObserver === 'undefined') {setMounted(true); return;}
+    const observer = new IntersectionObserver(entries => {
+      if (entries.some(entry => entry.isIntersecting)) {setMounted(true); observer.disconnect();}
+    }, {rootMargin: '400px 0px'});
+    observer.observe(sample.current);
+    return () => observer.disconnect();
+  }, [client, mounted, view]);
+
+  return <details open={view === 'grid' ? true : undefined}
+    onToggle={event => {if (view === 'list' && event.currentTarget.open) setMounted(true);}}
+    onFocus={event => {if (event.currentTarget.open) setMounted(true);}}>
+    <summary aria-label={label}>{language === 'en' ? 'Preview' : 'پیش‌نمایش'}</summary>
+    <div key={language} ref={sample} className="ref-library-sample" lang={language} dir={language === 'en' ? 'ltr' : 'rtl'}>
+      {mounted || !client ? children : null}
+    </div>
+  </details>;
+}
+
 export function Gallery({theme = 'light', ...props}: {english?: boolean; search?: GallerySearch; theme?: C.BaftThemeMode}) {
   return <GalleryTheme.Provider value={theme}><GalleryContent {...props}/></GalleryTheme.Provider>;
 }
@@ -523,10 +554,9 @@ function GalleryContent({english = false, search}: {english?: boolean; search?: 
             <a className="ref-library-name" href={componentHref(id)}><RefIcon path={iconForComponent(component)} /><span>{english ? nameEn : nameFa}</span></a>
             <small>{english ? workspaceCategories[category] : componentCategories[category]}</small><bdi lang="en">{reactExport}</bdi>
           </div>
-          <details open={view === 'grid' ? true : undefined} key={view}>
-            <summary aria-label={t('Preview ' + nameEn, 'پیش‌نمایش ' + nameFa)}>{t('Preview', 'پیش‌نمایش')}</summary>
-            <div key={language} className="ref-library-sample" lang={language} dir={english ? 'ltr' : 'rtl'}>{previews[reactExport]}</div>
-          </details>
+          <GalleryPreview key={view} view={view} language={language} label={t('Preview ' + nameEn, 'پیش‌نمایش ' + nameFa)}>
+            {previews[reactExport]}
+          </GalleryPreview>
         </li>;
       })}
     </ul>}

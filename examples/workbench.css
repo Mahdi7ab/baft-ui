@@ -676,6 +676,10 @@ body { margin: 0; font-size: 1rem; line-height: 1.65; }
   border: 1px solid var(--ui-border);
 }
 .ref-library-sample { display: flow-root; overflow: auto; padding: var(--ui-space-3); background: var(--ui-page); border-radius: var(--ui-radius-sm); }
+.ref-library-items[data-view='grid'] .ref-library-sample:empty {
+  min-block-size: 3rem;
+  box-sizing: border-box;
+}
 .ref-library-sample .bf-notice-outlet { position: static; inline-size: auto; }
 .ref-library-sample :is(.bf-shell-layout,.bf-shell-splash) { min-block-size: 5rem; }
 .ref-library-empty { padding-block: var(--ui-space-6); color: var(--ui-text-muted); }

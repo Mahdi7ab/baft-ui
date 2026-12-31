@@ -67,7 +67,9 @@ test('Gallery previews use the selected language without closing the open sample
     await evaluate(`(() => {
       const details = (${row}).querySelector('details');
       if (!details.open) details.querySelector('summary').click();
+      details.scrollIntoView({block: 'center'});
     })()`);
+    await waitFor('mounted Button preview', async () => await evaluate(`!!(${row}).querySelector('details[open] .ref-library-sample button')`) || undefined);
     const readSample = () => evaluate(`(() => {
       const sample = (${row}).querySelector('details[open] .ref-library-sample');
       return sample && [sample.lang, sample.dir, sample.textContent.trim()];
@@ -80,6 +82,7 @@ test('Gallery previews use the selected language without closing the open sample
       select.value = 'fa';
       select.dispatchEvent(new Event('change', {bubbles: true}));
     })()`);
+    await waitFor('Persian Button preview', async () => (await readSample())?.[0] === 'fa' || undefined);
     assert.deepEqual(await readSample(), ['fa', 'rtl', 'ثبت سفارش']);
   }, {workspaceLanguage: 'en'}));
 

@@ -1,5 +1,31 @@
 import {expect, test} from '../helpers/pages-fixture';
 
+test('gallery loads previews as they enter view and retains opened list previews', async ({page, pagesBase}) => {
+  await page.setViewportSize({width: 390, height: 844});
+  await page.goto(`${pagesBase}?lang=en#/gallery`);
+  const library = page.locator('.ref-library');
+  const cards = library.locator('.ref-library-items > li');
+  const first = cards.first().locator('.ref-library-sample');
+  const last = cards.last().locator('.ref-library-sample');
+  await expect(first.locator('button')).toBeVisible();
+  await expect(last).toBeEmpty();
+  await cards.last().locator('summary').scrollIntoViewIfNeeded();
+  await expect(last.locator('button').first()).toBeVisible();
+
+  await library.getByRole('button', {name: 'List', exact: true}).click();
+  const input = cards.filter({has: page.getByRole('link', {name: 'Input', exact: true})});
+  const details = input.locator('details');
+  const sample = input.locator('.ref-library-sample');
+  await expect(sample).toBeEmpty();
+  await details.locator('summary').click();
+  const field = sample.getByRole('textbox', {name: 'Name'});
+  await field.fill('Recipient');
+  await details.locator('summary').click();
+  await expect(field).toBeHidden();
+  await details.locator('summary').click();
+  await expect(field).toHaveValue('Recipient');
+});
+
 for (const lang of ['en', 'fa'] as const) {
   test(`${lang}: gallery categories adapt to narrow screens and retain selection`, async ({page, pagesBase}) => {
     await page.setViewportSize({width: 390, height: 844});
