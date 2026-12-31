@@ -16,6 +16,10 @@
 .bf-editor-link input { max-inline-size: 100%; box-sizing: border-box; margin-inline: .5rem; }
 .bf-editor-link small { color: var(--ui-danger, #a12020); }
 .bf-editor-content { min-block-size: 220px; max-block-size: 600px; overflow: auto; padding: 1rem; line-height: 1.9; white-space: pre-wrap; overflow-wrap: anywhere; outline: none; caret-color: var(--ui-primary, #2563eb); }
+.bf-editor-content:focus-visible {
+  outline: var(--ui-focus-width, 2px) solid var(--ui-primary, #2563eb);
+  outline-offset: -3px;
+}
 .bf-editor-content:empty::before { content: attr(data-placeholder); color: var(--ui-text-muted, #526176); pointer-events: none; }
 .bf-editor-content blockquote { border-inline-start: 3px solid var(--ui-border-strong); padding-inline-start: 1rem; margin-inline: 0; }
 .bf-editor-content pre { direction: ltr; background: var(--ui-surface-muted); padding: .75rem; overflow: auto; }
@@ -44,5 +48,6 @@
     pointer-events: none;
   }
   .bf-editor button:focus-visible { outline: var(--ui-focus-width, 2px) dashed Highlight; outline-offset: var(--ui-focus-offset, 2px); }
+  .bf-editor-content:focus-visible { outline-color: Highlight; }
   .bf-editor button:disabled { color: GrayText; opacity: 1; }
 }

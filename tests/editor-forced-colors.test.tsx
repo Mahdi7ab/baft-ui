@@ -71,6 +71,18 @@ test('editor preserves pressed, keyboard focus, and disabled cues in forced colo
           assert.equal(italic.width, 0, 'unpressed italic must not show the marker');
         });
 
+        await t.test('the editing surface has its own visible focus indicator', async () => {
+          const focus = await evaluate(`(() => {
+            const el = document.querySelector('#enabled .bf-editor-content'), css = getComputedStyle(el);
+            return {focused: el === document.activeElement, visible: el.matches(':focus-visible'),
+              style: css.outlineStyle, width: parseFloat(css.outlineWidth), offset: parseFloat(css.outlineOffset)};
+          })()`);
+          assert.equal(focus.focused, true);
+          assert.equal(focus.visible, true);
+          assert.equal(focus.style, 'solid');
+          assert.ok(focus.width > 0 && focus.offset < 0);
+        });
+
         await t.test('disabled toolbar controls retain full opacity', async () => {
           const buttons = await evaluate(`Array.from(document.querySelectorAll('#disabled .bf-editor-tools button'), el => ({
             action: el.dataset.action, disabled: el.matches(':disabled'), opacity: getComputedStyle(el).opacity,
