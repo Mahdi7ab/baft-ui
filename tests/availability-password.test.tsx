@@ -15,6 +15,11 @@ const slots: BaftAvailabilitySlot[] = [
   {id: 'early', date: '2026-04-06', time: '09:00'},
 ];
 
+test('availability identifies a list containing only disabled slots', () => {
+  const model = availabilityModel([{id: 'a', date: '2026-04-06', time: '09:00', disabled: true}], null, 'en');
+  assert.ok(model.error === null && model.noneAvailable);
+});
+
 test('availability is sorted, localized and preserves unavailable selections', () => {
   for (const locale of ['en', 'fa']) for (const calendar of ['gregorian', 'jalali', 'islamic-civil'] as const) {
     const model = availabilityModel(slots, 'early', locale, calendar);

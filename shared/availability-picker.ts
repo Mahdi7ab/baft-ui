@@ -32,5 +32,6 @@ export function availabilityModel(slots: readonly BaftAvailabilitySlot[], value:
     group.slots.push({id: slot.id, label, accessible: group.label + (fa ? '، ' : ', ') + label, disabled: !!slot.disabled});
   }
   const selected = data.find(slot => slot.id === value && !slot.disabled)?.id ?? null;
-  return {text, error: null, groups, selected, unavailable: !!value && selected === null} as const;
+  return {text, error: null, groups, selected, noneAvailable: !!data.length && data.every(slot => slot.disabled),
+    unavailable: !!value && selected === null} as const;
 }

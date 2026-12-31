@@ -13,6 +13,7 @@ export type {BaftAvailabilitySlot} from '../shared/availability-picker';
     <legend>{{label()}}</legend>@if (timeZoneLabel()) {<p [id]="generatedName + '-zone'" class="bf-availability__zone">{{m.text.zone}} <bdi>{{timeZoneLabel()}}</bdi></p>}
     @if (m.error !== null) {<p role="status">{{m.error}}</p>} @else {
       @if (m.unavailable) {<p class="bf-availability__warning" role="status">{{m.text.unavailable}}</p>}
+      @if (m.noneAvailable) {<p role="status">{{m.text.empty}}</p>}
       @if (!m.groups.length) {<p>{{m.text.empty}}</p>} @else {<div class="bf-availability__days">
         @for (day of m.groups; track day.date) {<div class="bf-availability__day"><p><strong>{{day.label}}</strong></p>
           <div class="bf-availability__slots">@for (slot of day.slots; track slot.id) {<label class="bf-availability__slot">

@@ -15,6 +15,7 @@ export function BaftAvailabilityPicker({label, slots, value, onValueChange, name
     {timeZoneLabel && <p id={`${id}-zone`} className="bf-availability__zone">{m.text.zone} <bdi>{timeZoneLabel}</bdi></p>}
     {m.error !== null ? <p role="status">{m.error}</p> : <>
       {m.unavailable && <p className="bf-availability__warning" role="status">{m.text.unavailable}</p>}
+      {m.noneAvailable && <p role="status">{m.text.empty}</p>}
       {!m.groups.length ? <p>{m.text.empty}</p> : <div className="bf-availability__days">{m.groups.map(day =>
         <div className="bf-availability__day" key={day.date}><p><strong>{day.label}</strong></p>
           <div className="bf-availability__slots">{day.slots.map(slot => <label key={slot.id} className="bf-availability__slot">

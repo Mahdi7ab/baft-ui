@@ -68,7 +68,7 @@ test('availability and password guidance work with native forms and keyboard in 
             const view=createComponent(AngularForm,{environmentInjector:app.injector,hostElement:host});
             app.attachView(view.hostView); app.tick();
             window.updateBooking[framework]=v=>{view.instance.booking.setValue(v);app.tick();};
-            window.updateSlots[framework]=v=>{view.instance.slots=v;app.tick();};
+            window.updateSlots[framework]=v=>{view.instance.slots=v;view.changeDetectorRef.markForCheck();app.tick();};
           }
         }
         await nextTick(); window.fixtureReady=true;
@@ -102,6 +102,10 @@ test('availability and password guidance work with native forms and keyboard in 
         await expect(form.getByText('The selected time is no longer available. Choose another time.')).toBeVisible();
         await radios.nth(0).check();
         await expect(form.getByText('The selected time is no longer available. Choose another time.')).toHaveCount(0);
+        await page.evaluate(id => (window as any).updateSlots[id]([{id:'a',date:'2026-04-06',time:'09:00',disabled:true}]), framework);
+        await expect(form.getByText('No times are available.')).toBeVisible();
+        await page.evaluate(id => (window as any).updateSlots[id]([{id:'a',date:'2026-04-06',time:'09:00'}]), framework);
+        await expect(form.getByText('No times are available.')).toHaveCount(0);
         const password = form.getByLabel('Password', {exact: true});
         await expect(password).toHaveAttribute('aria-describedby', framework + '-policy');
         await password.fill('ab3!'); await expect(form.getByText('2 of 2 requirements met.')).toBeVisible();
