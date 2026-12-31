@@ -20,7 +20,8 @@ test('all Vue DATA demos render standalone with the shared style hooks', async (
     'filter-builder': 'bf-filter-builder',
     'pivot-table': 'bf-pivot',
     'cohort-table': 'bf-cohort',
-    'data-grid': 'ui-data-grid', 'crud-table': 'baft-crud-scroll', 'crud-form': 'baft-crud-fields',
+    'data-grid': 'ui-data-grid', 'bulk-action-bar': 'bf-bulk-action-bar',
+    'crud-table': 'baft-crud-scroll', 'crud-form': 'baft-crud-fields',
     'crud-wizard': 'مرحلهٔ ۱ از ۲', 'price-tier-display': 'baft-pattern-tiers', 'audit-log-table': 'baft-pattern-audit',
     'kanban-board': 'bf-kanban',
   };

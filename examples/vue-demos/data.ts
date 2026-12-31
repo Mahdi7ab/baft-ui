@@ -3,6 +3,7 @@ import {boardCalendarDemos} from './board-calendar';
 import {filterBuilderDemo} from './filter-tree';
 import {pivotDivergingDemos} from './pivot-diverging';
 import {cohortBumpDemos} from './cohort-bump';
+import {bulkActionBarDemo} from './selection-highlights';
 import {defineComponent, h, ref} from 'vue';
 import {AuditLogTable, BaftDataGrid, CrudSimpleForm, CrudWizard, GenericCrudTable, PriceTierDisplay, crudFormMessagesFa,
   type AuditLogEntry, type CrudAction, type CrudColumn, type CrudField, type CrudValues, type DataGridColumn} from '../../vue/data';
@@ -64,6 +65,7 @@ const columns = [{ field: 'id', header: 'شناسه' }, { field: 'city', header:
     sortable filterable configurable paginated selectable :page-size="2" />
 </template>`),
     },
+    'bulk-action-bar': bulkActionBarDemo(english),
     'crud-table': {
       component: defineComponent({setup() {
         const status = ref('');

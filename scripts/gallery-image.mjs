@@ -98,9 +98,12 @@ try {
     const compare = document.querySelector('.bf-image-compare__stage');
     const before = compare?.querySelector('.bf-image-compare__before');
     const copy = document.querySelector('.bf-copy-field__control');
+    const highlight = document.querySelector('.bf-text-highlight mark');
+    const bulk = document.querySelector('.bf-bulk-action-bar');
     return [compare && getComputedStyle(compare).position, before && getComputedStyle(before).position,
-      copy && getComputedStyle(copy).display];
-  })()`), ['relative', 'absolute', 'flex'], 'Gallery specimens must load their component styles');
+      copy && getComputedStyle(copy).display, highlight && getComputedStyle(highlight).textDecorationLine,
+      bulk && getComputedStyle(bulk).display];
+  })()`), ['relative', 'absolute', 'flex', 'underline', 'flex'], 'Gallery specimens must load their component styles');
 
   const clip = await evaluate(`(async () => {
     const catalog = document.querySelector('.catalog[data-poster]');

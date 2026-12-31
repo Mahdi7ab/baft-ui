@@ -62,6 +62,7 @@ import '../styles/text-display.css';
 import '../styles/media.css';
 import '../styles/image-compare.css';
 import '../styles/copy-field.css';
+import '../styles/selection-highlights.css';
 import '../styles/diverging-bar-chart.css';
 import '../styles/radar-chart.css';
 import '../styles/sankey-chart.css';

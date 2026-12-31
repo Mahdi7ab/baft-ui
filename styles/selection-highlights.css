@@ -1,0 +1,42 @@
+.bf-text-highlight mark {
+  background: var(--ui-warning-surface, #fff1bb);
+  color: var(--ui-text, #262016);
+  font-weight: 650;
+  text-decoration: underline;
+  text-decoration-thickness: .08em;
+  text-underline-offset: .15em;
+}
+.bf-bulk-action-bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--ui-space-2, .5rem) var(--ui-space-3, .75rem);
+  min-inline-size: 0;
+  padding: var(--ui-space-3, .75rem);
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius-md, .75rem);
+  background: var(--ui-surface-muted);
+  color: var(--ui-text);
+}
+.bf-bulk-action-bar__count {font-weight: 650; overflow-wrap: anywhere;}
+.bf-bulk-action-bar > baft-action-bar {display: block; min-inline-size: 0; max-inline-size: 100%;}
+.bf-bulk-action-bar__clear {
+  min-block-size: var(--ui-control-main, 2.5rem);
+  padding: .25rem .75rem;
+  border: 1px solid var(--ui-control-border, var(--ui-border-strong));
+  border-radius: var(--ui-radius-sm, .5rem);
+  background: var(--ui-surface);
+  color: var(--ui-text);
+  font: inherit;
+  cursor: pointer;
+}
+.bf-bulk-action-bar__clear[aria-disabled='true'] {color: var(--ui-text-muted); cursor: default;}
+.bf-bulk-action-bar__clear:focus-visible {outline: var(--ui-focus-width, 2px) solid var(--ui-primary); outline-offset: 2px;}
+@media (pointer: coarse) {
+  .bf-bulk-action-bar__clear {min-block-size: var(--ui-control-touch, 44px);}
+}
+@media (forced-colors: active) {
+  .bf-text-highlight mark {background: Mark; color: MarkText;}
+  .bf-bulk-action-bar__clear[aria-disabled='true'] {color: GrayText;}
+  .bf-bulk-action-bar__clear:focus-visible {outline-color: Highlight;}
+}

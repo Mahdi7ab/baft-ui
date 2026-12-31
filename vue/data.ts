@@ -8,6 +8,7 @@ export {BaftKanbanBoard} from './kanban-board';
 export {BaftFilterBuilder} from './filter-builder';
 export {BaftPivotTable} from './pivot-table';
 export {BaftCohortTable} from './cohort-table';
+export * from './bulk-action-bar';
 export type {BaftCohort} from './cohort-table';
 export type {BaftPivotAggregation, BaftPivotRecord} from './pivot-table';
 export type {BaftFilterExpression, BaftFilterField, BaftFilterRule, BaftFilterOperator, BaftFilterFieldType} from '../shared/filter-builder';

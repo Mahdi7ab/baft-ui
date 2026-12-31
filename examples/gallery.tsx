@@ -269,6 +269,7 @@ function createSamples(language: PreviewLanguage) {
     BaftImageCompare: <C.BaftImageCompare label={t('Packaging comparison', 'مقایسهٔ بسته‌بندی')} locale={language}
       before={{src: './assets/gallery-art/parcel-before.svg', alt: t('Open parcel', 'بستهٔ باز'), label: t('Before', 'قبل')}}
       after={{src: './assets/gallery-art/parcel.svg', alt: t('Sealed parcel', 'بستهٔ مهروموم‌شده'), label: t('After', 'بعد')}}/>,
+    BaftTextHighlight: <C.BaftTextHighlight text={t('Order shipping status', 'وضعیت ارسال سفارش')} query={t('shipping', 'ارسال')}/>,
     BaftTimeline: <C.BaftTimeline label={english ? 'Timeline' : undefined} events={[{title: t('Order placed', 'ثبت سفارش'), dateTime: '2026-01-01', timeLabel: t('8:30', '۸:۳۰')}]}/>,
     BaftAgenda: <Value initial="review" render={(selected, set) => <C.BaftAgenda label={t('Team agenda', 'برنامهٔ تیم')} locale={language}
       selectable selectedId={selected} onEventSelect={set} events={[
@@ -290,6 +291,13 @@ function createSamples(language: PreviewLanguage) {
         ]},
       ]}/>}/>,
     BaftDataGrid: <C.BaftDataGrid language={language} rows={rows} columns={[{field: 'name', header: title}]} rowKey={row => row.name}/>,
+    BaftBulkActionBar: <Value initial={{count: 2, message: ''}} render={(v, set) => <>
+      <C.BaftBulkActionBar selectedCount={v.count} totalCount={5} locale={language}
+        actions={[{id: 'archive', label: t('Archive', 'بایگانی'), tone: 'primary'}]}
+        onAction={() => set({...v, message: t('Archive requested', 'درخواست بایگانی ثبت شد')})}
+        onClear={() => set({count: 0, message: ''})}/>
+      {v.message && <p role="status">{v.message}</p>}
+    </>}/>,
     GenericCrudTable: <C.GenericCrudTable title={order} rows={rows} columns={fields} rowKey={row => row.name} locale={language}/>,
     CrudSimpleForm: <Value initial={{} as C.CrudValues} render={(v, set) => <C.CrudSimpleForm fields={fields} values={v} onValuesChange={set} onSave={noop} messages={formMessages}/>}/>,
     CrudWizard: <Value initial={{} as C.CrudValues} render={(v, set) => <C.CrudWizard fields={fields} values={v} onValuesChange={set} onSave={noop} messages={formMessages}/>}/>,

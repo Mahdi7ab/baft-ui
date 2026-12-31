@@ -43,6 +43,8 @@ export * from './text-display';
 export * from './media';
 export * from './image-compare';
 export * from './copy-field';
+export * from './text-highlight';
+export * from './bulk-action-bar';
 export * from './diff-viewer';
 export * from './file-list';
 export * from './avatar-group';

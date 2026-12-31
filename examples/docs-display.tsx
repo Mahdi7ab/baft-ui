@@ -1,6 +1,7 @@
 import type {ComponentType} from 'react';
 import {imageGalleryGuide} from './docs-media';
 import {imageCompareGuide} from './docs-interaction-fields';
+import {textHighlightGuide} from './docs-selection-highlights';
 import {relativeTimeGuide, expandableTextGuide} from './docs-text-display';
 import {waterfallChartGuide} from './docs-range-waterfall';
 import {funnelChartGuide, bulletChartGuide} from './docs-comparison-charts';
@@ -133,6 +134,7 @@ function example(Preview: ComponentType, react: string, angular: string): Compon
 const guides = {
   'image-gallery': imageGalleryGuide,
   'image-compare': imageCompareGuide,
+  'text-highlight': textHighlightGuide,
   'relative-time': relativeTimeGuide, 'expandable-text': expandableTextGuide,
   'rating-distribution': ratingDistributionGuide,
   'funnel-chart': funnelChartGuide, 'bullet-chart': bulletChartGuide,

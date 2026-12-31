@@ -65,4 +65,5 @@ export {BaftRelativeTime, BaftExpandableText} from './text-display';
 export type {BaftTimeValue} from '../shared/text-display';
 export {BaftImageGallery} from './media';
 export * from './image-compare';
+export * from './text-highlight';
 export type {BaftGalleryImage} from '../shared/image-gallery';
