@@ -307,7 +307,7 @@ test('Vue editor uses the shared sanitizer and toolbar, and reconciles controlle
 
 test('Vue editing demos expose SFC snippets and mount with live state', {skip: !browser && 'Set CHROME_BIN to run'}, async () => {
   await runInBrowser(`
-    same(Object.keys(demos).sort(), ['date-calendar', 'date-picker', 'date-range-picker', 'date-time-picker', 'date-time-range-picker', 'text-editor', 'time-picker', 'time-range-picker'], 'Demo keys');
+    same(Object.keys(demos).sort(), ['availability-picker', 'date-calendar', 'date-picker', 'date-range-picker', 'date-time-picker', 'date-time-range-picker', 'text-editor', 'time-picker', 'time-range-picker'], 'Demo keys');
     for (const {code} of Object.values(demos)) {
       check(code.includes('<script setup lang="ts">') && code.includes("from '../baft-ui/vue'"), 'SFC imports the Vue editing adapter');
       check(code.slice(code.indexOf('<template>')).includes('v-model='), 'SFC uses v-model');
@@ -315,7 +315,13 @@ test('Vue editing demos expose SFC snippets and mount with live state', {skip: !
     for (const [id, demo] of Object.entries(demos)) {
       const app = createApp(demo.component);
       app.mount(host);
-      if (id === 'text-editor') {
+      if (id === 'availability-picker') {
+        const slots = host.querySelectorAll('input[type=radio]');
+        same(slots.length, 3, 'Availability shows three times');
+        check(slots[1].disabled, 'Unavailable time is disabled');
+        slots[0].click(); await nextTick();
+        check(slots[0].checked, 'Availability selects a time');
+      } else if (id === 'text-editor') {
         const area = host.querySelector('[role=textbox]'), output = host.querySelector('pre code');
         check(output.textContent.includes('<strong>'), 'Initial HTML must be shown as code');
         area.focus(); getSelection().selectAllChildren(area);

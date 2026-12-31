@@ -1271,11 +1271,23 @@ test('reference app restores deep links and history and displays consistent demo
           await open(`?direct=editing-${component.id}#/docs/components/${component.id}`, component.nameFa);
           await selectFramework('React');
           await waitFor(`${component.id} live example`, async () => await evaluate(
-            `!!document.querySelector('${editingPreview} :is(.bf-calendar select, .bf-editor-content)')`) || undefined);
+            `!!document.querySelector('${editingPreview} :is(.bf-calendar select, .bf-editor-content, .bf-availability)')`) || undefined);
           await expectExampleTab(0, false);
           assert.deepEqual(await evaluate(`Array.from(document.querySelectorAll('.ref-docs section h2'), heading => heading.textContent)`),
             ['نمونه و کد', 'ویژگی‌های اصلی React', 'دسترس‌پذیری'], component.id);
           switch (component.id) {
+            case 'availability-picker': {
+              const state = await evaluate(`(() => {
+                const group = document.querySelector('${editingPreview} .bf-availability');
+                const slots = group.querySelectorAll('input[type=radio]');
+                slots[0].click();
+                return [slots.length, slots[0].checked, slots[1].disabled,
+                  document.getElementById(group.getAttribute('aria-describedby'))?.textContent];
+              })()`);
+              assert.equal(state[0], 3); assert.equal(state[1], true); assert.equal(state[2], true);
+              assert.match(state[3], /تهران/);
+              break;
+            }
             case 'date-calendar':
               assert.deepEqual(await editingModel(), ['2025-03-21']);
               await evaluate(`document.querySelector('${editingPreview} .bf-date-picker__days button[aria-pressed="true"]').focus()`);
@@ -1342,7 +1354,7 @@ test('reference app restores deep links and history and displays consistent demo
               break;
             }
           }
-          if (component.id !== 'text-editor' && component.id !== 'date-calendar') {
+          if (component.id !== 'text-editor' && component.id !== 'date-calendar' && component.id !== 'availability-picker') {
             await changePickerPart(0, '');
             assert.deepEqual(await editingModel(), ['null'], `${component.id} clear`);
             assert.deepEqual(await evaluate(`performance.getEntriesByType('resource').map(entry => new URL(entry.name).pathname)
