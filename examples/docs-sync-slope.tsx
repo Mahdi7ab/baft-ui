@@ -13,8 +13,8 @@ import {SyncStatusDemo as SyncEn} from './docs-feedback/sync-status.en';
 import SyncReactEn from './docs-feedback/sync-status.en.tsx?raw';
 import SyncAngularEn from './docs-feedback/sync-status.en.component.ts?raw';
 
-const example = (Preview: ComponentType, react: string, angular: string): ComponentGuide['example']['english'] => ({
-  preview: <div className="ref-docs-display-example"><Preview/></div>,
+const example = (Preview: ComponentType, react: string, angular: string, kind: 'display' | 'feedback', english = false): ComponentGuide['example']['english'] => ({
+  preview: <div className={`ref-docs-${kind}-example`} lang={english ? 'en' : 'fa'} dir={english ? 'ltr' : 'rtl'}><Preview/></div>,
   snippets: [{framework: 'React', code: react}, {framework: 'Angular', code: angular}],
 });
 const row = (name: string, values: string, description: string, descriptionEn: string): DocsApiRows[number] =>
@@ -39,7 +39,7 @@ const syncRows = [
 export const slopeChartGuide: ComponentGuide = {
   usage: 'دو دوره را روی یک مقیاس مشترک مقایسه کنید. دادهٔ گمشده با خط به دورهٔ دیگر وصل نمی‌شود.',
   accessibility: 'جدول خوانا مقدار هر دوره را نشان می‌دهد. الگوی خط و رنگ مجموعه‌ها متفاوت است.',
-  example: {...example(SlopeChartDemo, SlopeReact, SlopeAngular), english: example(SlopeEn, SlopeReactEn, SlopeAngularEn)},
+  example: {...example(SlopeChartDemo, SlopeReact, SlopeAngular, 'display'), english: example(SlopeEn, SlopeReactEn, SlopeAngularEn, 'display', true)},
   frameworkApi: {
     React: {component: 'BaftSlopeChart', members: slopeRows},
     Angular: {component: 'BaftSlopeChartComponent', selector: 'baft-slope-chart', members: slopeRows},
@@ -49,7 +49,7 @@ export const slopeChartGuide: ComponentGuide = {
 export const syncStatusGuide: ComponentGuide = {
   usage: 'وضعیت همگام‌سازی را نمایش دهید. زمان مرجع را از برنامه بدهید تا نمایش و تشخیص دادهٔ قدیمی قابل پیش‌بینی باشد.',
   accessibility: 'وضعیت با متن و نشانه بیان می‌شود. با announce می‌توان تغییر وضعیت را اعلام کرد. دکمهٔ غیرفعال تلاش دوباره از ترتیب Tab خارج می‌شود.',
-  example: {...example(SyncStatusDemo, SyncReact, SyncAngular), english: example(SyncEn, SyncReactEn, SyncAngularEn)},
+  example: {...example(SyncStatusDemo, SyncReact, SyncAngular, 'feedback'), english: example(SyncEn, SyncReactEn, SyncAngularEn, 'feedback', true)},
   frameworkApi: {
     React: {component: 'BaftSyncStatus', members: [...syncRows, row('onRetry', '() => void', 'عملیات تلاش مجدد را اجرا کنید.', 'Handle the retry action.')]},
     Angular: {component: 'BaftSyncStatusComponent', selector: 'baft-sync-status', members: [...syncRows, row('retry', 'output<void>', 'رویداد تلاش مجدد را مدیریت کنید.', 'Handle the retry event.')]},

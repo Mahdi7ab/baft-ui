@@ -36,7 +36,7 @@ export function syncStatusDemo(english: boolean) {
   return {
     component: defineComponent({name: 'SyncStatusDemo', setup() {
       const last = ref(now - 7200000);
-      return () => h('div', {dir, lang}, [h(BaftSyncStatus, {label, locale: lang, state: 'synced', now,
+      return () => h('div', {lang, dir}, [h(BaftSyncStatus, {label, locale: lang, state: 'synced', now,
         lastSyncedAt: last.value, staleAfterMs: 3600000, announce: true, retryable: true, onRetry: () => {last.value = now;}})]);
     }}),
     code: `<script setup lang="ts">
@@ -48,7 +48,7 @@ const last = ref(now - 7200000);
 </script>
 
 <template>
-  <div dir="${dir}" lang="${lang}">
+  <div lang="${lang}" dir="${dir}">
     <BaftSyncStatus label="${label}" locale="${lang}" state="synced" :now="now"
       :last-synced-at="last" :stale-after-ms="3600000" announce retryable @retry="last = now" />
   </div>
