@@ -28,6 +28,8 @@ export {BaftFunnelChart} from './funnel-chart';
 export type {BaftFunnelStage} from './funnel-chart';
 export {BaftBulletChart} from './bullet-chart';
 export {BaftDivergingBarChart} from './diverging-bar-chart';
+export {BaftBumpChart} from './bump-chart';
+export type {BaftRankSeries} from './bump-chart';
 export type {BaftDivergingBar} from './diverging-bar-chart';
 export type {BaftBulletBand, BaftBulletOptions} from './bullet-chart';
 export {BaftHistogramChart} from './histogram-chart';

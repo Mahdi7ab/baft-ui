@@ -24,6 +24,8 @@
 @import './tree-select.css';
 @import './filter-builder.css';
 @import './pivot-table.css';
+@import './cohort-table.css';
+@import './bump-chart.css';
 @import './diverging-bar-chart.css';
 @import './radar-chart.css';
 @import './sankey-chart.css';

@@ -1,5 +1,6 @@
 import {bilingualDemos, demoLocale} from './bilingual';
 import {pivotDivergingDemos} from './pivot-diverging';
+import {cohortBumpDemos} from './cohort-bump';
 import {newDisplayDemos} from './new-components';
 import {compactDisplayDemos} from './compact-components';
 import {moreDemo} from './controls-more';
@@ -292,6 +293,7 @@ const profileImage = 'data:image/svg+xml,' + encodeURIComponent(\`${profileSvg}\
     'funnel-chart': comparisonChartDemos(english)['funnel-chart'],
     'bullet-chart': comparisonChartDemos(english)['bullet-chart'],
     'diverging-bar-chart': pivotDivergingDemos(english)['diverging-bar-chart'],
+    'bump-chart': cohortBumpDemos(english)['bump-chart'],
     'histogram-chart': distributionDemos(english)['histogram-chart'],
     'rating-distribution': searchRatingDemos(english)['rating-distribution'],
     'box-plot': distributionDemos(english)['box-plot'],

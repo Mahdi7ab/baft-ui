@@ -1,0 +1,25 @@
+@import './accessibility.css';
+
+baft-cohort-table { display: block; min-inline-size: 0; }
+.bf-cohort { display: grid; gap: .65rem; margin: 0; min-inline-size: 0; max-inline-size: 100%; color: var(--ui-text); }
+.bf-cohort figcaption strong { font-size: var(--ui-font-lg, 1.125rem); }
+.bf-cohort__hint { margin: 0; color: var(--ui-text-muted); font-size: var(--ui-font-sm, .875rem); }
+.bf-cohort__scroll { overflow: auto; max-inline-size: 100%; overscroll-behavior-inline: contain; scroll-padding: .5rem; }
+.bf-cohort__scroll:focus-visible { outline: var(--ui-focus-width, 2px) solid var(--ui-primary); outline-offset: -3px; }
+.bf-cohort table { border-collapse: separate; border-spacing: .2rem; inline-size: 100%; text-align: start; font-variant-numeric: tabular-nums; }
+.bf-cohort :is(th, td) { min-inline-size: 5.5rem; padding: .5rem .65rem; text-align: start; border-radius: var(--ui-radius-sm, .4rem); }
+.bf-cohort th { background: var(--ui-surface-muted); font-weight: 600; }
+.bf-cohort tbody th { position: sticky; inset-inline-start: .2rem; z-index: 1; }
+.bf-cohort td { border: 1px solid var(--ui-border); }
+.bf-cohort td :is(strong, small) { display: block; }
+.bf-cohort td small { font-size: var(--ui-font-sm, .875rem); }
+.bf-cohort :is(th, td) bdi { overflow-wrap: anywhere; }
+.bf-cohort [data-level='0'] { background: var(--ui-surface); }
+.bf-cohort [data-level='1'] { background: color-mix(in srgb, var(--ui-primary) 6%, var(--ui-surface)); }
+.bf-cohort [data-level='2'] { background: color-mix(in srgb, var(--ui-primary) 12%, var(--ui-surface)); }
+.bf-cohort [data-level='3'] { background: color-mix(in srgb, var(--ui-primary) 18%, var(--ui-surface)); }
+.bf-cohort [data-level='4'] { background: color-mix(in srgb, var(--ui-primary) 24%, var(--ui-surface)); }
+@media (forced-colors: active) {
+  .bf-cohort :is(th, td) { border: 1px solid CanvasText; }
+  .bf-cohort__scroll:focus-visible { outline-color: Highlight; }
+}

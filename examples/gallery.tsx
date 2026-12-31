@@ -192,6 +192,10 @@ function createSamples(language: PreviewLanguage) {
     ]}/>,
     BaftDivergingBarChart: <C.BaftDivergingBarChart label={t('Change in orders', 'تغییر سفارش‌ها')} locale={language} dir={dir}
       values={[{label: t('Web', 'وب'), value: 24}, {label: t('Store', 'فروشگاه'), value: -12}, {label: t('Phone', 'تلفن'), value: 0}]}/>,
+    BaftBumpChart: <C.BaftBumpChart label={t('Channel rankings', 'رتبهٔ کانال‌ها')} locale={language} dir={dir}
+      periods={english ? ['Q1', 'Q2', 'Q3', 'Q4'] : ['فصل ۱', 'فصل ۲', 'فصل ۳', 'فصل ۴']}
+      series={[{label: t('Web', 'وب'), ranks: [2, 1, 3, 2]}, {label: t('Store', 'فروشگاه'), ranks: [1, 2, 1, 1]},
+        {label: t('Phone', 'تلفن'), ranks: [3, 3, null, 3]}]}/>,
     BaftHistogramChart: <C.BaftHistogramChart label={t('Delivery time distribution', 'توزیع زمان تحویل')} locale={language} binCount={5}
       values={[8, 9, 10, 10, 11, 12, 13, 14, 14, 15, 17, 18, 21, 23, 26]}/>,
     BaftBoxPlot: <C.BaftBoxPlot label={t('Delivery time summary', 'خلاصهٔ زمان تحویل')} locale={language}
@@ -281,6 +285,11 @@ function createSamples(language: PreviewLanguage) {
       {row: t('North', 'شمال'), column: t('Web', 'وب'), value: 24}, {row: t('North', 'شمال'), column: t('Store', 'فروشگاه'), value: 12},
       {row: t('South', 'جنوب'), column: t('Web', 'وب'), value: 18},
     ]}/>,
+    BaftCohortTable: <C.BaftCohortTable label={t('Signup retention', 'نگهداشت ثبت‌نام')} locale={language} dir={dir}
+      periods={english ? ['Month 0', 'Month 1', 'Month 2'] : ['ماه ۰', 'ماه ۱', 'ماه ۲']} cohorts={[
+        {label: t('January', 'فروردین'), size: 120, retained: [120, 88, 65]},
+        {label: t('February', 'اردیبهشت'), size: 104, retained: [104, 74, null]},
+      ]}/>,
     BaftTabs: <C.BaftTabs idPrefix="gallery" label={english ? 'Tabs' : undefined} tabs={[
       {label: order, content: t('Order information', 'اطلاعات سفارش')}, {label: t('Shipping', 'ارسال'), content: t('Shipping information', 'اطلاعات ارسال')},
     ]}/>,

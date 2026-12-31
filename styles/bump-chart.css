@@ -1,0 +1,45 @@
+@import './accessibility.css';
+
+baft-bump-chart { display: block; min-inline-size: 0; }
+.bf-bump { display: grid; gap: .75rem; margin: 0; min-inline-size: 0; max-inline-size: 100%; color: var(--ui-text); }
+.bf-bump figcaption strong { font-size: var(--ui-font-lg, 1.125rem); }
+.bf-bump__hint { margin: 0; color: var(--ui-text-muted); font-size: var(--ui-font-sm, .875rem); }
+.bf-bump__legend { display: flex; flex-wrap: wrap; gap: .4rem 1rem; list-style: none; margin: 0; padding: 0; }
+.bf-bump__legend li { display: flex; align-items: center; gap: .4rem; overflow-wrap: anywhere; }
+.bf-bump [data-series='0'] { --bf-bump-color: var(--ui-primary); }
+.bf-bump [data-series='1'] { --bf-bump-color: var(--ui-success); }
+.bf-bump [data-series='2'] { --bf-bump-color: var(--ui-danger); }
+.bf-bump [data-series='3'] { --bf-bump-color: var(--ui-warning); }
+.bf-bump__legend i { inline-size: 1.5rem; border-block-start: 3px solid var(--bf-bump-color); }
+.bf-bump__legend [data-series='1'] i { border-block-start-style: dashed; }
+.bf-bump__legend [data-series='2'] i { border-block-start-style: dotted; }
+.bf-bump__legend [data-series='3'] i { border-block-start-style: double; border-block-start-width: 5px; }
+.bf-bump__scroll, .bf-bump__data-scroll { overflow: auto; max-inline-size: 100%; overscroll-behavior-inline: contain; scroll-padding: .5rem; }
+.bf-bump :is(.bf-bump__scroll, .bf-bump__data-scroll):focus-visible { outline: var(--ui-focus-width, 2px) solid var(--ui-primary); outline-offset: -3px; }
+.bf-bump__plot { display: grid; grid-template-columns: 2.5rem minmax(0, 1fr); }
+.bf-bump__axis, .bf-bump__graph { position: relative; block-size: 15rem; }
+.bf-bump__axis { position: sticky; inset-inline-start: 0; z-index: 1; background: var(--ui-surface); }
+.bf-bump__axis-track, .bf-bump__track { position: absolute; inset-block: .7rem; inset-inline: 0; }
+.bf-bump__axis-track span { position: absolute; inset-inline-end: .5rem; transform: translateY(-50%); color: var(--ui-text-muted); font-variant-numeric: tabular-nums; }
+.bf-bump__track svg { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; overflow: visible; }
+.bf-bump__grid, .bf-bump__line { fill: none; vector-effect: non-scaling-stroke; }
+.bf-bump__grid { stroke: var(--ui-border-strong); stroke-width: 1; }
+.bf-bump__line { stroke: var(--bf-bump-color); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+.bf-bump__line[data-series='1'] { stroke-dasharray: 7 4; }
+.bf-bump__line[data-series='2'] { stroke-dasharray: 2 4; }
+.bf-bump__line[data-series='3'] { stroke-dasharray: 9 3 2 3; }
+.bf-bump__point { position: absolute; inline-size: .55rem; block-size: .55rem; border: 1px solid var(--ui-surface); border-radius: 50%;
+  background: var(--bf-bump-color); transform: translate(-50%, -50%); }
+.bf-bump__periods { display: grid; grid-column: 2; gap: .25rem; text-align: center; }
+.bf-bump__periods bdi { overflow-wrap: anywhere; color: var(--ui-text-muted); font-size: var(--ui-font-sm, .875rem); }
+.bf-bump__data summary { min-block-size: 2.75rem; align-content: center; color: var(--ui-primary-hover); cursor: pointer; }
+.bf-bump table { border-collapse: collapse; inline-size: 100%; min-inline-size: 18rem; }
+.bf-bump :is(th, td) { padding: .5rem; text-align: start; border-block-end: 1px solid var(--ui-border); }
+.bf-bump th { background: var(--ui-surface-muted); }
+@media (forced-colors: active) {
+  .bf-bump__grid { stroke: GrayText; }
+  .bf-bump__line { stroke: CanvasText; }
+  .bf-bump__point { background: CanvasText; border-color: Canvas; }
+  .bf-bump__legend i { border-color: CanvasText; }
+  .bf-bump :is(.bf-bump__scroll, .bf-bump__data-scroll):focus-visible { outline-color: Highlight; }
+}

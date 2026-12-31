@@ -187,6 +187,45 @@ async function checkDivergingGraphics(page: Page) {
   }
 }
 
+async function checkRankGraphics(page: Page) {
+  const {background, lines} = await page.locator(panel).locator('.bf-bump').evaluate(root => {
+    let parent: Element | null = root, background = '';
+    while (parent) {
+      background = getComputedStyle(parent).backgroundColor;
+      if (background !== 'rgba(0, 0, 0, 0)' && background !== 'transparent') break;
+      parent = parent.parentElement;
+    }
+    return {background, lines: [...root.querySelectorAll('.bf-bump__line')].map(line => getComputedStyle(line).stroke)};
+  });
+  for (const line of lines) {
+    const [low, high] = [background, line].map(luminance).sort((a, b) => a - b);
+    assert.ok((high + .05) / (low + .05) >= 3, `Rank line contrast: ${line} on ${background}`);
+  }
+}
+
+async function outsidePreview(page: Page) {
+  return page.locator(panel).evaluate(preview => {
+    const box = preview.getBoundingClientRect();
+    const result: string[] = [];
+    for (const node of preview.querySelectorAll('*')) {
+      const rect = node.getBoundingClientRect(), style = getComputedStyle(node);
+      if (rect.width <= 1 || rect.height <= 1 || style.visibility === 'hidden' || node.closest('[hidden],[aria-hidden=true]') ||
+        style.clipPath !== 'none' || style.position === 'absolute' || style.position === 'fixed') continue;
+      // Wide tables and code can scroll inside their own viewport.
+      let contained = false;
+      for (let parent = node.parentElement; parent && parent !== preview; parent = parent.parentElement) {
+        const parentStyle = getComputedStyle(parent);
+        if (parentStyle.overflowX !== 'visible' || parentStyle.clipPath !== 'none' || parent.hidden) { contained = true; break; }
+      }
+      if (!contained && (rect.left < box.left - 2 || rect.right > box.right + 2)) {
+        result.push(`${node.tagName}.${node.getAttribute('class') ?? ''}`);
+        if (result.length === 5) break;
+      }
+    }
+    return result;
+  });
+}
+
 test('built component guides at 320px: language, layout and automated accessibility checks', {timeout: 300_000}, async t => {
   assert.ok(browser, 'Set CHROME_BIN to an installed Chrome or Chromium executable');
   const pages = await startPagesServer();
@@ -233,6 +272,11 @@ test('built component guides at 320px: language, layout and automated accessibil
           await checkDivergingGraphics(page);
         }
         if (id === 'pivot-table') await checkTextContrast(page, '.bf-pivot', 'figcaption strong, figcaption span, th bdi, td bdi');
+        if (id === 'cohort-table') await checkTextContrast(page, '.bf-cohort', 'figcaption strong, th, td strong, td small, td > bdi, .bf-cohort__hint');
+        if (id === 'bump-chart') {
+          await checkTextContrast(page, '.bf-bump', 'figcaption strong, .bf-bump__hint, .bf-bump__legend bdi, .bf-bump__axis-track span, .bf-bump__periods bdi, summary');
+          await checkRankGraphics(page);
+        }
         if (id === 'histogram-chart') await checkTextContrast(page, '.bf-histogram',
           'figcaption strong, figcaption span, .bf-histogram__axis bdi, summary');
         if (id === 'box-plot') await checkTextContrast(page, '.bf-box-plot',
@@ -336,26 +380,39 @@ test('built component guides reflow at 200% text size on a short screen', {timeo
           : framework === 'Vue' ? `[data-vue-component="${id}"] .ref-vue-mount[data-v-app] > *` : ':scope > *';
         await page.waitForFunction(({panel, ready, title}) => document.querySelector('main h1')?.textContent?.trim() === title &&
           !!document.querySelector(panel)?.querySelector(ready), {panel, ready, title: lang === 'en' ? nameEn : nameFa}, {timeout: 10_000});
-        const outside = await page.locator(panel).evaluate(preview => {
-          const box = preview.getBoundingClientRect();
-          const result: string[] = [];
-          for (const node of preview.querySelectorAll('*')) {
-            const rect = node.getBoundingClientRect(), style = getComputedStyle(node);
-            if (rect.width <= 1 || rect.height <= 1 || style.visibility === 'hidden' || node.closest('[hidden],[aria-hidden=true]') ||
-              style.clipPath !== 'none' || style.position === 'absolute' || style.position === 'fixed') continue;
-            // Wide tables and code may scroll inside their own viewport.
-            let contained = false;
-            for (let parent = node.parentElement; parent && parent !== preview; parent = parent.parentElement) {
-              const parentStyle = getComputedStyle(parent);
-              if (parentStyle.overflowX !== 'visible' || parentStyle.clipPath !== 'none' || parent.hidden) { contained = true; break; }
-            }
-            if (!contained && (rect.left < box.left - 2 || rect.right > box.right + 2)) {
-              result.push(`${node.tagName}.${node.getAttribute('class') ?? ''}`);
-              if (result.length === 5) break;
-            }
-          }
-          return result;
-        });
+        const outside = await outsidePreview(page);
+        if (outside.length) failures.push(`${id}: ${outside.join(', ')}`);
+      }
+      assert.deepEqual(failures, []);
+    });
+  }
+});
+
+test('touch previews remain within the component guide at 320px', {timeout: 300_000}, async t => {
+  assert.ok(browser, 'Set CHROME_BIN to an installed Chrome or Chromium executable');
+  const pages = await startPagesServer();
+  t.after(() => pages.close());
+  const chrome = await chromium.launch({executablePath: browser});
+  t.after(() => chrome.close());
+  for (const framework of frameworks) for (const {lang, theme} of variants) {
+    await t.test(`${framework} ${lang}: ${componentCatalog.length} touch previews`, async t => {
+      const page = await chrome.newPage({viewport: {width: 320, height: 810}, isMobile: true, hasTouch: true, deviceScaleFactor: 1, reducedMotion: 'reduce'});
+      t.after(() => page.close());
+      const failures: string[] = [];
+      page.on('pageerror', error => failures.push(`${page.url()}: ${error.message}`));
+      await page.addInitScript(({framework, theme}) => {
+        localStorage.setItem('baft.docs.framework', framework);
+        localStorage.setItem('baft.workbench.theme', theme);
+      }, {framework, theme});
+      await page.goto(`${pages.base}?lang=${lang}#/docs/components/button`);
+      assert.equal(await page.evaluate(() => matchMedia('(pointer: coarse)').matches), true);
+      for (const {id, nameEn, nameFa} of componentCatalog) {
+        await page.evaluate(id => { location.hash = `#/docs/components/${id}`; }, id);
+        const ready = framework === 'Angular' ? `[data-angular-component="${id}"]:not(:has(> [role=status])) > div > div > *`
+          : framework === 'Vue' ? `[data-vue-component="${id}"] .ref-vue-mount[data-v-app] > *` : ':scope > *';
+        await page.waitForFunction(({panel, ready, title}) => document.querySelector('main h1')?.textContent?.trim() === title &&
+          !!document.querySelector(panel)?.querySelector(ready), {panel, ready, title: lang === 'en' ? nameEn : nameFa}, {timeout: 10_000});
+        const outside = await outsidePreview(page);
         if (outside.length) failures.push(`${id}: ${outside.join(', ')}`);
       }
       assert.deepEqual(failures, []);
