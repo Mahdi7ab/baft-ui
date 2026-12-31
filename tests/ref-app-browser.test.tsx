@@ -9,7 +9,8 @@ import {dispatchHref} from '../examples/routes';
 import {actionRequiredStatus, featuredOrder, orderStatuses, sampleDestinations, sampleOrders, sampleShipments} from '../examples/demo-data';
 
 test('reference app restores deep links and history and displays consistent demo data',
-  {skip: !browser && 'Set CHROME_BIN to run', timeout: 90_000}, () =>
+  // This journey reloads every form and editing guide in a cold development server.
+  {skip: !browser && 'Set CHROME_BIN to run', timeout: 180_000}, () =>
     withReferenceBrowser(async ({base, send, evaluate}) => {
         async function expectPage(suffix: string, heading: string, focused = false) {
           const url = base + suffix;
