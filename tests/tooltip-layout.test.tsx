@@ -54,7 +54,8 @@ test('tooltips stay in the viewport, follow their trigger and dismiss across ada
         <link rel="stylesheet" href="tokens.css"><link rel="stylesheet" href="extra-components.css">
         <style>section {position:fixed; left:0; top:0; width:max-content} [hidden] {display:none!important}</style>
         <section id="react"></section><section id="angular"><baft-tooltip></baft-tooltip></section>
-        <section id="vue"></section><output></output><script src="fixture.js"></script>`);
+        <section id="vue"></section><input id="outside" aria-label="Search" style="position:fixed;left:0;top:100px">
+        <output></output><script src="fixture.js"></script>`);
       const chrome = await chromium.launch({executablePath: browser});
       try {
         const page = await chrome.newPage({viewport: {width: 320, height: 240}});
@@ -98,6 +99,7 @@ test('tooltips stay in the viewport, follow their trigger and dismiss across ada
           await expect(tip).toBeHidden();
           await expect(trigger).toBeFocused();
           await trigger.blur();
+          await page.mouse.move(0, 0);
           await trigger.hover();
           await expect(tip).toBeVisible();
           const hovered = await tip.boundingBox();
@@ -106,6 +108,17 @@ test('tooltips stay in the viewport, follow their trigger and dismiss across ada
           await expect(tip).toBeVisible();
           await page.mouse.move(0, 0);
           await expect(tip).toBeHidden();
+          // A hovered tooltip must not consume Escape intended for another control.
+          await trigger.hover(); await expect(tip).toBeVisible();
+          const outside = page.locator('#outside');
+          await outside.fill('query');
+          await outside.evaluate(el => el.addEventListener('keydown', event => {
+            if (event.key === 'Escape') { (el as HTMLInputElement).value = ''; event.stopPropagation(); }
+          }, {once: true}));
+          await page.keyboard.press('Escape');
+          await expect(outside).toHaveValue('');
+          await expect(tip).toBeHidden();
+          await expect(outside).toBeFocused();
         }
       } finally { await chrome.close(); }
     } finally { await rm(dir, {recursive: true, force: true, maxRetries: 10, retryDelay: 100}); }

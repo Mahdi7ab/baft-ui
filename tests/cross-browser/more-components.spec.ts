@@ -38,7 +38,16 @@ for (const framework of ['Angular', 'React', 'Vue']) for (const language of ['en
     await trigger.focus(); await expect(tooltip.getByRole('tooltip')).toBeVisible();
     await page.keyboard.press('Escape'); await expect(tooltip.getByRole('tooltip')).toBeHidden();
     await trigger.blur(); await trigger.hover(); await expect(tooltip.getByRole('tooltip')).toBeVisible();
-    await page.keyboard.press('Escape'); await expect(tooltip.getByRole('tooltip')).toBeHidden();
+    await page.evaluate(() => {
+      const input = document.createElement('input'); input.setAttribute('aria-label', 'Other search');
+      Object.assign(input.style, {position: 'fixed', left: '0', bottom: '0'});
+      input.addEventListener('keydown', event => {if (event.key === 'Escape') {input.value = ''; event.stopPropagation();}});
+      document.body.append(input);
+    });
+    const search = page.getByRole('textbox', {name: 'Other search'});
+    await search.fill('query'); await page.keyboard.press('Escape');
+    await expect(search).toHaveValue(''); await expect(tooltip.getByRole('tooltip')).toBeHidden();
+    await search.evaluate(input => input.remove());
     await trigger.click(); await expect(trigger).toBeFocused();
     await expect(tooltip.getByRole('tooltip')).toBeVisible();
     await trigger.evaluate(button => {

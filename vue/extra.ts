@@ -3,7 +3,7 @@ import {useBaftId} from './ids';
 import {navigateSegments, segmentOptions, type BaftSegmentOption} from '../shared/segments';
 import {addTags, focusAfterTagRemoval, observeTagInputDeparture, tagLabels, type TagIssue} from '../shared/tag-input';
 import type {BaftAlertTone} from '../shared/alert';
-import {observeTooltip, type TooltipPlacement} from '../shared/tooltip';
+import {observeTooltipEscape, observeTooltip, type TooltipPlacement} from '../shared/tooltip';
 export type {BaftAlertTone} from '../shared/alert';
 export type {BaftSegmentOption} from '../shared/segments';
 
@@ -92,15 +92,15 @@ export const BaftTooltip = defineComponent({name: 'BaftTooltip',
     watch(() => [open(), p.placement, trigger.value, tooltip.value] as const, ([visible, placement, button, tip], _, onCleanup) => {
       if (visible && button && tip) onCleanup(observeTooltip(button, tip, placement));
     }, {flush: 'post'});
-    function escape(e: KeyboardEvent) { if (e.key === 'Escape' && open()) { e.stopPropagation(); dismissed.value = true; } }
-    onMounted(() => document.addEventListener('keydown', escape, true));
-    onBeforeUnmount(() => document.removeEventListener('keydown', escape, true));
+    let stopEscape: (() => void) | undefined;
+    onMounted(() => {if (trigger.value) stopEscape = observeTooltipEscape(trigger.value, open, () => {dismissed.value = true;});});
+    onBeforeUnmount(() => stopEscape?.());
     return () => h('span', {...anchor, class: 'bf-tooltip', 'data-placement': p.placement,
       onMouseenter: () => { hover.value = true; if (!focus.value) dismissed.value = false; },
       onMouseleave: () => { hover.value = false; if (!focus.value) dismissed.value = false; }}, [
       h('button', {ref: trigger, type: 'button', 'aria-label': p.label, 'aria-describedby': id,
         onClick: (event: MouseEvent) => { dismissed.value = false; (event.currentTarget as HTMLButtonElement).focus(); },
-        onFocus: () => { focus.value = true; if (!hover.value) dismissed.value = false; },
+        onFocus: () => { focus.value = true; dismissed.value = false; },
         onBlur: () => { focus.value = false; if (!hover.value) dismissed.value = false; }}, [
           h('svg', {'aria-hidden': 'true', focusable: 'false', width: 18, height: 18, viewBox: '0 0 20 20', fill: 'none'}, [
             h('path', {d: 'M7 7a3 3 0 0 1 6 0c0 2-3 2.5-3 5m0 3h.01', stroke: 'currentColor', 'stroke-width': 1.8, 'stroke-linecap': 'round'}),
