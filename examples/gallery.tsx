@@ -190,15 +190,15 @@ function createSamples(language: PreviewLanguage) {
     StatCard: <C.StatCard title={t('Orders today', 'سفارش‌های امروز')} value={t('12', '۱۲')}/>,
     BaftMetricChange: <C.BaftMetricChange value={112} previous={100} locale={language}/>,
     BaftColorContrast: <C.BaftColorContrast label={t('Text contrast', 'خوانایی متن')} foreground="#1D4ED8" background="#FFFFFF" locale={language}/>,
+    BaftLollipopChart: <C.BaftLollipopChart label={t('Sales change by region', 'تغییر فروش به تفکیک منطقه')} locale={language} points={[
+      {label: t('North', 'شمال'), value: 24}, {label: t('South', 'جنوب'), value: -12},
+      {label: t('West', 'غرب'), value: 0}, {label: t('East', 'شرق'), value: 38},
+    ]}/>,
     BaftSlopeChart: <C.BaftSlopeChart label={t('Orders by region', 'سفارش‌ها به تفکیک منطقه')} locale={language}
       periods={[t('Last month', 'ماه قبل'), t('This month', 'این ماه')]} series={[
         {label: t('North', 'شمال'), start: 32, end: 48}, {label: t('South', 'جنوب'), start: 42, end: 35},
         {label: t('West', 'غرب'), start: 25, end: 37},
       ]}/>,
-    BaftLollipopChart: <C.BaftLollipopChart label={t('Sales change by region', 'تغییر فروش به تفکیک منطقه')} locale={language} points={[
-      {label: t('North', 'شمال'), value: 24}, {label: t('South', 'جنوب'), value: -12},
-      {label: t('West', 'غرب'), value: 0}, {label: t('East', 'شرق'), value: 38},
-    ]}/>,
     BaftChart: <C.BaftChart label={t('Orders placed', 'سفارش‌های ثبت‌شده')} locale={language}
       categories={english ? ['Jan', 'Feb', 'Mar'] : ['فروردین', 'اردیبهشت', 'خرداد']}
       series={[{label: t('Order count', 'تعداد سفارش'), values: [24, 32, 28]}]}/>,
