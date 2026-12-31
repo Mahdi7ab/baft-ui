@@ -36,6 +36,20 @@ test('shared controls keep selection visible in forced colors and enlarge touch 
 
 const sheet = (name: string) => readFileSync(new URL(`../styles/${name}.css`, import.meta.url), 'utf8');
 
+test('shared native form controls provide larger touch targets without resizing checkboxes', {
+  skip: !browser && 'Set CHROME_BIN to run',
+}, () => withChromiumBrowser(async ({send, evaluate}) => {
+  const html = `<style>${sheet('tokens')}\n${sheet('accessibility')}</style>
+    <section class="bf-fixture"><button>Run</button><select><option>One</option></select>
+      <input type="search"><textarea></textarea><input type="checkbox"><details><summary>Options</summary></details></section>`;
+  await evaluate(`document.body.innerHTML = ${JSON.stringify(html)}`);
+  await send('Emulation.setTouchEmulationEnabled', {enabled: true, maxTouchPoints: 5});
+  const sizes = await evaluate(`[...document.querySelectorAll('.bf-fixture :is(button,select,input,textarea,summary)')]
+    .map(el => [el.tagName, el.getBoundingClientRect().height])`);
+  for (const index of [0, 1, 2, 3, 5]) assert.ok(sizes[index][1] >= 44, sizes[index][0]);
+  assert.ok(sizes[4][1] < 44, 'checkbox remains native');
+}));
+
 test('disabled controls retain system text contrast in forced colors', {skip: !browser && 'Set CHROME_BIN to run'},
   () => withChromiumBrowser(async ({send, evaluate}) => {
     const html = '<style>' + sheet('tokens') + sheet('calendar') + sheet('accessibility') + '</style>' +

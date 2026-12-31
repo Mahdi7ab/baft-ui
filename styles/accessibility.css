@@ -57,6 +57,10 @@
 }
 
 @media (pointer: coarse) {
+  :where([class^='bf-'], [class*=' bf-']) :where(button, select, textarea,
+    input:not([type='checkbox'], [type='radio'], [type='range'], [type='color'], [type='file'], [type='hidden'])) {
+    min-block-size: var(--ui-control-touch, 2.75rem);
+  }
   :where([class^='bf-'], [class*=' bf-']) :where(summary) {
     min-block-size: var(--ui-control-touch, 2.75rem);
     align-content: center;
