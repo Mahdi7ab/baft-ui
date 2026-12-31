@@ -107,6 +107,7 @@ const componentIcons: Partial<Record<CatalogComponent['id'], BaftMenuIcon>> = {
   'cohort-table': icons.table, 'bump-chart': icons.chart,
   'bulk-action-bar': icons.check, 'text-highlight': icons.search,
   'duration-display': icons.clock, 'metric-change': icons.chart,
+  'color-contrast': icons.display, 'lollipop-chart': icons.chart,
   chip: icons.tag, 'status-badge': icons.check, rating: icons.star, card: icons.panel, 'action-card': icons.star, 'stat-card': icons.dashboard, chart: icons.chart, 'waterfall-chart': icons.chart, 'funnel-chart': icons.chart, 'bullet-chart': icons.chart, 'histogram-chart': icons.chart, 'box-plot': icons.chart, 'scatter-plot': icons.chart, 'comparison-table': icons.grid, heatmap: icons.grid,
   'widget-shell': icons.display, accordion: icons.select, 'record-details': icons.fields, carousel: icons.display, timeline: icons.clock,
   splash: icons.star, 'loading-bar': icons.input, skeleton: icons.fields, 'busy-indicator': icons.clock, 'data-state': icons.folder,
@@ -140,8 +141,8 @@ const docsTopics = {
   ],
   display: [
     ['نشان‌ها و برچسب‌ها', icons.tag, ['key-hint', 'relative-time', 'expandable-text', 'avatar', 'avatar-group', 'count-badge', 'chip', 'status-badge', 'rating', 'tooltip']],
-    ['کارت‌ها و جزئیات', icons.panel, ['card', 'action-card', 'widget-shell', 'accordion', 'record-details', 'comparison-table', 'carousel', 'image-gallery', 'image-compare', 'text-highlight', 'split-pane', 'code-block', 'diff-viewer', 'copy-button']],
-    ['آمار و روند', icons.chart, ['capacity-meter', 'duration-display', 'stat-card', 'metric-change', 'chart', 'candlestick-chart', 'radar-chart', 'sankey-chart', 'waterfall-chart', 'funnel-chart', 'bullet-chart', 'diverging-bar-chart', 'bump-chart', 'histogram-chart', 'box-plot', 'scatter-plot', 'pareto-chart', 'gantt-chart', 'calendar-heatmap', 'gauge-chart', 'treemap', 'rating-distribution', 'sparkline', 'heatmap']],
+    ['کارت‌ها و جزئیات', icons.panel, ['card', 'action-card', 'widget-shell', 'accordion', 'record-details', 'comparison-table', 'carousel', 'image-gallery', 'image-compare', 'text-highlight', 'split-pane', 'code-block', 'diff-viewer', 'copy-button', 'color-contrast']],
+    ['آمار و روند', icons.chart, ['capacity-meter', 'duration-display', 'stat-card', 'metric-change', 'chart', 'candlestick-chart', 'radar-chart', 'sankey-chart', 'waterfall-chart', 'funnel-chart', 'bullet-chart', 'lollipop-chart', 'diverging-bar-chart', 'bump-chart', 'histogram-chart', 'box-plot', 'scatter-plot', 'pareto-chart', 'gantt-chart', 'calendar-heatmap', 'gauge-chart', 'treemap', 'rating-distribution', 'sparkline', 'heatmap']],
     ['رویدادها و ساختار', icons.clock, ['timeline', 'agenda', 'schedule-calendar', 'org-chart']],
   ],
   feedback: [

@@ -64,6 +64,7 @@ import '../styles/image-compare.css';
 import '../styles/copy-field.css';
 import '../styles/selection-highlights.css';
 import '../styles/metric-duration.css';
+import '../styles/contrast-lollipop.css';
 import '../styles/diverging-bar-chart.css';
 import '../styles/radar-chart.css';
 import '../styles/sankey-chart.css';

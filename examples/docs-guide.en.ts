@@ -1,6 +1,8 @@
 import type {CatalogComponent} from './component-catalog';
 
 export const englishGuides = {
+  'color-contrast': {usage: 'Check two opaque hex colors against WCAG contrast thresholds for normal and large text.', accessibility: 'AA and AAA results use text and symbols. The decorative color sample is accompanied by text identifying both colors.'},
+  'lollipop-chart': {usage: 'Compare signed values using dots and stems on a zero-inclusive scale. The chart preserves input order.', accessibility: 'Each label, value and scale is available as text. The graphic is decorative.'},
   'duration-display': {usage: 'Display elapsed seconds as a clock or readable localized units. Invalid durations are shown as unavailable.', accessibility: 'Clock values include a readable unit description for screen readers and valid durations expose a machine-readable time.'},
   'metric-change': {usage: 'Compare a metric with its baseline. Choose whether higher or lower values are desirable. A zero baseline has no percentage change.', accessibility: 'An arrow and readable text identify the direction. Color also indicates whether the change is desirable.'},
   'text-highlight': {usage: 'Highlight search matches while preserving the original text. Persian matches support common letter, digit and spacing variants.', accessibility: 'Native mark elements identify matches while preserving the reading order.'},
@@ -62,7 +64,7 @@ export const englishGuides = {
   carousel: {usage: 'Let people browse related slides manually. Make each slide understandable on its own.', accessibility: 'Use the previous and next buttons or the arrow keys in the navigation. Home and End go to the first and last slides. The current slide is announced.'},
   drawer: {usage: 'Open related details and actions in a panel at the edge of the screen. Mount the drawer to open it.', accessibility: 'Give the drawer a clear title. Focus stays inside while it is open and returns to the opener on close. Escape requests dismissal.'},
   'pin-input': {usage: 'Enter a numeric one-time code. Leading zeroes are preserved, and Persian and Arabic digits are normalized.', accessibility: 'The native input has a label and a length hint and supports one-time-code autofill.'},
-  'color-picker': {usage: 'Choose a brand color from a palette or the browser color picker. Values use #RRGGBB notation.', accessibility: 'Each swatch has a text name and selected state. The selected hex value is also visible.'},
+  'color-picker': {usage: 'Choose a brand color from a palette or the browser color picker. Values use #RRGGBB notation.', accessibility: 'Each swatch shows its hex value and exposes a text name and selected state. The selected value is also visible in the input.'},
   sparkline: {usage: 'Show a compact trend alongside a metric. Missing values break the line.', accessibility: 'A text summary provides the minimum, maximum and overall direction.'},
   'copy-button': {usage: 'Copy a short text value to the clipboard. The browser must permit clipboard access.', accessibility: 'The button supports keyboard activation and announces the result.'},
   'number-stepper': {usage: 'Adjust a controlled numeric value in fixed increments.', accessibility: 'Named buttons support keyboard use and indicate bounds. The updated value is announced.'},

@@ -80,6 +80,8 @@ export const componentCatalog = [
   component('action-card', 'display', 'کارت اقدام', 'Action Card', 'ActionCard', 'UiActionCardComponent'),
   component('stat-card', 'display', 'کارت آمار', 'Stat Card', 'StatCard', 'UiStatCardComponent'),
   component('metric-change', 'display', 'تغییر شاخص', 'Metric Change', 'BaftMetricChange', 'BaftMetricChangeComponent', ['KPI Change', 'تغییر نسبت به دوره']),
+  component('color-contrast', 'display', 'بررسی خوانایی رنگ', 'Color Contrast Check', 'BaftColorContrast', 'BaftColorContrastComponent', ['WCAG Contrast', 'کنتراست']),
+  component('lollipop-chart', 'display', 'نمودار آب‌نباتی', 'Lollipop Chart', 'BaftLollipopChart', 'BaftLollipopChartComponent', ['Dot Stem Chart', 'نمودار نقطه و خط']),
   component('chart', 'display', 'نمودار داده', 'Chart', 'BaftChart', 'BaftChartComponent', ['Data Visualization', 'Column Chart', 'Bar Chart', 'Line Chart', 'Area Chart', 'Pie Chart', 'Donut Chart', 'چارت', 'دونات', 'نمودار ستونی', 'نمودار خطی', 'نمودار دایره‌ای', 'نمودار مساحتی', 'نمودار میله‌ای']),
   component('candlestick-chart', 'display', 'نمودار شمعی', 'Candlestick Chart', 'BaftCandlestickChart', 'BaftCandlestickChartComponent', ['OHLC', 'نمودار قیمت']),
   component('radar-chart', 'display', 'نمودار رادار', 'Radar Chart', 'BaftRadarChart', 'BaftRadarChartComponent', ['Spider Chart', 'نمودار عنکبوتی']),

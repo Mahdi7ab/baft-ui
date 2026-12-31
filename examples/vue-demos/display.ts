@@ -9,6 +9,7 @@ import {passwordDiffDemos} from './password-diff';
 import {fileListAvatarDemos} from './file-list-avatar-group';
 import {rangeWaterfallDemos} from './range-waterfall';
 import {comparisonChartDemos} from './comparison-charts';
+import {contrastLollipopDemos} from './contrast-lollipop';
 import {distributionDemos} from './distribution';
 import {discoveryDemos} from './discovery';
 import {scheduleChartDemos} from './schedule-charts';
@@ -199,6 +200,7 @@ import '../baft-ui/styles/vue.css';${script ? `\n\n${script}` : ''}
       component: staticDemo('DurationDisplayDemo', () => h(BaftDurationDisplay, {seconds: 3725, locale: lang})),
       code: sfc('BaftDurationDisplay', `<BaftDurationDisplay :seconds="3725" locale="${lang}" />`),
     },
+    ...contrastLollipopDemos(english),
     avatar: {
       component: defineComponent({
         name: 'AvatarDemo',

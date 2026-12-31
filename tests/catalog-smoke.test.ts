@@ -299,6 +299,26 @@ test('built component guides at 320px: language, layout and automated accessibil
         if (id === 'sankey-chart') await checkTextContrast(page, '.bf-flow',
           'figcaption strong, .bf-flow__total, .bf-flow__label span, .bf-flow__hint, summary');
         if (id === 'color-picker') await checkTextContrast(page, '.bf-color-picker', '.bf-color-picker__hint');
+        if (id === 'color-picker') await checkTextContrast(page, '.bf-color-picker', '.bf-color-picker__swatch bdi');
+        if (id === 'color-contrast') await checkTextContrast(page, '.bf-contrast',
+          'figcaption, .bf-contrast__ratio, .bf-contrast__colors dt, .bf-contrast__colors dd, .bf-contrast__table th, .bf-contrast__table td');
+        if (id === 'lollipop-chart') {
+          await checkTextContrast(page, '.bf-lollipop', 'figcaption, .bf-lollipop__label, .bf-lollipop__value, .bf-lollipop__scale');
+          const graphics = await page.locator(panel).locator('.bf-lollipop').evaluate(root => {
+            let parent: Element | null = root, background = '';
+            while (parent) {
+              background = getComputedStyle(parent).backgroundColor;
+              if (background !== 'rgba(0, 0, 0, 0)' && background !== 'transparent') break;
+              parent = parent.parentElement;
+            }
+            return {background, marks: [getComputedStyle(root.querySelector('.bf-lollipop__dot')!).backgroundColor,
+              getComputedStyle(root.querySelector('.bf-lollipop__zero')!).borderInlineStartColor]};
+          });
+          for (const mark of graphics.marks) {
+            const [low, high] = [mark, graphics.background].map(luminance).sort((a, b) => a - b);
+            assert.ok((high + .05) / (low + .05) >= 3, `Lollipop mark contrast: ${mark} on ${graphics.background}`);
+          }
+        }
         if (id === 'search-input') await checkTextContrast(page, '.bf-search-input', 'label, small');
         if (id === 'copy-field') await checkTextContrast(page, '.bf-copy-field', 'label, button');
         if (id === 'text-highlight') await checkTextContrast(page, '.bf-text-highlight', 'mark');
