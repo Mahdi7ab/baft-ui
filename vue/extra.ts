@@ -1,7 +1,7 @@
 import {defineComponent, h, onBeforeUnmount, onMounted, ref, watch, type PropType} from 'vue';
 import {useBaftId} from './ids';
 import {navigateSegments, segmentOptions, type BaftSegmentOption} from '../shared/segments';
-import {addTags, tagLabels, type TagIssue} from '../shared/tag-input';
+import {addTags, focusAfterTagRemoval, observeTagInputDeparture, tagLabels, type TagIssue} from '../shared/tag-input';
 import type {BaftAlertTone} from '../shared/alert';
 import {observeTooltip, type TooltipPlacement} from '../shared/tooltip';
 export type {BaftAlertTone} from '../shared/alert';
@@ -40,35 +40,39 @@ export const BaftSegmentedControl = defineComponent({name: 'BaftSegmentedControl
 
 export const BaftTagInput = defineComponent({name: 'BaftTagInput',
   props: {label: {type: String, required: true}, modelValue: {type: Array as PropType<readonly string[]>, default: () => []},
-    maxTags: {type: Number, default: 20}, locale: {type: String, default: 'fa'}, disabled: Boolean},
+    maxTags: {type: Number, default: 20}, locale: {type: String, default: 'fa'}, disabled: Boolean, commitOnBlur: {type: Boolean, default: true}},
   emits: {'update:modelValue': (_value: string[]) => true},
   setup(p, {emit}) {
     const {id, anchor} = useBaftId();
-    const draft = ref(''), issue = ref<TagIssue>(null), entry = ref<HTMLInputElement | null>(null);
-    function add() {
+    const draft = ref(''), issue = ref<TagIssue>(null), entry = ref<HTMLInputElement | null>(null), root = ref<HTMLElement | null>(null);
+    let stopDeparture: (() => void) | undefined;
+    onMounted(() => {if (root.value) stopDeparture = observeTagInputDeparture(root.value, () => {if (p.commitOnBlur) add(false);});});
+    onBeforeUnmount(() => stopDeparture?.());
+    function add(focus = true) {
       if (p.disabled || !draft.value.trim()) return;
       const result = addTags(p.modelValue, draft.value, p.maxTags);
       if (result.tags.length !== p.modelValue.length) emit('update:modelValue', result.tags);
-      draft.value = result.remainder; issue.value = result.issue; entry.value?.focus();
+      draft.value = result.remainder; issue.value = result.issue; if (focus) entry.value?.focus();
     }
-    function remove(index: number) {
+    function remove(index: number, event?: MouseEvent) {
       if (p.disabled) return;
-      emit('update:modelValue', p.modelValue.filter((_, i) => i !== index)); issue.value = null; entry.value?.focus();
+      if (event) focusAfterTagRemoval(event.currentTarget as HTMLButtonElement, index);
+      emit('update:modelValue', p.modelValue.filter((_, i) => i !== index)); issue.value = null; if (!event) entry.value?.focus();
     }
     function key(e: KeyboardEvent) {
       if (e.isComposing || e.keyCode === 229) return;
-      if (['Enter', ',', '،'].includes(e.key)) { e.preventDefault(); add(); }
+      if ((e.key === 'Enter' && draft.value.trim()) || [',', '،'].includes(e.key)) { e.preventDefault(); add(); }
       else if (e.key === 'Backspace' && !draft.value && p.modelValue.length) { e.preventDefault(); remove(p.modelValue.length - 1); }
     }
     return () => {
-      const t = tagLabels(p.locale);
-      return h('div', {...anchor, class: 'bf-tag-input'}, [h('label', [p.label, h('input', {ref: entry, value: draft.value, disabled: p.disabled,
+      const t = tagLabels(p.locale, p.commitOnBlur);
+      return h('div', {...anchor, ref: root, class: 'bf-tag-input'}, [h('label', [p.label, h('input', {ref: entry, value: draft.value, disabled: p.disabled,
         'aria-invalid': issue.value ? true : undefined, 'aria-describedby': `${id}-hint${issue.value ? ` ${id}-issue` : ''}`,
         onInput: (e: Event) => { draft.value = (e.target as HTMLInputElement).value; issue.value = null; }, onKeydown: key})]),
-      h('div', {class: 'bf-tag-actions'}, [h('button', {type: 'button', disabled: p.disabled || !draft.value.trim(), onClick: add}, t.add)]),
+      h('div', {class: 'bf-tag-actions'}, [h('button', {type: 'button', disabled: p.disabled || !draft.value.trim(), onClick: () => add()}, t.add)]),
       h('span', {id: `${id}-hint`, class: 'bf-tag-hint'}, t.hint), h('span', {id: `${id}-issue`, class: 'bf-tag-issue', role: 'status'}, issue.value ? t[issue.value] : ''),
       p.modelValue.length ? h('ul', {class: 'bf-tag-list'}, p.modelValue.map((tag, index) => h('li', {key: `${tag}-${index}`}, [
-        h('bdi', tag), h('button', {type: 'button', disabled: p.disabled, 'aria-label': `${t.remove} ${tag}`, onClick: () => remove(index)}, [
+        h('bdi', tag), h('button', {type: 'button', 'data-tag-remove': '', disabled: p.disabled, 'aria-label': `${t.remove} ${tag}`, onClick: (event: MouseEvent) => remove(index, event)}, [
           h('svg', {'aria-hidden': 'true', focusable: 'false', width: 16, height: 16, viewBox: '0 0 16 16', fill: 'none'}, [
             h('path', {d: 'M4 4l8 8m0-8-8 8', stroke: 'currentColor', 'stroke-width': 1.75, 'stroke-linecap': 'round'}),
           ]),

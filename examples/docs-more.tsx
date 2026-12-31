@@ -36,10 +36,11 @@ export const moreGuides = {
       {name: "value / onValueChange / valueChange / v-model", values: "string | null", description: "در React مقدار و رویداد را بدهید، در Angular از ورودی یا فرم و در Vue از v-model استفاده کنید.", descriptionEn: "Use value and onValueChange in React, an input or form control in Angular, or v-model in Vue."},
     ],
   },
-  'tag-input': {usage: "برای وارد کردن چند برچسب متنی از ورودی برچسب استفاده کنید.", accessibility: "با Enter برچسب را اضافه کنید. دکمهٔ حذف هر برچسب نام آن را دارد و خطاها اعلام می‌شوند.",
+  'tag-input': {usage: "برای وارد کردن چند برچسب متنی از ورودی برچسب استفاده کنید.", accessibility: "با Enter یا خروج از فیلد برچسب را اضافه کنید. پس از حذف، فوکوس به برچسب کناری می‌رود و خطاها اعلام می‌شوند.",
     example: {...example(TagInputDemo, TagInputReact, TagInputAngular, 'ref-docs-form-example'), english: example(TagInputEnglishDemo, TagInputEnglishReact, TagInputEnglishAngular, 'ref-docs-form-example')},
     api: [
       {name: "label / value / maxTags / locale / disabled", values: "string / string[] / number / string / boolean", description: "فهرست کنترل‌شده را بدهید. سقف پیش‌فرض ۲۰ است و برچسب تکراری پذیرفته نمی‌شود.", descriptionEn: "Provide the controlled list. The default limit is 20 and duplicates are rejected."},
+      {name: "commitOnBlur", values: "boolean", description: "پیش‌فرض فعال است و هنگام خروج از فیلد یا ارسال فرم برچسب را اضافه می‌کند.", descriptionEn: "Defaults to true. Add the draft when focus leaves the field or the form is submitted."},
       {name: "onValueChange / valueChange / v-model", values: "string[]", description: "تغییر فهرست را در برنامه ذخیره کنید. Angular از فرم واکنشی هم پشتیبانی می‌کند.", descriptionEn: "Store the updated list in the host. Angular also supports reactive forms."},
     ],
   },

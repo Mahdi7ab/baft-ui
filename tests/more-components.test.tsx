@@ -61,10 +61,7 @@ test('Angular form writes and disabled state do not emit user changes', () => {
     assert.deepEqual(changes, []);
     let touched = 0;
     tags.registerOnTouched(() => {touched++;});
-    const touch = (tags as unknown as {touch(event: FocusEvent): void}).touch.bind(tags);
-    const child = {}, root = {contains: (node: unknown) => node === child};
-    touch({currentTarget: root, relatedTarget: child} as unknown as FocusEvent);
-    touch({currentTarget: root, relatedTarget: null} as unknown as FocusEvent);
-    assert.equal(touched, 1, 'Only leaving the complete tag input marks the form touched');
+    (tags as unknown as {leave(): void}).leave();
+    assert.equal(touched, 1, 'Leaving the tag input marks the form touched');
   }); } finally { injector.destroy(); }
 });

@@ -25,6 +25,13 @@ for (const framework of ['Angular', 'React', 'Vue']) for (const language of ['en
     await input.fill(''); await input.press('Backspace');
     await expect(input).not.toHaveAttribute('aria-invalid', 'true');
     await expect(tags.getByRole('button', {name: /New tag/})).toHaveCount(0);
+    await input.fill('Blurred tag');
+    await page.locator('header select[name="docs-framework"]').focus();
+    const blurred = tags.getByRole('button', {name: /Blurred tag/});
+    await expect(blurred).toBeVisible();
+    await blurred.focus(); await blurred.press('Enter');
+    await expect(blurred).toHaveCount(0);
+    await expect(tags.getByRole('button', {name: language === 'en' ? /Remove/ : /حذف/}).last()).toBeFocused();
 
     const tooltip = await open('tooltip');
     const trigger = tooltip.getByRole('button');
