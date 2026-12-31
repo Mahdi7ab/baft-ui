@@ -63,16 +63,16 @@ export function handleChartInput(model: ChartModel, state: ChartInteraction | un
   if (input === 'blur') return update({focus: undefined});
   if (input === 'click') return update({tabStop: key, selected: current.selected === key ? undefined : key}, true);
   const keyboard = event as KeyboardEvent;
-  if (!keyboard.altKey && !keyboard.ctrlKey && !keyboard.metaKey && !keyboard.shiftKey) {
-    const svg = (event.target as Element | null)?.closest?.('svg');
-    const rtl = svg ? getComputedStyle(svg).direction === 'rtl' : false;
-    const next = chartNavigationTarget(model, key, keyboard.key, rtl);
-    if (next !== undefined) {
-      keyboard.preventDefault();
-      keyboard.stopPropagation();
-      if (next !== key) svg?.querySelector<SVGElement>(`[data-chart-point="${next}"]`)?.focus();
-      return;
-    }
+  if (keyboard.defaultPrevented || keyboard.isComposing || keyboard.keyCode === 229 ||
+    keyboard.altKey || keyboard.ctrlKey || keyboard.metaKey || keyboard.shiftKey) return;
+  const svg = (event.target as Element | null)?.closest?.('svg');
+  const rtl = svg ? getComputedStyle(svg).direction === 'rtl' : false;
+  const next = chartNavigationTarget(model, key, keyboard.key, rtl);
+  if (next !== undefined) {
+    keyboard.preventDefault();
+    keyboard.stopPropagation();
+    if (next !== key) svg?.querySelector<SVGElement>(`[data-chart-point="${next}"]`)?.focus();
+    return;
   }
   if (keyboard.key === 'Escape' && (current.selected || current.hover || current.focus)) {
     keyboard.preventDefault();

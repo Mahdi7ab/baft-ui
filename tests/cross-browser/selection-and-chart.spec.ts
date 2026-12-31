@@ -30,6 +30,13 @@ for (const framework of ['Angular', 'React', 'Vue']) for (const language of ['en
     await expect(preview.locator('.bf-chart-scroll-hint')).toBeVisible();
     const mark = preview.locator('[data-mark="shape"]').first();
     expect((await mark.boundingBox())!.width).toBeGreaterThanOrEqual(24);
+    const point = preview.locator('[data-chart-point]').first();
+    await point.focus();
+    const shortcuts = await point.evaluate(el => [
+      {key: 'Enter', isComposing: true}, {key: ' ', ctrlKey: true}, {key: 'Escape', shiftKey: true},
+    ].map(key => el.dispatchEvent(new KeyboardEvent('keydown', {...key, bubbles: true, cancelable: true}))));
+    expect(shortcuts).toEqual([true, true, true]);
+    await expect(point).toHaveAttribute('aria-pressed', 'false');
     await scroll.focus();
     await page.keyboard.press(language === 'fa' ? 'ArrowLeft' : 'ArrowRight');
     await expect.poll(() => scroll.evaluate(el => Math.abs(el.scrollLeft))).toBeGreaterThan(0);
