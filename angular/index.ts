@@ -28,6 +28,8 @@ export * from './presentation';
 export * from './calendar';
 export * from './editor';
 export * from './fields';
+export * from './password-requirements';
+export * from './availability-picker';
 export * from './shell';
 export * from './feedback';
 export * from './error-summary';

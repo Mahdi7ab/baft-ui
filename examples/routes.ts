@@ -82,10 +82,10 @@ const componentIcons: Partial<Record<CatalogComponent['id'], BaftMenuIcon>> = {
   'form-field': icons.panel, 'file-upload': icons.upload, 'action-bar': icons.button, 'multi-select': icons.list, lookup: icons.search,
   'masked-input': icons.shapes, 'price-input': icons.tag, 'grouped-number-input': icons.numbers,
   'pin-input': icons.numbers, 'color-picker': icons.shapes, 'search-input': icons.search, combobox: icons.search, 'transfer-list': icons.list, 'inline-edit': icons.edit,
-  'password-input': icons.input, 'diff-viewer': icons.edit, 'file-list': icons.upload, 'avatar-group': icons.user,
+  'password-input': icons.input, 'password-requirements': icons.input, 'diff-viewer': icons.edit, 'file-list': icons.upload, 'avatar-group': icons.user,
   'text-editor': icons.edit, 'date-picker': icons.calendar, 'date-calendar': icons.calendar, 'time-picker': icons.clock,
   'date-time-picker': icons.schedule, 'date-range-picker': icons.calendarRange,
-  'time-range-picker': icons.clock, 'date-time-range-picker': icons.calendarRange,
+  'time-range-picker': icons.clock, 'date-time-range-picker': icons.calendarRange, 'availability-picker': icons.calendar,
   'data-grid': icons.grid, 'crud-table': icons.table, 'crud-form': icons.fields, 'crud-wizard': icons.steps,
   'audit-log-table': icons.clock, 'price-tier-display': icons.tag,
   menu: icons.menu, 'action-menu': icons.menu, tabs: icons.tabs, stepbar: icons.steps, breadcrumb: icons.trail, 'cart-menu': icons.cart,
@@ -115,12 +115,12 @@ type DocsTopic = readonly [label: string, icon: BaftMenuIcon, members: readonly 
 // Keep taxonomy here, without changing the catalog's order or any existing permalinks.
 const docsTopics = {
   forms: [
-    ['ورودی‌ها و فیلدها', icons.input, ['button', 'action-bar', 'input', 'textarea', 'form-field', 'masked-input', 'pin-input', 'password-input', 'color-picker', 'search-input', 'combobox', 'inline-edit']],
+    ['ورودی‌ها و فیلدها', icons.input, ['button', 'action-bar', 'input', 'textarea', 'form-field', 'masked-input', 'pin-input', 'password-input', 'password-requirements', 'color-picker', 'search-input', 'combobox', 'inline-edit']],
     ['انتخاب و فایل', icons.select, ['select', 'choice', 'switch', 'segmented-control', 'tag-input', 'file-upload', 'file-list', 'multi-select', 'checklist', 'lookup', 'transfer-list']],
     ['عدد و مبلغ', icons.numbers, ['slider', 'range-slider', 'number-stepper', 'price-input', 'grouped-number-input']],
   ],
   editing: [
-    ['تاریخ و زمان', icons.calendar, ['date-picker', 'date-calendar', 'time-picker', 'date-time-picker', 'date-range-picker', 'time-range-picker', 'date-time-range-picker']],
+    ['تاریخ و زمان', icons.calendar, ['date-picker', 'date-calendar', 'time-picker', 'date-time-picker', 'date-range-picker', 'time-range-picker', 'date-time-range-picker', 'availability-picker']],
     ['ویرایش محتوا', icons.edit, ['text-editor']],
   ],
   data: [

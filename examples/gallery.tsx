@@ -115,6 +115,9 @@ function createSamples(language: PreviewLanguage) {
     BaftPinInput: <Value initial="12" render={(v, set) => <C.BaftPinInput label={t('Verification code', 'کد تأیید')} locale={language} value={v} onValueChange={set}/>}/>,
     BaftPasswordInput: <Value initial="" render={(v, set) => <C.BaftPasswordInput label={t('Password', 'رمز عبور')} locale={language}
       hint={t('Try showing or hiding the password.', 'نمایش یا پنهان کردن رمز را امتحان کنید.')} value={v} onValueChange={set}/>}/>,
+    BaftPasswordRequirements: <Value initial="" render={(v, set) => <><C.BaftPasswordInput label={t('Password', 'رمز عبور')} locale={language}
+      autoComplete="new-password" describedBy="gallery-password-policy" value={v} onValueChange={set}/>
+      <C.BaftPasswordRequirements value={v} policy={{minLength: 10, requireNumber: true}} descriptionId="gallery-password-policy" locale={language}/></>}/>,
     BaftColorPicker: <Value initial="#2563EB" render={(v, set) => <C.BaftColorPicker label={t('Brand color', 'رنگ برند')} locale={language} value={v} onValueChange={set}/>}/>,
     BaftSearchInput: <Value initial="" render={(v, set) => <C.BaftSearchInput label={t('Search orders', 'جست‌وجوی سفارش')}
       placeholder={t('Order number', 'شماره سفارش')} value={v} onValueChange={set} locale={language}/>}/>,
@@ -139,6 +142,11 @@ function createSamples(language: PreviewLanguage) {
     BaftTimeRangePicker: <C.BaftTimeRangePicker label={t('Time range', 'بازهٔ ساعت')} locale={language} defaultValue={{from: '09:00', to: '17:00'}}/>,
     BaftDateTimeRangePicker: <C.BaftDateTimeRangePicker label={t('Booking window', 'بازهٔ رزرو')} locale={language} calendar={calendar} showCalendar
       defaultValue={{from: '2025-03-21T09:00', to: '2025-03-21T17:00'}}/>,
+    BaftAvailabilityPicker: <Value initial={null as string | null} render={(v, set) => <C.BaftAvailabilityPicker label={t('Available appointments', 'نوبت‌های آزاد')}
+      locale={language} timeZoneLabel={t('Tehran', 'تهران')} value={v} onValueChange={set} slots={[
+        {id: 'a', date: '2026-04-06', time: '09:00'}, {id: 'b', date: '2026-04-06', time: '11:30', disabled: true},
+        {id: 'c', date: '2026-04-07', time: '14:00'},
+      ]}/>}/>,
     BaftFileUpload: <Value initial={[] as File[]} render={(v, set) => <C.BaftFileUpload locale={language} label={t('Attachment', 'پیوست')} value={v} onChange={set}/>}/>,
     BaftFileList: <Value initial={[
       {id: '1', name: 'invoice.pdf', size: 245000, status: 'uploading', progress: 64},

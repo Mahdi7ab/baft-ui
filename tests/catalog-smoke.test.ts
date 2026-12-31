@@ -300,6 +300,10 @@ test('built component guides at 320px: language, layout and automated accessibil
           'figcaption strong, .bf-flow__total, .bf-flow__label span, .bf-flow__hint, summary');
         if (id === 'color-picker') await checkTextContrast(page, '.bf-color-picker', '.bf-color-picker__hint');
         if (id === 'search-input') await checkTextContrast(page, '.bf-search-input', 'label, small');
+        if (id === 'password-requirements') await checkTextContrast(page, '.bf-password-requirements',
+          'p, .bf-password-requirements__summary, li span, li small');
+        if (id === 'availability-picker') await checkTextContrast(page, '.bf-availability',
+          'legend, .bf-availability__zone, .bf-availability__day p, .bf-availability__slot bdi');
         if (id === 'rating-distribution') await checkTextContrast(page, '.bf-rating-distribution',
           '.bf-rating-distribution__title, .bf-rating-distribution__summary, .bf-rating-distribution__label, .bf-rating-distribution__values');
         if (id === 'range-slider') await checkTextContrast(page, '.bf-range-slider',

@@ -1,6 +1,8 @@
 import type {CatalogComponent} from './component-catalog';
 
 export const englishGuides = {
+  'password-requirements': {usage: 'Show password requirements as a person types. Enforce the policy again on the server.', accessibility: 'Each requirement has a text status and symbol. Associate the guide with the password input using describedBy.'},
+  'availability-picker': {usage: 'Group available appointment times by day and keep the selected ID in the form.', accessibility: 'The radio group has a label and supports arrow keys. Disabled times and unavailable selections are identified.'},
   'pivot-table': {usage: 'Group long-form records by row and column. Totals use the original records.', accessibility: 'The table has row and column headers. A wide table can be scrolled with the keyboard.'},
   'diverging-bar-chart': {usage: 'Compare positive and negative values around zero on a symmetric scale.', accessibility: 'Every bar has a text label and signed value. The scale and sign legend are also provided as text.'},
   'cohort-table': {usage: 'Compare retained counts and percentages against each original cohort size.', accessibility: 'The table identifies rows and periods, and distinguishes unobserved periods from zero retention.'},

@@ -1,11 +1,11 @@
 import {createApp, createSSRApp, createVNode, defineComponent, h, nextTick, ref} from 'vue';
-import {BaftAccordion, BaftActionMenu, BaftDataGrid, BaftDiffViewer, BaftInlineEdit, BaftLoadingBar, BaftPasswordInput, BaftSkeleton, BaftTabs, BaftThemeToggle, Button, FormField, Input, baftIdPrefix} from '../../vue';
+import {BaftAccordion, BaftActionMenu, BaftAvailabilityPicker, BaftDataGrid, BaftDiffViewer, BaftInlineEdit, BaftLoadingBar, BaftPasswordInput, BaftPasswordRequirements, BaftSkeleton, BaftTabs, BaftThemeToggle, Button, FormField, Input, baftIdPrefix} from '../../vue';
 
 const tabs = [{label: 'First', content: 'First panel'}, {label: 'Second', content: 'Second panel'}];
 const rows = [{id: 2}, {id: 1}];
 const View = defineComponent({
   setup() {
-    const value = ref(''), append = ref(false), inline = ref('Original'), action = ref(''), password = ref('');
+    const value = ref(''), append = ref(false), inline = ref('Original'), action = ref(''), password = ref(''), booking = ref<string | null>(null);
     const field = (label: string) => h(FormField, {label, hint: 'Help'}, {
       default: (fieldAttrs: object) => createVNode(Input, {...fieldAttrs, modelValue: value.value,
         'onUpdate:modelValue': (text: string | number) => {value.value = String(text);}}),
@@ -25,6 +25,10 @@ const View = defineComponent({
         save: (next: string) => {inline.value = next;}}),
       h(BaftPasswordInput, {label: 'Password', locale: 'en', modelValue: password.value,
         'onUpdate:modelValue': (next: string) => {password.value = next;}}),
+      h(BaftPasswordRequirements, {value: password.value, policy: {minLength: 4, requireNumber: true}, locale: 'en'}),
+      h(BaftAvailabilityPicker, {label: 'Appointments', locale: 'en', timeZoneLabel: 'Tehran', modelValue: booking.value,
+        slots: [{id: 'first', date: '2026-04-06', time: '09:00'}, {id: 'second', date: '2026-04-06', time: '10:00'}],
+        'onUpdate:modelValue': (next: string) => {booking.value = next;}}),
       h(BaftDiffViewer, {before: 'First\nOld', after: 'First\nNew', locale: 'en'}),
       h('span', {'data-selected-action': ''}, action.value),
     ]);
@@ -107,6 +111,16 @@ export async function verifyBrowser() {
   assert(password.type === 'text' && visibility.getAttribute('aria-label') === 'Hide Password', 'reveal the hydrated password');
   visibility.click(); await nextTick();
   assert(password.type === 'password', 'mask the hydrated password again');
+  password.value = 'ab3!'; password.dispatchEvent(new Event('input', {bubbles: true})); await nextTick();
+  assert(right.querySelector('.bf-password-requirements__summary')?.textContent === '2 of 2 requirements met.',
+    'update password guidance after hydration');
+  const slot = right.querySelectorAll<HTMLInputElement>('.bf-availability input')[1];
+  slot.click(); await nextTick();
+  assert(slot.checked && !left.querySelector<HTMLInputElement>('.bf-availability input:checked'),
+    'select a hydrated appointment without affecting another app');
+  const zoneGroup = right.querySelector('.bf-availability')!;
+  assert(document.getElementById(zoneGroup.getAttribute('aria-describedby')!)?.textContent?.trim() === 'Time zone Tehran',
+    'preserve the time-zone description after hydration');
   assert(right.querySelectorAll('.bf-diff-viewer tr[data-kind=added]').length === 1 &&
     right.querySelectorAll('.bf-diff-viewer tr[data-kind=removed]').length === 1, 'hydrate the text comparison');
 

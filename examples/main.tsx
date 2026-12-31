@@ -53,6 +53,8 @@ import '../styles/filter-builder.css';
 import '../styles/pivot-table.css';
 import '../styles/cohort-table.css';
 import '../styles/bump-chart.css';
+import '../styles/availability-picker.css';
+import '../styles/password-requirements.css';
 import '../styles/diverging-bar-chart.css';
 import '../styles/radar-chart.css';
 import '../styles/sankey-chart.css';

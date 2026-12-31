@@ -1,6 +1,7 @@
 import type {ComponentType} from 'react';
 import type {CatalogComponent} from './component-catalog';
 import {dateCalendarGuide} from './docs-date-calendar-action-bar';
+import {availabilityGuide} from './docs-availability-password';
 import {useDocsFramework} from './docs-framework';
 import {useDocsExampleEnglish} from './docs-example-language';
 import {DocsComponentGuide, type ComponentGuide, type DocsApiRows, type DocsFrameworkApi} from './docs-component-guide';
@@ -41,7 +42,7 @@ import DateTimeRangePickerEnglish from './docs-editing/date-time-range-picker.en
 import DateTimeRangePickerEnglishReact from './docs-editing/date-time-range-picker.en.tsx?raw';
 import DateTimeRangePickerEnglishAngular from './docs-editing/date-time-range-picker.en.component.ts?raw';
 
-type PickerGuideId = Exclude<Extract<CatalogComponent, {category: 'editing'}>['id'], 'text-editor' | 'date-calendar'>;
+type PickerGuideId = Exclude<Extract<CatalogComponent, {category: 'editing'}>['id'], 'text-editor' | 'date-calendar' | 'availability-picker'>;
 
 type Example = readonly [Preview: ComponentType, react: string, angular: string];
 
@@ -235,7 +236,8 @@ function pickerApi(id: PickerGuideId, api: DocsApiRows): DocsFrameworkApi {
   };
 }
 
-export default function PickerGuide({id}: {id: PickerGuideId | 'date-calendar'}) {
+export default function PickerGuide({id}: {id: PickerGuideId | 'date-calendar' | 'availability-picker'}) {
+  if (id === 'availability-picker') return <DocsComponentGuide guide={availabilityGuide}/>;
   if (id === 'date-calendar') return <DocsComponentGuide guide={dateCalendarGuide}/>;
   const {api, ...guide} = guides[id];
   return <DocsComponentGuide guide={{...guide, accessibilityEn: guide.accessibility, frameworkApi: pickerApi(id, api)}} />;

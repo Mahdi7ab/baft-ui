@@ -17,6 +17,8 @@ export {BaftCombobox} from './combobox';
 export {BaftTransferList} from './transfer-list';
 export {BaftInlineEdit} from './inline-edit';
 export {BaftPasswordInput} from './password-input';
+export {BaftPasswordRequirements} from './password-requirements';
+export type {BaftPasswordPolicy} from './password-requirements';
 export {BaftFileList} from './file-list';
 export {BaftActionBar} from './action-bar';
 export {BaftRangeSlider} from './range-slider';

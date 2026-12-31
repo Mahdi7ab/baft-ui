@@ -7,6 +7,7 @@ import {comboboxDemo} from './combobox-popover';
 import {transferListDemo} from './transfer-filter';
 import {inlineEditDemo} from './action-inline';
 import {passwordDiffDemos} from './password-diff';
+import {availabilityPasswordDemos} from './availability-password';
 import {fileListAvatarDemos} from './file-list-avatar-group';
 import {dateCalendarActionDemos} from './date-calendar-action-bar';
 import {rangeWaterfallDemos} from './range-waterfall';
@@ -84,6 +85,7 @@ export const demos = bilingualDemos(english => {
     'transfer-list': transferListDemo(english),
     'inline-edit': inlineEditDemo(english),
     'password-input': passwordDiffDemos(english)['password-input'],
+    'password-requirements': availabilityPasswordDemos(english)['password-requirements'],
     'file-list': fileListAvatarDemos(english)['file-list'],
     'action-bar': dateCalendarActionDemos(english)['action-bar'],
     switch: extraDemo('switch', english), slider: extraDemo('slider', english),

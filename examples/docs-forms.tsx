@@ -5,6 +5,7 @@ import {comboboxGuide} from './docs-combobox-popover';
 import {transferListGuide} from './docs-transfer-filter';
 import {inlineEditGuide} from './docs-action-inline';
 import {passwordInputGuide} from './docs-password-diff';
+import {passwordRequirementsGuide} from './docs-availability-password';
 import {fileListGuide} from './docs-file-list-avatar-group';
 import {actionBarGuide} from './docs-date-calendar-action-bar';
 import {extraGuides} from './docs-extra';
@@ -103,6 +104,7 @@ const guides = {
   'action-bar': actionBarGuide,
   'file-list': fileListGuide,
   'password-input': passwordInputGuide,
+  'password-requirements': passwordRequirementsGuide,
   combobox: comboboxGuide,
   'transfer-list': transferListGuide,
   'inline-edit': inlineEditGuide,

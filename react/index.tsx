@@ -34,6 +34,8 @@ export * from './filter-bar';
 export * from './action-menu';
 export * from './inline-edit';
 export * from './password-input';
+export * from './password-requirements';
+export * from './availability-picker';
 export * from './diff-viewer';
 export * from './file-list';
 export * from './avatar-group';
