@@ -61,7 +61,8 @@ export const BaftColorPicker = defineComponent({
         h('div', {class: 'bf-color-picker__palette'}, colorPalette(p.palette).map(color => h('button', {key: color, type: 'button',
           class: 'bf-color-picker__swatch', style: {backgroundColor: color, color: colorMark(color)},
           'aria-label': `${t.select} ${color}`, title: color, 'aria-pressed': current === color, onClick: () => select(color)},
-        current === color ? [h('svg', {viewBox: '0 0 20 20', 'aria-hidden': 'true', focusable: 'false'}, [h('path', {d: 'm4 10 4 4 8-9'})])] : []))),
+        [...(current === color ? [h('svg', {viewBox: '0 0 20 20', 'aria-hidden': 'true', focusable: 'false'}, [h('path', {d: 'm4 10 4 4 8-9'})])] : []),
+          h('bdi', {'aria-hidden': 'true'}, color)]))),
       ]);
     };
   },

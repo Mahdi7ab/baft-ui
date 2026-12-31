@@ -41,7 +41,7 @@ export const entryFormGuides: Record<'pin-input' | 'color-picker', ComponentGuid
   },
   'color-picker': {
     usage: 'برای انتخاب رنگ برند از پالت آماده یا انتخاب‌گر رنگ مرورگر استفاده کنید. مقدار با قالب #RRGGBB برگردانده می‌شود.',
-    accessibility: 'هر رنگ نام متنی و وضعیت انتخاب دارد. مقدار هگز رنگ انتخاب‌شده نیز نمایش داده می‌شود.',
+    accessibility: 'کد هگز هر رنگ روی گزینه نمایش داده می‌شود و نام متنی و وضعیت انتخاب برای صفحه‌خوان در دسترس است.',
     example: {...example(Color, ColorReact, ColorAngular), english: example(ColorEn, ColorReactEn, ColorAngularEn)},
     frameworkApi: api('BaftColorPicker', 'baft-color-picker', common, [
       row('palette', 'readonly string[]', 'فهرست اختیاری رنگ‌های هگز را بدهید. رنگ‌های نامعتبر و تکراری حذف می‌شوند.', 'Provide optional hex colors. Invalid and duplicate entries are ignored.'),

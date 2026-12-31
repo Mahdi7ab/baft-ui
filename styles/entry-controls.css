@@ -44,11 +44,13 @@
 .bf-color-picker__hint { color: var(--ui-text-muted); }
 .bf-color-picker__error { color: var(--ui-danger); }
 .bf-color-picker__swatch {
-  box-sizing: border-box; display: inline-grid; place-items: center; inline-size: 2.75rem; block-size: 2.75rem;
+  box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; gap: .25rem;
+  min-inline-size: min(100%, 6.25rem); max-inline-size: 100%; min-block-size: 2.75rem; padding: .35rem .5rem;
+  font-family: var(--ui-font-mono, monospace); font-size: .8125rem; overflow-wrap: anywhere;
   border: 1px solid var(--ui-border-strong); border-radius: var(--ui-radius-sm, .5rem); cursor: pointer;
 }
 .bf-color-picker__swatch[aria-pressed=true] { outline: 2px solid var(--ui-text); outline-offset: 2px; }
-.bf-color-picker__swatch svg { inline-size: 1.25rem; block-size: 1.25rem; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.bf-color-picker__swatch svg { flex: none; inline-size: 1rem; block-size: 1rem; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 .bf-pin-input input:focus-visible, .bf-color-picker :is(input, button):focus-visible {
   outline: var(--ui-focus-width, 2px) solid var(--ui-primary); outline-offset: var(--ui-focus-offset, 2px);
 }

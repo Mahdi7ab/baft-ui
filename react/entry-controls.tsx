@@ -59,6 +59,7 @@ export function BaftColorPicker({label, value, onValueChange, palette, locale = 
       aria-label={`${text.select} ${color}`} title={color} aria-pressed={current === color}
       onClick={() => select(color)}>
       {current === color && <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="m4 10 4 4 8-9"/></svg>}
+      <bdi aria-hidden="true">{color}</bdi>
     </button>)}</div>
   </fieldset>;
 }

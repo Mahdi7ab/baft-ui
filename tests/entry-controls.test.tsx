@@ -104,6 +104,8 @@ test('code and color controls support keyboard, native forms and accessible name
 
         const colorId = framework + '-BaftColorPicker', color = page.locator('#' + colorId);
         const swatch = color.getByRole('button', {name:'Select color #0F766E'});
+        await expect(swatch.locator('bdi')).toBeVisible();
+        await expect(swatch.locator('bdi')).toHaveText('#0F766E');
         await swatch.focus(); await swatch.press('Enter');
         await expect(swatch).toHaveAttribute('aria-pressed', 'true');
         await expect.poll(() => events(colorId)).toEqual({changes:['#0F766E'], complete:[]});

@@ -64,7 +64,7 @@ export class BaftPinInputComponent extends BaftFieldAccessor<string> implements 
         [attr.aria-label]="text().select + ' ' + color" [attr.title]="color" [attr.aria-pressed]="selected() === color"
         (click)="select(color)">@if (selected() === color) {
           <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="m4 10 4 4 8-9"/></svg>
-        }</button>
+        }<bdi aria-hidden="true">{{color}}</bdi></button>
     }</div>
   </fieldset>`})
 export class BaftColorPickerComponent extends BaftFieldAccessor<string> {
