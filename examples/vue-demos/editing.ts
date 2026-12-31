@@ -7,6 +7,7 @@ import {
 import {FormField, Select} from '../../vue/forms';
 import {dateCalendarActionDemos} from './date-calendar-action-bar';
 import {availabilityPasswordDemos} from './availability-password';
+import {datePresetsZoneDemos} from './date-presets-zone';
 import {englishEditorLabels} from '../editor-labels';
 
 const translations = {
@@ -60,6 +61,7 @@ export const demos = bilingualDemos(english => {
 
   return {
     'availability-picker': availabilityPasswordDemos(english)['availability-picker'],
+    ...datePresetsZoneDemos(english),
     'date-calendar': dateCalendarActionDemos(english)['date-calendar'],
     'date-picker': {
       component: pickerDemo<string>('DatePickerDemo', date, (modelValue, update) =>

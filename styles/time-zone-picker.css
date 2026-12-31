@@ -1,0 +1,14 @@
+@import './accessibility.css';
+
+baft-time-zone-picker { display: block; min-inline-size: 0; }
+.bf-time-zone { display: grid; gap: .4rem; min-inline-size: 0; max-inline-size: 100%; color: var(--ui-text); }
+.bf-time-zone label { font-weight: 600; overflow-wrap: anywhere; }
+.bf-time-zone select { box-sizing: border-box; inline-size: 100%; min-inline-size: 0; max-inline-size: 100%; padding: .55rem .75rem;
+  border: 1px solid var(--ui-control-border, var(--ui-border-strong)); border-radius: var(--ui-radius-sm, .5rem);
+  background: var(--ui-surface); color: var(--ui-text); font: inherit; font-size: max(1rem, 16px); }
+.bf-time-zone select:focus-visible { outline: var(--ui-focus-width, 2px) solid var(--ui-primary); outline-offset: 2px; }
+.bf-time-zone select:disabled { color: var(--ui-text-muted); background: var(--ui-surface-muted); }
+.bf-time-zone p { margin: 0; overflow-wrap: anywhere; }
+.bf-time-zone__hint { color: var(--ui-text-muted); font-size: var(--ui-font-sm, .875rem); }
+@media (pointer: coarse) { .bf-time-zone select { min-block-size: var(--ui-control-touch, 2.75rem); } }
+@media (forced-colors: active) { .bf-time-zone select { border-color: ButtonText; } .bf-time-zone select:focus-visible { outline-color: Highlight; } }

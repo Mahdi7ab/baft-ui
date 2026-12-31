@@ -147,6 +147,12 @@ function createSamples(language: PreviewLanguage) {
         {id: 'a', date: '2026-04-06', time: '09:00'}, {id: 'b', date: '2026-04-06', time: '11:30', disabled: true},
         {id: 'c', date: '2026-04-07', time: '14:00'},
       ]}/>}/>,
+    BaftDateRangePresets: <Value initial={'last-7-days' as C.BaftDateRangePreset | null} render={(v, set) => <C.BaftDateRangePresets
+      label={t('Reporting period', 'بازهٔ گزارش')} today="2026-04-06" calendar={calendar} locale={language} value={v}
+      onValueChange={set}/>}/>,
+    BaftTimeZonePicker: <Value initial={null as string | null} render={(v, set) => <C.BaftTimeZonePicker
+      label={t('Time zone', 'منطقهٔ زمانی')} timeZones={['UTC', 'Asia/Tehran', 'Europe/London', 'America/New_York']}
+      referenceTime={Date.UTC(2026, 3, 6, 9)} locale={language} value={v} onValueChange={set}/>}/>,
     BaftFileUpload: <Value initial={[] as File[]} render={(v, set) => <C.BaftFileUpload locale={language} label={t('Attachment', 'پیوست')} value={v} onChange={set}/>}/>,
     BaftFileList: <Value initial={[
       {id: '1', name: 'invoice.pdf', size: 245000, status: 'uploading', progress: 64},

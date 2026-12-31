@@ -2,6 +2,7 @@ import type {ComponentType} from 'react';
 import type {CatalogComponent} from './component-catalog';
 import {dateCalendarGuide} from './docs-date-calendar-action-bar';
 import {availabilityGuide} from './docs-availability-password';
+import {dateRangePresetsGuide, timeZonePickerGuide} from './docs-date-presets-zone';
 import {useDocsFramework} from './docs-framework';
 import {useDocsExampleEnglish} from './docs-example-language';
 import {DocsComponentGuide, type ComponentGuide, type DocsApiRows, type DocsFrameworkApi} from './docs-component-guide';
@@ -42,7 +43,7 @@ import DateTimeRangePickerEnglish from './docs-editing/date-time-range-picker.en
 import DateTimeRangePickerEnglishReact from './docs-editing/date-time-range-picker.en.tsx?raw';
 import DateTimeRangePickerEnglishAngular from './docs-editing/date-time-range-picker.en.component.ts?raw';
 
-type PickerGuideId = Exclude<Extract<CatalogComponent, {category: 'editing'}>['id'], 'text-editor' | 'date-calendar' | 'availability-picker'>;
+type PickerGuideId = Exclude<Extract<CatalogComponent, {category: 'editing'}>['id'], 'text-editor' | 'date-calendar' | 'availability-picker' | 'date-range-presets' | 'time-zone-picker'>;
 
 type Example = readonly [Preview: ComponentType, react: string, angular: string];
 
@@ -236,7 +237,9 @@ function pickerApi(id: PickerGuideId, api: DocsApiRows): DocsFrameworkApi {
   };
 }
 
-export default function PickerGuide({id}: {id: PickerGuideId | 'date-calendar' | 'availability-picker'}) {
+export default function PickerGuide({id}: {id: PickerGuideId | 'date-calendar' | 'availability-picker' | 'date-range-presets' | 'time-zone-picker'}) {
+  if (id === 'date-range-presets') return <DocsComponentGuide guide={dateRangePresetsGuide}/>;
+  if (id === 'time-zone-picker') return <DocsComponentGuide guide={timeZonePickerGuide}/>;
   if (id === 'availability-picker') return <DocsComponentGuide guide={availabilityGuide}/>;
   if (id === 'date-calendar') return <DocsComponentGuide guide={dateCalendarGuide}/>;
   const {api, ...guide} = guides[id];

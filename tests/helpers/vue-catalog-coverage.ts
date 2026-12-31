@@ -12,6 +12,9 @@ const aliases = {
 const nonCatalog = {
   baftIdPrefix: 'Injection key for app-scoped IDs.',
   baftPageRange: 'Pagination label formatter.',
+  baftDateRangePresetIds: 'Default date-range preset IDs.',
+  resolveDateRangePreset: 'Civil date-range preset resolver.',
+  supportedTimeZones: 'Runtime time-zone list helper.',
   formatBaftNumber: 'Number formatter.',
   formatBaftTimestamp: 'Timestamp formatter.',
   maskDigits: 'Input mask formatter.',

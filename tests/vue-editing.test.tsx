@@ -307,7 +307,7 @@ test('Vue editor uses the shared sanitizer and toolbar, and reconciles controlle
 
 test('Vue editing demos expose SFC snippets and mount with live state', {skip: !browser && 'Set CHROME_BIN to run'}, async () => {
   await runInBrowser(`
-    same(Object.keys(demos).sort(), ['availability-picker', 'date-calendar', 'date-picker', 'date-range-picker', 'date-time-picker', 'date-time-range-picker', 'text-editor', 'time-picker', 'time-range-picker'], 'Demo keys');
+    same(Object.keys(demos).sort(), ['availability-picker', 'date-calendar', 'date-picker', 'date-range-picker', 'date-range-presets', 'date-time-picker', 'date-time-range-picker', 'text-editor', 'time-picker', 'time-range-picker', 'time-zone-picker'], 'Demo keys');
     for (const {code} of Object.values(demos)) {
       check(code.includes('<script setup lang="ts">') && code.includes("from '../baft-ui/vue'"), 'SFC imports the Vue editing adapter');
       check(code.slice(code.indexOf('<template>')).includes('v-model='), 'SFC uses v-model');
@@ -315,7 +315,14 @@ test('Vue editing demos expose SFC snippets and mount with live state', {skip: !
     for (const [id, demo] of Object.entries(demos)) {
       const app = createApp(demo.component);
       app.mount(host);
-      if (id === 'availability-picker') {
+      if (id === 'date-range-presets') {
+        host.querySelector('input[value=today]').click(); await nextTick();
+        same(host.querySelector('[role=status] bdi').textContent, '2026-04-06 – 2026-04-06', 'Preset updates the range');
+      } else if (id === 'time-zone-picker') {
+        const select = host.querySelector('select'); select.value = 'UTC';
+        select.dispatchEvent(new Event('change', {bubbles:true})); await nextTick();
+        same(select.value, 'UTC', 'Time zone selection updates');
+      } else if (id === 'availability-picker') {
         const slots = host.querySelectorAll('input[type=radio]');
         same(slots.length, 3, 'Availability shows three times');
         check(slots[1].disabled, 'Unavailable time is disabled');

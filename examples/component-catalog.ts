@@ -56,6 +56,8 @@ export const componentCatalog = [
   component('time-range-picker', 'editing', 'انتخاب بازهٔ ساعت', 'Time Range Picker', 'BaftTimeRangePicker', 'BaftTimeRangePicker'),
   component('date-time-range-picker', 'editing', 'انتخاب بازهٔ تاریخ و ساعت', 'Date and Time Range Picker', 'BaftDateTimeRangePicker', 'BaftDateTimeRangePicker'),
   component('availability-picker', 'editing', 'انتخاب زمان آزاد', 'Availability Picker', 'BaftAvailabilityPicker', 'BaftAvailabilityPickerComponent', ['Booking', 'رزرو نوبت']),
+  component('date-range-presets', 'editing', 'بازه‌های تاریخ پیشنهادی', 'Date Range Presets', 'BaftDateRangePresets', 'BaftDateRangePresetsComponent', ['Quick Date Range', 'بازه سریع']),
+  component('time-zone-picker', 'editing', 'انتخاب منطقهٔ زمانی', 'Time Zone Picker', 'BaftTimeZonePicker', 'BaftTimeZonePickerComponent', ['Timezone', 'منطقه زمانی']),
   component('file-upload', 'forms', 'بارگذاری فایل', 'File Upload', 'BaftFileUpload', 'BaftFileUploadComponent', ['Attachment', 'آپلود فایل', 'پیوست']),
   component('file-list', 'forms', 'فهرست وضعیت فایل‌ها', 'File Status List', 'BaftFileList', 'BaftFileListComponent', ['Upload Queue', 'صف بارگذاری']),
   component('multi-select', 'forms', 'انتخاب چندتایی', 'Multi-select', 'BaftMultiSelect', 'BaftMultiSelectComponent'),

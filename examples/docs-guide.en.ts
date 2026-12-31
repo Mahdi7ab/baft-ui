@@ -1,6 +1,8 @@
 import type {CatalogComponent} from './component-catalog';
 
 export const englishGuides = {
+  'date-range-presets': {usage: 'Choose a reporting period and use its preset ID or inclusive Gregorian date range.', accessibility: 'Each option shows its dates. Options outside the allowed bounds are disabled and identified in text.'},
+  'time-zone-picker': {usage: 'Choose a time-zone ID from the allowed list. The form stores the ID.', accessibility: 'The native select groups zones by region. When offsets are shown, the reference time is described.'},
   'password-requirements': {usage: 'Show password requirements as a person types. Enforce the policy again on the server.', accessibility: 'Each requirement has a text status and symbol. Associate the guide with the password input using describedBy.'},
   'availability-picker': {usage: 'Group available appointment times by day and keep the selected ID in the form.', accessibility: 'The radio group has a label and supports arrow keys. Disabled times and unavailable selections are identified.'},
   'pivot-table': {usage: 'Group long-form records by row and column. Totals use the original records.', accessibility: 'The table has row and column headers. A wide table can be scrolled with the keyboard.'},
