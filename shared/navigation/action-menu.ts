@@ -38,6 +38,8 @@ export function connectActionMenu(trigger: HTMLButtonElement, panel: HTMLElement
   }
   const clickTrigger = () => {if (open) close(true); else show();};
   const triggerKey = (event: KeyboardEvent) => {
+    if (event.defaultPrevented || event.isComposing || event.keyCode === 229 ||
+      event.shiftKey || event.altKey || event.ctrlKey || event.metaKey) return;
     if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
       event.preventDefault();
       if (open) {const enabled = items(); focus(event.key === 'ArrowUp' ? enabled.at(-1) : enabled[0]);}
@@ -45,7 +47,8 @@ export function connectActionMenu(trigger: HTMLButtonElement, panel: HTMLElement
     } else if (event.key === 'Escape' && open) {event.preventDefault(); close(true);}
   };
   const panelKey = (event: KeyboardEvent) => {
-    if (!open || event.isComposing || event.altKey || event.ctrlKey || event.metaKey) return;
+    if (!open || event.defaultPrevented || event.isComposing || event.keyCode === 229 || event.altKey || event.ctrlKey || event.metaKey) return;
+    if (event.shiftKey && ['ArrowDown', 'ArrowUp', 'Home', 'End', 'Escape'].includes(event.key)) return;
     const enabled = items(), index = enabled.indexOf(doc.activeElement as HTMLButtonElement);
     if (event.key === 'Escape') {event.preventDefault(); event.stopPropagation(); close(true); return;}
     // Let the browser move from the trigger to the next or previous tab stop.

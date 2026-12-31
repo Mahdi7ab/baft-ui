@@ -10,8 +10,17 @@ for (const framework of ['React', 'Angular', 'Vue']) for (const language of ['en
     }
     await open('action-menu');
     const trigger = page.getByRole('button', {name: language === 'en' ? 'Warehouse actions' : 'عملیات انبار'});
+    const shortcuts = await trigger.evaluate(el => [
+      {key: 'ArrowDown', shiftKey: true}, {key: 'ArrowUp', ctrlKey: true}, {key: 'ArrowDown', isComposing: true},
+    ].map(key => el.dispatchEvent(new KeyboardEvent('keydown', {...key, bubbles: true, cancelable: true}))));
+    expect(shortcuts).toEqual([true, true, true]);
+    await expect(trigger).toHaveAttribute('aria-expanded', 'false');
     await trigger.press('ArrowUp');
     const last = page.getByRole('menuitem', {name: language === 'en' ? 'Delete' : 'حذف'});
+    await expect(last).toBeFocused();
+    expect(await last.evaluate(el => el.dispatchEvent(new KeyboardEvent('keydown', {
+      key: 'ArrowDown', shiftKey: true, bubbles: true, cancelable: true,
+    })))).toBeTruthy();
     await expect(last).toBeFocused();
     await page.keyboard.press('Home');
     await expect(page.getByRole('menuitem', {name: language === 'en' ? 'View details' : 'مشاهدهٔ جزئیات'})).toBeFocused();
