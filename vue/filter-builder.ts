@@ -1,4 +1,5 @@
 import {defineComponent, h, shallowRef, type PropType} from 'vue';
+import {useBaftId} from './ids';
 import {addFilterRule, filterBuilderModel, focusFilterRule, updateFilterRule, type BaftFilterExpression,
   type BaftFilterField, type BaftFilterOperator, type BaftFilterRule} from '../shared/filter-builder';
 export type {BaftFilterExpression, BaftFilterField, BaftFilterRule, BaftFilterOperator, BaftFilterFieldType} from '../shared/filter-builder';
@@ -8,6 +9,7 @@ export const BaftFilterBuilder = defineComponent({name: 'BaftFilterBuilder',
     value: {type: Object as PropType<BaftFilterExpression>, required: true}, locale: {type: String, default: 'fa'}, dir: String as PropType<'rtl' | 'ltr'>},
   emits: {valueChange: (_value: BaftFilterExpression) => true, apply: (_value: BaftFilterExpression) => true},
   setup(p, {emit}) {
+    const {id, anchor} = useBaftId();
     const root = shallowRef<HTMLElement | null>(null);
     const update = (id: string, patch: Partial<Pick<BaftFilterRule, 'field' | 'operator' | 'value'>>) =>
       emit('valueChange', updateFilterRule(p.value, p.fields, id, patch));
@@ -18,7 +20,7 @@ export const BaftFilterBuilder = defineComponent({name: 'BaftFilterBuilder',
     const changeValue = (event: Event) => (event.target as HTMLInputElement | HTMLSelectElement).value;
     return () => {
       const m = filterBuilderModel(p.fields, p.value, p.locale), number = (n: number) => new Intl.NumberFormat(p.locale).format(n);
-      return h('section', {ref: root, class: 'bf-filter-builder', lang: p.locale, dir: p.dir, 'aria-label': p.label}, [
+      return h('section', {...anchor, ref: root, class: 'bf-filter-builder', lang: p.locale, dir: p.dir, 'aria-label': p.label}, [
         h('strong', {class: 'bf-filter-builder__title'}, p.label), m.error !== null ? h('p', {role: 'status'}, m.error) : [
           h('label', {class: 'bf-filter-builder__match'}, [m.text.match, h('select', {value: p.value.match,
             onChange: (e: Event) => emit('valueChange', {...p.value, match: changeValue(e) as 'all' | 'any'})}, [
@@ -34,14 +36,16 @@ export const BaftFilterBuilder = defineComponent({name: 'BaftFilterBuilder',
                 onChange: (e: Event) => update(rule.id, {operator: changeValue(e) as BaftFilterOperator})},
                 operators.map(op => h('option', {key: op, value: op}, m.text.operators[op])))]),
               needsValue ? h('label', [m.text.value, field.type === 'choice' ? h('select', {value: rule.value, 'aria-invalid': !valid,
+                'aria-describedby': !valid ? id + '-error-' + index : undefined,
                 onChange: (e: Event) => update(rule.id, {value: changeValue(e)})}, [h('option', {value: ''}, m.text.choose),
                 ...(field.options ?? []).map(o => h('option', {key: o.value, value: o.value}, o.label))]) :
                 h('input', {type: field.type === 'number' ? 'text' : field.type, inputmode: field.type === 'number' ? 'decimal' : undefined, value: rule.value,
-                  'aria-invalid': !valid, onInput: (e: Event) => update(rule.id, {value: changeValue(e)})})]) : null,
+                  'aria-invalid': !valid, 'aria-describedby': !valid ? id + '-error-' + index : undefined,
+                  onInput: (e: Event) => update(rule.id, {value: changeValue(e)})})]) : null,
               h('button', {type: 'button', class: 'bf-filter-builder__remove', 'aria-label': m.text.remove + ' ' + number(index + 1),
                 onClick: () => remove(rule.id)}, m.text.remove),
             ]),
-            !valid ? h('small', {class: 'bf-filter-builder__error'}, m.text.required) : null,
+            !valid ? h('small', {id: id + '-error-' + index, class: 'bf-filter-builder__error'}, m.text.required) : null,
           ])),
           h('footer', [h('button', {type: 'button', 'data-filter-add': '', onClick: add}, m.text.add),
             h('button', {type: 'button', disabled: !p.value.rules.length, onClick: () => {

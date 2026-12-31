@@ -118,6 +118,8 @@ test('tree selection and filter building work with keyboard and controlled state
         assert.deepEqual(applied.rules[0], {id: 'rule-1', field: 'count', operator: 'eq', value: '12.5'}, name);
         await setSelect(selects, 'state');
         await wait(name + ' invalid choice', `document.querySelector(${JSON.stringify(apply)}).disabled`);
+        assert.equal(await evaluate(`(() => {const field = document.querySelector(${JSON.stringify(row + ' select[aria-invalid=true]')});
+          return !!field?.getAttribute('aria-describedby') && !!document.getElementById(field.getAttribute('aria-describedby'))?.textContent.trim();})()`), true, name);
         await setSelect(row + ' select[aria-invalid]', 'open');
         await wait(name + ' valid choice', `!document.querySelector(${JSON.stringify(apply)}).disabled`);
         await focus(row + ' button'); await pressReferenceKey(send, 'Enter');

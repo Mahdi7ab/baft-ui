@@ -1,4 +1,5 @@
 import {ChangeDetectionStrategy, Component, computed, ElementRef, input, output, viewChild} from '@angular/core';
+import {injectBaftId} from './utilities/id';
 import {addFilterRule, filterBuilderModel, focusFilterRule, updateFilterRule, type BaftFilterExpression,
   type BaftFilterField, type BaftFilterOperator, type BaftFilterRule} from '../shared/filter-builder';
 export type {BaftFilterExpression, BaftFilterField, BaftFilterRule, BaftFilterOperator, BaftFilterFieldType} from '../shared/filter-builder';
@@ -22,20 +23,22 @@ export type {BaftFilterExpression, BaftFilterField, BaftFilterRule, BaftFilterOp
             @if (item.needsValue) {
               <label>{{m.text.value}}
                 @if (item.field.type === 'choice') {
-                  <select [value]="item.rule.value" [attr.aria-invalid]="!item.valid" (change)="update(item.rule.id, {value: $any($event.target).value})">
+                  <select [value]="item.rule.value" [attr.aria-invalid]="!item.valid" [attr.aria-describedby]="!item.valid ? id + '-error-' + i : null"
+                    (change)="update(item.rule.id, {value: $any($event.target).value})">
                     <option value="">{{m.text.choose}}</option>
                     @for (o of item.field.options; track o.value) {<option [value]="o.value">{{o.label}}</option>}
                   </select>
                 } @else {
                   <input [type]="item.field.type === 'number' ? 'text' : item.field.type" [attr.inputmode]="item.field.type === 'number' ? 'decimal' : null"
-                    [value]="item.rule.value" [attr.aria-invalid]="!item.valid" (input)="update(item.rule.id, {value: $any($event.target).value})"/>
+                    [value]="item.rule.value" [attr.aria-invalid]="!item.valid" [attr.aria-describedby]="!item.valid ? id + '-error-' + i : null"
+                    (input)="update(item.rule.id, {value: $any($event.target).value})"/>
                 }
               </label>
             }
             <button type="button" class="bf-filter-builder__remove" [attr.aria-label]="m.text.remove + ' ' + number(i + 1)"
               (click)="remove(item.rule.id)">{{m.text.remove}}</button>
           </div>
-          @if (!item.valid) {<small class="bf-filter-builder__error">{{m.text.required}}</small>}
+          @if (!item.valid) {<small [id]="id + '-error-' + i" class="bf-filter-builder__error">{{m.text.required}}</small>}
         </fieldset>
       }
       <footer><button type="button" data-filter-add (click)="add()">{{m.text.add}}</button>
@@ -45,6 +48,7 @@ export type {BaftFilterExpression, BaftFilterField, BaftFilterRule, BaftFilterOp
     }
   </section>`})
 export class BaftFilterBuilderComponent {
+  protected readonly id = injectBaftId('bf-filter-');
   readonly label = input.required<string>(); readonly fields = input.required<readonly BaftFilterField[]>();
   readonly value = input.required<BaftFilterExpression>(); readonly locale = input('fa'); readonly dir = input<'rtl' | 'ltr'>();
   readonly valueChange = output<BaftFilterExpression>(); readonly apply = output<BaftFilterExpression>();

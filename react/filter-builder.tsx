@@ -1,4 +1,4 @@
-import React, {useRef} from 'react';
+import React, {useId, useRef} from 'react';
 import {addFilterRule, filterBuilderModel, focusFilterRule, updateFilterRule, type BaftFilterExpression,
   type BaftFilterField, type BaftFilterOperator} from '../shared/filter-builder';
 export type {BaftFilterExpression, BaftFilterField, BaftFilterRule, BaftFilterOperator, BaftFilterFieldType} from '../shared/filter-builder';
@@ -8,7 +8,7 @@ export interface BaftFilterBuilderProps {
   onChange: (value: BaftFilterExpression) => void; onApply?: (value: BaftFilterExpression) => void;
 }
 export function BaftFilterBuilder({label, fields, value, locale = 'fa', dir, onChange, onApply}: BaftFilterBuilderProps) {
-  const root = useRef<HTMLElement>(null), m = filterBuilderModel(fields, value, locale);
+  const id = useId(), root = useRef<HTMLElement>(null), m = filterBuilderModel(fields, value, locale);
   const change = (id: string, patch: Parameters<typeof updateFilterRule>[3]) => onChange(updateFilterRule(value, fields, id, patch));
   const add = () => {if (!fields[0]) return; const next = addFilterRule(value, fields[0]);
     focusFilterRule(root.current, next.rules.at(-1)?.id); onChange(next);};
@@ -30,14 +30,15 @@ export function BaftFilterBuilder({label, fields, value, locale = 'fa', dir, onC
           <label>{m.text.operator}<select value={rule.operator} onChange={e => change(rule.id, {operator: e.target.value as BaftFilterOperator})}>
             {operators.map(op => <option key={op} value={op}>{m.text.operators[op]}</option>)}</select></label>
           {needsValue && <label>{m.text.value}{field.type === 'choice' ? <select value={rule.value} aria-invalid={!valid}
+            aria-describedby={!valid ? id + '-error-' + index : undefined}
             onChange={e => change(rule.id, {value: e.target.value})}><option value="">{m.text.choose}</option>
             {field.options!.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}</select> :
             <input type={field.type === 'number' ? 'text' : field.type} inputMode={field.type === 'number' ? 'decimal' : undefined} value={rule.value}
-              aria-invalid={!valid} onChange={e => change(rule.id, {value: e.target.value})}/>}</label>}
+              aria-invalid={!valid} aria-describedby={!valid ? id + '-error-' + index : undefined} onChange={e => change(rule.id, {value: e.target.value})}/>}</label>}
           <button type="button" className="bf-filter-builder__remove" onClick={() => remove(rule.id)}
             aria-label={m.text.remove + ' ' + number(index + 1)}>{m.text.remove}</button>
         </div>
-        {!valid && <small className="bf-filter-builder__error">{m.text.required}</small>}
+        {!valid && <small id={id + '-error-' + index} className="bf-filter-builder__error">{m.text.required}</small>}
       </fieldset>)}
       <footer><button type="button" data-filter-add onClick={add}>{m.text.add}</button>
         <button type="button" disabled={!value.rules.length} onClick={() => {focusFilterRule(root.current); onChange({...value, rules: []});}}>{m.text.clear}</button>

@@ -36,6 +36,26 @@ test('shared controls keep selection visible in forced colors and enlarge touch 
 
 const sheet = (name: string) => readFileSync(new URL(`../styles/${name}.css`, import.meta.url), 'utf8');
 
+test('grid and CRUD controls retain visible keyboard focus in forced colors', {
+  skip: !browser && 'Set CHROME_BIN to run',
+}, () => withChromiumBrowser(async ({send, evaluate}) => {
+  const html = `<style>${sheet('tokens')}\n${sheet('accessibility')}</style>
+    <div class="ui-data-grid"><button>Grid action</button></div>
+    <div class="baft-crud"><input aria-label="Name"></div><nav class="ui-nav-panel"><a href="#">Page</a></nav>`;
+  await evaluate(`document.body.innerHTML = ${JSON.stringify(html)}`);
+  for (const forced of [false, true]) {
+    await send('Emulation.setEmulatedMedia', {features: forced ? [{name: 'forced-colors', value: 'active'}] : []});
+    for (const selector of ['.ui-data-grid button', '.baft-crud input', '.ui-nav-panel a']) {
+      await evaluate(`document.querySelector(${JSON.stringify(selector)}).focus()`);
+      await pressReferenceKey(send, 'Tab', {shift: true});
+      await evaluate(`document.querySelector(${JSON.stringify(selector)}).focus()`);
+      const ring = await evaluate(`(() => {const el = document.querySelector(${JSON.stringify(selector)}), style = getComputedStyle(el);
+        return [el.matches(':focus-visible'), style.outlineStyle, parseFloat(style.outlineWidth)];})()`);
+      assert.equal(ring[0], true, selector); assert.equal(ring[1], 'solid', selector); assert.ok(ring[2] >= 2, selector);
+    }
+  }
+}));
+
 test('shared native form controls provide larger touch targets without resizing checkboxes', {
   skip: !browser && 'Set CHROME_BIN to run',
 }, () => withChromiumBrowser(async ({send, evaluate}) => {
