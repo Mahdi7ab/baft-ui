@@ -52,10 +52,10 @@ test('large comparisons are bounded and disclose coarse or truncated results', (
 
 test('server output masks passwords, links help and escapes comparison text', () => {
   const field = renderToStaticMarkup(<BaftPasswordInput label="Password" value="secret" onValueChange={() => {}}
-    locale="en" hint="Use a passphrase" error="Required"/>);
+    locale="en" hint="Use a passphrase" error="Required" describedBy="password-policy"/>);
   assert.match(field, /type="password"/); assert.match(field, /aria-invalid="true"/);
   assert.doesNotMatch(field, /secret/);
-  assert.match(field, /aria-describedby="[^"]+-hint [^"]+-error"/); assert.match(field, /Show Password/);
+  assert.match(field, /aria-describedby="password-policy [^"]+-hint [^"]+-error"/); assert.match(field, /Show Password/);
   const diff = renderToStaticMarkup(<BaftDiffViewer before="<script>" after="<img>" locale="en"/>);
   assert.match(diff, /&lt;script&gt;/); assert.match(diff, /&lt;img&gt;/);
   assert.match(diff, /data-kind="removed"/); assert.match(diff, /data-kind="added"/);
@@ -63,8 +63,9 @@ test('server output masks passwords, links help and escapes comparison text', ()
 });
 
 test('Vue server output omits supplied passwords', async () => {
-  const html = await renderToString(createSSRApp({render: () => h(VuePasswordInput, {label: 'Password', modelValue: 'private value'})}));
+  const html = await renderToString(createSSRApp({render: () => h(VuePasswordInput, {label: 'Password', modelValue: 'private value', describedBy: 'policy'})}));
   assert.match(html, /type="password"/); assert.doesNotMatch(html, /private value/);
+  assert.match(html, /aria-describedby="policy"/);
 });
 
 test('password and diff support native forms, keyboard and accessibility in all adapters', {
@@ -86,7 +87,7 @@ test('password and diff support native forms, keyboard and accessibility in all 
       import {BaftPasswordInput as RP, BaftDiffViewer as RD} from './react';
       import {BaftPasswordInput as VP, BaftDiffViewer as VD} from './vue';
       const AngularForm = Component({standalone:true, imports:[ReactiveFormsModule,BaftPasswordInputComponent,BaftDiffViewerComponent],
-        template:'<baft-password-input fieldId="ng-password" label="Password" locale="en" name="password" [formControl]="control" />' +
+        template:'<baft-password-input fieldId="ng-password" label="Password" locale="en" name="password" describedBy="Angular-policy" [formControl]="control" />' +
           '<baft-diff-viewer locale="en" [before]="before" [after]="after" />'})(class {
           control = new FormControl('initial',{nonNullable:true}); before='First\\nOld'; after='First\\nNew';
         });
@@ -94,19 +95,20 @@ test('password and diff support native forms, keyboard and accessibility in all 
         const app = await createApplication(); window.disablePassword = {};
         for (const framework of ['React','Vue','Angular']) {
           const form = document.createElement('form'); form.id=framework; form.dir='rtl'; document.body.append(form);
+          const policy=document.createElement('p'); policy.id=framework+'-policy'; policy.textContent='Password policy'; form.append(policy);
           const host = document.createElement('div'); form.append(host);
           if (framework === 'React') {
             const root = createRoot(host);
             function View() {const [value,set] = React.useState('initial'), [disabled,disable] = React.useState(false);
               window.disablePassword[framework] = v => flushSync(() => disable(v));
               return React.createElement(React.Fragment,null,React.createElement(RP,{label:'Password',locale:'en',name:'password',
-                value,onValueChange:set,disabled,hint:'Help',error:'Check password'}),
+                value,onValueChange:set,disabled,hint:'Help',error:'Check password',describedBy:'React-policy'}),
                 React.createElement(RD,{before:'First\\nOld',after:'First\\nNew',locale:'en'}));}
             flushSync(() => root.render(React.createElement(View)));
           } else if (framework === 'Vue') {
             const value=ref('initial'), disabled=ref(false); window.disablePassword[framework] = v => {disabled.value=v;};
             createApp({setup:()=>()=>[h(VP,{label:'Password',locale:'en',name:'password',modelValue:value.value,disabled:disabled.value,
-              hint:'Help',error:'Check password','onUpdate:modelValue':v=>{value.value=v;}}),h(VD,{before:'First\\nOld',after:'First\\nNew',locale:'en'})]}).mount(host);
+              hint:'Help',error:'Check password',describedBy:'Vue-policy','onUpdate:modelValue':v=>{value.value=v;}}),h(VD,{before:'First\\nOld',after:'First\\nNew',locale:'en'})]}).mount(host);
           } else {
             const view=createComponent(AngularForm,{environmentInjector:app.injector,hostElement:host});
             app.attachView(view.hostView); app.tick(); window.disablePassword[framework] = v => {
@@ -132,6 +134,7 @@ test('password and diff support native forms, keyboard and accessibility in all 
       for (const framework of ['React', 'Vue', 'Angular']) {
         const host = page.locator('#' + framework), input = host.locator('input'), show = host.getByRole('button', {name: 'Show Password'});
         await expect(input).toHaveAttribute('type', 'password');
+        assert.ok((await input.getAttribute('aria-describedby'))?.split(' ').includes(framework + '-policy'));
         await expect(input).toHaveValue('initial');
         await input.fill('test passphrase');
         if (framework !== 'Angular') assert.equal(await host.evaluate(el => new FormData(el as HTMLFormElement).get('password')), 'test passphrase');

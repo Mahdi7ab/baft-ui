@@ -30,11 +30,12 @@ export class BaftPasswordInputComponent extends BaftFieldAccessor<string> {
   readonly readOnly = input(false, {transform: booleanAttribute});
   readonly hint = input('');
   readonly error = input('');
+  readonly describedBy = input('');
   private readonly revealed = signal(false);
   protected readonly client = signal(false);
   protected readonly shown = computed(() => !this.inactive() && this.revealed());
   protected readonly text = computed(() => passwordInputLabels(this.locale()));
-  protected readonly described = computed(() => [this.hint() && `${this.fieldId()}-hint`, this.error() && `${this.fieldId()}-error`].filter(Boolean).join(' ') || null);
+  protected readonly described = computed(() => [this.describedBy(), this.hint() && `${this.fieldId()}-hint`, this.error() && `${this.fieldId()}-error`].filter(Boolean).join(' ') || null);
   constructor() {
     super();
     afterNextRender(() => this.client.set(true));

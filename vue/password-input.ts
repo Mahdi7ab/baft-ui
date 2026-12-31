@@ -6,7 +6,7 @@ export type {BaftPasswordAutocomplete} from '../shared/fields/password-input';
 export const BaftPasswordInput = defineComponent({name: 'BaftPasswordInput',
   props: {label: {type: String, required: true}, modelValue: {type: String, default: ''}, name: String,
     locale: {type: String, default: 'fa'}, autoComplete: {type: String as PropType<BaftPasswordAutocomplete>, default: 'current-password'},
-    required: Boolean, disabled: Boolean, readOnly: Boolean, hint: String, error: String},
+    required: Boolean, disabled: Boolean, readOnly: Boolean, hint: String, error: String, describedBy: String},
   emits: ['update:modelValue'],
   setup(p, {emit}) {
     const {id, anchor} = useBaftId(), revealed = ref(false), client = ref(false);
@@ -14,7 +14,7 @@ export const BaftPasswordInput = defineComponent({name: 'BaftPasswordInput',
     watch(() => p.disabled, disabled => {if (disabled) revealed.value = false;});
     return () => {
       const t = passwordInputLabels(p.locale), shown = revealed.value && !p.disabled;
-      const described = [p.hint && `${id}-hint`, p.error && `${id}-error`].filter(Boolean).join(' ') || undefined;
+      const described = [p.describedBy, p.hint && `${id}-hint`, p.error && `${id}-error`].filter(Boolean).join(' ') || undefined;
       return h('div', {...anchor, class: 'bf-password-input', lang: p.locale}, [
         h('label', {for: id}, p.label), h('div', {class: 'bf-password-input__control'}, [
           h('input', {id, type: shown ? 'text' : 'password', value: client.value ? p.modelValue : '', name: p.name, autocomplete: p.autoComplete,

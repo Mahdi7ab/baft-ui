@@ -5,7 +5,7 @@ export type {BaftPasswordAutocomplete} from '../shared/fields/password-input';
 export interface BaftPasswordInputProps {
   label: string; value: string; onValueChange: (value: string) => void; name?: string; locale?: string;
   autoComplete?: BaftPasswordAutocomplete; required?: boolean; disabled?: boolean; readOnly?: boolean;
-  hint?: string; error?: string;
+  hint?: string; error?: string; describedBy?: string;
 }
 
 const subscribeToClient = () => () => {};
@@ -13,11 +13,11 @@ const clientSnapshot = () => true;
 const serverSnapshot = () => false;
 
 export function BaftPasswordInput({label, value, onValueChange, name, locale = 'fa', autoComplete = 'current-password',
-  required, disabled, readOnly, hint, error}: BaftPasswordInputProps) {
+  required, disabled, readOnly, hint, error, describedBy}: BaftPasswordInputProps) {
   const id = useId(), [revealed, setRevealed] = useState(false), shown = revealed && !disabled;
   // Avoid placing a supplied password in server-rendered HTML.
   const client = useSyncExternalStore(subscribeToClient, clientSnapshot, serverSnapshot);
-  const t = passwordInputLabels(locale), described = [hint && `${id}-hint`, error && `${id}-error`].filter(Boolean).join(' ') || undefined;
+  const t = passwordInputLabels(locale), described = [describedBy, hint && `${id}-hint`, error && `${id}-error`].filter(Boolean).join(' ') || undefined;
   useEffect(() => {if (disabled) setRevealed(false);}, [disabled]);
   return <div className="bf-password-input" lang={locale}>
     <label htmlFor={id}>{label}</label>

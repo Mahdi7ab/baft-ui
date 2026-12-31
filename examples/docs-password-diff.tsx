@@ -24,6 +24,7 @@ const passwordMembers = [
   row('label / locale', 'string / string', 'عنوان قابل مشاهده و زبان دکمه را مشخص کنید.', 'Provide a visible label and the button language.'),
   row('autoComplete', 'current-password | new-password | off', 'نوع تکمیل خودکار مرورگر را تعیین کنید.', 'Choose the browser autofill purpose.'),
   row('required / disabled / readOnly / hint / error', 'boolean / string', 'وضعیت و پیام‌های مرتبط با ورودی را تنظیم کنید.', 'Set field states and associated help or error text.'),
+  row('describedBy', 'string', 'شناسه‌های راهنمای بیرونی را با فاصله جدا کنید.', 'Provide space-separated IDs of external help text.'),
 ];
 export const passwordInputGuide: ComponentGuide = {
   usage: 'برای ورود رمز با امکان نمایش موقت آن از این فیلد استفاده کنید. مقدار رمز را در گزارش‌ها یا پیام وضعیت نمایش ندهید.',
