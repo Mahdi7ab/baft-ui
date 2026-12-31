@@ -30,10 +30,10 @@ export function carouselKey(key: string, rtl: boolean): CarouselMove | null {
 }
 
 export function carouselLabels(locale = 'fa') {
-  return locale === 'en'
-    ? {carousel: 'carousel', slide: 'slide', navigation: 'Slide navigation', previous: 'Previous', next: 'Next', empty: 'No slides available',
+  return locale.toLowerCase().split('-')[0] === 'en'
+    ? {carousel: 'carousel', slide: 'slide', navigation: 'Slide navigation', previous: 'Previous', next: 'Next', empty: 'No slides available', failed: 'Image could not be loaded',
       position: (n: number, total: number) => `Slide ${n} of ${total}`, count: (n: number, total: number) => `${n} / ${total}`}
-    : {carousel: 'نمایش اسلاید', slide: 'اسلاید', navigation: 'پیمایش اسلایدها', previous: 'قبلی', next: 'بعدی', empty: 'اسلایدی برای نمایش وجود ندارد',
+    : {carousel: 'نمایش اسلاید', slide: 'اسلاید', navigation: 'پیمایش اسلایدها', previous: 'قبلی', next: 'بعدی', empty: 'اسلایدی برای نمایش وجود ندارد', failed: 'تصویر بارگذاری نشد',
       position: (n: number, total: number) => `اسلاید ${n.toLocaleString('fa-IR')} از ${total.toLocaleString('fa-IR')}`,
       count: (n: number, total: number) => `${n.toLocaleString('fa-IR')} / ${total.toLocaleString('fa-IR')}`};
 }

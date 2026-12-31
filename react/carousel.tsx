@@ -10,6 +10,7 @@ export interface BaftCarouselProps {
 /** Manual, keyboard-operable slide navigation. */
 export function BaftCarousel({label, slides, index, defaultIndex = 0, onIndexChange, loop = false, locale = 'fa'}: BaftCarouselProps) {
   const [local, setLocal] = useState(defaultIndex);
+  const [failed, setFailed] = useState<Set<string>>(() => new Set());
   const current = carouselIndex(index ?? local, slides.length), slide = slides[current], t = carouselLabels(locale);
   function move(action: CarouselMove) {
     const next = carouselMove(current, slides.length, action, loop);
@@ -21,7 +22,9 @@ export function BaftCarousel({label, slides, index, defaultIndex = 0, onIndexCha
   return <section className="bf-carousel" lang={locale} aria-label={label} aria-roledescription={t.carousel}>
     {slide ? <>
       <div className="bf-carousel__slide" role="group" aria-roledescription={t.slide} aria-label={t.position(current + 1, slides.length)}>
-        {slide.image && <img className="bf-carousel__image" src={slide.image.src} alt={slide.image.alt}/>}
+        {slide.image && (failed.has(slide.image.src) ? <p className="bf-carousel__image-error">{t.failed}{slide.image.alt && ` · ${slide.image.alt}`}</p>
+          : <img className="bf-carousel__image" src={slide.image.src} alt={slide.image.alt}
+            onError={() => setFailed(old => new Set(old).add(slide.image!.src))}/>)}
         <div className="bf-carousel__content"><h3>{slide.title}</h3>{slide.description && <p>{slide.description}</p>}</div>
       </div>
       {slides.length > 1 && <nav className="bf-carousel__nav" aria-label={t.navigation} onKeyDown={event => {

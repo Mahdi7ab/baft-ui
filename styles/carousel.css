@@ -5,6 +5,7 @@
 }
 .bf-carousel__slide { min-inline-size: 0; overflow: hidden; border-radius: var(--ui-radius-sm, .5rem); background: var(--ui-surface-muted); }
 .bf-carousel__image { display: block; inline-size: 100%; aspect-ratio: 16 / 9; max-block-size: 20rem; object-fit: contain; background: var(--ui-page); }
+.bf-carousel__image-error { margin: 0; padding: var(--ui-space-3, .75rem); color: var(--ui-text-muted); overflow-wrap: anywhere; }
 .bf-carousel__content { padding: var(--ui-space-3, .75rem); }
 .bf-carousel__content h3, .bf-carousel__content p, .bf-carousel__empty { margin: 0; }
 .bf-carousel__content h3 { font-size: var(--ui-font-lg, 1.125rem); line-height: 1.4; }

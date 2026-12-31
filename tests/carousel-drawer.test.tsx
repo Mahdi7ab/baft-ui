@@ -7,7 +7,7 @@ import test from 'node:test';
 import {chromium, expect} from '@playwright/test';
 import {formatDiagnostics, performCompilation, readConfiguration} from '@angular/compiler-cli';
 import {build} from 'esbuild';
-import {carouselIndex, carouselKey, carouselMove} from '../shared/carousel';
+import {carouselIndex, carouselKey, carouselLabels, carouselMove} from '../shared/carousel';
 import {browser} from './helpers/reference-browser';
 
 test('carousel navigation clamps, wraps and follows the writing direction', () => {
@@ -25,6 +25,7 @@ test('carousel navigation clamps, wraps and follows the writing direction', () =
   assert.equal(carouselKey('ArrowRight', false), 'next');
   assert.equal(carouselKey('Home', true), 'first');
   assert.equal(carouselKey('Tab', false), null);
+  assert.equal(carouselLabels('en-US').failed, 'Image could not be loaded');
 });
 
 test('carousel and modal drawer work with keyboard, focus and direction in all adapters', {
@@ -48,7 +49,8 @@ test('carousel and modal drawer work with keyboard, focus and direction in all a
       import {createApp, createVNode, h, ref, nextTick} from 'vue';
       import {BaftCarousel as RC} from './react/carousel'; import {BaftDrawer as RD} from './react/drawer';
       import {BaftCarousel as VC} from './vue/carousel'; import {BaftDrawer as VD} from './vue/drawer';
-      const slides = [{id:'a',title:'First'}, {id:'b',title:'Second'}, {id:'c',title:'Third'}];
+      const slides = [{id:'a',title:'First'}, {id:'b',title:'Second'},
+        {id:'c',title:'Third',image:{src:'data:image/png;base64,invalid',alt:'Delivery photo'}}];
       (async () => {
         const app = await createApplication();
         for (const framework of ['React','Vue','Angular']) {
@@ -113,6 +115,7 @@ test('carousel and modal drawer work with keyboard, focus and direction in all a
         await expect(carousel.getByRole('heading', {name: 'Second'})).toBeVisible();
         await next.press('End');
         await expect(carousel.getByRole('status')).toContainText('Slide 3 of 3');
+        await expect(carousel.locator('.bf-carousel__image-error')).toContainText('Delivery photo');
         await expect(next).toHaveAttribute('aria-disabled', 'true');
         await next.press('Enter');
         await expect(carousel.getByRole('heading', {name: 'Third'})).toBeVisible();

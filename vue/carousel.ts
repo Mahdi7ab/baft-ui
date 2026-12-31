@@ -9,6 +9,7 @@ export const BaftCarousel = defineComponent({
   emits: {'update:modelValue': (_index: number) => true},
   setup(p, {emit}) {
     const local = ref(p.defaultIndex);
+    const failed = ref(new Set<string>());
     function move(action: CarouselMove) {
       const current = carouselIndex(p.modelValue ?? local.value, p.slides.length);
       const next = carouselMove(current, p.slides.length, action, p.loop);
@@ -20,7 +21,10 @@ export const BaftCarousel = defineComponent({
       const current = carouselIndex(p.modelValue ?? local.value, p.slides.length), slide = p.slides[current], t = carouselLabels(p.locale);
       return h('section', {class: 'bf-carousel', lang: p.locale, 'aria-label': p.label, 'aria-roledescription': t.carousel}, slide ? [
         h('div', {class: 'bf-carousel__slide', role: 'group', 'aria-roledescription': t.slide, 'aria-label': t.position(current + 1, p.slides.length)}, [
-          slide.image ? h('img', {class: 'bf-carousel__image', src: slide.image.src, alt: slide.image.alt}) : null,
+          slide.image ? failed.value.has(slide.image.src)
+            ? h('p', {class: 'bf-carousel__image-error'}, t.failed + (slide.image.alt ? ` · ${slide.image.alt}` : ''))
+            : h('img', {class: 'bf-carousel__image', src: slide.image.src, alt: slide.image.alt,
+              onError: () => {failed.value = new Set(failed.value).add(slide.image!.src);}}) : null,
           h('div', {class: 'bf-carousel__content'}, [h('h3', slide.title), slide.description ? h('p', slide.description) : null]),
         ]),
         p.slides.length > 1 ? h('nav', {class: 'bf-carousel__nav', 'aria-label': t.navigation, onKeydown(event: KeyboardEvent) {

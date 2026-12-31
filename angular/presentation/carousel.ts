@@ -1,4 +1,4 @@
-import {booleanAttribute, ChangeDetectionStrategy, Component, computed, input, model} from '@angular/core';
+import {booleanAttribute, ChangeDetectionStrategy, Component, computed, input, model, signal} from '@angular/core';
 import {carouselIndex, carouselKey, carouselLabels, carouselMove, type BaftCarouselSlide, type CarouselMove} from '../../shared/carousel';
 export type {BaftCarouselSlide} from '../../shared/carousel';
 
@@ -7,7 +7,10 @@ export type {BaftCarouselSlide} from '../../shared/carousel';
   <section class="bf-carousel" [attr.lang]="locale()" [attr.aria-label]="label()" [attr.aria-roledescription]="t.carousel">
     @if (slide(); as item) {
       <div class="bf-carousel__slide" role="group" [attr.aria-roledescription]="t.slide" [attr.aria-label]="t.position(i + 1, slides().length)">
-        @if (item.image; as image) { <img class="bf-carousel__image" [src]="image.src" [alt]="image.alt"> }
+        @if (item.image; as image) {
+          @if (failed().has(image.src)) { <p class="bf-carousel__image-error">{{t.failed}}{{image.alt ? ' · ' + image.alt : ''}}</p> }
+          @else { <img class="bf-carousel__image" [src]="image.src" [alt]="image.alt" (error)="fail(image.src)"> }
+        }
         <div class="bf-carousel__content"><h3>{{item.title}}</h3>@if (item.description) { <p>{{item.description}}</p> }</div>
       </div>
       @if (slides().length > 1) {
@@ -26,6 +29,8 @@ export class BaftCarouselComponent {
   readonly index = model(0);
   readonly loop = input(false, {transform: booleanAttribute});
   readonly locale = input('fa');
+  protected readonly failed = signal(new Set<string>());
+  protected fail(src: string) { this.failed.update(old => new Set(old).add(src)); }
   protected readonly text = computed(() => carouselLabels(this.locale()));
   protected readonly current = computed(() => carouselIndex(this.index(), this.slides().length));
   protected readonly slide = computed(() => this.slides()[this.current()]);
