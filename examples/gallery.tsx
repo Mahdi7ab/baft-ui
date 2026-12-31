@@ -177,6 +177,7 @@ function createSamples(language: PreviewLanguage) {
     BaftExpandableText: <C.BaftExpandableText locale={language} maxWords={8}
       text={t('The order is ready for pickup. The courier can collect the packages from the central warehouse entrance.', 'سفارش برای تحویل آماده است. پیک می‌تواند بسته‌ها را از ورودی انبار مرکزی دریافت کند.')}/>,
     BaftCapacityMeter: <C.BaftCapacityMeter label={t('Warehouse capacity', 'ظرفیت انبار')} value={65}/>,
+    BaftDurationDisplay: <C.BaftDurationDisplay seconds={3725} locale={language}/>,
     BaftAvatar: <C.BaftAvatar name={t('Sara Ahmadi', 'سارا احمدی')}/>,
     BaftAvatarGroup: <C.BaftAvatarGroup locale={language} label={t('Team members', 'اعضای تیم')} maxVisible={3}
       members={(english ? ['Sara Rezaei', 'Amir Karimi', 'Mina Ahmadi', 'Ali Nouri'] : ['سارا رضایی', 'امیر کریمی', 'مینا احمدی', 'علی نوری'])
@@ -187,6 +188,7 @@ function createSamples(language: PreviewLanguage) {
     BaftCard: <C.BaftCard cardTitle={warehouse}>{morning}</C.BaftCard>,
     ActionCard: <C.ActionCard title={t('Track order', 'پیگیری سفارش')} href="#/orders"/>,
     StatCard: <C.StatCard title={t('Orders today', 'سفارش‌های امروز')} value={t('12', '۱۲')}/>,
+    BaftMetricChange: <C.BaftMetricChange value={112} previous={100} locale={language}/>,
     BaftChart: <C.BaftChart label={t('Orders placed', 'سفارش‌های ثبت‌شده')} locale={language}
       categories={english ? ['Jan', 'Feb', 'Mar'] : ['فروردین', 'اردیبهشت', 'خرداد']}
       series={[{label: t('Order count', 'تعداد سفارش'), values: [24, 32, 28]}]}/>,

@@ -302,6 +302,8 @@ test('built component guides at 320px: language, layout and automated accessibil
         if (id === 'search-input') await checkTextContrast(page, '.bf-search-input', 'label, small');
         if (id === 'copy-field') await checkTextContrast(page, '.bf-copy-field', 'label, button');
         if (id === 'text-highlight') await checkTextContrast(page, '.bf-text-highlight', 'mark');
+        if (id === 'metric-change') await checkTextContrast(page, '.bf-metric-change', '.bf-metric-change__badge');
+        if (id === 'duration-display') await checkTextContrast(page, '.bf-duration-display', 'time');
         if (id === 'bulk-action-bar') await checkTextContrast(page, '.bf-bulk-action-bar',
           '.bf-bulk-action-bar__count, button:not(:disabled):not([aria-disabled=true])');
         if (id === 'image-compare') {

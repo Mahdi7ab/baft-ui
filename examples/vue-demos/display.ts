@@ -25,7 +25,7 @@ import {imageGalleryDemo} from './media';
 import {imageCompareDemo} from './interaction-fields';
 import {textHighlightDemo} from './selection-highlights';
 import {
-  ActionCard, BaftAccordion, BaftAvatar, BaftCapacityMeter, BaftCard, BaftChart, BaftChip, BaftCountBadge, BaftKeyHint,
+  ActionCard, BaftAccordion, BaftAvatar, BaftCapacityMeter, BaftCard, BaftChart, BaftChip, BaftCountBadge, BaftKeyHint, BaftDurationDisplay, BaftMetricChange,
   BaftRecordDetails, BaftTimeline, BaftHeatmap, BaftRating, StatCard, StatusBadge, WidgetShell,
 } from '../../vue/display';
 import type {BaftChartPoint, BaftChartType, BaftHeatmapCell} from '../../vue/display';
@@ -195,6 +195,10 @@ import '../baft-ui/styles/vue.css';${script ? `\n\n${script}` : ''}
       component: staticDemo('CapacityMeterDemo', () => h(BaftCapacityMeter, {label: t('فضای اشغال‌شدهٔ انبار (پالت)'), value: 68, max: 80})),
       code: t(sfc('BaftCapacityMeter', `<BaftCapacityMeter label="فضای اشغال‌شدهٔ انبار (پالت)" :value="68" :max="80" />`)),
     },
+    'duration-display': {
+      component: staticDemo('DurationDisplayDemo', () => h(BaftDurationDisplay, {seconds: 3725, locale: lang})),
+      code: sfc('BaftDurationDisplay', `<BaftDurationDisplay :seconds="3725" locale="${lang}" />`),
+    },
     avatar: {
       component: defineComponent({
         name: 'AvatarDemo',
@@ -296,6 +300,11 @@ const profileImage = 'data:image/svg+xml,' + encodeURIComponent(\`${profileSvg}\
       code: t(sfc('StatCard', `<StatCard title="سفارش‌های آمادهٔ تحویل" value="۱۲" unit="سفارش">
       <p class="bf-support">نوبت بعدازظهر، انبار مرکزی تهران</p>
     </StatCard>`)),
+    },
+    'metric-change': {
+      component: staticDemo('MetricChangeDemo', () => h(BaftMetricChange, {value: 112, previous: 100, locale: lang,
+        caption: english ? 'Compared with last month' : 'نسبت به ماه قبل'})),
+      code: sfc('BaftMetricChange', `<BaftMetricChange :value="112" :previous="100" locale="${lang}" caption="${english ? 'Compared with last month' : 'نسبت به ماه قبل'}" />`),
     },
     'waterfall-chart': rangeWaterfallDemos(english)['waterfall-chart'],
     'funnel-chart': comparisonChartDemos(english)['funnel-chart'],

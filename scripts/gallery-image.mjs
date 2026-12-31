@@ -100,10 +100,12 @@ try {
     const copy = document.querySelector('.bf-copy-field__control');
     const highlight = document.querySelector('.bf-text-highlight mark');
     const bulk = document.querySelector('.bf-bulk-action-bar');
+    const metric = document.querySelector('.bf-metric-change__badge');
+    const duration = document.querySelector('.bf-duration-display time');
     return [compare && getComputedStyle(compare).position, before && getComputedStyle(before).position,
       copy && getComputedStyle(copy).display, highlight && getComputedStyle(highlight).textDecorationLine,
-      bulk && getComputedStyle(bulk).display];
-  })()`), ['relative', 'absolute', 'flex', 'underline', 'flex'], 'Gallery specimens must load their component styles');
+      bulk && getComputedStyle(bulk).display, metric && getComputedStyle(metric).display, duration?.getAttribute('datetime')];
+  })()`), ['relative', 'absolute', 'flex', 'underline', 'flex', 'flex', 'PT1H2M5S'], 'Gallery specimens must load their component styles');
 
   const clip = await evaluate(`(async () => {
     const catalog = document.querySelector('.catalog[data-poster]');

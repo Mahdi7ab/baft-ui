@@ -66,4 +66,6 @@ export type {BaftTimeValue} from '../shared/text-display';
 export {BaftImageGallery} from './media';
 export * from './image-compare';
 export * from './text-highlight';
+export * from './metric-change';
+export * from './duration-display';
 export type {BaftGalleryImage} from '../shared/image-gallery';

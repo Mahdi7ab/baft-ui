@@ -1,8 +1,10 @@
 import type {CatalogComponent} from './component-catalog';
 
 export const englishGuides = {
+  'duration-display': {usage: 'Display elapsed seconds as a clock or readable localized units. Invalid durations are shown as unavailable.', accessibility: 'Clock values include a readable unit description for screen readers and valid durations expose a machine-readable time.'},
+  'metric-change': {usage: 'Compare a metric with its baseline. Choose whether higher or lower values are desirable. A zero baseline has no percentage change.', accessibility: 'An arrow and readable text identify the direction. Color also indicates whether the change is desirable.'},
   'text-highlight': {usage: 'Highlight search matches while preserving the original text. Persian matches support common letter, digit and spacing variants.', accessibility: 'Native mark elements identify matches while preserving the reading order.'},
-  'bulk-action-bar': {usage: 'Show the selected record count and available bulk actions. The host owns selection and performs the requested actions.', accessibility: 'The count is announced in a status region. The clear button retains focus after the selection is cleared.'},
+  'bulk-action-bar': {usage: 'Show the selected record count and available bulk actions. The host owns selection and performs the requested actions.', accessibility: 'The count is announced in a status region. The active button retains focus after selection is cleared, and disabled actions leave the Tab order.'},
   'copy-field': {usage: 'Display a read-only value with a copy action. If clipboard access fails, the value is selected for manual copying.', accessibility: 'The input has a visible label. Copy results are announced in a status region, and manual copying remains available.'},
   'image-compare': {usage: 'Compare two aligned images with a draggable divider or the position slider.', accessibility: 'Both images have alternative text. The labeled native slider supports keyboard controls and announces the percentage of the first image.'},
   'image-gallery': {usage: 'Browse images using thumbnails or open the selected image in a modal preview.', accessibility: 'Each thumbnail has a descriptive name. Arrow keys follow the reading direction, and Escape closes the preview and restores focus.'},

@@ -38,6 +38,8 @@ export * from './media';
 export * from './image-compare';
 export * from './copy-field';
 export * from './text-highlight';
+export * from './metric-change';
+export * from './duration-display';
 export * from './bulk-action-bar';
 export type {BaftEmptyAction} from '../shared/empty-state';
 export type {BaftGalleryImage} from '../shared/image-gallery';

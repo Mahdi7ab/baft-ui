@@ -36,6 +36,7 @@
 @import './image-compare.css';
 @import './copy-field.css';
 @import './selection-highlights.css';
+@import './metric-duration.css';
 @import './diverging-bar-chart.css';
 @import './radar-chart.css';
 @import './sankey-chart.css';
