@@ -1,5 +1,5 @@
 import {defineComponent, h, type PropType} from 'vue';
-import {BaftActionBar} from './action-bar';
+import {renderActionBar} from './action-bar';
 import {bulkActionSummary} from '../shared/bulk-action-bar';
 import type {BaftActionBarItem} from '../shared/action-bar';
 
@@ -15,8 +15,8 @@ export const BaftBulkActionBar = defineComponent({name: 'BaftBulkActionBar',
         h('span', {class: 'bf-bulk-action-bar__count', role: 'status', 'aria-atomic': 'true'}, t.summary),
         h('button', {type: 'button', class: 'bf-bulk-action-bar__clear', 'aria-disabled': p.disabled || !t.count,
           onClick: () => {if (!p.disabled && t.count) emit('clear');}}, t.clear),
-        h(BaftActionBar, {actions: p.actions, locale: p.locale, label: p.label, disabled: p.disabled || !t.count,
-          onAction: (id: string) => emit('action', id)}),
+        renderActionBar({actions: p.actions, locale: p.locale, label: p.label, disabled: p.disabled || !t.count},
+          id => emit('action', id)),
       ]);
     };
   },
