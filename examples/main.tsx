@@ -48,6 +48,8 @@ import '../styles/candlestick-chart.css';
 import '../styles/org-chart.css';
 import '../styles/schedule-calendar.css';
 import '../styles/command-palette.css';
+import '../styles/tree-select.css';
+import '../styles/filter-builder.css';
 import '../styles/radar-chart.css';
 import '../styles/sankey-chart.css';
 import '../styles/comparison-table.css';

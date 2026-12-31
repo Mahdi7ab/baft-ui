@@ -98,7 +98,7 @@ const componentIcons: Partial<Record<CatalogComponent['id'], BaftMenuIcon>> = {
   'checklist': icons.select, 'gauge-chart': icons.chart,
   'treemap': icons.chart, 'agenda': icons.clock,
   'candlestick-chart': icons.chart, 'org-chart': icons.grid, 'radar-chart': icons.chart, 'sankey-chart': icons.chart,
-  'schedule-calendar': icons.clock, 'command-palette': icons.menu,
+  'schedule-calendar': icons.clock, 'command-palette': icons.menu, 'tree-select': icons.trail, 'filter-builder': icons.fields,
   chip: icons.tag, 'status-badge': icons.check, rating: icons.star, card: icons.panel, 'action-card': icons.star, 'stat-card': icons.dashboard, chart: icons.chart, 'waterfall-chart': icons.chart, 'funnel-chart': icons.chart, 'bullet-chart': icons.chart, 'histogram-chart': icons.chart, 'box-plot': icons.chart, 'scatter-plot': icons.chart, 'comparison-table': icons.grid, heatmap: icons.grid,
   'widget-shell': icons.display, accordion: icons.select, 'record-details': icons.fields, carousel: icons.display, timeline: icons.clock,
   splash: icons.star, 'loading-bar': icons.input, skeleton: icons.fields, 'busy-indicator': icons.clock, 'data-state': icons.folder,
@@ -122,12 +122,12 @@ const docsTopics = {
     ['ویرایش محتوا', icons.edit, ['text-editor']],
   ],
   data: [
-    ['جدول و گزارش', icons.table, ['data-grid', 'crud-table', 'audit-log-table', 'price-tier-display', 'kanban-board']],
+    ['جدول و گزارش', icons.table, ['data-grid', 'crud-table', 'audit-log-table', 'price-tier-display', 'kanban-board', 'filter-builder']],
     ['فرم و مراحل', icons.steps, ['crud-form', 'crud-wizard']],
   ],
   navigation: [
     ['منو و میان‌برها', icons.menu, ['menu', 'action-menu', 'command-palette', 'cart-menu', 'quick-access-menu', 'notification-menu', 'workspace-menu']],
-    ['مسیر و جابه‌جایی', icons.trail, ['tabs', 'pagination', 'stepbar', 'breadcrumb', 'tree-view']],
+    ['مسیر و جابه‌جایی', icons.trail, ['tabs', 'pagination', 'stepbar', 'breadcrumb', 'tree-view', 'tree-select']],
     ['جست‌وجو و پوسته', icons.panel, ['global-search', 'smart-guide-assistant', 'theme-toggle', 'app-shell', 'platform-admin-page-shell']],
   ],
   display: [

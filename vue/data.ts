@@ -5,6 +5,8 @@ export {crudFormMessagesFa, type CrudFormMessages} from '../shared/crud-form-mes
 export type {CrudAction, CrudColumn, CrudField, CrudFormProps, CrudSort, CrudTableLocale, CrudValue, CrudValues, GenericCrudTableProps} from './data/crud';
 export {AuditLogTable, PriceTierDisplay} from './data/patterns';
 export {BaftKanbanBoard} from './kanban-board';
+export {BaftFilterBuilder} from './filter-builder';
+export type {BaftFilterExpression, BaftFilterField, BaftFilterRule, BaftFilterOperator, BaftFilterFieldType} from '../shared/filter-builder';
 export type {BaftBoardCard, BaftBoardColumn, BaftBoardMove} from '../shared/kanban-board';
 export type {AuditLogEntry, AuditLogTableProps, PriceTier, PriceTierDisplayProps} from './data/patterns';
 export * from '../grid';

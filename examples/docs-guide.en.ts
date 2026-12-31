@@ -1,6 +1,8 @@
 import type {CatalogComponent} from './component-catalog';
 
 export const englishGuides = {
+  'tree-select': {usage: 'Select a leaf from a searchable hierarchy. The selected path appears in the summary.', accessibility: 'Use Tab and Enter to open the disclosure. Arrow keys navigate the tree and Escape returns focus to the summary.'},
+  'filter-builder': {usage: 'Build conditions using fields and their supported operators. Handle the expression when it is applied.', accessibility: 'Each condition has labeled native controls. Adding or removing a condition moves focus to the next condition or the Add button.'},
   'schedule-calendar': {usage: 'Browse a calendar month and view the selected day’s events.', accessibility: 'Use arrow keys to move between days. Month and date changes are controlled by the host.'},
   'command-palette': {usage: 'Open a searchable list of commands and handle the selected ID.', accessibility: 'The native modal traps focus. Arrow keys move through results and Escape requests closing.'},
   'radar-chart': {usage: 'Compare series across metrics on a shared zero-based scale.', accessibility: 'Numbered axes and distinct line styles identify the series. Open the table for exact values.'},

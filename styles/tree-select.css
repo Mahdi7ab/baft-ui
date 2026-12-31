@@ -1,0 +1,25 @@
+@import './tree-view.css';
+@import './accessibility.css';
+baft-tree-select { display: block; min-inline-size: 0; }
+.bf-tree-select { min-inline-size: 0; max-inline-size: 100%; color: var(--ui-text); }
+.bf-tree-select details { border: 1px solid var(--ui-control-border, var(--ui-border-strong)); border-radius: var(--ui-radius-md, .75rem);
+  background: var(--ui-surface); }
+.bf-tree-select summary { cursor: pointer; min-block-size: var(--ui-control-main, 2.5rem); padding: .4rem .75rem;
+  box-sizing: border-box; overflow-wrap: anywhere; align-content: center; }
+.bf-tree-select summary strong { margin-inline-end: .5rem; }
+.bf-tree-select summary span { color: var(--ui-text-muted); }
+.bf-tree-select details[open] > summary { border-block-end: 1px solid var(--ui-border); }
+.bf-tree-select__panel { display: grid; gap: .75rem; padding: .75rem; min-inline-size: 0; }
+.bf-tree-select__panel label { display: grid; gap: .3rem; font-weight: 600; }
+.bf-tree-select__panel input { box-sizing: border-box; inline-size: 100%; min-inline-size: 0; min-block-size: var(--ui-control-main, 2.5rem);
+  padding: .4rem .6rem; font: inherit; font-weight: 400; color: var(--ui-text); background: var(--ui-surface);
+  border: 1px solid var(--ui-control-border, var(--ui-border-strong)); border-radius: var(--ui-radius-sm, .5rem); }
+.bf-tree-select .bf-tree { max-block-size: min(50vh, 24rem); overflow: auto; scroll-padding: .25rem; }
+.bf-tree-select p { margin: .5rem; color: var(--ui-text-muted); }
+.bf-tree-select :is(summary, input):focus-visible { outline: var(--ui-focus-width, 2px) solid var(--ui-primary); outline-offset: 2px; }
+@media (forced-colors: active) {
+  .bf-tree-select :is(summary, input):focus-visible { outline-color: Highlight; }
+}
+@media (pointer: coarse) {
+  .bf-tree-select summary, .bf-tree-select__panel input { min-block-size: var(--ui-control-touch, 2.75rem); }
+}

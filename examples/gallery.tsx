@@ -267,6 +267,14 @@ function createSamples(language: PreviewLanguage) {
     ] as C.BaftBoardCard[]} render={(cards, setCards) => <C.BaftKanbanBoard label={t('Order workflow', 'روند سفارش')} locale={language} movable
       columns={[{id: 'todo', label: t('To do', 'در انتظار')}, {id: 'doing', label: t('In progress', 'در حال انجام')}, {id: 'done', label: t('Done', 'انجام‌شده')}]}
       cards={cards} onCardMove={move => setCards(cards.map(card => card.id === move.cardId ? {...card, columnId: move.toColumnId} : card))}/>}/>,
+    BaftFilterBuilder: <Value initial={{expression: {match: 'all', rules: [
+      {id: 'rule-1', field: 'city', operator: 'contains', value: t('Tehran', 'تهران')},
+    ]} as C.BaftFilterExpression, applied: false}} render={(value, set) => <>
+      <C.BaftFilterBuilder label={t('Order filters', 'فیلتر سفارش‌ها')} locale={language} dir={dir}
+        value={value.expression} onChange={expression => set({expression, applied: false})}
+        onApply={() => set({...value, applied: true})} fields={[{id: 'city', label: t('City', 'شهر'), type: 'text'},
+          {id: 'count', label: t('Count', 'تعداد'), type: 'number'}]}/>
+      {value.applied && <p role="status">{t('Filters applied.', 'فیلتر اعمال شد.')}</p>}</>}/>,
     BaftTabs: <C.BaftTabs idPrefix="gallery" label={english ? 'Tabs' : undefined} tabs={[
       {label: order, content: t('Order information', 'اطلاعات سفارش')}, {label: t('Shipping', 'ارسال'), content: t('Shipping information', 'اطلاعات ارسال')},
     ]}/>,
@@ -288,6 +296,9 @@ function createSamples(language: PreviewLanguage) {
     BaftTreeView: <Value initial={{selected: 'orders', expanded: ['projects']}} render={(value, set) =>
       <C.BaftTreeView label={t('Projects', 'پروژه‌ها')} nodes={treeNodes} selectedId={value.selected} expandedIds={value.expanded}
         onSelectedChange={selected => set({...value, selected})} onExpandedChange={expanded => set({...value, expanded})}/>}/>,
+    BaftTreeSelect: <Value initial="orders" render={(selected, set) =>
+      <C.BaftTreeSelect label={t('Project destination', 'مقصد پروژه')} nodes={treeNodes} selectedId={selected}
+        locale={language} dir={dir} onSelect={set}/>}/>,
     CartMenu: <C.CartMenu {...(english ? {title: 'Cart', emptyLabel: 'Your cart is empty.', removeLabel: 'Remove', checkoutLabel: 'View cart'} : {})}/>,
     QuickAccessMenu: <C.QuickAccessMenu title={english ? 'Quick access' : undefined} emptyLabel={english ? 'No shortcuts yet.' : undefined}
       items={[{id: 'orders', label: t('Orders', 'سفارش‌ها'), href: '#/orders'}]}/>,

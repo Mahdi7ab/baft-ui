@@ -17,6 +17,7 @@ const ssr = (node: ReturnType<typeof h>) => renderToString(createSSRApp({render:
 
 test('all Vue DATA demos render standalone with the shared style hooks', async () => {
   const hooks = {
+    'filter-builder': 'bf-filter-builder',
     'data-grid': 'ui-data-grid', 'crud-table': 'baft-crud-scroll', 'crud-form': 'baft-crud-fields',
     'crud-wizard': 'مرحلهٔ ۱ از ۲', 'price-tier-display': 'baft-pattern-tiers', 'audit-log-table': 'baft-pattern-audit',
     'kanban-board': 'bf-kanban',

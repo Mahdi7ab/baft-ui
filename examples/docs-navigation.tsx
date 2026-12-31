@@ -1,6 +1,7 @@
 import {useLayoutEffect, useState, type ComponentType} from 'react';
 import {newNavigationGuides} from './docs-new-components';
 import {commandGuide} from './docs-schedule-command';
+import {treeSelectGuide} from './docs-filter-tree';
 import {actionMenuGuide} from './docs-action-inline';
 import {extraGuides} from './docs-extra';
 import {createPortal} from 'react-dom';
@@ -139,6 +140,7 @@ const disclosureKeys = <>
 </>;
 
 const guides = {
+  'tree-select': treeSelectGuide,
   ...newNavigationGuides,
   'action-menu': actionMenuGuide,
   'command-palette': commandGuide,

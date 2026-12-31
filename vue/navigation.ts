@@ -5,6 +5,7 @@ export type {BaftMenuGroup, BaftMenuIcon, BaftMenuLink, BaftMenuMode, BaftMenuOr
 export * from './navigation/action-menus';
 export * from './action-menu';
 export {BaftCommandPalette} from './command-palette';
+export {BaftTreeSelect} from './tree-select';
 export type {BaftCommand} from '../shared/command-palette';
 export * from './navigation/search';
 export * from './navigation/guide';

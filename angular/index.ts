@@ -66,6 +66,8 @@ export * from './candlestick-chart';
 export * from './org-chart';
 export * from './schedule-calendar';
 export * from './command-palette';
+export * from './tree-select';
+export * from './filter-builder';
 export * from './radar-chart';
 export * from './sankey-chart';
 export * from './comparison-table';

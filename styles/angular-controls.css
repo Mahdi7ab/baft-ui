@@ -21,6 +21,8 @@
 @import './org-chart.css';
 @import './schedule-calendar.css';
 @import './command-palette.css';
+@import './tree-select.css';
+@import './filter-builder.css';
 @import './radar-chart.css';
 @import './sankey-chart.css';
 @import './comparison-table.css';
