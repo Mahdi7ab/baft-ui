@@ -9,6 +9,21 @@ test('the shared component stylesheet includes the accessibility utilities', () 
   assert.match(stylesheet('components'), /@import\s+['"]\.\/accessibility\.css['"]/);
 });
 
+test('labeled actions have larger touch targets without changing fine-pointer sizes',
+  {skip: !browser && 'Set CHROME_BIN to run'}, () => withChromiumBrowser(async ({send, evaluate}) => {
+    const fixture = `<style>${stylesheet('tokens')}\n${stylesheet('accessibility')}
+      button { width: 24px; height: 24px; padding: 0; box-sizing: border-box; }</style>
+      <div class="bf-fixture"><button aria-label="Close">×</button></div>
+      <div class="ui-data-grid"><button aria-label="Sort">↑</button></div>`;
+    await evaluate(`document.body.innerHTML = ${JSON.stringify(fixture)}`);
+    const sizes = () => evaluate(`Array.from(document.querySelectorAll('button'), el => {
+      const r=el.getBoundingClientRect(); return [r.width,r.height]; })`);
+    assert.deepEqual(await sizes(), [[24, 24], [24, 24]]);
+    await send('Emulation.setTouchEmulationEnabled', {enabled: true, maxTouchPoints: 1});
+    assert.equal(await evaluate(`matchMedia('(pointer: coarse)').matches`), true);
+    assert.deepEqual(await sizes(), [[44, 44], [44, 44]]);
+  }));
+
 test('Baft controls receive a fallback keyboard outline without overriding component focus styles',
   {skip: !browser && 'Set CHROME_BIN to run'}, () => withChromiumBrowser(async ({send, evaluate}) => {
     const fixture = `<style>${stylesheet('tokens')}\n${stylesheet('accessibility')}

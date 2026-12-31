@@ -70,11 +70,18 @@
     min-block-size: var(--ui-control-touch, 2.75rem);
     min-inline-size: var(--ui-control-touch, 2.75rem);
   }
+  /* Icon actions need a usable target in both dimensions on touch screens. */
+  :where([class^='bf-'], [class*=' bf-'], .baft-crud, .ui-data-grid, .ui-nav-panel) button[aria-label],
+  :where(button[aria-label]):where([class^='bf-'], [class*=' bf-']) {
+    min-inline-size: var(--ui-control-touch, 2.75rem);
+    min-block-size: var(--ui-control-touch, 2.75rem);
+  }
 }
 
 /* Leave room around focused controls when a component scrolls into view. */
 :where(.bf-option-results, .bf-date-picker__period-options, .bf-chart-scroll, .bf-chart-table-wrap,
-  .bf-code-content, .bf-diff-viewer__scroll, .bf-notice-outlet, .bf-editor-content, .bf-heatmap-scroll, .bf-split-panel, .baft-crud-scroll,
+  .bf-code-content, .bf-diff-viewer__scroll, .bf-notice-outlet, .bf-editor-content, .bf-heatmap-scroll, .bf-split-panel,
+  .bf-pivot__scroll, .baft-crud-scroll,
   .baft-pattern-dialog, .ui-data-grid, .ui-nav-panel) {
   scroll-padding: var(--ui-space-2, .5rem);
 }
@@ -87,7 +94,7 @@
 :is(.bf-chart-scroll, .bf-chart-table-wrap, .bf-code-content, .bf-diff-viewer__scroll,
   .bf-calendar-heatmap__scroll, .bf-calendar-heatmap__table, .bf-candles__scroll, .bf-candles__table,
   .bf-org__scroll, .bf-flow__scroll, .bf-flow__table, .bf-radar__table, .bf-heatmap-scroll, .bf-comparison-table__scroll, .bf-pareto__scroll,
-  .bf-pareto__table, .bf-histogram__table-wrap, .bf-scatter__table-wrap, .baft-crud-scroll,
+  .bf-pareto__table, .bf-histogram__table-wrap, .bf-scatter__table-wrap, .bf-pivot__scroll, .baft-crud-scroll,
   .ui-data-grid):focus-visible {
   outline: var(--ui-focus-width, 2px) solid var(--ui-primary, #2563eb);
   outline-offset: -3px;
@@ -122,7 +129,7 @@
   :is(.bf-chart-scroll, .bf-chart-table-wrap, .bf-code-content, .bf-diff-viewer__scroll,
     .bf-calendar-heatmap__scroll, .bf-calendar-heatmap__table, .bf-candles__scroll, .bf-candles__table,
     .bf-org__scroll, .bf-flow__scroll, .bf-flow__table, .bf-radar__table, .bf-heatmap-scroll, .bf-comparison-table__scroll, .bf-pareto__scroll,
-    .bf-pareto__table, .bf-histogram__table-wrap, .bf-scatter__table-wrap, .baft-crud-scroll,
+    .bf-pareto__table, .bf-histogram__table-wrap, .bf-scatter__table-wrap, .bf-pivot__scroll, .baft-crud-scroll,
     .ui-data-grid):focus-visible { outline-color: Highlight; }
   :where([class^='bf-'], [class*=' bf-'], .baft-crud-scroll, .ui-data-grid) { scrollbar-color: auto; }
   /* Selection must remain visible when shadows and background fills are removed. */
