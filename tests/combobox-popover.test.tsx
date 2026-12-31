@@ -97,6 +97,12 @@ test('combobox and nonmodal popover support keyboard, focus, forms and dismissal
         const form = page.locator('#' + framework), input = form.getByRole('combobox', {name: 'Destination'});
         await input.focus();
         await expect(input).toHaveAttribute('aria-expanded', 'true');
+        const shortcuts = await input.evaluate(el => [
+          {key: 'ArrowDown', shiftKey: true}, {key: 'ArrowUp', shiftKey: true},
+          {key: 'ArrowDown', isComposing: true}, {key: 'ArrowDown', ctrlKey: true},
+        ].map(options => ({allowed: el.dispatchEvent(new KeyboardEvent('keydown', {...options, bubbles: true, cancelable: true})),
+          active: el.getAttribute('aria-activedescendant')})));
+        assert.deepEqual(shortcuts, Array.from({length: 4}, () => ({allowed: true, active: null})), framework);
         await input.press('ArrowDown');
         await expect(form.getByRole('option', {name: 'Central'})).toHaveAttribute('aria-selected', 'true');
         await input.press('ArrowDown');

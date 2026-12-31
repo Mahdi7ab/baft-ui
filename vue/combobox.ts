@@ -37,7 +37,7 @@ export const BaftCombobox = defineComponent({
             'aria-controls': id + '-list', 'aria-activedescendant': i < 0 ? undefined : id + '-option-' + i,
             'onUpdate:modelValue': (text: string) => {emit('update:modelValue', text); active.value = null; all.value = false; open.value = true;},
             onFocus: show, onClick: show, onKeydown(event: KeyboardEvent) {
-              if (event.isComposing || event.keyCode === 229 || event.altKey || event.ctrlKey || event.metaKey) return;
+              if (event.defaultPrevented || event.isComposing || event.keyCode === 229 || event.shiftKey || event.altKey || event.ctrlKey || event.metaKey) return;
               if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
                 event.preventDefault();
                 if (!expanded) all.value = true;

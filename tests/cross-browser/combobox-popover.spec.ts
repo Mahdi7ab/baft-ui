@@ -9,6 +9,29 @@ for (const framework of ['React', 'Angular', 'Vue']) {
       await page.locator('header select[name="docs-framework"]').selectOption(framework);
       const input = page.getByRole('combobox', {name: language === 'en' ? 'Shipping destination' : 'مقصد ارسال'});
       const list = page.getByRole('listbox');
+      // Compare modified arrow selection with a native text input in the same browser.
+      const text = language === 'en' ? 'Custom destination' : 'مقصد دلخواه';
+      await input.evaluate((el, text) => {
+        const native = document.createElement('input');
+        native.id = 'native-selection-reference'; native.value = text;
+        native.style.direction = getComputedStyle(el).direction; document.body.append(native);
+      }, text);
+      const native = page.locator('#native-selection-reference');
+      const selection = (el: Element) => {
+        const field = el as HTMLInputElement;
+        return [field.selectionStart, field.selectionEnd, field.selectionDirection];
+      };
+      await native.focus();
+      await native.evaluate(el => (el as HTMLInputElement).setSelectionRange(2, 2));
+      await page.keyboard.press('Shift+ArrowDown');
+      const expected = await native.evaluate(selection);
+      await native.evaluate(el => el.remove());
+      await input.fill(text);
+      await input.evaluate(el => (el as HTMLInputElement).setSelectionRange(2, 2));
+      await page.keyboard.press('Shift+ArrowDown');
+      expect(await input.evaluate(selection)).toEqual(expected);
+      await expect(input).not.toHaveAttribute('aria-activedescendant', /.+/);
+      await input.fill('');
       await input.focus();
       await expect(list.getByRole('option')).toHaveCount(3);
       await input.press('ArrowDown');

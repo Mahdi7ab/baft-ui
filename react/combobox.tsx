@@ -41,7 +41,7 @@ export function BaftCombobox({label, options, value, defaultValue = '', onValueC
         onFocus={show} onClick={show}
         onChange={event => {change(event.target.value); setActive(null); setAll(false); setOpen(true);}}
         onKeyDown={event => {
-          if (event.nativeEvent.isComposing || event.keyCode === 229 || event.altKey || event.ctrlKey || event.metaKey) return;
+          if (event.defaultPrevented || event.nativeEvent.isComposing || event.keyCode === 229 || event.shiftKey || event.altKey || event.ctrlKey || event.metaKey) return;
           if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
             event.preventDefault();
             const choices = expanded ? matches : comboboxOptions(options, '', filter);

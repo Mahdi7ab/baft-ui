@@ -91,7 +91,7 @@ export class BaftComboboxComponent extends BaftFieldAccessor<string> implements 
     this.selected.emit(option); this.inputElement()?.nativeElement.focus(); this.close();
   }
   protected navigate(event: KeyboardEvent) {
-    if (event.isComposing || this.composing || event.keyCode === 229 || event.altKey || event.ctrlKey || event.metaKey) return;
+    if (event.defaultPrevented || event.isComposing || this.composing || event.keyCode === 229 || event.shiftKey || event.altKey || event.ctrlKey || event.metaKey) return;
     if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
       event.preventDefault();
       const choices = this.expanded() ? this.matches() : comboboxOptions(this.options(), '', this.filter());
