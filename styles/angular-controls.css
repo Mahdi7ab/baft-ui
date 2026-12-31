@@ -38,6 +38,7 @@
 @import './selection-highlights.css';
 @import './metric-duration.css';
 @import './contrast-lollipop.css';
+@import './sync-slope.css';
 @import './diverging-bar-chart.css';
 @import './radar-chart.css';
 @import './sankey-chart.css';

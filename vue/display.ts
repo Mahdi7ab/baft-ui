@@ -69,5 +69,6 @@ export * from './text-highlight';
 export * from './metric-change';
 export * from './color-contrast';
 export * from './lollipop-chart';
+export * from './slope-chart';
 export * from './duration-display';
 export type {BaftGalleryImage} from '../shared/image-gallery';

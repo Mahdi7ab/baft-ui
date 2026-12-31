@@ -1,4 +1,5 @@
 import type {ComponentType} from 'react';
+import {syncStatusGuide} from './docs-sync-slope';
 import {emptyStateGuide} from './docs-media';
 import {drawerGuide} from './docs-carousel-drawer';
 import {popoverGuide} from './docs-combobox-popover';
@@ -114,6 +115,7 @@ function Key({children}: {children: string}) {
 const dialogKeyboard = <>وقتی پنجره باز است، <Key>Tab</Key> میان کنترل‌های آن حرکت می‌کند و <Key>Escape</Key> درخواست بستن می‌دهد. پس از بستن نمونه، فوکوس به همان دکمهٔ بازکننده برمی‌گردد.</>;
 
 const guides = {
+  'sync-status': syncStatusGuide,
   'empty-state': emptyStateGuide,
   'progress-ring': extraGuides['progress-ring'],
   alert: moreGuides.alert,

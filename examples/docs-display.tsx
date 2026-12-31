@@ -4,6 +4,7 @@ import {imageCompareGuide} from './docs-interaction-fields';
 import {textHighlightGuide} from './docs-selection-highlights';
 import {durationDisplayGuide, metricChangeGuide} from './docs-metric-duration';
 import {colorContrastGuide, lollipopChartGuide} from './docs-contrast-lollipop';
+import {slopeChartGuide} from './docs-sync-slope';
 import {relativeTimeGuide, expandableTextGuide} from './docs-text-display';
 import {waterfallChartGuide} from './docs-range-waterfall';
 import {funnelChartGuide, bulletChartGuide} from './docs-comparison-charts';
@@ -136,6 +137,7 @@ function example(Preview: ComponentType, react: string, angular: string): Compon
 const guides = {
   'duration-display': durationDisplayGuide, 'metric-change': metricChangeGuide,
   'color-contrast': colorContrastGuide, 'lollipop-chart': lollipopChartGuide,
+  'slope-chart': slopeChartGuide,
   'image-gallery': imageGalleryGuide,
   'image-compare': imageCompareGuide,
   'text-highlight': textHighlightGuide,

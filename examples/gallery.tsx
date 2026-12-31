@@ -190,6 +190,11 @@ function createSamples(language: PreviewLanguage) {
     StatCard: <C.StatCard title={t('Orders today', 'سفارش‌های امروز')} value={t('12', '۱۲')}/>,
     BaftMetricChange: <C.BaftMetricChange value={112} previous={100} locale={language}/>,
     BaftColorContrast: <C.BaftColorContrast label={t('Text contrast', 'خوانایی متن')} foreground="#1D4ED8" background="#FFFFFF" locale={language}/>,
+    BaftSlopeChart: <C.BaftSlopeChart label={t('Orders by region', 'سفارش‌ها به تفکیک منطقه')} locale={language}
+      periods={[t('Last month', 'ماه قبل'), t('This month', 'این ماه')]} series={[
+        {label: t('North', 'شمال'), start: 32, end: 48}, {label: t('South', 'جنوب'), start: 42, end: 35},
+        {label: t('West', 'غرب'), start: 25, end: 37},
+      ]}/>,
     BaftLollipopChart: <C.BaftLollipopChart label={t('Sales change by region', 'تغییر فروش به تفکیک منطقه')} locale={language} points={[
       {label: t('North', 'شمال'), value: 24}, {label: t('South', 'جنوب'), value: -12},
       {label: t('West', 'غرب'), value: 0}, {label: t('East', 'شرق'), value: 38},
@@ -381,6 +386,9 @@ function createSamples(language: PreviewLanguage) {
     BaftSkeleton: <C.BaftSkeleton/>,
     BaftBusyIndicator: <C.BaftBusyIndicator busy label={english ? 'Processing' : undefined}>{t('Request', 'درخواست')}</C.BaftBusyIndicator>,
     DataState: <C.DataState state="empty" stateTitle={english ? 'No data yet' : undefined}/>,
+    BaftSyncStatus: <Value initial={false} render={(done, setDone) => <C.BaftSyncStatus label={t('Order data', 'داده‌های سفارش')}
+      locale={language} state="synced" now={1774440000000} lastSyncedAt={done ? 1774440000000 : 1774432800000}
+      staleAfterMs={3600000} announce retryable onRetry={() => setDone(true)}/>}/>,
     BaftEmptyState: <Value initial={false} render={(created, set) => created
       ? <p role="status">{t('Order created', 'سفارش ساخته شد')}</p>
       : <C.BaftEmptyState title={t('No orders yet', 'هنوز سفارشی ثبت نشده')} description={t('Create an order to start tracking deliveries.', 'برای پیگیری ارسال، یک سفارش بسازید.')}

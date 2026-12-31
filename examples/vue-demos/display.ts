@@ -10,6 +10,7 @@ import {fileListAvatarDemos} from './file-list-avatar-group';
 import {rangeWaterfallDemos} from './range-waterfall';
 import {comparisonChartDemos} from './comparison-charts';
 import {contrastLollipopDemos} from './contrast-lollipop';
+import {slopeChartDemo} from './sync-slope';
 import {distributionDemos} from './distribution';
 import {discoveryDemos} from './discovery';
 import {scheduleChartDemos} from './schedule-charts';
@@ -201,6 +202,7 @@ import '../baft-ui/styles/vue.css';${script ? `\n\n${script}` : ''}
       code: sfc('BaftDurationDisplay', `<BaftDurationDisplay :seconds="3725" locale="${lang}" />`),
     },
     ...contrastLollipopDemos(english),
+    'slope-chart': slopeChartDemo(english),
     avatar: {
       component: defineComponent({
         name: 'AvatarDemo',

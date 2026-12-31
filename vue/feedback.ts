@@ -1,4 +1,5 @@
 export { BaftSplash, BaftLoadingBar, BaftSkeleton, BaftBusyIndicator, DataState, BaftErrorSummary } from './feedback/status';
+export * from './sync-status';
 export type { BaftErrorSummaryProps, DataStateValue } from './feedback/status';
 export { BaftNotification, BaftNotificationOutlet } from './feedback/notifications';
 export { BaftDialog, BaftMessageBox } from './feedback/dialog';

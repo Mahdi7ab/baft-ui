@@ -47,6 +47,8 @@ export * from './text-highlight';
 export * from './metric-change';
 export * from './color-contrast';
 export * from './lollipop-chart';
+export * from './slope-chart';
+export * from './sync-status';
 export * from './duration-display';
 export * from './bulk-action-bar';
 export * from './diff-viewer';

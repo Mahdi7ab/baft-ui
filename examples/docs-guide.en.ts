@@ -1,6 +1,8 @@
 import type {CatalogComponent} from './component-catalog';
 
 export const englishGuides = {
+  'slope-chart': {usage: 'Compare two periods on a shared scale. Missing observations are never connected.', accessibility: 'A readable table provides each value. Line patterns and colors distinguish the series.'},
+  'sync-status': {usage: 'Show synchronization state and optionally mark data stale after a supplied age. The host owns retries and the reference clock.', accessibility: 'Text and symbols identify the state. Optional announcements report changes. An unavailable retry action leaves the Tab order while retaining existing focus.'},
   'color-contrast': {usage: 'Check two opaque hex colors against WCAG contrast thresholds for normal and large text.', accessibility: 'AA and AAA results use text and symbols. The decorative color sample is accompanied by text identifying both colors.'},
   'lollipop-chart': {usage: 'Compare signed values using dots and stems on a zero-inclusive scale. The chart preserves input order.', accessibility: 'Each label, value and scale is available as text. The graphic is decorative.'},
   'duration-display': {usage: 'Display elapsed seconds as a clock or readable localized units. Invalid durations are shown as unavailable.', accessibility: 'Clock values include a readable unit description for screen readers and valid durations expose a machine-readable time.'},
