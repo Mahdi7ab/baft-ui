@@ -29,17 +29,18 @@ test('search highlights and bulk selection actions work in React, Vue and Angula
       const actions=[{id:'archive',label:'Archive',tone:'primary'}];
       function ReactView(){const [count,setCount]=useState(2),[message,setMessage]=useState(''),[query,setQuery]=useState('میروم');
         return React.createElement(React.Fragment,null,React.createElement(RH,{text:'می‌روم ۱۲۳',query}),
-          React.createElement(RB,{selectedCount:count,totalCount:5,locale:'en',actions,onAction:id=>setMessage(id),onClear:()=>{setCount(0);setMessage('');}}),
+          React.createElement(RB,{selectedCount:count,totalCount:5,locale:'en',actions,onAction:id=>{setMessage(id);setCount(0);},onClear:()=>{setCount(0);setMessage('');}}),
           React.createElement('button',{onClick:()=>{setCount(2);setQuery('123');}},'Reset'),React.createElement('p',{id:'message'},message));}
       const VueView={setup(){const count=ref(2),message=ref(''),query=ref('میروم');return ()=>h('div',[
         h(VH,{text:'می‌روم ۱۲۳',query:query.value}),h(VB,{selectedCount:count.value,totalCount:5,locale:'en',actions,
-          onAction:id=>message.value=id,onClear:()=>{count.value=0;message.value='';}}),
+          onAction:id=>{message.value=id;count.value=0;},onClear:()=>{count.value=0;message.value='';}}),
         h('button',{onClick:()=>{count.value=2;query.value='123';}},'Reset'),h('p',{id:'message'},message.value)]);}};
       const AngularView=Component({standalone:true,imports:[AH,AB],template:
         '<baft-text-highlight text="می‌روم ۱۲۳" [query]="query()"/>'+
-        '<baft-bulk-action-bar [selectedCount]="count()" [totalCount]="5" locale="en" [actions]="actions" (action)="message.set($event)" (clear)="clearSelection()"/>'+
+        '<baft-bulk-action-bar [selectedCount]="count()" [totalCount]="5" locale="en" [actions]="actions" (action)="archive($event)" (clear)="clearSelection()"/>'+
         '<button (click)="reset()">Reset</button><p id="message">{{message()}}</p>'})(class {
           actions=actions;count=signal(2);message=signal('');query=signal('میروم');
+          archive(id){this.message.set(id);this.count.set(0);}
           clearSelection(){this.count.set(0);this.message.set('');}reset(){this.count.set(2);this.query.set('123');}});
       (async()=>{const app=await createApplication();for(const framework of ['React','Vue','Angular']){
         const host=document.createElement('section');host.id=framework;document.body.append(host);
@@ -65,6 +66,9 @@ test('search highlights and bulk selection actions work in React, Vue and Angula
         const archive = host.getByRole('button', {name: 'Archive'}), clear = host.getByRole('button', {name: 'Clear selection'});
         await expect(host.locator('[role=status]')).toHaveText('2 of 5 selected');
         await archive.click(); await expect(host.locator('#message')).toHaveText('archive');
+        await expect(archive).toBeFocused(); await expect(archive).toHaveAttribute('aria-disabled', 'true');
+        await expect(archive).toHaveAttribute('tabindex', '-1');
+        await host.getByRole('button', {name: 'Reset'}).click(); await expect(archive).toBeEnabled();
         await clear.focus(); await page.keyboard.press('Enter');
         await expect(host.locator('[role=status]')).toHaveText('0 of 5 selected');
         await expect(clear).toBeFocused(); await expect(clear).toHaveAttribute('aria-disabled', 'true');

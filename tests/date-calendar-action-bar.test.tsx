@@ -29,6 +29,17 @@ test('actions preserve first unique IDs and localize busy state', () => {
   assert.equal(actionBarText('fa').title, 'عملیات');
 });
 
+test('disabled action groups can retain the current focus without adding Tab stops', async () => {
+  const props = {actions: [{id: 'save', label: 'Save'}], disabled: true, keepFocusWhenDisabled: true, locale: 'en'};
+  const outputs = [renderToStaticMarkup(<BaftActionBar {...props} onAction={() => {}}/>),
+    await renderToString(createSSRApp(() => h(VueActionBar, props)))];
+  for (const html of outputs) {
+    assert.match(html, /aria-disabled="true"/);
+    assert.match(html, /tabindex="-1"/);
+    assert.doesNotMatch(html, /<button[^>]*\sdisabled(?:[\s=>])/);
+  }
+});
+
 test('server output renders visible dates, disabled actions and invalid bounds in React and Vue', async () => {
   const props = {value: '2025-03-21', min: '2025-03-01', max: '2025-04-30', calendar: 'gregorian' as const, locale: 'en' as const};
   const markup = renderToStaticMarkup(<BaftDateCalendar {...props}/>);

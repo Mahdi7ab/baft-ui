@@ -9,9 +9,10 @@ import {bulkActionSummary} from '../shared/bulk-action-bar';
     <div class="bf-bulk-action-bar" role="group" [attr.aria-label]="label() || t.label" [attr.lang]="locale()">
       <span class="bf-bulk-action-bar__count" role="status" aria-atomic="true">{{t.summary}}</span>
       <button type="button" class="bf-bulk-action-bar__clear" [attr.aria-disabled]="disabled() || !t.count"
+        [attr.tabindex]="disabled() || !t.count ? -1 : null"
         (click)="clearSelection()">{{t.clear}}</button>
       <baft-action-bar [actions]="actions()" [locale]="locale()" [label]="label()" [disabled]="disabled() || !t.count"
-        (action)="action.emit($event)"/>
+        keepFocusWhenDisabled (action)="action.emit($event)"/>
     </div>`})
 export class BaftBulkActionBarComponent {
   readonly selectedCount = input.required<number>();

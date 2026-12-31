@@ -40,7 +40,7 @@ export const textHighlightGuide: ComponentGuide = {
 };
 export const bulkActionBarGuide: ComponentGuide = {
   usage: 'تعداد رکوردهای انتخاب‌شده و عملیات گروهی را نمایش دهید. وضعیت انتخاب و اجرای عملیات را برنامه مدیریت می‌کند.',
-  accessibility: 'تعداد انتخاب‌ها در ناحیهٔ وضعیت اعلام می‌شود. دکمهٔ پاک کردن انتخاب پس از پاک شدن فوکوس را حفظ می‌کند.',
+  accessibility: 'تعداد انتخاب‌ها در ناحیهٔ وضعیت اعلام می‌شود. پس از پاک شدن انتخاب، فوکوس دکمهٔ فعال حفظ می‌شود.',
   example: {...example(BulkActionBarDemo, BulkReact, BulkAngular, 'ref-docs-data-example'),
     english: example(BulkEn, BulkReactEn, BulkAngularEn, 'ref-docs-data-example')},
   frameworkApi: {

@@ -10,8 +10,8 @@ export function BaftBulkActionBar({selectedCount, totalCount, actions, locale = 
   const t = bulkActionSummary(selectedCount, totalCount, locale);
   return <div className="bf-bulk-action-bar" role="group" aria-label={label || t.label} lang={locale}>
     <span className="bf-bulk-action-bar__count" role="status" aria-atomic="true">{t.summary}</span>
-    <button type="button" className="bf-bulk-action-bar__clear" aria-disabled={disabled || !t.count}
+    <button type="button" className="bf-bulk-action-bar__clear" aria-disabled={disabled || !t.count} tabIndex={disabled || !t.count ? -1 : undefined}
       onClick={() => {if (!disabled && t.count) onClear();}}>{t.clear}</button>
-    <BaftActionBar actions={actions} locale={locale} label={label} disabled={disabled || !t.count} onAction={onAction}/>
+    <BaftActionBar actions={actions} locale={locale} label={label} disabled={disabled || !t.count} keepFocusWhenDisabled onAction={onAction}/>
   </div>;
 }

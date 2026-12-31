@@ -14,8 +14,9 @@ export const BaftBulkActionBar = defineComponent({name: 'BaftBulkActionBar',
       return h('div', {class: 'bf-bulk-action-bar', role: 'group', 'aria-label': p.label || t.label, lang: p.locale}, [
         h('span', {class: 'bf-bulk-action-bar__count', role: 'status', 'aria-atomic': 'true'}, t.summary),
         h('button', {type: 'button', class: 'bf-bulk-action-bar__clear', 'aria-disabled': p.disabled || !t.count,
+          tabindex: p.disabled || !t.count ? -1 : undefined,
           onClick: () => {if (!p.disabled && t.count) emit('clear');}}, t.clear),
-        renderActionBar({actions: p.actions, locale: p.locale, label: p.label, disabled: p.disabled || !t.count},
+        renderActionBar({actions: p.actions, locale: p.locale, label: p.label, disabled: p.disabled || !t.count, keepFocusWhenDisabled: true},
           id => emit('action', id)),
       ]);
     };

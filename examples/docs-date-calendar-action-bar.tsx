@@ -41,6 +41,7 @@ const actionMembers = [
   row('actions', 'BaftActionBarItem[]', 'شناسه و عنوان یکتا و در صورت نیاز tone، busy و disabled را بدهید.', 'Provide unique IDs, labels and optional tone, busy and disabled states.'),
   row('align / label / locale', "'start' | 'end' / string", 'تراز منطقی، عنوان و زبان را تعیین کنید.', 'Set logical alignment, the group label and language.'),
   row('disabled', 'boolean', 'همهٔ عملیات را غیرفعال کنید.', 'Disable all actions.'),
+  row('keepFocusWhenDisabled', 'boolean', 'هنگام غیرفعال‌شدن گروه، فوکوس فعلی را حفظ کنید. دکمه‌های غیرفعال از ترتیب Tab خارج می‌شوند.', 'Preserve current focus when the group is disabled. Disabled buttons leave the Tab order.'),
 ];
 export const actionBarGuide: ComponentGuide = {
   usage: 'عملیات مرتبط را به‌صورت دکمه‌های قابل‌مشاهده نمایش دهید. عملیات در عرض کم به خط بعد می‌روند.',
