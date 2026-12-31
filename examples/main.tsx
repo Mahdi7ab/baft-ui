@@ -57,6 +57,7 @@ import '../styles/availability-picker.css';
 import '../styles/password-requirements.css';
 import '../styles/date-range-presets.css';
 import '../styles/time-zone-picker.css';
+import '../styles/scheduling-inputs.css';
 import '../styles/diverging-bar-chart.css';
 import '../styles/radar-chart.css';
 import '../styles/sankey-chart.css';

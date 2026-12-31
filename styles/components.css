@@ -39,6 +39,7 @@
 @import './password-requirements.css';
 @import './date-range-presets.css';
 @import './time-zone-picker.css';
+@import './scheduling-inputs.css';
 @import './diverging-bar-chart.css';
 @import './radar-chart.css';
 @import './sankey-chart.css';

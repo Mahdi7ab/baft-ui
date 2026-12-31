@@ -1,0 +1,38 @@
+@import './accessibility.css';
+
+baft-weekday-picker, baft-duration-picker { display: block; min-inline-size: 0; }
+.bf-weekdays, .bf-duration { box-sizing: border-box; min-inline-size: 0; max-inline-size: 100%; color: var(--ui-text); }
+.bf-weekdays { margin: 0; padding: var(--ui-space-3, .75rem); border: 1px solid var(--ui-border-strong); border-radius: var(--ui-radius-md, .75rem); }
+.bf-weekdays legend { padding-inline: .35rem; font-weight: 600; overflow-wrap: anywhere; }
+.bf-weekdays__options { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr)); gap: var(--ui-space-2, .5rem); }
+.bf-weekdays__option { display: flex; align-items: center; gap: var(--ui-space-2, .5rem); min-inline-size: 0;
+  min-block-size: var(--ui-control-main, 2.5rem); box-sizing: border-box; padding: .4rem .6rem;
+  border: 1px solid var(--ui-control-border, var(--ui-border-strong)); border-radius: var(--ui-radius-sm, .5rem);
+  background: var(--ui-surface); cursor: pointer; overflow-wrap: anywhere; }
+.bf-weekdays__option input { flex: none; margin: 0; inline-size: 1.125rem; block-size: 1.125rem; accent-color: var(--ui-primary); }
+.bf-weekdays__option:has(input:checked) { background: var(--ui-surface-muted); border-color: var(--ui-primary); }
+.bf-weekdays__option:has(input:focus-visible) { outline: var(--ui-focus-width, 2px) solid var(--ui-primary); outline-offset: 2px; }
+.bf-weekdays__option input:focus-visible { outline: none; }
+.bf-weekdays__option:has(input:disabled) { cursor: not-allowed; color: var(--ui-text-muted); }
+.bf-weekdays__footer { display: flex; align-items: center; flex-wrap: wrap; gap: var(--ui-space-2, .5rem); margin-block-start: var(--ui-space-3, .75rem); }
+.bf-weekdays__footer span { flex: 1 1 8rem; color: var(--ui-text-muted); font-size: var(--ui-font-sm, .875rem); }
+.bf-weekdays__footer button { min-block-size: var(--ui-control-compact, 2rem); padding-inline: .65rem; font: inherit;
+  color: var(--ui-text); background: var(--ui-surface); border: 1px solid var(--ui-control-border, var(--ui-border-strong)); border-radius: var(--ui-radius-sm, .5rem); }
+.bf-weekdays__footer button:enabled { cursor: pointer; }
+.bf-weekdays__footer button:enabled:not([aria-disabled=true]):hover { background: var(--ui-surface-muted); }
+.bf-weekdays__footer button:disabled, .bf-weekdays__footer button[aria-disabled=true] { color: var(--ui-text-muted); border-style: dashed; cursor: default; }
+.bf-duration { display: grid; gap: var(--ui-space-1, .25rem); }
+.bf-duration label { font-weight: 600; overflow-wrap: anywhere; }
+.bf-duration select { box-sizing: border-box; min-inline-size: 0; inline-size: 100%; min-block-size: var(--ui-control-main, 2.5rem);
+  padding-inline: .65rem; font: inherit; color: var(--ui-text); background: var(--ui-surface);
+  border: 1px solid var(--ui-control-border, var(--ui-border-strong)); border-radius: var(--ui-radius-sm, .5rem); }
+.bf-duration p { margin: 0; color: var(--ui-text-muted); font-size: var(--ui-font-sm, .875rem); overflow-wrap: anywhere; }
+@media (pointer: coarse) {
+  .bf-weekdays__option, .bf-weekdays__footer button, .bf-duration select { min-block-size: var(--ui-control-touch, 2.75rem); }
+  .bf-duration select { font-size: max(1rem, 16px); }
+}
+@media (forced-colors: active) {
+  .bf-weekdays__option:has(input:checked) { border: 2px solid Highlight; }
+  .bf-weekdays__option:has(input:focus-visible) { outline-color: Highlight; }
+  .bf-weekdays__footer button:disabled, .bf-duration select:disabled { color: GrayText; border-color: GrayText; }
+}

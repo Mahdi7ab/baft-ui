@@ -306,6 +306,8 @@ test('built component guides at 320px: language, layout and automated accessibil
           'legend, .bf-availability__zone, .bf-availability__day p, .bf-availability__slot bdi');
         if (id === 'date-range-presets') await checkTextContrast(page, '.bf-range-presets', 'legend, .bf-range-presets__option strong, .bf-range-presets__option small');
         if (id === 'time-zone-picker') await checkTextContrast(page, '.bf-time-zone', 'label, .bf-time-zone__hint');
+        if (id === 'weekday-picker') await checkTextContrast(page, '.bf-weekdays', 'legend, .bf-weekdays__option span, .bf-weekdays__footer span');
+        if (id === 'duration-picker') await checkTextContrast(page, '.bf-duration', 'label');
         if (id === 'rating-distribution') await checkTextContrast(page, '.bf-rating-distribution',
           '.bf-rating-distribution__title, .bf-rating-distribution__summary, .bf-rating-distribution__label, .bf-rating-distribution__values');
         if (id === 'range-slider') await checkTextContrast(page, '.bf-range-slider',

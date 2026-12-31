@@ -153,6 +153,10 @@ function createSamples(language: PreviewLanguage) {
     BaftTimeZonePicker: <Value initial={null as string | null} render={(v, set) => <C.BaftTimeZonePicker
       label={t('Time zone', 'منطقهٔ زمانی')} timeZones={['UTC', 'Asia/Tehran', 'Europe/London', 'America/New_York']}
       referenceTime={Date.UTC(2026, 3, 6, 9)} locale={language} value={v} onValueChange={set}/>}/>,
+    BaftWeekdayPicker: <Value initial={[1, 3, 5] as C.BaftWeekday[]} render={(v, set) => <C.BaftWeekdayPicker
+      label={t('Recurring days', 'روزهای تکرار')} locale={language} value={v} onValueChange={set}/>}/>,
+    BaftDurationPicker: <Value initial={1800 as number | null} render={(v, set) => <C.BaftDurationPicker
+      label={t('Session duration', 'مدت جلسه')} locale={language} value={v} onValueChange={set}/>}/>,
     BaftFileUpload: <Value initial={[] as File[]} render={(v, set) => <C.BaftFileUpload locale={language} label={t('Attachment', 'پیوست')} value={v} onChange={set}/>}/>,
     BaftFileList: <Value initial={[
       {id: '1', name: 'invoice.pdf', size: 245000, status: 'uploading', progress: 64},

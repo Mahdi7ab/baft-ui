@@ -1,6 +1,8 @@
 import type {CatalogComponent} from './component-catalog';
 
 export const englishGuides = {
+  'weekday-picker': {usage: 'Choose the ISO weekdays for a recurring schedule. Values are emitted in Monday-to-Sunday order.', accessibility: 'Each day has a native checkbox. The optional actions select all days or clear the selection.'},
+  'duration-picker': {usage: 'Choose an elapsed duration from the allowed seconds. The form submits the number of seconds.', accessibility: 'The native select has a visible label. Unavailable values and invalid options are described in text.'},
   'date-range-presets': {usage: 'Choose a reporting period and use its preset ID or inclusive Gregorian date range.', accessibility: 'Each option shows its dates. Options outside the allowed bounds are disabled and identified in text.'},
   'time-zone-picker': {usage: 'Choose a time-zone ID from the allowed list. The form stores the ID.', accessibility: 'The native select groups zones by region. When offsets are shown, the reference time is described.'},
   'password-requirements': {usage: 'Show password requirements as a person types. Enforce the policy again on the server.', accessibility: 'Each requirement has a text status and symbol. Associate the guide with the password input using describedBy.'},

@@ -1271,11 +1271,22 @@ test('reference app restores deep links and history and displays consistent demo
           await open(`?direct=editing-${component.id}#/docs/components/${component.id}`, component.nameFa);
           await selectFramework('React');
           await waitFor(`${component.id} live example`, async () => await evaluate(
-            `!!document.querySelector('${editingPreview} :is(.bf-calendar select, .bf-editor-content, .bf-availability, .bf-range-presets, .bf-time-zone)')`) || undefined);
+            `!!document.querySelector('${editingPreview} :is(.bf-calendar select, .bf-editor-content, .bf-availability, .bf-range-presets, .bf-time-zone, .bf-weekdays, .bf-duration)')`) || undefined);
           await expectExampleTab(0, false);
           assert.deepEqual(await evaluate(`Array.from(document.querySelectorAll('.ref-docs section h2'), heading => heading.textContent)`),
             ['نمونه و کد', 'ویژگی‌های اصلی React', 'دسترس‌پذیری'], component.id);
           switch (component.id) {
+            case 'weekday-picker':
+              await evaluate(`document.querySelector('${editingPreview} .bf-weekdays button').click()`);
+              await waitFor('all weekdays selected', async () =>
+                await evaluate(`document.querySelectorAll('${editingPreview} .bf-weekdays input:checked').length === 7`) || undefined);
+              break;
+            case 'duration-picker':
+              assert.equal(await evaluate(`(() => {
+                const select = document.querySelector('${editingPreview} .bf-duration select');
+                select.value = '60'; select.dispatchEvent(new Event('change', {bubbles:true})); return select.value;
+              })()`), '60');
+              break;
             case 'date-range-presets':
               await evaluate(`document.querySelector('${editingPreview} .bf-range-presets input[value="today"]').click()`);
               assert.deepEqual(await editingModel(), ['2026-04-06 – 2026-04-06']);
@@ -1364,7 +1375,7 @@ test('reference app restores deep links and history and displays consistent demo
               break;
             }
           }
-          if (!['text-editor', 'date-calendar', 'availability-picker', 'date-range-presets', 'time-zone-picker'].includes(component.id)) {
+          if (!['text-editor', 'date-calendar', 'availability-picker', 'date-range-presets', 'time-zone-picker', 'weekday-picker', 'duration-picker'].includes(component.id)) {
             await changePickerPart(0, '');
             assert.deepEqual(await editingModel(), ['null'], `${component.id} clear`);
             assert.deepEqual(await evaluate(`performance.getEntriesByType('resource').map(entry => new URL(entry.name).pathname)

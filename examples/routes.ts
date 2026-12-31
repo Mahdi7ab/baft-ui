@@ -87,6 +87,7 @@ const componentIcons: Partial<Record<CatalogComponent['id'], BaftMenuIcon>> = {
   'date-time-picker': icons.schedule, 'date-range-picker': icons.calendarRange,
   'time-range-picker': icons.clock, 'date-time-range-picker': icons.calendarRange, 'availability-picker': icons.calendar,
   'date-range-presets': icons.calendarRange, 'time-zone-picker': icons.clock,
+  'weekday-picker': icons.calendar, 'duration-picker': icons.clock,
   'data-grid': icons.grid, 'crud-table': icons.table, 'crud-form': icons.fields, 'crud-wizard': icons.steps,
   'audit-log-table': icons.clock, 'price-tier-display': icons.tag,
   menu: icons.menu, 'action-menu': icons.menu, tabs: icons.tabs, stepbar: icons.steps, breadcrumb: icons.trail, 'cart-menu': icons.cart,
@@ -121,7 +122,7 @@ const docsTopics = {
     ['عدد و مبلغ', icons.numbers, ['slider', 'range-slider', 'number-stepper', 'price-input', 'grouped-number-input']],
   ],
   editing: [
-    ['تاریخ و زمان', icons.calendar, ['date-picker', 'date-calendar', 'time-picker', 'date-time-picker', 'date-range-picker', 'time-range-picker', 'date-time-range-picker', 'availability-picker', 'date-range-presets', 'time-zone-picker']],
+    ['تاریخ و زمان', icons.calendar, ['date-picker', 'date-calendar', 'time-picker', 'date-time-picker', 'date-range-picker', 'time-range-picker', 'date-time-range-picker', 'availability-picker', 'date-range-presets', 'time-zone-picker', 'weekday-picker', 'duration-picker']],
     ['ویرایش محتوا', icons.edit, ['text-editor']],
   ],
   data: [
