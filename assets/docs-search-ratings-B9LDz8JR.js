@@ -1,0 +1,621 @@
+import{r as o,j as e}from"./index-CiUkMM5x.js";import"./report-locales-CEI7TTaw.js";import"./toolbar-DfyMbQAm.js";import{k as F,d as P,o as $,e as N,c as W,l as q,i as O,b as M,a as z,n as T,m as U,B as Q}from"./copy-button-Ba1YPnMA.js";import{B as K}from"./password-input-DFr2KAT3.js";const X=[{id:"address",label:"بررسی نشانی"},{id:"pack",label:"بسته‌بندی کالاها"},{id:"ship",label:"ارسال"}];function Y(){const[t,a]=o.useState(["address"]);return e.jsx(F,{label:"آماده‌سازی سفارش",locale:"fa",dir:"rtl",items:X,checkedIds:t,onCheckedChange:a})}const Z=`import {useState} from 'react';
+import {BaftChecklist, type BaftChecklistItem} from '../../react';
+import '../../styles/tokens.css';
+import '../../styles/checklist.css';
+
+const items: readonly BaftChecklistItem[] = [
+  {
+    "id": "address",
+    "label": "بررسی نشانی"
+  },
+  {
+    "id": "pack",
+    "label": "بسته‌بندی کالاها"
+  },
+  {
+    "id": "ship",
+    "label": "ارسال"
+  }
+];
+
+export default function ChecklistExample() {
+  const [checkedIds, setCheckedIds] = useState<string[]>(['address']);
+  return <BaftChecklist label="آماده‌سازی سفارش" locale="fa" dir="rtl" items={items} checkedIds={checkedIds} onCheckedChange={setCheckedIds}/>;
+}
+`,_=`import {Component, signal} from '@angular/core';
+import {BaftChecklistComponent, type BaftChecklistItem} from '../../angular';
+
+// Load styles/tokens.css and styles/angular-controls.css globally.
+@Component({selector: 'app-checklist-demo', standalone: true, imports: [BaftChecklistComponent],
+  template: \`<baft-checklist label="آماده‌سازی سفارش" locale="fa" dir="rtl" [items]="items" [checkedIds]="checkedIds()" (checkedIdsChange)="checkedIds.set($event)" />\`})
+export class ChecklistExampleComponent {
+  readonly items: readonly BaftChecklistItem[] = [
+  {
+    "id": "address",
+    "label": "بررسی نشانی"
+  },
+  {
+    "id": "pack",
+    "label": "بسته‌بندی کالاها"
+  },
+  {
+    "id": "ship",
+    "label": "ارسال"
+  }
+];
+  readonly checkedIds = signal<string[]>(['address']);
+}
+`,ee=[{id:"address",label:"Verify address"},{id:"pack",label:"Pack items"},{id:"ship",label:"Dispatch"}];function te(){const[t,a]=o.useState(["address"]);return e.jsx(F,{label:"Order preparation",locale:"en",dir:"ltr",items:ee,checkedIds:t,onCheckedChange:a})}const ae=`import {useState} from 'react';
+import {BaftChecklist, type BaftChecklistItem} from '../../react';
+import '../../styles/tokens.css';
+import '../../styles/checklist.css';
+
+const items: readonly BaftChecklistItem[] = [
+  {
+    "id": "address",
+    "label": "Verify address"
+  },
+  {
+    "id": "pack",
+    "label": "Pack items"
+  },
+  {
+    "id": "ship",
+    "label": "Dispatch"
+  }
+];
+
+export default function ChecklistExample() {
+  const [checkedIds, setCheckedIds] = useState<string[]>(['address']);
+  return <BaftChecklist label="Order preparation" locale="en" dir="ltr" items={items} checkedIds={checkedIds} onCheckedChange={setCheckedIds}/>;
+}
+`,re=`import {Component, signal} from '@angular/core';
+import {BaftChecklistComponent, type BaftChecklistItem} from '../../angular';
+
+// Load styles/tokens.css and styles/angular-controls.css globally.
+@Component({selector: 'app-checklist-demo', standalone: true, imports: [BaftChecklistComponent],
+  template: \`<baft-checklist label="Order preparation" locale="en" dir="ltr" [items]="items" [checkedIds]="checkedIds()" (checkedIdsChange)="checkedIds.set($event)" />\`})
+export class ChecklistExampleComponent {
+  readonly items: readonly BaftChecklistItem[] = [
+  {
+    "id": "address",
+    "label": "Verify address"
+  },
+  {
+    "id": "pack",
+    "label": "Pack items"
+  },
+  {
+    "id": "ship",
+    "label": "Dispatch"
+  }
+];
+  readonly checkedIds = signal<string[]>(['address']);
+}
+`;function ne(){return e.jsx(P,{label:"عملکرد تحویل",locale:"fa",dir:"rtl",value:72,target:80,unit:"%"})}const le=`import {BaftGaugeChart} from '../../react';
+import '../../styles/tokens.css';
+import '../../styles/gauge-chart.css';
+
+export default function GaugeChartExample() {
+  return <BaftGaugeChart label="عملکرد تحویل" locale="fa" dir="rtl" value={72} target={80} unit="%"/>;
+}
+`,oe=`import {Component} from '@angular/core';
+import {BaftGaugeChartComponent} from '../../angular';
+
+// Load styles/tokens.css and styles/angular-controls.css globally.
+@Component({selector: 'app-gauge-chart-demo', standalone: true, imports: [BaftGaugeChartComponent],
+  template: \`<baft-gauge-chart label="عملکرد تحویل" locale="fa" dir="rtl" [value]="72" [target]="80" unit="%" />\`})
+export class GaugeChartExampleComponent {}
+`;function se(){return e.jsx(P,{label:"Delivery performance",locale:"en",dir:"ltr",value:72,target:80,unit:"%"})}const ie=`import {BaftGaugeChart} from '../../react';
+import '../../styles/tokens.css';
+import '../../styles/gauge-chart.css';
+
+export default function GaugeChartExample() {
+  return <BaftGaugeChart label="Delivery performance" locale="en" dir="ltr" value={72} target={80} unit="%"/>;
+}
+`,me=`import {Component} from '@angular/core';
+import {BaftGaugeChartComponent} from '../../angular';
+
+// Load styles/tokens.css and styles/angular-controls.css globally.
+@Component({selector: 'app-gauge-chart-demo', standalone: true, imports: [BaftGaugeChartComponent],
+  template: \`<baft-gauge-chart label="Delivery performance" locale="en" dir="ltr" [value]="72" [target]="80" unit="%" />\`})
+export class GaugeChartExampleComponent {}
+`,f=(t,a,n,r)=>({preview:e.jsx("div",{className:r,children:e.jsx(t,{})}),snippets:[{framework:"React",code:a},{framework:"Angular",code:n}]}),u=(t,a,n,r)=>({name:t,values:a,description:n,descriptionEn:r}),H=u("label / locale / dir","string / string / rtl | ltr","عنوان، زبان و جهت را تعیین کنید.","Set the title, locale and direction."),x=[u("items / checkedIds","readonly BaftChecklistItem[] / readonly string[]","شناسه‌های یکتا و انتخاب‌های فعلی را بدهید. گزینهٔ غیرفعال در انتخاب گروهی تغییر نمی‌کند.","Provide unique IDs and current selections. Bulk selection leaves disabled items unchanged."),u("onCheckedChange / checkedIdsChange / update:checkedIds","string[]","درخواست تغییر را دریافت و انتخاب‌ها را در برنامه به‌روز کنید.","Handle the change request and update selections in your app."),u("selectAll / disabled","boolean","انتخاب گروهی را پنهان کنید یا فهرست را غیرفعال کنید.","Hide the bulk selection control or disable the checklist."),H],B=[u("value / min / max / target","number","مقدار و هدف اختیاری باید در محدوده باشند. پیش‌فرض محدوده صفر تا صد است.","The value and optional target must be within the range. The default range is 0 to 100."),u("unit / description","string","واحد و توضیح اختیاری را اضافه کنید.","Add an optional unit and description."),H],Lt={usage:"برای انتخاب چند مورد و نمایش پیشرفت انتخاب از فهرست استفاده کنید. انتخاب‌ها را در برنامه نگه دارید.",accessibility:"چک‌باکس‌ها با صفحه‌کلید کار می‌کنند و انتخاب ناقص گروهی اعلام می‌شود.",example:{...f(Y,Z,_,"ref-docs-form-example"),english:f(te,ae,re,"ref-docs-form-example")},frameworkApi:{React:{component:"BaftChecklist",members:x},Angular:{component:"BaftChecklistComponent",selector:"baft-checklist",members:x},Vue:{component:"BaftChecklist",members:x}}},Ft={usage:"یک مقدار را در محدوده‌ای مشخص و همراه با هدف اختیاری نمایش دهید. مقیاس همیشه از چپ به راست افزایش می‌یابد.",accessibility:"مقدار، هدف و محدوده به‌صورت متن در دسترس هستند. شکل نشانگر تزئینی است.",example:{...f(ne,le,oe,"ref-docs-display-example"),english:f(se,ie,me,"ref-docs-display-example")},frameworkApi:{React:{component:"BaftGaugeChart",members:B},Angular:{component:"BaftGaugeChartComponent",selector:"baft-gauge-chart",members:B},Vue:{component:"BaftGaugeChart",members:B}}};function ce(){const[t,a]=o.useState({from:20,to:70});return e.jsxs("div",{lang:"fa",dir:"rtl",children:[e.jsx($,{label:"بازهٔ قیمت",value:t,onValueChange:a,step:5}),e.jsxs("p",{role:"status",children:[t.from," – ",t.to]})]})}const pe=`import {useState} from 'react';
+import {BaftRangeSlider, type BaftRangeSliderValue} from '../../react';
+import '../../styles/tokens.css';
+import '../../styles/range-slider.css';
+
+export function RangeSliderDemo() {
+  const [range, setRange] = useState<BaftRangeSliderValue>({from: 20, to: 70});
+  return <div lang="fa" dir="rtl"><BaftRangeSlider label="بازهٔ قیمت" value={range} onValueChange={setRange} step={5}/>
+    <p role="status">{range.from} – {range.to}</p></div>;
+}
+`,de=`import {Component, signal} from '@angular/core';
+import {BaftRangeSliderComponent, type BaftRangeSliderValue} from '../../angular';
+
+// Load styles/tokens.css and styles/angular-controls.css globally.
+@Component({selector: 'app-range-slider-demo', standalone: true, imports: [BaftRangeSliderComponent],
+  host: {lang: 'fa', dir: 'rtl'}, template: \`
+    <baft-range-slider label="بازهٔ قیمت" [value]="range()" (valueChange)="range.set($event)" [step]="5" />
+    <p role="status">{{range().from}} – {{range().to}}</p>\`})
+export class RangeSliderDemoComponent {
+  readonly range = signal<BaftRangeSliderValue>({from: 20, to: 70});
+}
+`;function ue(){const[t,a]=o.useState({from:20,to:70});return e.jsxs("div",{lang:"en",dir:"ltr",children:[e.jsx($,{label:"Price range",locale:"en",value:t,onValueChange:a,step:5}),e.jsxs("p",{role:"status",children:[t.from," – ",t.to]})]})}const fe=`import {useState} from 'react';
+import {BaftRangeSlider, type BaftRangeSliderValue} from '../../react';
+import '../../styles/tokens.css';
+import '../../styles/range-slider.css';
+
+export function RangeSliderDemo() {
+  const [range, setRange] = useState<BaftRangeSliderValue>({from: 20, to: 70});
+  return <div lang="en" dir="ltr"><BaftRangeSlider label="Price range" locale="en" value={range} onValueChange={setRange} step={5}/>
+    <p role="status">{range.from} – {range.to}</p></div>;
+}
+`,ge=`import {Component, signal} from '@angular/core';
+import {BaftRangeSliderComponent, type BaftRangeSliderValue} from '../../angular';
+
+// Load styles/tokens.css and styles/angular-controls.css globally.
+@Component({selector: 'app-range-slider-demo', standalone: true, imports: [BaftRangeSliderComponent],
+  host: {lang: 'en', dir: 'ltr'}, template: \`
+    <baft-range-slider label="Price range" locale="en" [value]="range()" (valueChange)="range.set($event)" [step]="5" />
+    <p role="status">{{range().from}} – {{range().to}}</p>\`})
+export class RangeSliderDemoComponent {
+  readonly range = signal<BaftRangeSliderValue>({from: 20, to: 70});
+}
+`,be=[{label:"موجودی آغاز",value:100,kind:"total"},{label:"دریافت",value:35},{label:"ارسال",value:-20},{label:"موجودی پایان",value:115,kind:"total"}];function he(){return e.jsx("div",{lang:"fa",dir:"rtl",children:e.jsx(N,{label:"تغییر موجودی",items:be})})}const ve=`import {BaftWaterfallChart, type BaftWaterfallItem} from '../../react';
+import '../../styles/tokens.css';
+import '../../styles/waterfall-chart.css';
+
+const items: BaftWaterfallItem[] = [
+  {label: 'موجودی آغاز', value: 100, kind: 'total'}, {label: 'دریافت', value: 35},
+  {label: 'ارسال', value: -20}, {label: 'موجودی پایان', value: 115, kind: 'total'},
+];
+export function WaterfallChartDemo() {
+  return <div lang="fa" dir="rtl"><BaftWaterfallChart label="تغییر موجودی" items={items}/></div>;
+}
+`,ye=`import {Component} from '@angular/core';
+import {BaftWaterfallChartComponent, type BaftWaterfallItem} from '../../angular';
+
+// Load styles/tokens.css and styles/angular-controls.css globally.
+@Component({selector: 'app-waterfall-chart-demo', standalone: true, imports: [BaftWaterfallChartComponent],
+  host: {lang: 'fa', dir: 'rtl'}, template: \`<baft-waterfall-chart label="تغییر موجودی" [items]="items" />\`})
+export class WaterfallChartDemoComponent {
+  readonly items: BaftWaterfallItem[] = [
+    {label: 'موجودی آغاز', value: 100, kind: 'total'}, {label: 'دریافت', value: 35},
+    {label: 'ارسال', value: -20}, {label: 'موجودی پایان', value: 115, kind: 'total'},
+  ];
+}
+`,Ce=[{label:"Opening stock",value:100,kind:"total"},{label:"Received",value:35},{label:"Shipped",value:-20},{label:"Closing stock",value:115,kind:"total"}];function xe(){return e.jsx("div",{lang:"en",dir:"ltr",children:e.jsx(N,{label:"Stock changes",locale:"en",items:Ce})})}const Be=`import {BaftWaterfallChart, type BaftWaterfallItem} from '../../react';
+import '../../styles/tokens.css';
+import '../../styles/waterfall-chart.css';
+
+const items: BaftWaterfallItem[] = [
+  {label: 'Opening stock', value: 100, kind: 'total'}, {label: 'Received', value: 35},
+  {label: 'Shipped', value: -20}, {label: 'Closing stock', value: 115, kind: 'total'},
+];
+export function WaterfallChartDemo() {
+  return <div lang="en" dir="ltr"><BaftWaterfallChart label="Stock changes" locale="en" items={items}/></div>;
+}
+`,ke=`import {Component} from '@angular/core';
+import {BaftWaterfallChartComponent, type BaftWaterfallItem} from '../../angular';
+
+// Load styles/tokens.css and styles/angular-controls.css globally.
+@Component({selector: 'app-waterfall-chart-demo', standalone: true, imports: [BaftWaterfallChartComponent],
+  host: {lang: 'en', dir: 'ltr'}, template: \`<baft-waterfall-chart label="Stock changes" locale="en" [items]="items" />\`})
+export class WaterfallChartDemoComponent {
+  readonly items: BaftWaterfallItem[] = [
+    {label: 'Opening stock', value: 100, kind: 'total'}, {label: 'Received', value: 35},
+    {label: 'Shipped', value: -20}, {label: 'Closing stock', value: 115, kind: 'total'},
+  ];
+}
+`,g=(t,a,n,r)=>({preview:e.jsx("div",{className:`ref-docs-${r}-example`,children:e.jsx(t,{})}),snippets:[{framework:"React",code:a},{framework:"Angular",code:n}]}),p=(t,a,n,r)=>({name:t,values:a,description:n,descriptionEn:r}),k=[p("min / max / step","number","حدود و گام مشترک هر دو کنترل را تعیین کنید.","Set the shared bounds and step for both handles."),p("label / fromLabel / toLabel","string","عنوان گروه و نام هر کنترل را تعیین کنید.","Name the group and each handle."),p("disabled / locale / name","boolean / string","وضعیت غیرفعال، زبان و نام فرم را تنظیم کنید.","Set disabled state, language and form name.")],Pt={usage:"برای انتخاب حد پایین و بالا از دو کنترل بازه استفاده کنید. هر دو کنترل روی یک گام مشترک حرکت می‌کنند.",accessibility:"هر حد یک کنترل بومی با نام و مقدار مستقل است. کنترل‌ها از یکدیگر عبور نمی‌کنند.",example:{...g(ce,pe,de,"form"),english:g(ue,fe,ge,"form")},frameworkApi:{React:{component:"BaftRangeSlider",members:[p("value / onValueChange","{from, to} / callback","بازه را کنترل کنید. defaultValue برای مقدار اولیه است.","Control the range, or use defaultValue for an initial value."),...k]},Angular:{component:"BaftRangeSliderComponent",selector:"baft-range-slider",members:[p("[formControl] / valueChange","BaftRangeSliderValue","از فرم واکنشی یا value و valueChange استفاده کنید.","Use a reactive form or value and valueChange."),...k]},Vue:{component:"BaftRangeSlider",members:[p("v-model","{from, to}","حد پایین و بالا را نگه دارید.","Store the lower and upper values."),...k]}}},S=[p("items","BaftWaterfallItem[]","تغییر علامت‌دار یا مقدار مطلق با kind برابر total را وارد کنید.","Provide signed changes or absolute values with kind set to total."),p("label / description / locale / dir","string","عنوان، توضیح، زبان و جهت نمودار را تعیین کنید.","Set the chart title, description, language and direction.")],$t={usage:"تغییرات تجمعی مانند موجودی آغاز، دریافت و ارسال را نمایش دهید. ردیف total مانده را به مقدار مطلق تنظیم می‌کند.",accessibility:"نام، نوع تغییر، مقدار و مانده برای هر ردیف به‌صورت متن در دسترس هستند. رنگ تنها نشانهٔ تغییر نیست.",example:{...g(he,ve,ye,"display"),english:g(xe,Be,ke,"display")},frameworkApi:{React:{component:"BaftWaterfallChart",members:S},Angular:{component:"BaftWaterfallChartComponent",selector:"baft-waterfall-chart",members:S},Vue:{component:"BaftWaterfallChart",members:S}}};function Se(){const[t,a]=o.useState("");return e.jsx("div",{lang:"fa",dir:"rtl",children:e.jsx(K,{label:"رمز عبور",hint:"برای نمایش یا پنهان کردن رمز از دکمه استفاده کنید.",locale:"fa",value:t,onValueChange:a,autoComplete:"new-password"})})}const Re=`import {useState} from 'react';
+import {BaftPasswordInput} from '../../react';
+import '../../styles/tokens.css';
+import '../../styles/entry-controls.css';
+
+export function PasswordInputDemo() {
+  const [value, setValue] = useState('');
+  return <div lang="fa" dir="rtl">
+    <BaftPasswordInput label="رمز عبور" hint="برای نمایش یا پنهان کردن رمز از دکمه استفاده کنید." locale="fa"
+      value={value} onValueChange={setValue} autoComplete="new-password"/>
+  </div>;
+}
+`,we=`import {Component} from '@angular/core';
+import {FormControl, ReactiveFormsModule} from '@angular/forms';
+import {BaftPasswordInputComponent} from '../../angular';
+
+// Load styles/tokens.css and styles/angular-controls.css globally.
+@Component({selector: 'app-password-input-demo', standalone: true, imports: [BaftPasswordInputComponent, ReactiveFormsModule],
+  host: {lang: 'fa', dir: 'rtl'}, template: \`
+    <baft-password-input fieldId="demo-password" label="رمز عبور" hint="برای نمایش یا پنهان کردن رمز از دکمه استفاده کنید." locale="fa"
+      autoComplete="new-password" [formControl]="control" />\`})
+export class PasswordInputDemoComponent {
+  readonly control = new FormControl('', {nonNullable: true});
+}
+`;function De(){const[t,a]=o.useState("");return e.jsx("div",{lang:"en",dir:"ltr",children:e.jsx(K,{label:"Password",hint:"Use the button to show or hide your password.",locale:"en",value:t,onValueChange:a,autoComplete:"new-password"})})}const Ie=`import {useState} from 'react';
+import {BaftPasswordInput} from '../../react';
+import '../../styles/tokens.css';
+import '../../styles/entry-controls.css';
+
+export function PasswordInputDemo() {
+  const [value, setValue] = useState('');
+  return <div lang="en" dir="ltr">
+    <BaftPasswordInput label="Password" hint="Use the button to show or hide your password." locale="en"
+      value={value} onValueChange={setValue} autoComplete="new-password"/>
+  </div>;
+}
+`,Ae=`import {Component} from '@angular/core';
+import {FormControl, ReactiveFormsModule} from '@angular/forms';
+import {BaftPasswordInputComponent} from '../../angular';
+
+// Load styles/tokens.css and styles/angular-controls.css globally.
+@Component({selector: 'app-password-input-demo', standalone: true, imports: [BaftPasswordInputComponent, ReactiveFormsModule],
+  host: {lang: 'en', dir: 'ltr'}, template: \`
+    <baft-password-input fieldId="demo-password" label="Password" hint="Use the button to show or hide your password." locale="en"
+      autoComplete="new-password" [formControl]="control" />\`})
+export class PasswordInputDemoComponent {
+  readonly control = new FormControl('', {nonNullable: true});
+}
+`;function Ve(){return e.jsx("div",{lang:"fa",dir:"rtl",children:e.jsx(W,{label:"تغییرات یادداشت سفارش",locale:"fa",before:`تحویل در نوبت صبح
+هنگام رسیدن تماس بگیرید`,after:`تحویل در نوبت عصر
+هنگام رسیدن تماس بگیرید`})})}const je=`import {BaftDiffViewer} from '../../react';
+import '../../styles/tokens.css';
+import '../../styles/diff-viewer.css';
+
+export function DiffViewerDemo() {
+  return <div lang="fa" dir="rtl">
+    <BaftDiffViewer label="تغییرات یادداشت سفارش" locale="fa"
+      before={"تحویل در نوبت صبح\\nهنگام رسیدن تماس بگیرید"} after={"تحویل در نوبت عصر\\nهنگام رسیدن تماس بگیرید"}/>
+  </div>;
+}
+`,Ee=`import {Component} from '@angular/core';
+import {BaftDiffViewerComponent} from '../../angular';
+
+// Load styles/tokens.css and styles/diff-viewer.css globally.
+@Component({selector: 'app-diff-viewer-demo', standalone: true, imports: [BaftDiffViewerComponent],
+  host: {lang: 'fa', dir: 'rtl'}, template: \`
+    <baft-diff-viewer label="تغییرات یادداشت سفارش" locale="fa" [before]="before" [after]="after" />\`})
+export class DiffViewerDemoComponent {
+  readonly before = "تحویل در نوبت صبح\\nهنگام رسیدن تماس بگیرید";
+  readonly after = "تحویل در نوبت عصر\\nهنگام رسیدن تماس بگیرید";
+}
+`;function Ge(){return e.jsx("div",{lang:"en",dir:"ltr",children:e.jsx(W,{label:"Order note changes",locale:"en",before:`Delivery in the morning
+Call on arrival`,after:`Delivery in the afternoon
+Call on arrival`})})}const Le=`import {BaftDiffViewer} from '../../react';
+import '../../styles/tokens.css';
+import '../../styles/diff-viewer.css';
+
+export function DiffViewerDemo() {
+  return <div lang="en" dir="ltr">
+    <BaftDiffViewer label="Order note changes" locale="en"
+      before={"Delivery in the morning\\nCall on arrival"} after={"Delivery in the afternoon\\nCall on arrival"}/>
+  </div>;
+}
+`,Fe=`import {Component} from '@angular/core';
+import {BaftDiffViewerComponent} from '../../angular';
+
+// Load styles/tokens.css and styles/diff-viewer.css globally.
+@Component({selector: 'app-diff-viewer-demo', standalone: true, imports: [BaftDiffViewerComponent],
+  host: {lang: 'en', dir: 'ltr'}, template: \`
+    <baft-diff-viewer label="Order note changes" locale="en" [before]="before" [after]="after" />\`})
+export class DiffViewerDemoComponent {
+  readonly before = "Delivery in the morning\\nCall on arrival";
+  readonly after = "Delivery in the afternoon\\nCall on arrival";
+}
+`;function b(t,a,n,r){return{preview:e.jsx("div",{className:`ref-docs-${r}-example`,children:e.jsx(t,{})}),snippets:[{framework:"React",code:a},{framework:"Angular",code:n}]}}const s=(t,a,n,r)=>({name:t,values:a,description:n,descriptionEn:r}),R=[s("label / locale","string / string","عنوان قابل مشاهده و زبان دکمه را مشخص کنید.","Provide a visible label and the button language."),s("autoComplete","current-password | new-password | off","نوع تکمیل خودکار مرورگر را تعیین کنید.","Choose the browser autofill purpose."),s("required / disabled / readOnly / hint / error","boolean / string","وضعیت و پیام‌های مرتبط با ورودی را تنظیم کنید.","Set field states and associated help or error text."),s("describedBy","string","شناسه‌های راهنمای بیرونی را با فاصله جدا کنید.","Provide space-separated IDs of external help text.")],Nt={usage:"برای ورود رمز با امکان نمایش موقت آن از این فیلد استفاده کنید. مقدار رمز را در گزارش‌ها یا پیام وضعیت نمایش ندهید.",accessibility:"عنوان ورودی همیشه دیده می‌شود. دکمهٔ نمایش و پنهان کردن نام فیلد را دارد و راهنما و خطا به ورودی متصل‌اند.",example:{...b(Se,Re,we,"form"),english:b(De,Ie,Ae,"form")},frameworkApi:{React:{component:"BaftPasswordInput",members:[...R,s("value / onValueChange","string / callback","مقدار را در فرم کنترل کنید.","Control the value in your form.")]},Angular:{component:"BaftPasswordInputComponent",selector:"baft-password-input",members:[...R,s("fieldId / valueChange","string / output","شناسهٔ یکتا بدهید. از فرم Angular یا رویداد تغییر استفاده کنید.","Provide a unique ID. Use Angular forms or the change output.")]},Vue:{component:"BaftPasswordInput",members:[...R,s("modelValue / update:modelValue","string / event","مقدار را با v-model کنترل کنید.","Control the value with v-model.")]}}},w=[s("before / after","string / string","متن پیشین و جدید را برای مقایسهٔ خط‌به‌خط بدهید.","Provide the original and revised plain text."),s("label / locale / maxLines","string / string / number","عنوان، زبان و سقف خط‌های هر متن را تعیین کنید. پیش‌فرض سقف ۲۰۰۰ خط است.","Set the title, language and line limit per input. The default limit is 2,000 lines.")],Wt={usage:"برای بررسی تغییرات متن یا یادداشت، نسخهٔ قبلی و جدید را مقایسه کنید. ورودی‌های بزرگ با پیام محدودیت نمایش داده می‌شوند.",accessibility:"جدول نام دارد و با صفحه‌کلید اسکرول می‌شود. نوع تغییر با متن و نشانه نیز مشخص است.",example:{...b(Ve,je,Ee,"display"),english:b(Ge,Le,Fe,"display")},frameworkApi:{React:{component:"BaftDiffViewer",members:w},Angular:{component:"BaftDiffViewerComponent",selector:"baft-diff-viewer",members:w},Vue:{component:"BaftDiffViewer",members:w}}};function Pe(){const[t,a]=o.useState([{id:"1",name:"invoice.pdf",size:245e3,status:"uploading",progress:64},{id:"2",name:"receipt.pdf",size:82e3,status:"error",error:"ارتباط قطع شد."}]);return e.jsx("div",{lang:"fa",dir:"rtl",children:e.jsx(q,{items:t,label:"وضعیت فایل‌ها",removable:!0,retryable:!0,onRemove:n=>a(r=>r.filter(l=>l.id!==n)),onRetry:n=>a(r=>r.map(l=>l.id===n?{...l,status:"uploading",progress:0,error:void 0}:l))})})}const $e=`import {useState} from 'react';
+import {BaftFileList, type BaftFileListItem} from '../../react';
+import '../../styles/tokens.css';
+import '../../styles/file-list.css';
+
+export function FileListDemo() {
+  const [files, setFiles] = useState<BaftFileListItem[]>([
+    {id: '1', name: 'invoice.pdf', size: 245000, status: 'uploading', progress: 64},
+    {id: '2', name: 'receipt.pdf', size: 82000, status: 'error', error: 'ارتباط قطع شد.'},
+  ]);
+  return <div lang="fa" dir="rtl"><BaftFileList items={files} label="وضعیت فایل‌ها" removable retryable
+    onRemove={id => setFiles(current => current.filter(file => file.id !== id))}
+    onRetry={id => setFiles(current => current.map(file => file.id === id ? {...file, status: 'uploading', progress: 0, error: undefined} : file))}/></div>;
+}
+`,Ne=`import {Component, signal} from '@angular/core';
+import {BaftFileListComponent, type BaftFileListItem} from '../../angular';
+
+// Load styles/tokens.css and styles/angular-controls.css globally.
+@Component({selector: 'app-file-list-demo', standalone: true, imports: [BaftFileListComponent],
+  host: {lang: 'fa', dir: 'rtl'}, template: \`
+    <baft-file-list [items]="files()" label="وضعیت فایل‌ها" removable retryable
+      (remove)="remove($event)" (retry)="retry($event)" />\`})
+export class FileListDemoComponent {
+  readonly files = signal<BaftFileListItem[]>([
+    {id: '1', name: 'invoice.pdf', size: 245000, status: 'uploading', progress: 64},
+    {id: '2', name: 'receipt.pdf', size: 82000, status: 'error', error: 'ارتباط قطع شد.'},
+  ]);
+  remove(id: string) {this.files.update(files => files.filter(file => file.id !== id));}
+  retry(id: string) {this.files.update(files => files.map(file => file.id === id ? {...file, status: 'uploading', progress: 0, error: undefined} : file));}
+}
+`;function We(){const[t,a]=o.useState([{id:"1",name:"invoice.pdf",size:245e3,status:"uploading",progress:64},{id:"2",name:"receipt.pdf",size:82e3,status:"error",error:"Connection lost."}]);return e.jsx("div",{lang:"en",dir:"ltr",children:e.jsx(q,{items:t,label:"File status",locale:"en",removable:!0,retryable:!0,onRemove:n=>a(r=>r.filter(l=>l.id!==n)),onRetry:n=>a(r=>r.map(l=>l.id===n?{...l,status:"uploading",progress:0,error:void 0}:l))})})}const qe=`import {useState} from 'react';
+import {BaftFileList, type BaftFileListItem} from '../../react';
+import '../../styles/tokens.css';
+import '../../styles/file-list.css';
+
+export function FileListDemo() {
+  const [files, setFiles] = useState<BaftFileListItem[]>([
+    {id: '1', name: 'invoice.pdf', size: 245000, status: 'uploading', progress: 64},
+    {id: '2', name: 'receipt.pdf', size: 82000, status: 'error', error: 'Connection lost.'},
+  ]);
+  return <div lang="en" dir="ltr"><BaftFileList items={files} label="File status" locale="en" removable retryable
+    onRemove={id => setFiles(current => current.filter(file => file.id !== id))}
+    onRetry={id => setFiles(current => current.map(file => file.id === id ? {...file, status: 'uploading', progress: 0, error: undefined} : file))}/></div>;
+}
+`,Oe=`import {Component, signal} from '@angular/core';
+import {BaftFileListComponent, type BaftFileListItem} from '../../angular';
+
+// Load styles/tokens.css and styles/angular-controls.css globally.
+@Component({selector: 'app-file-list-demo', standalone: true, imports: [BaftFileListComponent],
+  host: {lang: 'en', dir: 'ltr'}, template: \`
+    <baft-file-list [items]="files()" label="File status" locale="en" removable retryable
+      (remove)="remove($event)" (retry)="retry($event)" />\`})
+export class FileListDemoComponent {
+  readonly files = signal<BaftFileListItem[]>([
+    {id: '1', name: 'invoice.pdf', size: 245000, status: 'uploading', progress: 64},
+    {id: '2', name: 'receipt.pdf', size: 82000, status: 'error', error: 'Connection lost.'},
+  ]);
+  remove(id: string) {this.files.update(files => files.filter(file => file.id !== id));}
+  retry(id: string) {this.files.update(files => files.map(file => file.id === id ? {...file, status: 'uploading', progress: 0, error: undefined} : file));}
+}
+`,Me=[{id:"1",name:"سارا رضایی"},{id:"2",name:"امیر کریمی"},{id:"3",name:"مینا احمدی"},{id:"4",name:"علی نوری"}];function ze(){return e.jsx("div",{lang:"fa",dir:"rtl",children:e.jsx(O,{members:Me,maxVisible:3,label:"اعضای تیم"})})}const Te=`import {BaftAvatarGroup, type BaftAvatarGroupMember} from '../../react';
+import '../../styles/tokens.css';
+import '../../styles/avatar-group.css';
+
+const members: BaftAvatarGroupMember[] = [
+  {id: '1', name: 'سارا رضایی'}, {id: '2', name: 'امیر کریمی'}, {id: '3', name: 'مینا احمدی'}, {id: '4', name: 'علی نوری'},
+];
+export function AvatarGroupDemo() {
+  return <div lang="fa" dir="rtl"><BaftAvatarGroup members={members} maxVisible={3} label="اعضای تیم"/></div>;
+}
+`,Ue=`import {Component} from '@angular/core';
+import {BaftAvatarGroupComponent, type BaftAvatarGroupMember} from '../../angular';
+
+// Load styles/tokens.css and styles/angular-controls.css globally.
+@Component({selector: 'app-avatar-group-demo', standalone: true, imports: [BaftAvatarGroupComponent],
+  host: {lang: 'fa', dir: 'rtl'}, template: \`<baft-avatar-group [members]="members" [maxVisible]="3" label="اعضای تیم" />\`})
+export class AvatarGroupDemoComponent {
+  readonly members: BaftAvatarGroupMember[] = [
+    {id: '1', name: 'سارا رضایی'}, {id: '2', name: 'امیر کریمی'}, {id: '3', name: 'مینا احمدی'}, {id: '4', name: 'علی نوری'},
+  ];
+}
+`,Qe=[{id:"1",name:"Sara Rezaei"},{id:"2",name:"Amir Karimi"},{id:"3",name:"Mina Ahmadi"},{id:"4",name:"Ali Nouri"}];function Ke(){return e.jsx("div",{lang:"en",dir:"ltr",children:e.jsx(O,{members:Qe,maxVisible:3,label:"Team members",locale:"en"})})}const He=`import {BaftAvatarGroup, type BaftAvatarGroupMember} from '../../react';
+import '../../styles/tokens.css';
+import '../../styles/avatar-group.css';
+
+const members: BaftAvatarGroupMember[] = [
+  {id: '1', name: 'Sara Rezaei'}, {id: '2', name: 'Amir Karimi'}, {id: '3', name: 'Mina Ahmadi'}, {id: '4', name: 'Ali Nouri'},
+];
+export function AvatarGroupDemo() {
+  return <div lang="en" dir="ltr"><BaftAvatarGroup members={members} maxVisible={3} label="Team members" locale="en"/></div>;
+}
+`,Je=`import {Component} from '@angular/core';
+import {BaftAvatarGroupComponent, type BaftAvatarGroupMember} from '../../angular';
+
+// Load styles/tokens.css and styles/angular-controls.css globally.
+@Component({selector: 'app-avatar-group-demo', standalone: true, imports: [BaftAvatarGroupComponent],
+  host: {lang: 'en', dir: 'ltr'}, template: \`<baft-avatar-group [members]="members" [maxVisible]="3" label="Team members" locale="en" />\`})
+export class AvatarGroupDemoComponent {
+  readonly members: BaftAvatarGroupMember[] = [
+    {id: '1', name: 'Sara Rezaei'}, {id: '2', name: 'Amir Karimi'}, {id: '3', name: 'Mina Ahmadi'}, {id: '4', name: 'Ali Nouri'},
+  ];
+}
+`;function h(t,a,n,r){return{preview:e.jsx("div",{className:`ref-docs-${r}-example`,children:e.jsx(t,{})}),snippets:[{framework:"React",code:a},{framework:"Angular",code:n}]}}const m=(t,a,n,r)=>({name:t,values:a,description:n,descriptionEn:r}),D=[m("items","BaftFileListItem[]","شناسه، نام، وضعیت و در صورت نیاز اندازه و درصد پیشرفت را بدهید.","Provide unique IDs, names, statuses and optional sizes and progress."),m("removable / retryable / disabled","boolean","نمایش و فعال بودن عملیات را کنترل کنید.","Control which actions are available and whether they are disabled."),m("label / locale","string","عنوان و زبان پیام‌های داخلی را تعیین کنید.","Set the title and language of built-in messages.")],qt={usage:"وضعیت فایل‌های انتخاب‌شده یا بارگذاری‌شده را نمایش دهید. ارسال فایل و مدیریت عملیات بر عهدهٔ برنامه است.",accessibility:"هر فایل وضعیت متنی دارد. پیشرفت با کنترل بومی و دکمه‌ها با نام فایل مشخص می‌شوند.",example:{...h(Pe,$e,Ne,"form"),english:h(We,qe,Oe,"form")},frameworkApi:{React:{component:"BaftFileList",members:[...D,m("onRemove / onRetry","(id: string) => void","درخواست عملیات را در برنامه مدیریت کنید.","Handle action requests in the host.")]},Angular:{component:"BaftFileListComponent",selector:"baft-file-list",members:[...D,m("remove / retry","output<string>","شناسهٔ فایل در رویداد ارسال می‌شود.","Events contain the file ID.")]},Vue:{component:"BaftFileList",members:[...D,m("remove / retry","emit(id)","شناسهٔ فایل در رویداد ارسال می‌شود.","Events contain the file ID.")]}}},I=[m("members","BaftAvatarGroupMember[]","برای هر عضو شناسهٔ یکتا، نام و نشانی اختیاری تصویر را بدهید.","Provide a unique ID, name and optional image URL for each member."),m("maxVisible","number","تعداد آواتارهای نمایان را تعیین کنید. پیش‌فرض ۴ و سقف ۱۲ است.","Set the visible count. The default is 4 and the maximum is 12."),m("label / locale","string","عنوان گروه و زبان کنترل را تعیین کنید.","Set the group name and control language.")],Ot={usage:"برای نمایش گروهی از افراد از آواتارهای هم‌پوشان استفاده کنید. اعضای بیشتر در فهرست بازشونده در دسترس‌اند.",accessibility:"نام هر آواتار در دسترس است و فهرست اعضای بیشتر با صفحه‌کلید باز می‌شود.",example:{...h(ze,Te,Ue,"display"),english:h(Ke,He,Je,"display")},frameworkApi:{React:{component:"BaftAvatarGroup",members:I},Angular:{component:"BaftAvatarGroupComponent",selector:"baft-avatar-group",members:I},Vue:{component:"BaftAvatarGroup",members:I}}};function Xe(){return e.jsx("div",{lang:"fa",dir:"rtl","data-example":"sparkline",children:e.jsx(M,{label:"بازدید روزانه",locale:"fa",values:[12,16,null,14,21,19,26]})})}const Ye=`import {BaftSparkline} from '../../react';
+import '../../styles/tokens.css';
+import '../../styles/compact-components.css';
+
+export function SparklineDemo() {
+  return <div lang="fa" dir="rtl" data-example="sparkline">
+    <BaftSparkline label="بازدید روزانه" locale="fa" values={[12, 16, null, 14, 21, 19, 26]}/>
+  </div>;
+}
+`,Ze=`import {Component} from '@angular/core';
+import {BaftSparklineComponent} from '../../angular';
+
+// Load styles/tokens.css and styles/compact-components.css globally.
+@Component({selector: 'app-docs-sparkline-demo', standalone: true, imports: [BaftSparklineComponent], template: \`
+  <div lang="fa" dir="rtl" data-example="sparkline">
+    <baft-sparkline label="بازدید روزانه" locale="fa" [values]="values"/>
+  </div>\`})
+export class SparklineDemo {
+  readonly values = [12, 16, null, 14, 21, 19, 26];
+}
+`;function _e(){return e.jsx("div",{lang:"en",dir:"ltr","data-example":"sparkline",children:e.jsx(M,{label:"Daily visits",locale:"en",values:[12,16,null,14,21,19,26]})})}const et=`import {BaftSparkline} from '../../react';
+import '../../styles/tokens.css';
+import '../../styles/compact-components.css';
+
+export function SparklineDemo() {
+  return <div lang="en" dir="ltr" data-example="sparkline">
+    <BaftSparkline label="Daily visits" locale="en" values={[12, 16, null, 14, 21, 19, 26]}/>
+  </div>;
+}
+`,tt=`import {Component} from '@angular/core';
+import {BaftSparklineComponent} from '../../angular';
+
+// Load styles/tokens.css and styles/compact-components.css globally.
+@Component({selector: 'app-docs-sparkline-demo', standalone: true, imports: [BaftSparklineComponent], template: \`
+  <div lang="en" dir="ltr" data-example="sparkline">
+    <baft-sparkline label="Daily visits" locale="en" [values]="values"/>
+  </div>\`})
+export class SparklineDemo {
+  readonly values = [12, 16, null, 14, 21, 19, 26];
+}
+`;function at(){return e.jsx("div",{lang:"fa",dir:"rtl","data-example":"copy-button",children:e.jsx(z,{label:"کپی شناسه",locale:"fa",text:"ORD-1042"})})}const rt=`import {BaftCopyButton} from '../../react';
+import '../../styles/tokens.css';
+import '../../styles/compact-components.css';
+
+export function CopyButtonDemo() {
+  return <div lang="fa" dir="rtl" data-example="copy-button">
+    <BaftCopyButton label="کپی شناسه" locale="fa" text="ORD-1042"/>
+  </div>;
+}
+`,nt=`import {Component} from '@angular/core';
+import {BaftCopyButtonComponent} from '../../angular';
+
+// Load styles/tokens.css and styles/compact-components.css globally.
+@Component({selector: 'app-docs-copy-button-demo', standalone: true, imports: [BaftCopyButtonComponent], template: \`
+  <div lang="fa" dir="rtl" data-example="copy-button">
+    <baft-copy-button label="کپی شناسه" locale="fa" text="ORD-1042"/>
+  </div>\`})
+export class CopyButtonDemo {}
+`;function lt(){return e.jsx("div",{lang:"en",dir:"ltr","data-example":"copy-button",children:e.jsx(z,{label:"Copy ID",locale:"en",text:"ORD-1042"})})}const ot=`import {BaftCopyButton} from '../../react';
+import '../../styles/tokens.css';
+import '../../styles/compact-components.css';
+
+export function CopyButtonDemo() {
+  return <div lang="en" dir="ltr" data-example="copy-button">
+    <BaftCopyButton label="Copy ID" locale="en" text="ORD-1042"/>
+  </div>;
+}
+`,st=`import {Component} from '@angular/core';
+import {BaftCopyButtonComponent} from '../../angular';
+
+// Load styles/tokens.css and styles/compact-components.css globally.
+@Component({selector: 'app-docs-copy-button-demo', standalone: true, imports: [BaftCopyButtonComponent], template: \`
+  <div lang="en" dir="ltr" data-example="copy-button">
+    <baft-copy-button label="Copy ID" locale="en" text="ORD-1042"/>
+  </div>\`})
+export class CopyButtonDemo {}
+`;function it(){const[t,a]=o.useState(3);return e.jsx("div",{lang:"fa",dir:"rtl","data-example":"number-stepper",children:e.jsx(T,{label:"تعداد کالا",locale:"fa",value:t,min:0,max:10,onValueChange:a})})}const mt=`import {useState} from 'react';
+import {BaftNumberStepper} from '../../react';
+import '../../styles/tokens.css';
+import '../../styles/compact-components.css';
+
+export function NumberStepperDemo() {
+  const [value, setValue] = useState(3);
+  return <div lang="fa" dir="rtl" data-example="number-stepper">
+    <BaftNumberStepper label="تعداد کالا" locale="fa" value={value} min={0} max={10} onValueChange={setValue}/>
+  </div>;
+}
+`,ct=`import {Component, signal} from '@angular/core';
+import {BaftNumberStepperComponent} from '../../angular';
+
+// Load styles/tokens.css and styles/compact-components.css globally.
+@Component({selector: 'app-docs-number-stepper-demo', standalone: true, imports: [BaftNumberStepperComponent], template: \`
+  <div lang="fa" dir="rtl" data-example="number-stepper">
+    <baft-number-stepper label="تعداد کالا" locale="fa" [value]="value()" (valueChange)="value.set($event)" [min]="0" [max]="10"/>
+  </div>\`})
+export class NumberStepperDemo {
+  readonly value = signal(3);
+}
+`;function pt(){const[t,a]=o.useState(3);return e.jsx("div",{lang:"en",dir:"ltr","data-example":"number-stepper",children:e.jsx(T,{label:"Item quantity",locale:"en",value:t,min:0,max:10,onValueChange:a})})}const dt=`import {useState} from 'react';
+import {BaftNumberStepper} from '../../react';
+import '../../styles/tokens.css';
+import '../../styles/compact-components.css';
+
+export function NumberStepperDemo() {
+  const [value, setValue] = useState(3);
+  return <div lang="en" dir="ltr" data-example="number-stepper">
+    <BaftNumberStepper label="Item quantity" locale="en" value={value} min={0} max={10} onValueChange={setValue}/>
+  </div>;
+}
+`,ut=`import {Component, signal} from '@angular/core';
+import {BaftNumberStepperComponent} from '../../angular';
+
+// Load styles/tokens.css and styles/compact-components.css globally.
+@Component({selector: 'app-docs-number-stepper-demo', standalone: true, imports: [BaftNumberStepperComponent], template: \`
+  <div lang="en" dir="ltr" data-example="number-stepper">
+    <baft-number-stepper label="Item quantity" locale="en" [value]="value()" (valueChange)="value.set($event)" [min]="0" [max]="10"/>
+  </div>\`})
+export class NumberStepperDemo {
+  readonly value = signal(3);
+}
+`;function G(t,a,n,r){return{preview:e.jsx("div",{className:r,children:e.jsx(t,{})}),snippets:[{framework:"React",code:a},{framework:"Angular",code:n}]}}function V(t,a,n,r,l,y){const C=t.split("-").map(E=>E[0].toUpperCase()+E.slice(1)).join(""),J="baft-"+t,j=t==="number-stepper"?"ref-docs-form-example":"ref-docs-display-example";return{usage:a,accessibility:n,example:{...G(...l.slice(0,3),j),english:G(...l.slice(3),j)},frameworkApi:{React:{component:"Baft"+C,members:[...r,...y?.React??[]]},Angular:{component:"Baft"+C+"Component",selector:J,members:[...r,...y?.Angular??[]]},Vue:{component:"Baft"+C,members:[...r,...y?.Vue??[]]}}}}const d=(t,a,n,r)=>({name:t,values:a,description:n,descriptionEn:r}),ft=d("value / valueChange","number / output<number>","مقدار را در برنامه نگه دارید و تغییر را دریافت کنید.","Keep the value in your app and handle changes."),Mt={sparkline:V("sparkline","برای نمایش روند کوتاه یک سری عددی در کنار آمار از نمودار کوچک استفاده کنید. مقدارهای خالی خط را قطع می‌کنند.","خلاصهٔ کمینه، بیشینه و جهت روند برای فناوری کمکی خوانده می‌شود.",[d("label / values / locale","string / readonly (number | null | undefined)[] / string","عنوان، داده‌ها به ترتیب زمانی و زبان نمایش عدد را بدهید. مقدارهای نامعتبر به صورت فاصله نمایش داده می‌شوند.","Provide a label, chronological values and a number-format locale. Invalid values appear as gaps.")],[Xe,Ye,Ze,_e,et,tt]),"copy-button":V("copy-button","برای کپی یک متن کوتاه به کلیپ‌بورد از دکمهٔ کپی استفاده کنید. مرورگر باید اجازهٔ دسترسی به کلیپ‌بورد بدهد.","دکمه با صفحه‌کلید فعال می‌شود و نتیجهٔ کپی اعلام می‌شود.",[d("text / label / locale / disabled","string / string / string / boolean","متن، برچسب اختیاری، زبان و وضعیت غیرفعال را تعیین کنید.","Set the text, optional button label, locale and disabled state.")],[at,rt,nt,lt,ot,st])},zt={"number-stepper":V("number-stepper","برای تغییر مقدار عددی با گام‌های مشخص از تنظیم‌گر عدد استفاده کنید. مقدار را در برنامه کنترل کنید.","دکمه‌ها نام قابل خواندن دارند و در مرزها غیرفعال می‌شوند. مقدار جدید اعلام می‌شود.",[d("label / min / max / step","string / number / number / number","عنوان، حدود و اندازهٔ گام را تعیین کنید. حد پایین پیش‌فرض صفر و گام پیش‌فرض یک است.","Set the label, bounds and increment. The default minimum is zero and the default step is one."),d("name / locale / disabled","string / string / boolean","نام فیلد فرم، زبان نمایش و وضعیت غیرفعال را تعیین کنید.","Set the optional form field name, number locale and disabled state.")],[it,mt,ct,pt,dt,ut],{React:[d("value / onValueChange","number / (number) => void","مقدار را کنترل و تغییر را دریافت کنید.","Control the value and handle changes.")],Angular:[ft],Vue:[d("modelValue / update:modelValue","number / event","مقدار را با v-model کنترل کنید.","Control the value with v-model.")]})},gt=["سفارش ۱۰۴۲","سفارش ۱۰۴۳","سفارش ۱۰۴۸"];function bt(){const[t,a]=o.useState(""),n=gt.filter(r=>r.includes(t.trim()));return e.jsxs("div",{lang:"fa",dir:"rtl",children:[e.jsx(U,{label:"جست‌وجوی سفارش",locale:"fa",placeholder:"شماره سفارش",hint:"برای پاک کردن جست‌وجو، کلید گریز را بزنید.",value:t,onValueChange:a}),n.length?e.jsx("ul",{children:n.map(r=>e.jsx("li",{children:e.jsx("bdi",{children:r})},r))}):e.jsx("p",{role:"status",children:"سفارشی پیدا نشد."})]})}const ht=["Order 1042","Order 1043","Order 1048"];function vt(){const[t,a]=o.useState(""),n=ht.filter(r=>r.includes(t.trim()));return e.jsxs("div",{lang:"en",dir:"ltr",children:[e.jsx(U,{label:"Search orders",locale:"en",placeholder:"Order number",hint:"Press Escape to clear the search.",value:t,onValueChange:a}),n.length?e.jsx("ul",{children:n.map(r=>e.jsx("li",{children:e.jsx("bdi",{children:r})},r))}):e.jsx("p",{role:"status",children:"No matching orders."})]})}const yt=`import {useState} from 'react';
+import {BaftSearchInput} from '../../react';
+import '../../styles/tokens.css';
+import '../../styles/search-input.css';
+
+const orders = ["سفارش ۱۰۴۲","سفارش ۱۰۴۳","سفارش ۱۰۴۸"];
+export default function SearchInputExample() {
+  const [query, setQuery] = useState('');
+  const results = orders.filter(order => order.includes(query.trim()));
+  return <div lang="fa" dir="rtl"><BaftSearchInput label="جست‌وجوی سفارش" locale="fa" placeholder="شماره سفارش" hint="برای پاک کردن جست‌وجو، کلید گریز را بزنید." value={query} onValueChange={setQuery}/>
+    {results.length ? <ul>{results.map(order => <li key={order}><bdi>{order}</bdi></li>)}</ul> : <p role="status">سفارشی پیدا نشد.</p>}</div>;
+}
+`,Ct=`import {useState} from 'react';
+import {BaftSearchInput} from '../../react';
+import '../../styles/tokens.css';
+import '../../styles/search-input.css';
+
+const orders = ["Order 1042","Order 1043","Order 1048"];
+export default function SearchInputEnglishExample() {
+  const [query, setQuery] = useState('');
+  const results = orders.filter(order => order.includes(query.trim()));
+  return <div lang="en" dir="ltr"><BaftSearchInput label="Search orders" locale="en" placeholder="Order number" hint="Press Escape to clear the search." value={query} onValueChange={setQuery}/>
+    {results.length ? <ul>{results.map(order => <li key={order}><bdi>{order}</bdi></li>)}</ul> : <p role="status">No matching orders.</p>}</div>;
+}
+`,xt=`import {Component, computed, signal} from '@angular/core';
+import {BaftSearchInputComponent} from '../../angular';
+
+// Load styles/tokens.css and styles/angular-controls.css globally.
+@Component({selector: 'app-search-input-example', standalone: true, imports: [BaftSearchInputComponent],
+  host: {lang: 'fa', dir: 'rtl'}, template: \`<baft-search-input label="جست‌وجوی سفارش" locale="fa" placeholder="شماره سفارش" hint="برای پاک کردن جست‌وجو، کلید گریز را بزنید."
+    [value]="query()" (valueChange)="query.set($event)" />
+    @if (results().length) {<ul>@for (order of results(); track order) {<li><bdi>{{order}}</bdi></li>}</ul>}
+    @else {<p role="status">سفارشی پیدا نشد.</p>}\`})
+export default class SearchInputExampleComponent {
+  readonly query = signal('');
+  private readonly orders = ["سفارش ۱۰۴۲","سفارش ۱۰۴۳","سفارش ۱۰۴۸"];
+  readonly results = computed(() => this.orders.filter(order => order.includes(this.query().trim())));
+}
+`,Bt=`import {Component, computed, signal} from '@angular/core';
+import {BaftSearchInputComponent} from '../../angular';
+
+// Load styles/tokens.css and styles/angular-controls.css globally.
+@Component({selector: 'app-search-input-example-en', standalone: true, imports: [BaftSearchInputComponent],
+  host: {lang: 'en', dir: 'ltr'}, template: \`<baft-search-input label="Search orders" locale="en" placeholder="Order number" hint="Press Escape to clear the search."
+    [value]="query()" (valueChange)="query.set($event)" />
+    @if (results().length) {<ul>@for (order of results(); track order) {<li><bdi>{{order}}</bdi></li>}</ul>}
+    @else {<p role="status">No matching orders.</p>}\`})
+export default class SearchInputEnglishExampleComponent {
+  readonly query = signal('');
+  private readonly orders = ["Order 1042","Order 1043","Order 1048"];
+  readonly results = computed(() => this.orders.filter(order => order.includes(this.query().trim())));
+}
+`;function kt(){const[t,a]=o.useState(null);return e.jsx("div",{lang:"fa",dir:"rtl",children:e.jsx(Q,{label:"امتیازهای مشتریان",locale:"fa",counts:[2,4,7,18,29],selectable:!0,selectedRating:t,onSelectedRatingChange:a})})}function St(){const[t,a]=o.useState(null);return e.jsx("div",{lang:"en",dir:"ltr",children:e.jsx(Q,{label:"Customer ratings",locale:"en",counts:[2,4,7,18,29],selectable:!0,selectedRating:t,onSelectedRatingChange:a})})}const Rt=`import {useState} from 'react';
+import {BaftRatingDistribution} from '../../react';
+import '../../styles/tokens.css';
+import '../../styles/rating-distribution.css';
+
+export default function RatingDistributionExample() {
+  const [rating, setRating] = useState<number | null>(null);
+  return <div lang="fa" dir="rtl"><BaftRatingDistribution label="امتیازهای مشتریان" locale="fa" counts={[2, 4, 7, 18, 29]}
+    selectable selectedRating={rating} onSelectedRatingChange={setRating}/></div>;
+}
+`,wt=`import {useState} from 'react';
+import {BaftRatingDistribution} from '../../react';
+import '../../styles/tokens.css';
+import '../../styles/rating-distribution.css';
+
+export default function RatingDistributionEnglishExample() {
+  const [rating, setRating] = useState<number | null>(null);
+  return <div lang="en" dir="ltr"><BaftRatingDistribution label="Customer ratings" locale="en" counts={[2, 4, 7, 18, 29]}
+    selectable selectedRating={rating} onSelectedRatingChange={setRating}/></div>;
+}
+`,Dt=`import {Component, signal} from '@angular/core';
+import {BaftRatingDistributionComponent} from '../../angular';
+
+// Load styles/tokens.css and styles/angular-controls.css globally.
+@Component({selector: 'app-rating-distribution-example', standalone: true, imports: [BaftRatingDistributionComponent],
+  host: {lang: 'fa', dir: 'rtl'}, template: \`<baft-rating-distribution label="امتیازهای مشتریان" locale="fa"
+    [counts]="counts" [selectable]="true" [selectedRating]="rating()" (selectedRatingChange)="rating.set($event)" />\`})
+export default class RatingDistributionExampleComponent {
+  readonly counts = [2, 4, 7, 18, 29];
+  readonly rating = signal<number | null>(null);
+}
+`,It=`import {Component, signal} from '@angular/core';
+import {BaftRatingDistributionComponent} from '../../angular';
+
+// Load styles/tokens.css and styles/angular-controls.css globally.
+@Component({selector: 'app-rating-distribution-example-en', standalone: true, imports: [BaftRatingDistributionComponent],
+  host: {lang: 'en', dir: 'ltr'}, template: \`<baft-rating-distribution label="Customer ratings" locale="en"
+    [counts]="counts" [selectable]="true" [selectedRating]="rating()" (selectedRatingChange)="rating.set($event)" />\`})
+export default class RatingDistributionEnglishExampleComponent {
+  readonly counts = [2, 4, 7, 18, 29];
+  readonly rating = signal<number | null>(null);
+}
+`,v=(t,a,n,r=!1)=>({preview:e.jsx("div",{className:r?"ref-docs-display-example":"ref-docs-form-example",children:e.jsx(t,{})}),snippets:[{framework:"React",code:a},{framework:"Angular",code:n}]}),i=(t,a,n,r)=>({name:t,values:a,description:n,descriptionEn:r}),A=[i("label / placeholder / hint / locale","string","برچسب، راهنما و زبان فیلد را تعیین کنید.","Set the label, placeholder, hint and locale."),i("disabled / name","boolean / string","وضعیت غیرفعال و نام فیلد فرم را تعیین کنید.","Set the disabled state and form field name.")],L=t=>i(t,"string / event","متن جست‌وجو را از رویداد تغییر دریافت کنید.","Read the query through the change event."),c=[i("counts","readonly number[]","تعداد امتیازها را از یک ستاره تا بیشترین امتیاز وارد کنید.","Provide counts from one star through the maximum rating."),i("selectable / selectedRating","boolean / number | null","برای فیلتر اختیاری، انتخاب و مقدار آن را کنترل کنید.","Enable optional filtering and control the selected rating."),i("selectedRatingChange","event","انتخاب یا پاک‌شدن فیلتر را دریافت کنید.","Receive the selected rating or null when cleared."),i("label / locale / dir","string","عنوان، زبان و جهت نمایش را تعیین کنید.","Set the title, locale and reading direction.")],Tt={usage:"برای جست‌وجوی محلی یا سمت سرور، متن فیلد را به وضعیت برنامه متصل کنید. دکمهٔ پاک‌کردن و کلید گریز متن را پاک می‌کنند.",accessibility:"فیلد برچسب آشکار دارد. دکمهٔ پاک‌کردن فوکوس را به فیلد برمی‌گرداند.",example:{...v(bt,yt,xt),english:v(vt,Ct,Bt)},frameworkApi:{React:{component:"BaftSearchInput",members:[...A,L("value / onValueChange")]},Angular:{component:"BaftSearchInputComponent",selector:"baft-search-input",members:[...A,L("value / valueChange")]},Vue:{component:"BaftSearchInput",members:[...A,i("modelValue / update:modelValue","string / event","از v-model برای متن استفاده کنید.","Bind the query with v-model.")]}}},Ut={usage:"تعداد امتیازها، میانگین و سهم هر امتیاز را نمایش دهید. در حالت انتخابی می‌توان یک امتیاز را برای فیلتر برگزید.",accessibility:"تعداد و درصد کنار هر نوار خوانده می‌شوند. دکمه‌های فیلتر وضعیت انتخاب‌شده را اعلام می‌کنند.",example:{...v(kt,Rt,Dt,!0),english:v(St,wt,It,!0)},frameworkApi:{React:{component:"BaftRatingDistribution",members:[c[3],c[0],c[1],{...c[2],name:"onSelectedRatingChange"}]},Angular:{component:"BaftRatingDistributionComponent",selector:"baft-rating-distribution",members:c},Vue:{component:"BaftRatingDistribution",members:[c[3],c[0],c[1],i("update:selectedRating","event","از v-model:selected-rating استفاده کنید.","Bind the selection with v-model:selected-rating.")]}}};export{zt as a,Mt as b,Lt as c,Wt as d,Ot as e,qt as f,Ft as g,Ut as h,Nt as p,Pt as r,Tt as s,$t as w};

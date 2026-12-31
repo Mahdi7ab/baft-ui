@@ -1,0 +1,1 @@
+import{c as a}from"./control-locale-BDvF_iUQ.js";function s(o="fa"){return a(o).fa?{show:"نمایش",hide:"پنهان کردن",showName:e=>`نمایش ${e}`,hideName:e=>`پنهان کردن ${e}`}:{show:"Show",hide:"Hide",showName:e=>`Show ${e}`,hideName:e=>`Hide ${e}`}}export{s as p};
