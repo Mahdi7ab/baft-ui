@@ -1,5 +1,5 @@
 import React, {useLayoutEffect, useRef, useState, type ReactNode} from 'react';
-import {observeSelectedTab} from '../../shared/tabs';
+import {focusTab, observeSelectedTab} from '../../shared/tabs';
 
 export interface BaftTabItem { label: string; disabled?: boolean; content?: ReactNode }
 export interface BaftTabsProps {
@@ -41,7 +41,9 @@ export function BaftTabs({idPrefix, tabs, label = 'زبانه‌ها', disabled,
       }
       default: return;
     }
-    event.preventDefault(); refs.current[next]?.focus(); select(next);
+    event.preventDefault();
+    if (list.current && refs.current[next]) focusTab(list.current, refs.current[next]!);
+    select(next);
   }
   return <><div ref={list} className="bf-tabs" role="tablist" aria-label={label}>
     {tabs.map((tab, i) => <button type="button" role="tab" key={i} id={`${idPrefix}-tab-${i}`}

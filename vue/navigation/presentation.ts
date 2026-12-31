@@ -1,6 +1,6 @@
 import {computed, defineComponent, h, mergeProps, ref, watch, type PropType, type VNodeChild} from 'vue';
 import {useBaftId} from '../ids';
-import {observeSelectedTab} from '../../shared/tabs';
+import {focusTab, observeSelectedTab} from '../../shared/tabs';
 
 export interface BaftTabItem { label: string; disabled?: boolean; content?: VNodeChild }
 
@@ -53,7 +53,8 @@ export const BaftTabs = defineComponent({
         next = indices[(indices.indexOf(i) + delta + indices.length) % indices.length];
       } else return;
       event.preventDefault();
-      (tablist.value?.children.item(next) as HTMLButtonElement | null)?.focus();
+      const list = tablist.value, tab = list?.children.item(next) as HTMLButtonElement | null | undefined;
+      if (list && tab) focusTab(list, tab);
       select(next);
     }
 

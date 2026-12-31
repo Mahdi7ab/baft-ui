@@ -1,6 +1,6 @@
 import {afterRenderEffect, Component, computed, ElementRef, input, model, TemplateRef, viewChild, viewChildren} from '@angular/core';
 import {NgTemplateOutlet} from '@angular/common';
-import {observeSelectedTab} from '../../shared/tabs';
+import {focusTab, observeSelectedTab} from '../../shared/tabs';
 
 export interface BaftTabItem { label: string; disabled?: boolean; content?: string | TemplateRef<unknown> }
 @Component({selector: 'baft-tabs', standalone: true, imports: [NgTemplateOutlet], template: `
@@ -51,6 +51,9 @@ export class BaftTabsComponent {
       }
       default: return;
     }
-    event.preventDefault(); this.buttons()[next].nativeElement.focus(); this.select(next);
+    event.preventDefault();
+    const list = this.list()?.nativeElement, tab = this.buttons()[next]?.nativeElement;
+    if (list && tab) focusTab(list, tab);
+    this.select(next);
   }
 }
