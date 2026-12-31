@@ -54,6 +54,7 @@
   border-radius: var(--ui-radius-sm); scroll-padding-block: var(--ui-space-2);
 }
 .bf-option-results fieldset + fieldset { margin-block-start: var(--ui-space-3); }
+.bf-option-field:disabled .bf-option-results { border-color: var(--ui-border); }
 .bf-option-field :is(button,select):enabled { cursor: pointer; }
 .bf-option-field > button:enabled:hover { background: var(--ui-surface-muted); }
 .bf-option-field fieldset { border: 0; padding: 0; }

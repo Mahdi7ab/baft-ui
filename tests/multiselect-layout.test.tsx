@@ -29,27 +29,35 @@ test('long multi-select lists stay usable and preserve selections while searchin
           import {BaftMultiSelect as VueSelect} from './vue/forms';
           const options = Array.from({length: 40}, (_, key) => ({key, label: 'کالا ' + key.toLocaleString('fa-IR'), group: 'گروه', disabled: key === 13}));
           const props = {label: 'Items', options};
-          const locale = ref('en'), values = ref([0]);
+          const locale = ref('en'), values = ref([0]), disabled = ref(false);
           function ReactField() {
             const [value, setValue] = useState([0]); const [lang, setLang] = useState('en');
+            const [inactive, setInactive] = useState(false);
             window.changeReactLocale = setLang;
-            return <ReactSelect {...props} locale={lang} value={value} onChange={setValue}/>;
+            window.changeReactDisabled = setInactive;
+            return <ReactSelect {...props} locale={lang} disabled={inactive} value={value} onChange={setValue}/>;
           }
           createRoot(document.querySelector('#react')).render(<ReactField/>);
-          createApp({render: () => h(VueSelect, {...props, locale: locale.value, modelValue: values.value,
+          createApp({render: () => h(VueSelect, {...props, locale: locale.value, disabled: disabled.value, modelValue: values.value,
             'onUpdate:modelValue': value => values.value = value})}).mount('#vue');
           createApplication().then(app => {
             const field = createComponent(BaftMultiSelectComponent, {hostElement: document.querySelector('#angular'), environmentInjector: app.injector});
             for (const [k,v] of Object.entries({...props, locale: 'en'})) field.setInput(k,v);
             field.instance.writeValue([0]); app.attachView(field.hostView); app.tick();
             window.switchLocale = () => {field.setInput('locale','fa'); app.tick(); locale.value = 'fa'; window.changeReactLocale('fa');};
+            window.setAllDisabled = value => {
+              field.instance.setDisabledState(value); app.tick(); disabled.value = value; window.changeReactDisabled(value);
+            };
+            window.setAngularInputDisabled = value => {field.setInput('disabled', value); app.tick();};
             document.querySelector('#ready').textContent = 'ready';
           });
         `}});
       const chrome = await chromium.launch({executablePath: browser});
       try {
         const page = await chrome.newPage({viewport: {width: 320, height: 640}});
-        await page.setContent('<!doctype html><html lang="en"><body><div id="angular"></div><div id="react"></div><div id="vue"></div><output id="ready"></output></body></html>');
+        await page.setContent('<!doctype html><html lang="en"><body>' + ['angular', 'react', 'vue'].map(id =>
+          `<button id="before-${id}">Before</button><div id="${id}"></div><button id="after-${id}">After</button>`).join('') +
+          '<output id="ready"></output></body></html>');
         await page.addStyleTag({path: resolve('styles/tokens.css')});
         await page.addStyleTag({path: resolve('styles/fields.css')});
         await page.addScriptTag({content: bundle.outputFiles[0].text});
@@ -79,6 +87,25 @@ test('long multi-select lists stay usable and preserve selections while searchin
           await expect(host.locator('.bf-option-count')).toHaveText('۲ مورد انتخاب شده');
           await expect(host.getByRole('group', {name: 'گزینه‌ها'})).toBeVisible();
         }
+        await page.evaluate(() => (window as any).setAllDisabled(true));
+        for (const id of ['angular', 'react', 'vue']) {
+          const group = page.locator(`#${id} .bf-option-results`);
+          await expect(group).toHaveAttribute('aria-disabled', 'true');
+          await expect(group).toHaveAttribute('tabindex', '-1');
+          await page.locator(`#before-${id}`).focus(); await page.keyboard.press('Tab');
+          await expect(page.locator(`#after-${id}`)).toBeFocused();
+        }
+        await page.evaluate(() => (window as any).setAllDisabled(false));
+        for (const id of ['angular', 'react', 'vue']) {
+          const group = page.locator(`#${id} .bf-option-results`);
+          await expect(group).not.toHaveAttribute('aria-disabled');
+          await expect(group).toHaveAttribute('tabindex', '0');
+          await group.focus(); await expect(group).toBeFocused();
+        }
+        await page.evaluate(() => (window as any).setAngularInputDisabled(true));
+        await expect(page.locator('#angular .bf-option-results')).toHaveAttribute('tabindex', '-1');
+        await page.evaluate(() => (window as any).setAngularInputDisabled(false));
+        await expect(page.locator('#angular .bf-option-results')).toHaveAttribute('tabindex', '0');
       } finally { await chrome.close(); }
     } finally { await rm(dir, {recursive: true, force: true, maxRetries: 5}); }
   });
