@@ -184,7 +184,10 @@ async function checkViewportPanels(page: Page) {
   const search = page.locator('#search-host input');
   await search.focus();
   await page.setViewportSize({width: 320, height: 800});
-  await page.waitForFunction(() => getComputedStyle(document.querySelector('#search-host .ui-nav-panel')!).position === 'static');
+  await page.waitForFunction(() => {
+    const panel = document.querySelector('#search-host .ui-nav-panel');
+    return !!panel && getComputedStyle(panel).position === 'static';
+  });
   await page.setViewportSize({width: 1100, height: 800});
   await page.waitForFunction(() => document.querySelector('#search-host .ui-nav-panel[data-bf-positioned]') !== null);
 }
