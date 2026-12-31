@@ -198,7 +198,9 @@ test('interactive edges remain visible and touch controls fit a narrow navigatio
         '#virtual-grid .ui-grid-toggle-cell button'].map(selector => getComputedStyle(document.querySelector(selector)).minBlockSize);
       return {coarse: matchMedia('(pointer: coarse)').matches, sizes, count: visible.length,
         tops: [...new Set(visible.map(el => Math.round(el.getBoundingClientRect().top)))],
-        total: getComputedStyle(nav.querySelector('[aria-current="page"]'), '::after').content, gridTargets};
+        total: nav.querySelector('.bf-page-position').textContent,
+        summaryVisible: getComputedStyle(nav.querySelector('.bf-page-position')).display !== 'none',
+        summaryHiddenFromAT: nav.querySelector('.bf-page-position').getAttribute('aria-hidden'), gridTargets};
     })()`);
     assert.equal(touch.coarse, true);
     const compact = await evaluate(`Array.from(document.querySelectorAll('#compact-controls :is(input,select,button)'), el => {
@@ -215,6 +217,8 @@ test('interactive edges remain visible and touch controls fit a narrow navigatio
     assert.equal(touch.count, 3);
     assert.equal(touch.tops.length, 1);
     assert.match(touch.total, /20/);
+    assert.equal(touch.summaryVisible, true);
+    assert.equal(touch.summaryHiddenFromAT, 'true');
     assert.deepEqual(touch.gridTargets.slice(0, 2), ['44px', '44px']);
     assert.notEqual(touch.gridTargets[2], '44px', 'Virtual rows retain their configured height');
   }));

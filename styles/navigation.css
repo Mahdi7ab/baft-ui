@@ -27,7 +27,8 @@
   color: var(--ui-info); font-size: var(--ui-font-sm); font-variant-numeric: tabular-nums;
 }
 .ui-nav-panel { box-sizing: border-box; padding: var(--ui-space-4); border: 1px solid var(--ui-border); border-radius: var(--ui-radius-md); background: var(--ui-surface); box-shadow: var(--ui-shadow-md); overflow-wrap: anywhere; }
-.ui-nav > .ui-nav-panel { position: absolute; z-index: 5; inset-inline-end: 0; inline-size: min(21rem, 90vw); max-block-size: 65vh; overflow: auto; }
+.ui-nav > .ui-nav-panel { position: absolute; z-index: 5; inset-inline-end: 0; inline-size: min(21rem, 90vw);
+  max-block-size: 65vh; max-block-size: 65dvh; overflow: auto; scroll-padding: var(--ui-space-2, .5rem); }
 .ui-nav-stack { display: grid; gap: var(--ui-space-3); }
 .ui-nav-row { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: var(--ui-space-2); }
 .ui-nav-row > span { flex: 1 1 8rem; min-inline-size: 0; overflow-wrap: anywhere; }

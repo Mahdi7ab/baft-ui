@@ -30,5 +30,6 @@ export function BaftPagination({page, totalPages, siblings, locale, label, disab
     <button type="button" disabled={disabled || !m.next} aria-label={t.next} onClick={() => onPageChange?.(m.current + 1)}>
       <span className="bf-page-label">{t.next}</span><PageArrow next/>
     </button>
+    {m.total > 0 && <span className="bf-page-position" aria-hidden="true">{t.current(m.current, m.total)}</span>}
   </nav>;
 }

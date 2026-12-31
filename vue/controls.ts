@@ -45,7 +45,8 @@ export const BaftPagination = defineComponent({name: 'BaftPagination',
         'data-page-layout': layout, 'data-page-edge': edge || undefined, 'data-page-total': item === m.current ? t.format.format(m.total) : undefined,
         'aria-label': item === m.current ? t.current(item, m.total) : t.page(item), 'aria-current': item === m.current ? 'page' : undefined,
         onClick: () => { if (item !== m.current) emit('pageChange', item); }}, t.format.format(item))
-        : h('span', {key, class: 'bf-page-gap', 'data-page-layout': layout, 'aria-hidden': 'true'}, '…')), arrow(false)]);
+        : h('span', {key, class: 'bf-page-gap', 'data-page-layout': layout, 'aria-hidden': 'true'}, '…')), arrow(false),
+      m.total > 0 ? h('span', {class: 'bf-page-position', 'aria-hidden': 'true'}, t.current(m.current, m.total)) : null]);
   },
 });
 

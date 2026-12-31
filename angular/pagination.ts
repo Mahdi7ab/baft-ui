@@ -15,6 +15,7 @@ import {paginationLabels, paginationModel} from '../shared/pagination';
     }
     <button type="button" [disabled]="disabled() || !m.next" [attr.aria-label]="t.next" (click)="pageChange.emit(m.current + 1)">
       <span class="bf-page-label">{{t.next}}</span><svg class="bf-page-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+    @if (m.total > 0) {<span class="bf-page-position" aria-hidden="true">{{t.current(m.current, m.total)}}</span>}
   </nav>`})
 export class BaftPaginationComponent {
   readonly page = input(1); readonly totalPages = input.required<number>(); readonly siblings = input(1);

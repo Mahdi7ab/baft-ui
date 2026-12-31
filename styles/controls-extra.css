@@ -29,6 +29,7 @@ baft-switch, baft-slider, baft-pagination, baft-progress-ring { display: block; 
 .bf-page-arrow { display: block; inline-size: 1.2em; block-size: 1.2em; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .bf-pagination:dir(rtl) .bf-page-arrow { transform: scaleX(-1); }
 .bf-page-gap { color: var(--ui-text-muted); padding-inline: var(--ui-space-1); }
+.bf-page-position { display: none; }
 .bf-pagination [data-page-layout='compact'] { display: none; }
 .bf-progress-ring { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--ui-space-3); max-inline-size: 100%; }
 .bf-ring-label { min-inline-size: 0; overflow-wrap: anywhere; }
@@ -63,7 +64,10 @@ baft-switch, baft-slider, baft-pagination, baft-progress-ring { display: block; 
   .bf-pagination button { min-inline-size: var(--ui-control-touch); min-block-size: var(--ui-control-touch); }
   @container (max-width: 18rem) {
     .bf-pagination [data-page-edge], .bf-pagination [data-page-layout='compact'] { display: none; }
-    .bf-pagination button[aria-current='page']::after { content: '/ ' attr(data-page-total); font-weight: 400; }
+    /* The current button already announces the total. Keep the visual summary
+       separate so generated text does not change the button's visible label. */
+    .bf-page-position { display: block; flex-basis: 100%; text-align: center; color: var(--ui-text-muted);
+      font-size: var(--ui-font-sm, .875rem); overflow-wrap: anywhere; }
   }
 }
 @media (forced-colors: active) {
