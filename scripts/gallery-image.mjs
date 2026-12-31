@@ -74,7 +74,11 @@ try {
   await send('Emulation.setDeviceMetricsOverride', {width: 2200, height: 900, deviceScaleFactor: 1, mobile: false});
   // Beyond-viewport capture hides the viewport scrollbar. Measure in the same layout to keep both gutters.
   await send('Emulation.setScrollbarsHidden', {hidden: true});
-  await send('Emulation.setEmulatedMedia', {features: [{name: 'prefers-reduced-motion', value: 'reduce'}]});
+  // Keep the published poster consistent across hosts with different themes.
+  await send('Emulation.setEmulatedMedia', {features: [
+    {name: 'prefers-reduced-motion', value: 'reduce'},
+    {name: 'prefers-color-scheme', value: 'light'},
+  ]});
   const navigation = await send('Page.navigate', {url: target.href});
   if (navigation.errorText) throw Error(`Cannot open ${target.href}: ${navigation.errorText}`);
 
