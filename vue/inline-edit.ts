@@ -25,8 +25,8 @@ export const BaftInlineEdit = defineComponent({name: 'BaftInlineEdit',
           h('p', {id: id + '-error', class: 'bf-inline-edit__error', 'data-inline-error': '', role: 'alert', hidden: true}),
           h('div', {class: 'bf-inline-edit__actions'}, [h('button', {type: 'button', 'data-inline-save': ''}, t.save),
             h('button', {type: 'button', 'data-inline-cancel': ''}, t.cancel)]),
-          h('span', {class: 'bf-inline-edit__status', 'data-inline-status': '', role: 'status'}),
         ]),
+        h('span', {class: 'bf-inline-edit__status', 'data-inline-status': '', role: 'status'}),
       ]);
     };
   },

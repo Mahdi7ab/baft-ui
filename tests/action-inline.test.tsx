@@ -30,7 +30,11 @@ test('action menus and inline editing support keyboard, validation and async sav
       import {BaftActionMenu as VM} from './vue/action-menu'; import {BaftInlineEdit as VI} from './vue/inline-edit';
       const actions=[{id:'view',label:'View details'},{id:'rename',label:'Rename'},
         {id:'archive',label:'Archive',disabled:true},{id:'delete',label:'Delete',danger:true}];
-      const saveValue=async value=>{await new Promise(resolve=>setTimeout(resolve,30));if(value==='bad')throw Error('offline');};
+      const saveValue=async value=>{
+        if(value==='hold') await new Promise((resolve,reject)=>{window.finishSave=success=>success?resolve():reject(Error('offline'));});
+        else await new Promise(resolve=>setTimeout(resolve,30));
+        if(value==='bad')throw Error('offline');
+      };
       (async()=>{
         const app=await createApplication(); window.submitted=0;
         for(const framework of ['React','Vue','Angular']){
@@ -124,6 +128,26 @@ test('action menus and inline editing support keyboard, validation and async sav
         await expect(edit).toBeFocused(); await expect(form.locator('.bf-inline-edit__value')).toHaveText('Updated');
         await edit.press('Space'); await input.fill('Discard'); await input.press('Escape');
         await expect(edit).toBeFocused(); await expect(form.locator('.bf-inline-edit__value')).toHaveText('Updated');
+        await edit.press('Enter'); await input.fill('hold'); await input.press('Enter');
+        const editor = form.locator('[data-inline-editor]'), status = form.locator('[data-inline-status]');
+        const save = form.getByRole('button', {name: 'Save'}), cancel = form.getByRole('button', {name: 'Cancel'});
+        await expect(editor).toHaveAttribute('aria-busy', 'true');
+        await expect(status).toHaveText('Saving…');
+        assert.equal(await status.evaluate(el => !!el.closest('[aria-busy=true]')), false, framework + ' announces while busy');
+        await expect(input).toHaveAttribute('readonly', '');
+        for (const button of [save, cancel]) {
+          await expect(button).toHaveAttribute('aria-disabled', 'true');
+          await expect(button).toHaveAttribute('tabindex', '-1');
+          await button.hover(); await expect(button).toHaveCSS('cursor', 'not-allowed');
+        }
+        await input.focus(); await page.evaluate(() => (window as any).finishSave(false));
+        await expect(form.getByRole('alert')).toHaveText('Could not save. Try again.');
+        await expect(input).toBeFocused(); await expect(input).toHaveValue('hold');
+        await expect(save).not.toHaveAttribute('aria-disabled'); await expect(status).toBeEmpty();
+        await input.press('Enter'); await expect(status).toHaveText('Saving…');
+        await expect(form.getByRole('alert')).toBeHidden();
+        await page.evaluate(() => (window as any).finishSave(true));
+        await expect(edit).toBeFocused(); await expect(form.locator('.bf-inline-edit__value')).toHaveText('hold');
       }
       assert.equal(await page.evaluate(() => (window as any).submitted), 0);
       assert.deepEqual(errors, []);

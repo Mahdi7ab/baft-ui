@@ -24,7 +24,7 @@ export function BaftInlineEdit({label, value, onSave, required, disabled, maxLen
       <p id={id + '-error'} className="bf-inline-edit__error" data-inline-error role="alert" hidden/>
       <div className="bf-inline-edit__actions"><button type="button" data-inline-save>{t.save}</button>
         <button type="button" data-inline-cancel>{t.cancel}</button></div>
-      <span className="bf-inline-edit__status" data-inline-status role="status"/>
     </div>
+    <span className="bf-inline-edit__status" data-inline-status role="status"/>
   </div>;
 }

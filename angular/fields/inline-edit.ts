@@ -14,8 +14,8 @@ export type {BaftInlineSave} from '../../shared/fields/inline-edit';
       <p class="bf-inline-edit__error" data-inline-error role="alert" [id]="fieldId() + '-error'" hidden></p>
       <div class="bf-inline-edit__actions"><button type="button" data-inline-save>{{text().save}}</button>
         <button type="button" data-inline-cancel>{{text().cancel}}</button></div>
-      <span class="bf-inline-edit__status" data-inline-status role="status"></span>
     </div>
+    <span class="bf-inline-edit__status" data-inline-status role="status"></span>
   </div>`})
 export class BaftInlineEditComponent {
   /** Supply a stable, page-unique ID for the input and error message. */

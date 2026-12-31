@@ -45,16 +45,27 @@
   cursor: pointer;
   overflow-wrap: anywhere;
 }
-.bf-inline-edit button:enabled:hover { border-color: var(--ui-primary); background: var(--ui-surface-muted); }
+.bf-inline-edit button:enabled:not([aria-disabled=true]):hover { border-color: var(--ui-primary); background: var(--ui-surface-muted); }
 .bf-inline-edit [data-inline-save] { background: var(--ui-primary); border-color: var(--ui-primary); color: var(--ui-on-primary); }
-.bf-inline-edit [data-inline-save]:enabled:hover { background: var(--ui-primary-hover); }
-.bf-inline-edit :is(button:disabled, [aria-disabled=true]) { color: var(--ui-text-muted); cursor: not-allowed; }
+.bf-inline-edit [data-inline-save]:enabled:not([aria-disabled=true]):hover { background: var(--ui-primary-hover); }
+.bf-inline-edit :is(button:disabled, [aria-disabled=true]) {
+  background: var(--ui-surface-muted); border-color: var(--ui-border-strong); color: var(--ui-text-muted); cursor: not-allowed;
+}
 .bf-inline-edit :is(input, button):focus-visible {
   outline: var(--ui-focus-width, 2px) solid var(--ui-primary);
   outline-offset: var(--ui-focus-offset, 2px);
 }
 .bf-inline-edit__error { margin: 0; color: var(--ui-control-danger, var(--ui-danger)); overflow-wrap: anywhere; }
 .bf-inline-edit__status:empty { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); }
+.bf-inline-edit__status:not(:empty) { display: inline-flex; align-items: center; gap: var(--ui-space-2); color: var(--ui-text-muted); }
+.bf-inline-edit__status:not(:empty)::before {
+  content: ''; flex: none; inline-size: 1em; block-size: 1em;
+  border: 2px solid var(--ui-border-strong); border-block-start-color: var(--ui-primary); border-radius: 50%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .bf-inline-edit__status:not(:empty)::before { animation: bf-inline-saving var(--ui-motion-duration-busy, 1s) linear infinite; }
+  @keyframes bf-inline-saving { to { transform: rotate(1turn); } }
+}
 @media (pointer: coarse) {
   .bf-inline-edit button, .bf-inline-edit input { min-block-size: var(--ui-control-touch, 44px); }
 }
@@ -65,4 +76,5 @@
   .bf-inline-edit :is(input, button) { border-color: CanvasText; }
   .bf-inline-edit input[aria-invalid=true] { border-style: dashed; }
   .bf-inline-edit :is(input, button):focus-visible { outline-color: Highlight; }
+  .bf-inline-edit__status:not(:empty)::before { border-color: CanvasText; border-block-start-color: Highlight; }
 }

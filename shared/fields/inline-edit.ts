@@ -49,8 +49,10 @@ export function connectInlineEdit(root: HTMLElement, options: () => InlineEditOp
     if (current.disabled) {close(false); return;}
     if (current.required && !value.trim()) {showError(labels.required); return;}
     if (value === current.value) {close(true); return;}
+    clearError();
     pending = true; input.readOnly = true; editor.setAttribute('aria-busy', 'true');
-    save.setAttribute('aria-disabled', 'true'); cancel.setAttribute('aria-disabled', 'true'); status.textContent = labels.saving;
+    for (const button of [save, cancel]) {button.setAttribute('aria-disabled', 'true'); button.tabIndex = -1;}
+    status.textContent = labels.saving;
     try {
       await current.save(value);
       if (!connected) return;
@@ -63,8 +65,9 @@ export function connectInlineEdit(root: HTMLElement, options: () => InlineEditOp
     } finally {
       pending = false;
       if (connected) {
-        input.readOnly = false; editor.removeAttribute('aria-busy'); save.removeAttribute('aria-disabled');
-        cancel.removeAttribute('aria-disabled'); status.textContent = '';
+        input.readOnly = false; editor.removeAttribute('aria-busy');
+        for (const button of [save, cancel]) {button.removeAttribute('aria-disabled'); button.removeAttribute('tabindex');}
+        status.textContent = '';
       }
     }
   }
