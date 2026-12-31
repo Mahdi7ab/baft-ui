@@ -1,0 +1,5 @@
+import{au as a}from"./exact-amount.directive-B-xzPC1-.js";import{f as s,h as i,G as l,m,p as r,H as d,a as p,y as v,z as c}from"./_dom_renderer-chunk-CD_ZKNXk.js";class e{now=Date.UTC(2026,3,6,9,5);static ɵfac=function(t){return new(t||e)};static ɵcmp=s({type:e,selectors:[["app-docs-relative-time-demo"]],decls:2,vars:2,consts:[["lang","fa","dir","rtl","data-example","relative-time"],["value","2026-04-06T09:00:00Z","timeZone","Asia/Tehran",3,"now","showAbsolute"]],template:function(t,o){t&1&&(i(0,"div",0),l(1,"baft-relative-time",1),m()),t&2&&(r(),d("now",o.now)("showAbsolute",!0))},dependencies:[a],encapsulation:2})}(typeof ngDevMode>"u"||ngDevMode)&&p(e,[{type:v,args:[{selector:"app-docs-relative-time-demo",standalone:!0,imports:[a],template:`
+    <div lang="fa" dir="rtl" data-example="relative-time">
+      <baft-relative-time value="2026-04-06T09:00:00Z" [now]="now" timeZone="Asia/Tehran" [showAbsolute]="true"/>
+    </div>
+  `}]}],null,null);(typeof ngDevMode>"u"||ngDevMode)&&c(e,{className:"RelativeTimeDemo",filePath:"examples/docs-display/relative-time.component.ts",lineNumber:13});export{e as RelativeTimeDemo};

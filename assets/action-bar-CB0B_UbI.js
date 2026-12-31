@@ -1,0 +1,1 @@
+import{i as n}from"./control-locale-D8vC6jRV.js";function a(r){const i=new Set;return r.filter(t=>!t.id?.trim()||!t.label?.trim()||i.has(t.id)?!1:(i.add(t.id),!0))}function s(r="fa"){return n(r)?{title:"Actions",busy:"Working…"}:{title:"عملیات",busy:"در حال انجام…"}}export{a,s as b};

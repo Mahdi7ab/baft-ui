@@ -1,0 +1,5 @@
+import{ac as a}from"./exact-amount.directive-B-xzPC1-.js";import{f as n,h as s,G as d,m as o,p as l,H as p,a as x,y as m,z as r}from"./_dom_renderer-chunk-CD_ZKNXk.js";class e{static ɵfac=function(u){return new(u||e)};static ɵcmp=n({type:e,selectors:[["app-docs-expandable-text-demo"]],decls:2,vars:1,consts:[["lang","fa","dir","rtl","data-example","expandable-text"],["text","سفارش برای تحویل آماده است. پیک می‌تواند بسته‌ها را از ورودی انبار مرکزی دریافت کند.",3,"maxWords"]],template:function(u,c){u&1&&(s(0,"div",0),d(1,"baft-expandable-text",1),o()),u&2&&(l(),p("maxWords",8))},dependencies:[a],encapsulation:2})}(typeof ngDevMode>"u"||ngDevMode)&&x(e,[{type:m,args:[{selector:"app-docs-expandable-text-demo",standalone:!0,imports:[a],template:`
+    <div lang="fa" dir="rtl" data-example="expandable-text">
+      <baft-expandable-text text="سفارش برای تحویل آماده است. پیک می‌تواند بسته‌ها را از ورودی انبار مرکزی دریافت کند." [maxWords]="8"/>
+    </div>
+  `}]}],null,null);(typeof ngDevMode>"u"||ngDevMode)&&r(e,{className:"ExpandableTextDemo",filePath:"examples/docs-display/expandable-text.component.ts",lineNumber:13});export{e as ExpandableTextDemo};

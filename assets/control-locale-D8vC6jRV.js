@@ -1,0 +1,1 @@
+function n(a){try{return new Intl.Locale(a).language==="en"}catch{return!1}}function t(a="fa"){try{return{fa:new Intl.Locale(a).language==="fa",format:new Intl.NumberFormat(a,{maximumSignificantDigits:17})}}catch{return{fa:!0,format:new Intl.NumberFormat("fa",{maximumSignificantDigits:17})}}}export{t as c,n as i};
