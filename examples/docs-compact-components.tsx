@@ -49,7 +49,7 @@ export const compactDisplayGuides = {
         'Provide a label, chronological values and a number-format locale. Invalid values appear as gaps.'),
     ], [SparklineDemo, SparklineReact, SparklineAngular, SparklineEn, SparklineReactEn, SparklineAngularEn]),
   'copy-button': guide('copy-button', 'برای کپی یک متن کوتاه به کلیپ‌بورد از دکمهٔ کپی استفاده کنید. مرورگر باید اجازهٔ دسترسی به کلیپ‌بورد بدهد.',
-    'دکمه با صفحه‌کلید فعال می‌شود و نتیجهٔ کپی اعلام می‌شود.', [
+    'دکمه با صفحه‌کلید فعال می‌شود و نتیجهٔ کپی اعلام می‌شود. در صورت خطا، متن برای کپی دستی قابل انتخاب است.', [
       row('text / label / locale / disabled', 'string / string / string / boolean',
         'متن، برچسب اختیاری، زبان و وضعیت غیرفعال را تعیین کنید.', 'Set the text, optional button label, locale and disabled state.'),
     ], [CopyButtonDemo, CopyButtonReact, CopyButtonAngular, CopyButtonEn, CopyButtonReactEn, CopyButtonAngularEn]),

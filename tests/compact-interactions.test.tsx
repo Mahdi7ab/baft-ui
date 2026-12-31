@@ -109,7 +109,8 @@ test('compact components support keyboard, bounds, form data, RTL and clipboard 
           await expect(status).toHaveText('Text copied.');
           await page.evaluate(() => {(window as any).clipboardMode = 'fail';});
           await copy.click();
-          await expect(status).toHaveText('Copy failed.');
+          await expect(status).toHaveText('Copy failed. Select the text to copy it manually.');
+          await expect(root.getByRole('textbox', {name: 'Text for manual copying'})).toHaveValue('ORD-1042');
           await page.evaluate(() => {(window as any).clipboardMode = 'pending';});
           await copy.click();
           await expect(copy).toHaveAttribute('aria-busy', 'true');

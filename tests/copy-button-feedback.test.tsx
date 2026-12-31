@@ -41,17 +41,25 @@ test('copy buttons discard results for a value that changed during copying', {
       const page = await chrome.newPage();
       await page.setContent('<!doctype html><html lang="en"><body></body></html>');
       await page.addScriptTag({content: `Object.defineProperty(navigator,'clipboard',{value:{writeText(text){
-        window.copied=text;return new Promise(resolve=>window.finish=resolve);
+        window.copied=text;return new Promise((resolve,reject)=>window.pending={resolve,reject});
       }}});`});
       await page.addScriptTag({path: join(dir, 'fixture.js')});
       await page.waitForFunction(() => (window as any).ready || (window as any).error);
       assert.equal(await page.evaluate(() => (window as any).error), undefined);
       for (const name of ['React', 'Vue', 'Angular']) {
         const host = page.locator('#' + name), copy = host.getByRole('button', {name: 'Copy'}), status = host.getByRole('status');
-        await copy.click(); await page.evaluate(() => (window as any).finish()); await expect(status).toHaveText('Text copied.');
+        await copy.click(); await page.evaluate(() => (window as any).pending.resolve()); await expect(status).toHaveText('Text copied.');
         await copy.click(); await host.getByRole('button', {name: 'Change'}).click();
-        await page.evaluate(() => (window as any).finish()); await expect(status).toBeEmpty();
+        await page.evaluate(() => (window as any).pending.resolve()); await expect(status).toBeEmpty();
         assert.equal(await page.evaluate(() => (window as any).copied), 'first');
+        await copy.click(); await page.evaluate(() => (window as any).pending.reject());
+        await expect(status).toContainText('Select the text to copy');
+        const fallback = host.getByRole('textbox', {name: 'Text for manual copying'});
+        await expect(fallback).toHaveValue('second');
+        await fallback.focus();
+        assert.deepEqual(await fallback.evaluate((el: HTMLTextAreaElement) => [el.selectionStart, el.selectionEnd]), [0, 6]);
+        await copy.click(); await page.evaluate(() => (window as any).pending.resolve());
+        await expect(fallback).toHaveCount(0);
       }
     } finally {await chrome.close();}
   } finally {await rm(dir, {recursive: true, force: true, maxRetries: 5, retryDelay: 150});}
