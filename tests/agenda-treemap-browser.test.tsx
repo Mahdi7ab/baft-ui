@@ -37,7 +37,7 @@ test('agenda selection and treemap disclosure work in all adapters at narrow wid
         const app = await createApplication();
         const events = [{id:'a', title:'Review', date:'2026-05-18', start:'09:00', end:'10:00'},
           {id:'b', title:'Planning', date:'2026-05-18'}, {id:'c', title:'Closed', date:'2026-05-19', disabled:true}];
-        const nodes = [{id:'g', label:'Group', children:[{id:'x', label:'Design', value:30}, {id:'y', label:'Code', value:50}]},
+        const nodes = [{id:'g', label:'Group', children:[{id:'x', label:'Design Operations', value:30}, {id:'y', label:'Code', value:50}]},
           {id:'z', label:'Operations', value:20}];
         const a = {label:'Agenda', locale:'fa', dir:'rtl', events, selectable:true};
         const t = {label:'Storage', locale:'fa', dir:'rtl', nodes};
@@ -89,6 +89,13 @@ test('agenda selection and treemap disclosure work in all adapters at narrow wid
         assert.equal(await evaluate(`document.querySelector('${host} .bf-treemap details').open`), true);
         assert.equal(await evaluate(`document.querySelectorAll('${host} .bf-treemap tbody tr').length`), 4);
         assert.equal(await evaluate(`[...document.querySelectorAll('${host} .bf-treemap__label')].filter(el => getComputedStyle(el).display !== 'none').length >= 2`), true);
+        const label = await evaluate(`(() => {const text = [...document.querySelectorAll('${host} .bf-treemap__label > strong')]
+          .find(el => el.textContent === 'Design Operations'); const tile = text.closest('.bf-treemap__tile');
+          const box = text.getBoundingClientRect(), bounds = tile.getBoundingClientRect();
+          return {checks:[box.width > 0, text.scrollWidth <= text.clientWidth + 1, text.scrollHeight <= text.clientHeight + 1,
+            box.top >= bounds.top && box.bottom <= bounds.bottom], sizes:[text.clientWidth,text.scrollWidth,text.clientHeight,text.scrollHeight,
+              bounds.width,bounds.height], display:getComputedStyle(text).display};})()`);
+        assert.deepEqual(label.checks, [true, true, true, true], name + ' narrow tile label ' + JSON.stringify(label));
         const widths = await evaluate(`[...document.querySelectorAll('${host} .bf-agenda, ${host} .bf-treemap')].map(el => [el.className, el.clientWidth, el.scrollWidth])`);
         for (const [component, client, scroll] of widths) assert.ok(scroll <= client + 1, name + ' ' + component + ': ' + scroll + '/' + client);
         await send('Emulation.setEmulatedMedia', {features: [{name:'forced-colors', value:'active'}]});

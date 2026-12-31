@@ -22,8 +22,17 @@ baft-treemap { display: block; min-inline-size: 0; }
 @supports (container-type: size) {
   .bf-treemap__label { display: none; }
   .bf-treemap__label small { display: none; }
+  /* Narrow tiles keep more room for names, with extra lines in taller tiles. */
+  .bf-treemap__label { padding-inline: min(.25rem, 1.25cqw); }
   @container (min-width: 3.5rem) and (min-height: 2.25rem) { .bf-treemap__label { display: block; } }
-  @container (min-width: 5.5rem) and (min-height: 3rem) { .bf-treemap__label small { display: block; } }
+  @container (min-width: 3.5rem) and (min-height: 3.5rem) {
+    .bf-treemap__label > strong { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2;
+      white-space: normal; overflow-wrap: anywhere; }
+  }
+  @container (min-width: 3.5rem) and (min-height: 7rem) {
+    .bf-treemap__label > strong { -webkit-line-clamp: 3; }
+  }
+  @container (min-width: 5.5rem) and (min-height: 7rem) { .bf-treemap__label small { display: block; } }
 }
 .bf-treemap summary { cursor: pointer; color: var(--ui-primary-hover); }
 .bf-treemap table { border-collapse: collapse; inline-size: 100%; table-layout: fixed; margin-block-start: var(--ui-space-2, .5rem); }
