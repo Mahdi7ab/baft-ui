@@ -44,6 +44,7 @@ test('transfer lists and filter bars work with keyboard, focus and forms in all 
       import {BaftTransferList as RT} from './react/transfer-list'; import {BaftFilterBar as RF} from './react/filter-bar';
       import {BaftTransferList as VT} from './vue/transfer-list'; import {BaftFilterBar as VF} from './vue/filter-bar';
       const options = ${JSON.stringify(options)}, initial = [{id:'status',label:'Status',value:'Open'}, {id:'region',label:'Region',value:'West'}];
+      window.changeTransferLocale = {};
       (async () => {
         const app = await createApplication();
         for (const framework of ['React','Vue','Angular']) {
@@ -52,20 +53,23 @@ test('transfer lists and filter bars work with keyboard, focus and forms in all 
           if (framework === 'React') {
             function Demo() {
               const [value,setValue] = React.useState(['central']), [active,setActive] = React.useState(initial);
+              const [locale,setLocale] = React.useState('en'); window.changeTransferLocale.React = setLocale;
               return React.createElement(React.Fragment,null,
-                React.createElement(RT,{label:'Members',options,value,onChange:setValue,name:'members',locale:'en'}),
+                React.createElement(RT,{label:'Members',options,value,onChange:setValue,name:'members',locale}),
                 React.createElement(RF,{label:'Active filters',filters:active,locale:'en',onRemove:id=>setActive(old=>old.filter(f=>f.id!==id)),onClear:()=>setActive([])}));
             }
             flushSync(()=>createRoot(transfer).render(React.createElement(Demo)));
           } else if (framework === 'Vue') {
-            const value=ref(['central']), active=ref(initial);
+            const value=ref(['central']), active=ref(initial), locale=ref('en');
+            window.changeTransferLocale.Vue = value => locale.value = value;
             createApp({setup:()=>()=>[
-              createVNode(VT,{label:'Members',options,modelValue:value.value,'onUpdate:modelValue':v=>{value.value=v;},name:'members',locale:'en'}),
+              createVNode(VT,{label:'Members',options,modelValue:value.value,'onUpdate:modelValue':v=>{value.value=v;},name:'members',locale:locale.value}),
               createVNode(VF,{label:'Active filters',filters:active.value,locale:'en',onRemove:id=>{active.value=active.value.filter(f=>f.id!==id);},onClear:()=>{active.value=[];}}),
             ]}).mount(transfer);
           } else {
             const t=createComponent(BaftTransferListComponent,{environmentInjector:app.injector,hostElement:transfer});
             t.setInput('label','Members'); t.setInput('options',options); t.setInput('locale','en'); t.setInput('name','members'); t.instance.writeValue(['central']);
+            window.changeTransferLocale.Angular = value => {t.setInput('locale',value); app.tick();};
             const f=createComponent(BaftFilterBarComponent,{environmentInjector:app.injector,hostElement:filters});
             let active=initial; f.setInput('label','Active filters'); f.setInput('locale','en'); f.setInput('filters',active);
             f.instance.remove.subscribe(id=>{active=active.filter(x=>x.id!==id);f.setInput('filters',active);app.tick();});
@@ -96,6 +100,11 @@ test('transfer lists and filter bars work with keyboard, focus and forms in all 
         assert.ok(padding >= 6, framework + ' leaves room for the keyboard focus ring when scrolling');
         const selected = form.getByRole('region', {name: 'Selected'});
         const search = available.getByRole('searchbox'), add = form.getByRole('button', {name: 'Add checked items'});
+        const list = available.getByRole('list', {name: 'Available'});
+        await list.evaluate(el => {el.style.minBlockSize = '0'; el.style.maxBlockSize = '40px';});
+        await list.focus(); await list.press('ArrowDown');
+        await expect.poll(() => list.evaluate(el => el.scrollTop)).toBeGreaterThan(0);
+        await list.evaluate(el => {el.style.removeProperty('min-block-size'); el.style.removeProperty('max-block-size');});
         await expect(available.getByRole('checkbox', {name: 'Closed'})).toBeDisabled();
         await search.fill('West'); await available.getByRole('checkbox', {name: 'West'}).check();
         const issues = await form.locator('.bf-transfer, .bf-filter-bar').evaluateAll(async elements => {
@@ -107,10 +116,19 @@ test('transfer lists and filter bars work with keyboard, focus and forms in all 
         assert.deepEqual(issues, [], framework);
         await search.fill('East'); await available.getByRole('checkbox', {name: 'East'}).check();
         await expect(add).toBeEnabled(); await add.press('Enter'); await expect(search).toBeFocused();
-        await expect(form.locator('.bf-transfer__status')).toHaveText('1 item moved.');
+        const status = form.locator('.bf-transfer__status');
+        await expect(status).toHaveText('1 item moved.');
+        const notice = await status.locator('span').elementHandle();
+        assert.ok(notice);
         assert.deepEqual(await form.evaluate(el => new FormData(el as HTMLFormElement).getAll('members')), ['central', 'east']);
         await search.fill(''); await expect(available.getByRole('checkbox', {name: 'West'})).toBeChecked();
         await add.click(); await expect(search).toBeFocused();
+        await expect(status).toHaveText('1 item moved.');
+        await expect.poll(() => notice.evaluate(el => el.isConnected)).toBe(false);
+        await page.evaluate(framework => (window as any).changeTransferLocale[framework]('fa'), framework);
+        await expect(status).toHaveText('۱ مورد جابه‌جا شد.');
+        await page.evaluate(framework => (window as any).changeTransferLocale[framework]('en'), framework);
+        await expect(status).toHaveText('1 item moved.');
         await selected.getByRole('button', {name: 'Select visible items'}).click();
         await form.getByRole('button', {name: 'Remove checked items'}).click();
         await expect(selected.getByRole('searchbox')).toBeFocused();

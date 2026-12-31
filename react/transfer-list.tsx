@@ -1,6 +1,6 @@
 import React, {useRef, useState} from 'react';
-import {formatTransferCount, moveTransferItems, setTransferChecked, toggleTransferVisible, transferChecked, transferItems, transferLabels,
-  type BaftTransferOption, type TransferSide} from '../shared/fields/transfer-list';
+import {formatTransferCount, moveTransferItems, setTransferChecked, toggleTransferVisible, transferAnnouncement, transferChecked, transferItems, transferLabels,
+  type BaftTransferOption, type TransferAnnouncement, type TransferSide} from '../shared/fields/transfer-list';
 export type {BaftTransferOption} from '../shared/fields/transfer-list';
 
 export interface BaftTransferListProps {
@@ -11,7 +11,7 @@ export interface BaftTransferListProps {
 /** Move checked items between two searchable lists. */
 export function BaftTransferList({label, options, value, onChange, disabled, locale = 'fa', name}: BaftTransferListProps) {
   const [queries, setQueries] = useState({available: '', selected: ''});
-  const [checked, setChecked] = useState<string[]>([]), [status, setStatus] = useState('');
+  const [checked, setChecked] = useState<string[]>([]), [status, setStatus] = useState<TransferAnnouncement>();
   const search = useRef<Partial<Record<TransferSide, HTMLInputElement | null>>>({});
   const t = transferLabels(locale);
   function move(side: TransferSide) {
@@ -20,7 +20,7 @@ export function BaftTransferList({label, options, value, onChange, disabled, loc
     const result = moveTransferItems(options, value, marked, side);
     if (!result.count) return;
     onChange(result.value); setChecked(old => old.filter(id => !marked.includes(id)));
-    setStatus(t.moved(result.count)); search.current[side]?.focus();
+    setStatus(old => transferAnnouncement(old, result.count)); search.current[side]?.focus();
   }
   function sideView(side: TransferSide) {
     const items = transferItems(options, value, side, queries[side]), enabled = items.filter(o => !o.disabled);
@@ -30,7 +30,7 @@ export function BaftTransferList({label, options, value, onChange, disabled, loc
       <label>{t.search} · {t[side]}<input ref={el => {search.current[side] = el;}} type="search" value={queries[side]}
         onChange={event => setQueries(old => ({...old, [side]: event.target.value}))}/></label>
       <button type="button" disabled={!enabled.length} onClick={() => setChecked(old => toggleTransferVisible(old, items))}>{all ? t.unselectAll : t.selectAll}</button>
-      {items.length ? <ul className="bf-transfer__list">{items.map(item => <li key={item.id}><label>
+      {items.length ? <ul className="bf-transfer__list" aria-label={t[side]} tabIndex={disabled ? -1 : 0}>{items.map(item => <li key={item.id}><label>
         <input type="checkbox" disabled={item.disabled} checked={checked.includes(item.id)}
           onChange={event => {const selected = event.target.checked; setChecked(old => setTransferChecked(old, item.id, selected));}}/><bdi>{item.label}</bdi>
       </label></li>)}</ul> : <p className="bf-transfer__empty">{queries[side] ? t.noResults : t.empty}</p>}
@@ -41,7 +41,9 @@ export function BaftTransferList({label, options, value, onChange, disabled, loc
       <div className="bf-transfer__actions">{(['available', 'selected'] as const).map(side => <button key={side} type="button"
         disabled={!transferChecked(checked, transferItems(options, value, side, queries[side])).length} onClick={() => move(side)}>
         {side === 'available' ? t.add : t.remove}</button>)}</div>{sideView('selected')}
-    </div><p className="bf-transfer__status" role="status">{status}</p>
+    </div><p className="bf-transfer__status" role="status" aria-atomic="true">
+      {status && <span key={status.revision}>{t.moved(status.count)}</span>}
+    </p>
     {name && value.map(id => <input key={id} type="hidden" name={name} value={id}/>)}
   </fieldset>;
 }

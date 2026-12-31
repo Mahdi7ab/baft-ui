@@ -4,6 +4,12 @@ import {searchMatcher} from '../search-text';
 /** IDs are unique within a list. A disabled item cannot be moved. */
 export interface BaftTransferOption {id: string; label: string; disabled?: boolean}
 export type TransferSide = 'available' | 'selected';
+export interface TransferAnnouncement {count: number; revision: number}
+
+/** A new revision lets live regions announce consecutive moves of the same size. */
+export function transferAnnouncement(previous: TransferAnnouncement | undefined, count: number): TransferAnnouncement {
+  return {count, revision: (previous?.revision ?? 0) + 1};
+}
 export function formatTransferCount(count: number, locale = 'fa') {return controlLocale(locale).format.format(count);}
 
 export function transferLabels(locale = 'fa') {

@@ -70,6 +70,10 @@
   overscroll-behavior: contain;
   scroll-padding: var(--ui-space-2, .5rem);
 }
+.bf-transfer__list:focus-visible {
+  outline: var(--ui-focus-width, 2px) solid var(--ui-primary);
+  outline-offset: -3px;
+}
 
 .bf-transfer__list label {
   display: flex;
@@ -167,6 +171,7 @@
 }
 
 @media (forced-colors: active) {
+  .bf-transfer__list:focus-visible { outline-color: Highlight; }
   .bf-transfer__list label:has(input:checked) {
     outline: 1px solid Highlight;
   }

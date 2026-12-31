@@ -11,6 +11,12 @@ for (const framework of ['React', 'Angular', 'Vue']) for (const language of ['en
     await open('transfer-list');
     const available = page.getByRole('region', {name: language === 'en' ? 'Available' : 'در دسترس'});
     const selected = page.getByRole('region', {name: language === 'en' ? 'Selected' : 'انتخاب‌شده'});
+    const list = available.getByRole('list', {name: language === 'en' ? 'Available' : 'در دسترس'});
+    await expect(list).toHaveAttribute('tabindex', '0');
+    await list.evaluate(el => {el.style.minBlockSize = '0'; el.style.maxBlockSize = '32px';});
+    await list.focus(); await list.press('ArrowDown');
+    await expect.poll(() => list.evaluate(el => el.scrollTop)).toBeGreaterThan(0);
+    await list.evaluate(el => {el.style.removeProperty('min-block-size'); el.style.removeProperty('max-block-size');});
     const choice = available.getByRole('checkbox').first();
     await choice.press('Space'); await expect(choice).toBeChecked();
     const add = page.getByRole('button', {name: language === 'en' ? 'Add checked items' : 'افزودن موارد انتخابی'});
