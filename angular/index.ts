@@ -33,6 +33,8 @@ export * from './availability-picker';
 export * from './date-range-presets';
 export * from './time-zone-picker';
 export * from './scheduling-inputs';
+export * from './text-display';
+export type {BaftTimeValue} from '../shared/text-display';
 export * from './shell';
 export * from './feedback';
 export * from './error-summary';

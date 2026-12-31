@@ -61,3 +61,5 @@ export type {BaftGanttTask} from './gantt-chart';
 export {BaftComparisonTable} from './comparison-table';
 export type {BaftComparisonColumn, BaftComparisonRow, BaftComparisonValue} from './comparison-table';
 export {BaftRatingDistribution} from './rating-distribution';
+export {BaftRelativeTime, BaftExpandableText} from './text-display';
+export type {BaftTimeValue} from '../shared/text-display';

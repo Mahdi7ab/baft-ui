@@ -66,6 +66,8 @@ export const componentCatalog = [
   component('checklist', 'forms', 'فهرست انتخاب', 'Checklist', 'BaftChecklist', 'BaftChecklistComponent', ['Checkbox List', 'چک‌لیست']),
   component('lookup', 'forms', 'انتخاب با جست‌وجو', 'Lookup', 'BaftLookup', 'BaftLookupComponent', ['Entity Picker', 'لوکاپ']),
   component('key-hint', 'display', 'راهنمای کلید', 'Keyboard Hint', 'BaftKeyHint', 'BaftKeyHintComponent'),
+  component('relative-time', 'display', 'زمان نسبی', 'Relative Time', 'BaftRelativeTime', 'BaftRelativeTimeComponent', ['Timestamp', 'زمان رویداد']),
+  component('expandable-text', 'display', 'متن بازشونده', 'Expandable Text', 'BaftExpandableText', 'BaftExpandableTextComponent', ['Read More', 'نمایش بیشتر']),
   component('capacity-meter', 'display', 'نشانگر ظرفیت', 'Capacity Meter', 'BaftCapacityMeter', 'BaftCapacityMeterComponent'),
   component('avatar', 'display', 'تصویر کاربر', 'Avatar', 'BaftAvatar', 'BaftAvatarComponent'),
   component('avatar-group', 'display', 'گروه آواتار', 'Avatar Group', 'BaftAvatarGroup', 'BaftAvatarGroupComponent', ['Team Members', 'اعضای تیم']),

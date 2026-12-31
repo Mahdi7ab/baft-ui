@@ -1,6 +1,8 @@
 import type {CatalogComponent} from './component-catalog';
 
 export const englishGuides = {
+  'relative-time': {usage: 'Show the age of an event alongside its exact timestamp. Supply a shared reference time in milliseconds for consistent rendering.', accessibility: 'The semantic time element includes an ISO timestamp. The absolute date is available to assistive technology.'},
+  'expandable-text': {usage: 'Show a short plain-text preview with an option to read the full content. The limit counts whitespace-separated words.', accessibility: 'The native button reports its expanded state and identifies the content it controls.'},
   'weekday-picker': {usage: 'Choose the ISO weekdays for a recurring schedule. Values are emitted in Monday-to-Sunday order.', accessibility: 'Each day has a native checkbox. The optional actions select all days or clear the selection.'},
   'duration-picker': {usage: 'Choose an elapsed duration from the allowed seconds. The form submits the number of seconds.', accessibility: 'The native select has a visible label. Unavailable values and invalid options are described in text.'},
   'date-range-presets': {usage: 'Choose a reporting period and use its preset ID or inclusive Gregorian date range.', accessibility: 'Each option shows its dates. Options outside the allowed bounds are disabled and identified in text.'},

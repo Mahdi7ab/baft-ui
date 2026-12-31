@@ -170,6 +170,10 @@ function createSamples(language: PreviewLanguage) {
         {id: 'ship', label: t('Dispatch', 'ارسال') }]} checkedIds={ids} onCheckedChange={set}/>}/>,
     BaftLookup: <Value initial={1 as C.BaftFieldKey | null} render={(v, set) => <C.BaftLookup locale={language} label={t('Find a destination', 'جست‌وجوی مقصد')} options={options} value={v} onChange={set}/>}/>,
     BaftKeyHint: <C.BaftKeyHint keys={['Ctrl', 'S']} label={t('Save', 'ذخیره')}/>,
+    BaftRelativeTime: <C.BaftRelativeTime value="2026-04-06T09:00:00Z" now={Date.UTC(2026, 3, 6, 9, 5)}
+      locale={language} timeZone="Asia/Tehran" showAbsolute/>,
+    BaftExpandableText: <C.BaftExpandableText locale={language} maxWords={8}
+      text={t('The order is ready for pickup. The courier can collect the packages from the central warehouse entrance.', 'سفارش برای تحویل آماده است. پیک می‌تواند بسته‌ها را از ورودی انبار مرکزی دریافت کند.')}/>,
     BaftCapacityMeter: <C.BaftCapacityMeter label={t('Warehouse capacity', 'ظرفیت انبار')} value={65}/>,
     BaftAvatar: <C.BaftAvatar name={t('Sara Ahmadi', 'سارا احمدی')}/>,
     BaftAvatarGroup: <C.BaftAvatarGroup locale={language} label={t('Team members', 'اعضای تیم')} maxVisible={3}

@@ -40,6 +40,7 @@
 @import './date-range-presets.css';
 @import './time-zone-picker.css';
 @import './scheduling-inputs.css';
+@import './text-display.css';
 @import './diverging-bar-chart.css';
 @import './radar-chart.css';
 @import './sankey-chart.css';
