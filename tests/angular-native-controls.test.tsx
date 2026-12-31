@@ -41,6 +41,13 @@ class HostField {}
     <input id="exact" [appExactAmount]="amountPolicy" />
     <input id="numeric-material" appPriceInput matInput />
     <section id="loading"><button app-button loading>Save</button><app-data-state state="loading" /></section>
+    <section id="button-states">
+      <a app-button disabled href="#disabled">Primary</a>
+      <a app-button disabled variant="secondary" href="#disabled">Secondary</a>
+      <a app-button loading variant="ghost" href="#disabled">Ghost</a>
+      <a app-button disabled variant="danger" href="#disabled">Danger</a>
+      <a app-button href="#enabled">Enabled</a>
+    </section>
     <app-date-time-picker-example />
   \`,
 })
@@ -133,6 +140,30 @@ test('Angular native controls preserve forms, validation ownership and the date-
           return index ? style.animationDuration : style.transitionDuration;
         })`);
         assert.deepEqual(await durations(), ['0s', '0s', '0s']);
+        const buttonStyle = (selector: string) => evaluate(`(() => {
+          const s = getComputedStyle(document.querySelector(${JSON.stringify(selector)}));
+          return [s.backgroundColor, s.color, s.borderTopColor, s.cursor];
+        })()`);
+        const hover = async (selector: string) => {
+          const point = await evaluate(`(() => {
+            const el = document.querySelector(${JSON.stringify(selector)});
+            el.scrollIntoView({block: 'center'});
+            const r = el.getBoundingClientRect();
+            return {x: r.left + r.width / 2, y: r.top + r.height / 2};
+          })()`);
+          await send('Input.dispatchMouseEvent', {type: 'mouseMoved', ...point});
+        };
+        for (const variant of ['primary', 'secondary', 'ghost', 'danger']) {
+          const selector = `#button-states a[data-variant="${variant}"]${variant === 'primary' ? '[aria-disabled]' : ''}`;
+          const before = await buttonStyle(selector);
+          await hover(selector);
+          assert.deepEqual(await buttonStyle(selector), before, `${variant}: disabled link stays muted on hover`);
+        }
+        await hover('#button-states a[aria-disabled]');
+        const enabled = '#button-states a:not([aria-disabled])';
+        const before = await buttonStyle(enabled);
+        await hover(enabled);
+        assert.notDeepEqual(await buttonStyle(enabled), before, 'enabled link responds to hover');
         await send('Emulation.setEmulatedMedia', {features: [{name: 'prefers-reduced-motion', value: 'no-preference'}]});
         assert.deepEqual(await durations(), ['0.15s, 0.15s', '0.75s', '1s']);
         await evaluate("document.querySelector('#loading').style.cssText = '--ui-motion-duration-control: 2s; --ui-motion-duration-spinner: 3s; --ui-motion-duration-busy: 4s'");
