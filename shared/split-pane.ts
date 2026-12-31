@@ -19,6 +19,12 @@ export function splitKeyValue(value: number, key: string, min: number, max: numb
   return undefined;
 }
 
+/** Shift changes the resize step. Other shortcuts and composition belong to the host. */
+export function splitKeyboardValue(value: number, event: KeyboardEvent, min: number, max: number, rtl: boolean) {
+  if (event.defaultPrevented || event.isComposing || event.keyCode === 229 || event.altKey || event.ctrlKey || event.metaKey) return;
+  return splitKeyValue(value, event.key, min, max, rtl, event.shiftKey);
+}
+
 export function splitPointerValue(root: HTMLElement, clientX: number, min: number, max: number) {
   const rect = root.getBoundingClientRect();
   if (!rect.width) return splitValue(50, min, max);

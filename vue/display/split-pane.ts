@@ -1,6 +1,6 @@
 import {defineComponent, h, ref} from 'vue';
 import {controlLocale} from '../../shared/control-locale';
-import {splitBounds, splitKeyValue, splitPointerValue, splitValue} from '../../shared/split-pane';
+import {splitBounds, splitKeyboardValue, splitPointerValue, splitValue} from '../../shared/split-pane';
 
 export const BaftSplitPane = defineComponent({
   name: 'BaftSplitPane',
@@ -18,7 +18,7 @@ export const BaftSplitPane = defineComponent({
           'aria-label': props.label || (controlLocale(props.locale).fa ? 'تغییر اندازهٔ بخش‌ها' : 'Resize panels'),
           'aria-valuemin': bounds.min, 'aria-valuemax': bounds.max, 'aria-valuenow': size,
           onKeydown: (event: KeyboardEvent) => {
-            const next = splitKeyValue(size, event.key, bounds.min, bounds.max, !!root.value && getComputedStyle(root.value).direction === 'rtl', event.shiftKey);
+            const next = splitKeyboardValue(size, event, bounds.min, bounds.max, !!root.value && getComputedStyle(root.value).direction === 'rtl');
             if (next !== undefined) { event.preventDefault(); change(next); }
           },
           onPointerdown: (event: PointerEvent) => {

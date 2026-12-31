@@ -54,8 +54,16 @@ for (const framework of ['Angular', 'React', 'Vue']) for (const language of ['en
     const handle = split.getByRole('separator');
     await expect(handle).toHaveAttribute('aria-valuenow', '40');
     await handle.focus();
+    const shortcuts = await handle.evaluate(el => [
+      {key: 'ArrowRight', ctrlKey: true}, {key: 'ArrowLeft', altKey: true},
+      {key: 'Home', metaKey: true}, {key: 'ArrowRight', isComposing: true},
+    ].map(key => el.dispatchEvent(new KeyboardEvent('keydown', {...key, bubbles: true, cancelable: true}))));
+    expect(shortcuts).toEqual([true, true, true, true]);
+    await expect(handle).toHaveAttribute('aria-valuenow', '40');
     await page.keyboard.press('ArrowRight');
     await expect(handle).toHaveAttribute('aria-valuenow', language === 'fa' ? '38' : '42');
+    await page.keyboard.press('Shift+ArrowRight');
+    await expect(handle).toHaveAttribute('aria-valuenow', language === 'fa' ? '28' : '52');
     await page.keyboard.press('Home');
     await expect(handle).toHaveAttribute('aria-valuenow', '20');
     await page.keyboard.press('End');

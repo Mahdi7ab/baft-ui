@@ -1,5 +1,5 @@
 import React, {useRef, type CSSProperties, type ReactNode} from 'react';
-import {splitBounds, splitKeyValue, splitPointerValue, splitValue} from '../shared/split-pane';
+import {splitBounds, splitKeyboardValue, splitPointerValue, splitValue} from '../shared/split-pane';
 import {controlLocale} from '../shared/control-locale';
 
 export interface BaftSplitPaneProps {primary: ReactNode; secondary: ReactNode; value: number; onValueChange?: (value: number) => void;
@@ -12,7 +12,7 @@ export function BaftSplitPane({primary, secondary, value, onValueChange, min = 2
     <div className="bf-split-panel">{primary}</div>
     <div className="bf-split-handle" role="separator" tabIndex={0} aria-label={name} aria-orientation="vertical"
       aria-valuemin={bounds.min} aria-valuemax={bounds.max} aria-valuenow={size}
-      onKeyDown={event => {const next = splitKeyValue(size, event.key, bounds.min, bounds.max, getComputedStyle(root.current!).direction === 'rtl', event.shiftKey);
+      onKeyDown={event => {const next = splitKeyboardValue(size, event.nativeEvent, bounds.min, bounds.max, getComputedStyle(root.current!).direction === 'rtl');
         if (next !== undefined) {event.preventDefault(); onValueChange?.(next);}}}
       onPointerDown={event => {if (event.button !== 0) return; event.preventDefault(); event.currentTarget.focus(); event.currentTarget.setPointerCapture(event.pointerId);}}
       onPointerMove={event => {if (event.currentTarget.hasPointerCapture(event.pointerId) && root.current) onValueChange?.(splitPointerValue(root.current, event.clientX, bounds.min, bounds.max));}}

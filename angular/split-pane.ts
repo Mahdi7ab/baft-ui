@@ -1,6 +1,6 @@
 import {Component, computed, input, output} from '@angular/core';
 import {controlLocale} from '../shared/control-locale';
-import {splitBounds, splitKeyValue, splitPointerValue, splitValue} from '../shared/split-pane';
+import {splitBounds, splitKeyboardValue, splitPointerValue, splitValue} from '../shared/split-pane';
 
 @Component({selector: 'baft-split-pane', standalone: true, template: `
   <div #root class="bf-split-pane" [style.--bf-split-primary]="size() + 'fr'" [style.--bf-split-secondary]="(100 - size()) + 'fr'">
@@ -21,7 +21,7 @@ export class BaftSplitPaneComponent {
   protected readonly size = computed(() => splitValue(this.value(), this.bounds().min, this.bounds().max));
   protected readonly name = computed(() => this.label() || (controlLocale(this.locale()).fa ? 'تغییر اندازهٔ بخش‌ها' : 'Resize panels'));
   protected key(event: KeyboardEvent, root: HTMLElement) {
-    const next = splitKeyValue(this.size(), event.key, this.bounds().min, this.bounds().max, getComputedStyle(root).direction === 'rtl', event.shiftKey);
+    const next = splitKeyboardValue(this.size(), event, this.bounds().min, this.bounds().max, getComputedStyle(root).direction === 'rtl');
     if (next !== undefined) { event.preventDefault(); this.valueChange.emit(next); }
   }
   protected down(event: PointerEvent) {
