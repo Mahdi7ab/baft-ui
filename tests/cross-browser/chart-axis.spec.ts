@@ -22,4 +22,24 @@ for (const framework of ['React', 'Angular', 'Vue']) for (const language of ['en
     const ordered = labels.sort((a, b) => a.left - b.left);
     expect(ordered.every((label, index) => !index || label.left >= ordered[index - 1].right - 1)).toBeTruthy();
   });
+
+  test(`${framework} ${language}: wide chart data can be scrolled with the keyboard`, async ({page, pagesBase}) => {
+    await page.goto(`${pagesBase}?lang=${language}#/docs/components/chart`);
+    await page.locator('header select[name=docs-framework]').selectOption(framework);
+    const preview = page.locator('.ref-docs-example > [role=tabpanel]:not([hidden])');
+    const data = preview.locator('.bf-chart-data');
+    await expect(data).toBeAttached();
+    await page.addStyleTag({content: '.bf-chart-table-wrap table { min-inline-size: 48rem; }'});
+    const summary = data.locator('summary');
+    await summary.focus();
+    await page.keyboard.press('Enter');
+    const scroll = data.locator('.bf-chart-table-wrap');
+    await expect(scroll).toHaveAttribute('tabindex', '0');
+    await expect(scroll).toHaveAttribute('role', 'region');
+    await expect(scroll).toHaveAttribute('aria-label', language === 'en' ? /View data/ : /مشاهدهٔ داده‌ها/);
+    await expect(data.locator('.bf-chart-scroll-hint')).toBeVisible();
+    await scroll.focus();
+    await page.keyboard.press(language === 'fa' ? 'ArrowLeft' : 'ArrowRight');
+    await expect.poll(() => scroll.evaluate(el => Math.abs(el.scrollLeft))).toBeGreaterThan(0);
+  });
 }

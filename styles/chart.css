@@ -99,10 +99,11 @@
 .bf-chart-legend i { flex: 0 0 .75rem; align-self: center; border-block-start: .5rem solid var(--bf-chart-ink); border-radius: 0.125rem; }
 .bf-chart-legend i[data-dashed] { border-block-start: 0.125rem dashed var(--bf-chart-ink); border-radius: 0; }
 .bf-chart-share { color: var(--ui-text-muted); }
-.bf-chart-data { border-block-start: 1px solid var(--ui-border); font-size: var(--ui-font-sm); }
+.bf-chart-data { min-inline-size: 0; border-block-start: 1px solid var(--ui-border); font-size: var(--ui-font-sm); }
 .bf-chart-data summary { cursor: pointer; color: var(--ui-primary); padding-block: var(--ui-space-2); }
 .bf-chart-data summary:focus-visible { outline: var(--ui-focus-width, 2px) solid var(--ui-primary); outline-offset: var(--ui-focus-offset, 2px); }
-.bf-chart-table-wrap { overflow: auto; }
+.bf-chart-table-wrap { min-inline-size: 0; overflow: auto; }
+.bf-chart-table-wrap:focus-visible { outline: var(--ui-focus-width, 2px) solid var(--ui-primary); outline-offset: -3px; }
 .bf-chart-data table { inline-size: 100%; border-collapse: collapse; }
 .bf-chart-data caption { padding-block-end: var(--ui-space-2); text-align: start; }
 .bf-chart-data :is(th, td) { text-align: start; padding: var(--ui-space-2); border-block-end: 1px solid var(--ui-border); }
@@ -201,5 +202,6 @@
   .bf-chart .bf-chart-hit:not(:focus-visible) { stroke-opacity: 0; }
   .bf-chart .bf-chart-hit:focus-visible { stroke: Highlight; }
   .bf-chart [data-chart-point]:focus-visible,
-  .bf-chart-data summary:focus-visible { outline-color: CanvasText; outline-style: dashed; }
+  .bf-chart-data summary:focus-visible,
+  .bf-chart-table-wrap:focus-visible { outline-color: CanvasText; outline-style: dashed; }
 }

@@ -25,9 +25,14 @@ export const BaftChart = defineComponent({
   setup(props, {emit}) {
     const state = shallowRef<ChartInteraction>();
     const scroll = shallowRef<HTMLElement | null>(null), scrollable = shallowRef(false);
+    const tableScroll = shallowRef<HTMLElement | null>(null), tableScrollable = shallowRef(false);
     watch(scroll, (element, _, onCleanup) => {
       if (element) onCleanup(observeScrollOverflow(element, value => { scrollable.value = value; }));
       else scrollable.value = false;
+    }, {flush: 'post'});
+    watch(tableScroll, (element, _, onCleanup) => {
+      if (element) onCleanup(observeScrollOverflow(element, value => { tableScrollable.value = value; }));
+      else tableScrollable.value = false;
     }, {flush: 'post'});
     watch(() => props.interactive, () => { state.value = undefined; }, {flush: 'sync'});
     const handle = (input: ChartInput) => (event: Event) => {
@@ -91,7 +96,9 @@ export const BaftChart = defineComponent({
         ]))),
         columns.length && rows.length ? h('details', {class: 'bf-chart-data'}, [
           h('summary', text.table),
-          h('div', {class: 'bf-chart-table-wrap'}, [h('table', [
+          tableScrollable.value ? h('p', {class: 'bf-chart-scroll-hint'}, text.tableScroll) : null,
+          h('div', {ref: tableScroll, class: 'bf-chart-table-wrap', tabindex: tableScrollable.value ? 0 : undefined,
+            role: tableScrollable.value ? 'region' : undefined, 'aria-label': tableScrollable.value ? `${props.label} · ${text.table}` : undefined}, [h('table', [
             h('caption', props.label),
             h('thead', [h('tr', [h('th', {scope: 'col'}, text.category), ...columns.map(label => h('th', {scope: 'col'}, [h('bdi', label)]))])]),
             h('tbody', rows.map(({label, cells}) => h('tr', [h('th', {scope: 'row'}, [h('bdi', label)]),

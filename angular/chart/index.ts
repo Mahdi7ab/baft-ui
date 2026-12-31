@@ -103,7 +103,9 @@ export type {BaftChartOptions, BaftChartPoint, BaftChartSeries, BaftChartType} f
       @if (data.columns.length && data.rows.length) {
         <details class="bf-chart-data">
           <summary>{{data.text.table}}</summary>
-          <div class="bf-chart-table-wrap">
+          @if (tableScrollable()) { <p class="bf-chart-scroll-hint">{{data.text.tableScroll}}</p> }
+          <div #tableScroll class="bf-chart-table-wrap" [attr.tabindex]="tableScrollable() ? 0 : null"
+            [attr.role]="tableScrollable() ? 'region' : null" [attr.aria-label]="tableScrollable() ? label() + ' · ' + data.text.table : null">
             <table>
               <caption>{{label()}}</caption>
               <thead><tr><th scope="col">{{data.text.category}}</th>
@@ -125,12 +127,19 @@ export type {BaftChartOptions, BaftChartPoint, BaftChartSeries, BaftChartType} f
 })
 export class BaftChartComponent {
   private readonly scroll = viewChild<ElementRef<HTMLElement>>('scroll');
+  private readonly tableScroll = viewChild<ElementRef<HTMLElement>>('tableScroll');
   protected readonly scrollable = signal(false);
+  protected readonly tableScrollable = signal(false);
   constructor() {
     afterRenderEffect(onCleanup => {
       const element = this.scroll()?.nativeElement;
       if (element) onCleanup(observeScrollOverflow(element, value => this.scrollable.set(value)));
       else this.scrollable.set(false);
+    });
+    afterRenderEffect(onCleanup => {
+      const element = this.tableScroll()?.nativeElement;
+      if (element) onCleanup(observeScrollOverflow(element, value => this.tableScrollable.set(value)));
+      else this.tableScrollable.set(false);
     });
   }
   readonly label = input.required<string>();

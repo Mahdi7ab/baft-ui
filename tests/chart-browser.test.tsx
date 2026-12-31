@@ -63,7 +63,8 @@ test('all chart adapters support pointer, touch, keyboard, reduced motion and fo
       for (const name of ['chart', 'tokens']) await copyFile(resolve(`styles/${name}.css`), join(dir, `${name}.css`));
       const html = join(dir, 'index.html');
       await writeFile(html, `<!doctype html><html lang="en"><meta charset="utf-8"><link rel="stylesheet" href="tokens.css">
-        <link rel="stylesheet" href="chart.css"><style>main { inline-size: 280px }</style>
+        <link rel="stylesheet" href="chart.css"><style>main { inline-size: 280px }
+        .bf-chart-table-wrap table { min-inline-size: 48rem }</style>
         <main data-theme="dark" dir="rtl"><div id="angular"></div><div id="react" hidden></div><div id="vue" hidden></div></main><output></output><script src="chart.js"></script>`);
       await withChromiumBrowser(async ({send, evaluate}) => {
         await send('Page.navigate', {url: pathToFileURL(html).href});
@@ -127,7 +128,7 @@ test('all chart adapters support pointer, touch, keyboard, reduced motion and fo
           const plotState = () => evaluate(`(() => {
             const el = document.querySelector('${plotScroll}');
             return {overflow: el.scrollWidth > el.clientWidth, tab: el.getAttribute('tabindex'),
-              label: el.getAttribute('aria-label'), hint: !!el.parentElement.querySelector('.bf-chart-scroll-hint'),
+              label: el.getAttribute('aria-label'), hint: !!el.parentElement.querySelector(':scope > .bf-chart-scroll-hint'),
               markWidth: el.querySelector('[data-mark="shape"]').getBoundingClientRect().width, left: el.scrollLeft};
           })()`);
           await waitFor(`${adapter} narrow plot`, async () => (await plotState()).hint || undefined);
@@ -142,6 +143,30 @@ test('all chart adapters support pointer, touch, keyboard, reduced motion and fo
           plot = await plotState(); assert.equal(plot.overflow, false, adapter); assert.equal(plot.tab, null, adapter);
           await evaluate("document.activeElement.blur(); document.querySelector('main').style.inlineSize = ''");
           await waitFor(`${adapter} narrow plot restored`, async () => (await plotState()).hint || undefined);
+          const table = `${host} .bf-chart-table-wrap`;
+          const tableState = () => evaluate(`(() => {
+            const el = document.querySelector('${table}');
+            return {overflow: el.scrollWidth > el.clientWidth, tab: el.getAttribute('tabindex'),
+              role: el.getAttribute('role'), label: el.getAttribute('aria-label'),
+              hint: !!el.parentElement.querySelector('.bf-chart-scroll-hint'), left: el.scrollLeft};
+          })()`);
+          await evaluate(`document.querySelector('${host} details').open = true`);
+          await waitFor(`${adapter} narrow data table`, async () => (await tableState()).hint || undefined);
+          let tableView = await tableState();
+          assert.ok(tableView.overflow, adapter);
+          assert.equal(tableView.tab, '0', adapter); assert.equal(tableView.role, 'region', adapter);
+          assert.equal(tableView.label, 'Order totals · View data', adapter);
+          await evaluate(`document.querySelector('${table}').focus()`);
+          await pressReferenceKey(send, 'ArrowLeft');
+          await waitFor(`${adapter} keyboard table scrolling`, async () => (await tableState()).left !== 0 || undefined);
+          assert.equal(await evaluate(`getComputedStyle(document.querySelector('${table}')).outlineStyle`), 'solid');
+          await evaluate("document.querySelector('main').style.inlineSize = '1000px'");
+          await waitFor(`${adapter} expanded data table`, async () => !(await tableState()).hint || undefined);
+          tableView = await tableState();
+          assert.equal(tableView.overflow, false, adapter); assert.equal(tableView.tab, null, adapter);
+          assert.equal(tableView.role, null, adapter); assert.equal(tableView.label, null, adapter);
+          await evaluate(`document.activeElement.blur(); document.querySelector('${host} details').open = false;
+            document.querySelector('main').style.inlineSize = ''`);
           assert.equal(await evaluate(`getComputedStyle(document.querySelector('${host} svg')).animationName`), 'bf-chart-reveal');
           let a = await position(point);
           await move(a.x, a.y);

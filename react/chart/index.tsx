@@ -17,10 +17,16 @@ export function BaftChart({dir, showTooltip = false, interactive = false, animat
   const [state, setState] = useState<ChartInteraction>();
   const scroll = useRef<HTMLDivElement>(null);
   const [scrollable, setScrollable] = useState(false);
+  const tableScroll = useRef<HTMLDivElement>(null);
+  const [tableScrollable, setTableScrollable] = useState(false);
   useEffect(() => {
     if (scroll.current) return observeScrollOverflow(scroll.current, setScrollable);
     setScrollable(false);
   }, [chart.empty]);
+  useEffect(() => {
+    if (tableScroll.current) return observeScrollOverflow(tableScroll.current, setTableScrollable);
+    setTableScrollable(false);
+  }, [chart.columns.length, chart.rows.length]);
   useEffect(() => setState(undefined), [interactive]);
   const {active, selected, tabStop, tooltip} = chartInteraction(chart, state, interactive, showTooltip);
   const enabled = interactive || showTooltip;
@@ -101,7 +107,9 @@ export function BaftChart({dir, showTooltip = false, interactive = false, animat
     </>}
     {chart.columns.length > 0 && chart.rows.length > 0 && <details className="bf-chart-data">
       <summary>{chart.text.table}</summary>
-      <div className="bf-chart-table-wrap">
+      {tableScrollable && <p className="bf-chart-scroll-hint">{chart.text.tableScroll}</p>}
+      <div ref={tableScroll} className="bf-chart-table-wrap" tabIndex={tableScrollable ? 0 : undefined}
+        role={tableScrollable ? 'region' : undefined} aria-label={tableScrollable ? `${label} · ${chart.text.table}` : undefined}>
         <table>
           <caption>{label}</caption>
           <thead><tr><th scope="col">{chart.text.category}</th>{chart.columns.map((column, i) =>

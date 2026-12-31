@@ -108,8 +108,8 @@ export function buildChart(options: BaftChartOptions) {
   const series = radial ? options.series.slice(0, 1) : options.series;
   const fmt = chartFormatters(locale);
   const text = fmt.fa
-    ? {category: 'دسته', table: 'مشاهدهٔ داده‌ها', plot: 'ناحیهٔ نمودار', scroll: 'برای دیدن ادامهٔ نمودار افقی پیمایش کنید.', empty: 'داده‌ای برای نمایش وجود ندارد.', radialEmpty: 'برای نمایش سهم‌ها دست‌کم یک مقدار مثبت لازم است.'}
-    : {category: 'Category', table: 'View data', plot: 'Chart plot', scroll: 'Scroll horizontally to see the rest of the chart.', empty: 'No data to display.', radialEmpty: 'At least one positive value is needed to show shares.'};
+    ? {category: 'دسته', table: 'مشاهدهٔ داده‌ها', plot: 'ناحیهٔ نمودار', scroll: 'برای دیدن ادامهٔ نمودار افقی پیمایش کنید.', tableScroll: 'برای دیدن ادامهٔ داده‌ها افقی پیمایش کنید.', empty: 'داده‌ای برای نمایش وجود ندارد.', radialEmpty: 'برای نمایش سهم‌ها دست‌کم یک مقدار مثبت لازم است.'}
+    : {category: 'Category', table: 'View data', plot: 'Chart plot', scroll: 'Scroll horizontally to see the rest of the chart.', tableScroll: 'Scroll horizontally to see the rest of the data.', empty: 'No data to display.', radialEmpty: 'At least one positive value is needed to show shares.'};
   const exact = (value: number) => (value !== 0 && (Math.abs(value) < 1e-6 || Math.abs(value) >= 1e15) ? fmt.scientific : fmt.exact).format(value);
   const rows = categories.map((label, index) => ({label, cells: series.map(item => {
     const input = item.values[index];
