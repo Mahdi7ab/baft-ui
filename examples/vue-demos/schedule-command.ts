@@ -1,5 +1,5 @@
 import {defineComponent, h, ref} from 'vue';
-import {BaftScheduleCalendar, BaftCommandPalette, type BaftAgendaEvent, type BaftCommand} from '../../vue';
+import {BaftScheduleCalendar, BaftCommandPalette, Button, type BaftAgendaEvent, type BaftCommand} from '../../vue';
 
 export function scheduleCalendarDemo(english: boolean) {
   const lang = english ? 'en' : 'fa', dir = english ? 'ltr' : 'rtl', calendar = english ? 'gregorian' : 'jalali';
@@ -42,7 +42,7 @@ export function commandPaletteDemo(english: boolean) {
     component: defineComponent({setup() {
       const open = ref(false), last = ref('');
       return () => h('div', {dir, lang, 'data-example': 'command-palette'}, [
-        h('button', {type: 'button', onClick: () => {open.value = true;}}, trigger),
+        h(Button, {'aria-haspopup': 'dialog', 'aria-expanded': open.value, onClick: () => {open.value = true;}}, () => trigger),
         h(BaftCommandPalette, {label, locale: lang, dir, commands, open: open.value,
           onOpenChange: (next: boolean) => {open.value = next;}, onCommandSelect: (id: string) => {last.value = id;}}),
         last.value ? h('p', {role: 'status'}, last.value) : null,
@@ -50,13 +50,13 @@ export function commandPaletteDemo(english: boolean) {
     }}),
     code: `<script setup lang="ts">
 import {ref} from 'vue'
-import {BaftCommandPalette, type BaftCommand} from '../baft-ui/vue'
+import {BaftCommandPalette, Button, type BaftCommand} from '../baft-ui/vue'
 import '../baft-ui/styles/vue.css'
 const open = ref(false), last = ref('')
 const commands: BaftCommand[] = ${JSON.stringify(commands, null, 2)}
 </script>
 <template>
-  <button type="button" @click="open = true">${trigger}</button>
+  <Button aria-haspopup="dialog" :aria-expanded="open" @click="open = true">${trigger}</Button>
   <BaftCommandPalette label="${label}" locale="${lang}" dir="${dir}" :commands="commands" :open="open"
     @open-change="open = $event" @command-select="last = $event" />
   <p v-if="last" role="status">{{ last }}</p>

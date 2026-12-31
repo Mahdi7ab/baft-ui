@@ -1,5 +1,5 @@
 import {afterRenderEffect, ChangeDetectionStrategy, Component, DestroyRef, effect, ElementRef, inject, input, output, signal, viewChild} from '@angular/core';
-import {commandPaletteKey, commandPaletteModel, syncCommandDialog, type BaftCommand} from '../shared/command-palette';
+import {commandPaletteKey, commandPaletteModel, isCommandPaletteEscape, syncCommandDialog, type BaftCommand} from '../shared/command-palette';
 export type {BaftCommand} from '../shared/command-palette';
 
 @Component({selector: 'baft-command-palette', standalone: true, changeDetection: ChangeDetectionStrategy.OnPush,
@@ -27,7 +27,7 @@ export class BaftCommandPaletteComponent {
   }
   protected choose(id: string) {this.commandSelect.emit(id); this.openChange.emit(false);}
   protected key(event: KeyboardEvent, dialog: HTMLDialogElement) {
-    if (event.key === 'Escape' && !event.isComposing) {event.preventDefault(); this.openChange.emit(false); return;}
+    if (isCommandPaletteEscape(event)) {event.preventDefault(); this.openChange.emit(false); return;}
     const id = commandPaletteKey(event, dialog); if (id) this.choose(id);
   }
 }

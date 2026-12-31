@@ -31,9 +31,15 @@ export function syncCommandDialog(dialog: HTMLDialogElement, open: boolean) {
   }
 }
 
+/** Only an unmodified Escape dismisses the palette, leaving IME and system shortcuts alone. */
+export function isCommandPaletteEscape(event: KeyboardEvent) {
+  return event.key === 'Escape' && !event.isComposing && event.keyCode !== 229 &&
+    !event.shiftKey && !event.altKey && !event.ctrlKey && !event.metaKey;
+}
+
 /** Arrow keys move among the search field and enabled commands. Enter in search runs the first result. */
 export function commandPaletteKey(event: KeyboardEvent, dialog: HTMLDialogElement): string | null {
-  if (event.isComposing || event.altKey || event.ctrlKey || event.metaKey) return null;
+  if (event.isComposing || event.keyCode === 229 || event.shiftKey || event.altKey || event.ctrlKey || event.metaKey) return null;
   const input = dialog.querySelector<HTMLInputElement>('input')!;
   const buttons = [...dialog.querySelectorAll<HTMLButtonElement>('[data-command-id]:not(:disabled)')];
   const current = event.target as HTMLElement;

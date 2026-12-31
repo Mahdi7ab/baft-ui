@@ -1,5 +1,5 @@
 import {defineComponent, h, onBeforeUnmount, onMounted, ref, shallowRef, watch, type PropType} from 'vue';
-import {commandPaletteKey, commandPaletteModel, syncCommandDialog, type BaftCommand} from '../shared/command-palette';
+import {commandPaletteKey, commandPaletteModel, isCommandPaletteEscape, syncCommandDialog, type BaftCommand} from '../shared/command-palette';
 export type {BaftCommand} from '../shared/command-palette';
 
 export const BaftCommandPalette = defineComponent({name: 'BaftCommandPalette',
@@ -17,7 +17,7 @@ export const BaftCommandPalette = defineComponent({name: 'BaftCommandPalette',
       return h('dialog', {ref: dialog, class: 'bf-command', lang: p.locale, dir: p.dir, 'aria-label': p.label,
         onCancel: (event: Event) => {event.preventDefault(); emit('openChange', false);},
         onKeydown: (event: KeyboardEvent) => {
-          if (event.key === 'Escape' && !event.isComposing) {event.preventDefault(); emit('openChange', false); return;}
+          if (isCommandPaletteEscape(event)) {event.preventDefault(); emit('openChange', false); return;}
           const id = commandPaletteKey(event, dialog.value!); if (id) choose(id);
         }}, [
         h('header', [h('h2', p.label), h('button', {type: 'button', onClick: () => emit('openChange', false)}, m.text.close)]),

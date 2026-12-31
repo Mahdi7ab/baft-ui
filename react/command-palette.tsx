@@ -1,5 +1,5 @@
 import React, {useEffect, useLayoutEffect, useRef, useState} from 'react';
-import {commandPaletteKey, commandPaletteModel, syncCommandDialog, type BaftCommand} from '../shared/command-palette';
+import {commandPaletteKey, commandPaletteModel, isCommandPaletteEscape, syncCommandDialog, type BaftCommand} from '../shared/command-palette';
 export type {BaftCommand} from '../shared/command-palette';
 
 const useBrowserLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect;
@@ -16,7 +16,7 @@ export function BaftCommandPalette({label, commands, open, locale = 'fa', dir, o
   return <dialog ref={dialog} className="bf-command" lang={locale} dir={dir} aria-label={label}
     onCancel={event => {event.preventDefault(); onOpenChange?.(false);}}
     onKeyDown={event => {
-      if (event.key === 'Escape' && !event.nativeEvent.isComposing) {event.preventDefault(); onOpenChange?.(false); return;}
+      if (isCommandPaletteEscape(event.nativeEvent)) {event.preventDefault(); onOpenChange?.(false); return;}
       const id = commandPaletteKey(event.nativeEvent, event.currentTarget); if (id) choose(id);
     }}>
     <header><h2>{label}</h2><button type="button" onClick={() => onOpenChange?.(false)}>{m.text.close}</button></header>

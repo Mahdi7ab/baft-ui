@@ -120,6 +120,19 @@ test('schedule and command palette support keyboard, controlled state and focus 
           [['date', '2026-05-19'], ['date', '2026-05-18'], ['event', 'early']]);
         await evaluate(`document.querySelector('${host} .trigger').focus(); document.querySelector('${host} .trigger').click()`);
         await waitFor(name + ' modal focus', async () => await evaluate(`document.querySelector('${dialog}').open && document.activeElement === document.querySelector('${dialog} input')`) || undefined);
+        const ime = await evaluate(`(() => {const input = document.querySelector('${dialog} input');
+          return ['Enter', 'Escape', 'ArrowDown'].map(key => input.dispatchEvent(new KeyboardEvent('keydown',
+            {key, isComposing:true, bubbles:true, cancelable:true})));})()`);
+        assert.deepEqual(ime, [true, true, true], name + ' composition remains native');
+        assert.equal(await evaluate(`document.querySelector('${dialog}').open && document.activeElement === document.querySelector('${dialog} input')`), true);
+        // Modified arrows belong to text selection while editing the search query.
+        await send('Input.insertText', {text: 'نمايش'});
+        await pressReferenceKey(send, 'ArrowDown', {shift: true});
+        assert.equal(await evaluate(`document.activeElement === document.querySelector('${dialog} input')`), true, name + ' text selection');
+        await pressReferenceKey(send, 'a', {accelerator: true});
+        await send('Input.dispatchKeyEvent', {type: 'keyDown', key: 'Backspace', code: 'Backspace', windowsVirtualKeyCode: 8});
+        await send('Input.dispatchKeyEvent', {type: 'keyUp', key: 'Backspace', code: 'Backspace', windowsVirtualKeyCode: 8});
+        await waitFor(name + ' cleared query', async () => await evaluate(`document.querySelector('${dialog} input').value === '' && document.querySelectorAll('${dialog} [data-command-id]').length === 3`) || undefined);
         await pressReferenceKey(send, 'ArrowDown');
         assert.equal(await evaluate('document.activeElement.dataset.commandId'), 'show', name);
         await pressReferenceKey(send, 'ArrowDown');
