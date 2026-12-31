@@ -13,8 +13,8 @@ import {EmptyStateDemo as EmptyEn} from './docs-feedback/empty-state.en';
 import EmptyReactEn from './docs-feedback/empty-state.en.tsx?raw';
 import EmptyAngularEn from './docs-feedback/empty-state.en.component.ts?raw';
 
-const example = (Preview: ComponentType, react: string, angular: string) => ({
-  preview: <div className="ref-docs-display-example"><Preview/></div>,
+const example = (Preview: ComponentType, react: string, angular: string, className = 'ref-docs-display-example') => ({
+  preview: <div className={className}><Preview/></div>,
   snippets: [{framework: 'React' as const, code: react}, {framework: 'Angular' as const, code: angular}],
 });
 const row = (name: string, values: string, description: string, descriptionEn: string): DocsApiRows[number] =>
@@ -42,7 +42,8 @@ export const imageGalleryGuide: ComponentGuide = {
 export const emptyStateGuide: ComponentGuide = {
   usage: 'دلیل نبود محتوا و اقدام بعدی را به‌روشنی نمایش دهید. برای وضعیت‌های بارگیری و خطا از کنترل‌های وضعیت داده استفاده کنید.',
   accessibility: 'عنوان یک heading بومی است. اقدامات با دکمه یا پیوند بومی اجرا می‌شوند و آیکون تزئینی برای فناوری کمکی پنهان است.',
-  example: {...example(EmptyStateDemo, EmptyReact, EmptyAngular), english: example(EmptyEn, EmptyReactEn, EmptyAngularEn)},
+  example: {...example(EmptyStateDemo, EmptyReact, EmptyAngular, 'ref-docs-feedback-example'),
+    english: example(EmptyEn, EmptyReactEn, EmptyAngularEn, 'ref-docs-feedback-example')},
   frameworkApi: {
     React: {component: 'BaftEmptyState', members: [...emptyRows, row('onPrimaryAction / onSecondaryAction', 'callback', 'برای اقدام‌های دکمه‌ای تابع بدهید.', 'Provide callbacks for button actions.')]},
     Angular: {component: 'BaftEmptyStateComponent', selector: 'baft-empty-state', members: [...emptyRows, row('primaryAction / secondaryAction', 'output', 'رویداد اقدام دکمه‌ای را دریافت کنید.', 'Listen for button action outputs.')]},
