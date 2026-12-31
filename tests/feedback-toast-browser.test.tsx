@@ -81,6 +81,23 @@ test('each outlet holds a timed toast across hover, focus transfer and unmount',
           first.dispose(); copy.dispose(); outside.remove();
           return {next, restored, notStolen, cleared};
         };
+        window.exerciseVisibility = async framework => {
+          const queue = new ToastQueue(), outlet = await mount(framework, queue);
+          const original = Object.getOwnPropertyDescriptor(document, 'hidden');
+          let hidden = true;
+          Object.defineProperty(document, 'hidden', {configurable: true, get: () => hidden});
+          try {
+            document.dispatchEvent(new Event('visibilitychange'));
+            queue.notify('While hidden', {duration: 100}); await outlet.tick();
+            await wait(); const retained = queue.snapshot().length;
+            hidden = false; document.dispatchEvent(new Event('visibilitychange'));
+            await wait(); const expired = queue.snapshot().length;
+            return {retained, expired};
+          } finally {
+            outlet.dispose(); queue.clear();
+            if (original) Object.defineProperty(document, 'hidden', original); else delete document.hidden;
+          }
+        };
       ` } });
     await withChromiumBrowser(async ({ send, evaluate }) => {
       await send('Emulation.setFocusEmulationEnabled', { enabled: true });
@@ -92,6 +109,9 @@ test('each outlet holds a timed toast across hover, focus transfer and unmount',
         const focus = await send('Runtime.evaluate', {expression: `window.exerciseFocus('${framework}')`, awaitPromise: true, returnByValue: true});
         assert.ok(!focus.exceptionDetails, focus.exceptionDetails?.exception?.description);
         assert.deepEqual(focus.result.value, {next: true, restored: true, notStolen: true, cleared: true}, framework);
+        const visibility = await send('Runtime.evaluate', {expression: `window.exerciseVisibility('${framework}')`, awaitPromise: true, returnByValue: true});
+        assert.ok(!visibility.exceptionDetails, visibility.exceptionDetails?.exception?.description);
+        assert.deepEqual(visibility.result.value, {retained: 1, expired: 0}, framework);
       }
     });
   } finally { await rm(dir, { recursive: true, force: true }); }

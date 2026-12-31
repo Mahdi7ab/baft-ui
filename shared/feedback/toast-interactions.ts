@@ -5,11 +5,13 @@ const previousFocus = new WeakMap<HTMLElement, HTMLElement>();
 
 /** Each rendered copy owns its holds, even if several outlets share a queue. */
 export function bindToastInteractions(element: HTMLElement, queue: ToastQueue, id: number) {
-  const hover = Symbol('hover'), focus = Symbol('focus');
+  const hover = Symbol('hover'), focus = Symbol('focus'), visibility = Symbol('visibility');
+  const document = element.ownerDocument;
   const outlet = element.closest<HTMLElement>('.bf-notice-outlet') ?? element;
   notices.set(element, {id, queue});
   const enter = () => queue.pause(id, hover);
   const leave = () => queue.resume(id, hover);
+  const visibilityChange = () => document.hidden ? queue.pause(id, visibility) : queue.resume(id, visibility);
   const focusIn = (event: FocusEvent) => {
     queue.pause(id, focus);
     if (event.relatedTarget instanceof HTMLElement && !outlet.contains(event.relatedTarget)) {
@@ -41,6 +43,8 @@ export function bindToastInteractions(element: HTMLElement, queue: ToastQueue, i
   element.addEventListener('mouseleave', leave);
   element.addEventListener('focusin', focusIn);
   element.addEventListener('focusout', focusOut);
+  document.addEventListener('visibilitychange', visibilityChange);
+  visibilityChange();
   // A queue change can reuse a DOM node that is already focused or hovered.
   if (element.matches(':hover')) enter();
   if (element.matches(':focus-within')) queue.pause(id, focus);
@@ -51,7 +55,9 @@ export function bindToastInteractions(element: HTMLElement, queue: ToastQueue, i
     element.removeEventListener('mouseleave', leave);
     element.removeEventListener('focusin', focusIn);
     element.removeEventListener('focusout', focusOut);
+    document.removeEventListener('visibilitychange', visibilityChange);
     leave();
     queue.resume(id, focus);
+    queue.resume(id, visibility);
   };
 }
