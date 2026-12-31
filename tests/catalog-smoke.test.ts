@@ -273,8 +273,12 @@ test('built component guides at 320px: language, layout and automated accessibil
         }
         if (id === 'slope-chart') await checkTextContrast(page, '.bf-slope',
           'figcaption, .bf-slope__periods bdi, .bf-slope__scale, .bf-slope__table th, .bf-slope__table td');
+        if (id === 'dumbbell-chart') await checkTextContrast(page, '.bf-dumbbell',
+          'figcaption, .bf-dumbbell__legend bdi, .bf-dumbbell__label, .bf-dumbbell__values dt, .bf-dumbbell__values dd, .bf-dumbbell__scale');
         if (id === 'sync-status') await checkTextContrast(page, '.bf-sync-status',
           '.bf-sync-status__heading strong, .bf-sync-status__badge, .bf-sync-status__time, .bf-sync-status__retry');
+        if (id === 'notification-inbox') await checkTextContrast(page, '.bf-inbox',
+          'h2, button:not([aria-disabled=true]), .bf-inbox__count, .bf-inbox__badge, .bf-inbox__time');
         if (id === 'pivot-table') await checkTextContrast(page, '.bf-pivot', 'figcaption strong, figcaption span, th bdi, td bdi');
         if (id === 'cohort-table') await checkTextContrast(page, '.bf-cohort', 'figcaption strong, th, td strong, td small, td > bdi, .bf-cohort__hint');
         if (id === 'bump-chart') {

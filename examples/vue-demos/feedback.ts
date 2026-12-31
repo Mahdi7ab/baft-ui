@@ -6,6 +6,7 @@ import {drawerDemo} from './carousel-drawer';
 import {popoverDemo} from './combobox-popover';
 import {filterBarDemo} from './transfer-filter';
 import {syncStatusDemo} from './sync-slope';
+import {notificationInboxDemo} from './inbox-dumbbell';
 import { defineComponent, h, onBeforeUnmount, ref, type VNode, type VNodeChild } from 'vue';
 import {
   BaftBusyIndicator, BaftDialog, BaftErrorSummary, BaftLoadingBar, BaftMessageBox, BaftNotification,
@@ -162,6 +163,7 @@ function finish(message: string) {
 
   return {
     'sync-status': syncStatusDemo(english),
+    'notification-inbox': notificationInboxDemo(english),
     'progress-ring': extraDemo('progress-ring', english),
     'empty-state': emptyStateDemo(english),
     alert: moreDemo('alert', english),

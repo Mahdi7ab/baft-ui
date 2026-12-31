@@ -43,6 +43,8 @@ export * from './color-contrast';
 export * from './lollipop-chart';
 export * from './slope-chart';
 export * from './sync-status';
+export * from './dumbbell-chart';
+export * from './notification-inbox';
 export * from './duration-display';
 export * from './bulk-action-bar';
 export type {BaftEmptyAction} from '../shared/empty-state';

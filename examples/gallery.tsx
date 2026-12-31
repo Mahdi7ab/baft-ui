@@ -199,6 +199,11 @@ function createSamples(language: PreviewLanguage) {
         {label: t('North', 'شمال'), start: 32, end: 48}, {label: t('South', 'جنوب'), start: 42, end: 35},
         {label: t('West', 'غرب'), start: 25, end: 37},
       ]}/>,
+    BaftDumbbellChart: <C.BaftDumbbellChart label={t('Orders by region', 'سفارش‌ها به تفکیک منطقه')} locale={language}
+      fromLabel={t('Last month', 'ماه قبل')} toLabel={t('This month', 'این ماه')} points={[
+        {label: t('North', 'شمال'), from: 32, to: 48}, {label: t('South', 'جنوب'), from: 42, to: 35},
+        {label: t('West', 'غرب'), from: 25, to: 37},
+      ]}/>,
     BaftChart: <C.BaftChart label={t('Orders placed', 'سفارش‌های ثبت‌شده')} locale={language}
       categories={english ? ['Jan', 'Feb', 'Mar'] : ['فروردین', 'اردیبهشت', 'خرداد']}
       series={[{label: t('Order count', 'تعداد سفارش'), values: [24, 32, 28]}]}/>,
@@ -389,6 +394,12 @@ function createSamples(language: PreviewLanguage) {
     BaftSyncStatus: <Value initial={false} render={(done, setDone) => <C.BaftSyncStatus label={t('Order data', 'داده‌های سفارش')}
       locale={language} state="synced" now={1774440000000} lastSyncedAt={done ? 1774440000000 : 1774432800000}
       staleAfterMs={3600000} announce retryable onRetry={() => setDone(true)}/>}/>,
+    BaftNotificationInbox: <Value<readonly C.BaftInboxItem[]> initial={[
+      {id: '1', title: t('Order ready', 'سفارش آماده است'), read: false, createdAt: 1774432800000},
+      {id: '2', title: t('Stock updated', 'موجودی به‌روز شد'), read: true, createdAt: 1774429200000},
+    ]} render={(items, set) => <C.BaftNotificationInbox label={t('Recent notifications', 'اعلان‌های اخیر')}
+      locale={language} now={1774440000000} items={items} onReadChange={({ids, read}) =>
+        set(items.map(item => ids.includes(item.id) ? {...item, read} : item))}/>}/>,
     BaftEmptyState: <Value initial={false} render={(created, set) => created
       ? <p role="status">{t('Order created', 'سفارش ساخته شد')}</p>
       : <C.BaftEmptyState title={t('No orders yet', 'هنوز سفارشی ثبت نشده')} description={t('Create an order to start tracking deliveries.', 'برای پیگیری ارسال، یک سفارش بسازید.')}

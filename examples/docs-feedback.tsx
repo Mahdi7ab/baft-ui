@@ -1,5 +1,6 @@
 import type {ComponentType} from 'react';
 import {syncStatusGuide} from './docs-sync-slope';
+import {notificationInboxGuide} from './docs-inbox-dumbbell';
 import {emptyStateGuide} from './docs-media';
 import {drawerGuide} from './docs-carousel-drawer';
 import {popoverGuide} from './docs-combobox-popover';
@@ -116,6 +117,7 @@ const dialogKeyboard = <>وقتی پنجره باز است، <Key>Tab</Key> می
 
 const guides = {
   'sync-status': syncStatusGuide,
+  'notification-inbox': notificationInboxGuide,
   'empty-state': emptyStateGuide,
   'progress-ring': extraGuides['progress-ring'],
   alert: moreGuides.alert,

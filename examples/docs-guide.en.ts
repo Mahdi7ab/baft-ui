@@ -1,6 +1,8 @@
 import type {CatalogComponent} from './component-catalog';
 
 export const englishGuides = {
+  'dumbbell-chart': {usage: 'Compare two values per category on a shared scale. Missing values remain visible in the text.', accessibility: 'Each value has a text label. The two markers have different shapes.'},
+  'notification-inbox': {usage: 'Show a persistent notification list. Handle read changes in the host and supply the updated items.', accessibility: 'Filter buttons expose their pressed state. Removing a read item from the unread view returns focus to the filter.'},
   'slope-chart': {usage: 'Compare two periods on a shared scale. Missing observations are never connected.', accessibility: 'A readable table provides each value. Line patterns and colors distinguish the series.'},
   'sync-status': {usage: 'Show synchronization state and optionally mark data stale after a supplied age. The host owns retries and the reference clock.', accessibility: 'Text and symbols identify the state. Optional announcements report changes. An unavailable retry action leaves the Tab order while retaining existing focus.'},
   'color-contrast': {usage: 'Check two opaque hex colors against WCAG contrast thresholds for normal and large text.', accessibility: 'AA and AAA results use text and symbols. The decorative color sample is accompanied by text identifying both colors.'},
@@ -68,7 +70,7 @@ export const englishGuides = {
   'pin-input': {usage: 'Enter a numeric one-time code. Leading zeroes are preserved, and Persian and Arabic digits are normalized.', accessibility: 'The native input has a label and a length hint and supports one-time-code autofill.'},
   'color-picker': {usage: 'Choose a brand color from a palette or the browser color picker. Values use #RRGGBB notation.', accessibility: 'Each swatch shows its hex value and exposes a text name and selected state. The selected value is also visible in the input.'},
   sparkline: {usage: 'Show a compact trend alongside a metric. Missing values break the line.', accessibility: 'A text summary provides the minimum, maximum and overall direction.'},
-  'copy-button': {usage: 'Copy a short text value to the clipboard. The browser must permit clipboard access.', accessibility: 'The button supports keyboard activation and announces the result.'},
+  'copy-button': {usage: 'Copy a short text value to the clipboard. If access fails, select the text field for manual copying.', accessibility: 'The button supports keyboard activation and announces the result. The fallback field selects its text on focus.'},
   'number-stepper': {usage: 'Adjust a controlled numeric value in fixed increments.', accessibility: 'Named buttons support keyboard use and indicate bounds. The updated value is announced.'},
   "code-block": {usage: "Display a readable code snippet with optional copying and line wrapping.", accessibility: "The buttons have accessible names and copy results are announced. The code area is keyboard-scrollable."},
   "split-pane": {usage: "Use a split pane for two adjacent regions whose relative sizes the user can adjust.", accessibility: "The separator accepts focus. Arrow keys, Home and End adjust its value, and Shift increases the step size."},

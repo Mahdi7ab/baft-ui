@@ -39,6 +39,8 @@
 @import './metric-duration.css';
 @import './contrast-lollipop.css';
 @import './sync-slope.css';
+@import './inbox-dumbbell.css';
+@import './compact-components.css';
 @import './diverging-bar-chart.css';
 @import './radar-chart.css';
 @import './sankey-chart.css';
