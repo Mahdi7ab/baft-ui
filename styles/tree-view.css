@@ -1,14 +1,18 @@
 baft-tree-view { display: block; min-inline-size: 0; max-inline-size: 100%; }
 .bf-tree { min-inline-size: 0; color: var(--ui-text); text-align: start; }
 .bf-tree-group { margin-inline-start: 1.15rem; padding-inline-start: .35rem; border-inline-start: 1px solid var(--ui-border-strong); }
-.bf-tree-row { display: flex; align-items: center; gap: .25rem; min-block-size: var(--ui-control-main); border-radius: var(--ui-radius-sm); cursor: pointer; }
+.bf-tree-row { display: flex; align-items: center; gap: .25rem; min-block-size: var(--ui-control-main); border-radius: var(--ui-radius-sm); cursor: pointer;
+  border-inline-start: 3px solid transparent; }
 .bf-tree-label { min-inline-size: 0; padding-block: .25rem; padding-inline-end: .5rem; overflow-wrap: anywhere; }
 .bf-tree-expander { display: grid; place-items: center; flex: 0 0 var(--ui-control-compact); min-block-size: var(--ui-control-compact); border-radius: var(--ui-radius-sm); }
 .bf-tree-expander[data-branch]::before { content: ''; inline-size: .45rem; block-size: .45rem; border-block-start: 2px solid currentColor; border-inline-end: 2px solid currentColor; transform: rotate(45deg); }
 .bf-tree:dir(rtl) .bf-tree-expander[data-branch]::before { transform: rotate(-135deg); }
 .bf-tree .bf-tree-expander[data-expanded][data-branch]::before { transform: rotate(135deg); }
-.bf-tree [role='treeitem']:not([aria-disabled='true']) > .bf-tree-row:hover { background: var(--ui-surface-muted); }
-.bf-tree [aria-selected='true'] > .bf-tree-row { background: color-mix(in srgb, var(--ui-primary) 12%, var(--ui-surface)); font-weight: 600; }
+.bf-tree [role='treeitem']:not([aria-disabled='true']):not([aria-selected='true']) > .bf-tree-row:hover { background: var(--ui-surface-muted); }
+.bf-tree [aria-selected='true'] > .bf-tree-row { background: color-mix(in srgb, var(--ui-primary) 12%, var(--ui-surface));
+  border-inline-start-color: var(--ui-primary); font-weight: 600; }
+.bf-tree [aria-selected='true']:not([aria-disabled='true']) > .bf-tree-row:hover {
+  background: color-mix(in srgb, var(--ui-primary) 20%, var(--ui-surface)); }
 .bf-tree [aria-disabled='true'] > .bf-tree-row { color: var(--ui-text-muted); cursor: default; }
 .bf-tree [role='treeitem']:focus { outline: none; }
 .bf-tree [role='treeitem']:focus-visible > .bf-tree-row { outline: var(--ui-focus-width, 2px) solid var(--ui-primary); outline-offset: -2px; }
@@ -17,6 +21,6 @@ baft-tree-view { display: block; min-inline-size: 0; max-inline-size: 100%; }
   .bf-tree-expander { flex-basis: var(--ui-control-touch); }
 }
 @media (forced-colors: active) {
-  .bf-tree [aria-selected='true'] > .bf-tree-row { outline: 1px solid Highlight; }
+  .bf-tree [aria-selected='true'] > .bf-tree-row { border-inline-start-color: Highlight; }
   .bf-tree [role='treeitem']:focus-visible > .bf-tree-row { outline-color: Highlight; }
 }

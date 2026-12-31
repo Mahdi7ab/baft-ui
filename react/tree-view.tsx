@@ -1,5 +1,5 @@
-import React, {useRef, useState} from 'react';
-import {focusTreeItem, handleTreeKey, toggleTreeId, visibleTree, type BaftTreeNode} from '../shared/tree-view';
+import React, {useLayoutEffect, useRef, useState} from 'react';
+import {focusTreeItem, handleTreeKey, observeTreeFocus, toggleTreeId, visibleTree, type BaftTreeNode} from '../shared/tree-view';
 export type {BaftTreeNode} from '../shared/tree-view';
 
 export interface BaftTreeViewProps {
@@ -9,6 +9,7 @@ export interface BaftTreeViewProps {
 
 export function BaftTreeView({label, nodes, selectedId, expandedIds, onSelectedChange, onExpandedChange}: BaftTreeViewProps) {
   const root = useRef<HTMLDivElement>(null), [active, setActive] = useState<string>();
+  useLayoutEffect(() => root.current ? observeTreeFocus(root.current) : undefined, []);
   const entries = visibleTree(nodes, expandedIds);
   const tabId = [active, selectedId, entries[0]?.node.id].find(id => entries.some(entry => entry.node.id === id));
   const toggle = (id: string) => onExpandedChange?.(toggleTreeId(expandedIds, id));

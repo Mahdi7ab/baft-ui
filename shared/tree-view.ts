@@ -43,6 +43,48 @@ export function focusTreeItem(root: HTMLElement | null, id: string) {
   item?.focus();
 }
 
+/** Restore focus to the nearest remaining ancestor when a controlled update removes the focused item. */
+export function observeTreeFocus(root: HTMLElement) {
+  const doc = root.ownerDocument, Observer = doc.defaultView?.MutationObserver;
+  if (!Observer) return () => {};
+  let focused: HTMLElement | null = null, ancestors: string[] = [];
+  const remember = (event: FocusEvent) => {
+    const item = event.target as HTMLElement;
+    if (item.getAttribute('role') !== 'treeitem') return;
+    focused = item;
+    ancestors = [];
+    for (let parent = item.parentElement?.closest<HTMLElement>('[role="treeitem"]'); parent && root.contains(parent);
+      parent = parent.parentElement?.closest<HTMLElement>('[role="treeitem"]')) {
+      if (parent.dataset.treeId !== undefined) ancestors.push(parent.dataset.treeId);
+    }
+  };
+  const leave = (event: FocusEvent) => {
+    if (event.relatedTarget && !root.contains(event.relatedTarget as Node)) {focused = null; ancestors = []; return;}
+    if (!event.relatedTarget) {
+      const previous = focused;
+      queueMicrotask(() => {
+        if (focused === previous && previous?.isConnected && !root.contains(doc.activeElement)) {focused = null; ancestors = [];}
+      });
+    }
+  };
+  const observer = new Observer(records => {
+    if (!focused || !root.isConnected || (doc.activeElement !== doc.body && doc.activeElement !== doc.documentElement)) return;
+    const removed = records.some(record => Array.from(record.removedNodes).some(node => node === focused || node.contains(focused)));
+    if (!removed) return;
+    const items = Array.from(root.querySelectorAll<HTMLElement>('[role="treeitem"]'));
+    const target = (root.contains(focused) ? focused : null) ??
+      ancestors.map(id => items.find(item => item.dataset.treeId === id)).find(Boolean) ??
+      items.find(item => item.tabIndex === 0);
+    target?.focus();
+  });
+  root.addEventListener('focusin', remember);
+  root.addEventListener('focusout', leave);
+  observer.observe(root, {childList: true, subtree: true});
+  return () => {
+    observer.disconnect(); root.removeEventListener('focusin', remember); root.removeEventListener('focusout', leave);
+  };
+}
+
 export function handleTreeKey(event: KeyboardEvent, root: HTMLElement, entries: readonly TreeEntry[],
   toggle: (id: string) => void, select: (id: string) => void) {
   const item = (event.target as HTMLElement).closest<HTMLElement>('[role="treeitem"]');

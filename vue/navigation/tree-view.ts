@@ -1,5 +1,5 @@
-import {defineComponent, h, ref, type PropType, type VNode} from 'vue';
-import {focusTreeItem, handleTreeKey, toggleTreeId, visibleTree, type BaftTreeNode} from '../../shared/tree-view';
+import {defineComponent, h, onBeforeUnmount, onMounted, ref, type PropType, type VNode} from 'vue';
+import {focusTreeItem, handleTreeKey, observeTreeFocus, toggleTreeId, visibleTree, type BaftTreeNode} from '../../shared/tree-view';
 export type {BaftTreeNode} from '../../shared/tree-view';
 
 export const BaftTreeView = defineComponent({
@@ -11,6 +11,9 @@ export const BaftTreeView = defineComponent({
   emits: {'update:selectedId': (_id: string) => true, 'update:expandedIds': (_ids: string[]) => true},
   setup(props, {emit}) {
     const root = ref<HTMLElement | null>(null), active = ref<string>();
+    let stopObserving: (() => void) | undefined;
+    onMounted(() => {if (root.value) stopObserving = observeTreeFocus(root.value);});
+    onBeforeUnmount(() => stopObserving?.());
     const toggle = (id: string) => emit('update:expandedIds', toggleTreeId(props.expandedIds, id));
     const select = (id: string) => emit('update:selectedId', id);
     return () => {

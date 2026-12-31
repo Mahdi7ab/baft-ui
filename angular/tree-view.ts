@@ -1,6 +1,6 @@
 import {NgTemplateOutlet} from '@angular/common';
-import {Component, computed, input, output, signal} from '@angular/core';
-import {focusTreeItem, handleTreeKey, toggleTreeId, visibleTree, type BaftTreeNode} from '../shared/tree-view';
+import {Component, computed, ElementRef, input, output, signal, viewChild} from '@angular/core';
+import {focusTreeItem, handleTreeKey, observeTreeFocus, toggleTreeId, visibleTree, type BaftTreeNode} from '../shared/tree-view';
 export type {BaftTreeNode} from '../shared/tree-view';
 
 @Component({selector: 'baft-tree-view', standalone: true, imports: [NgTemplateOutlet], template: `
@@ -25,6 +25,10 @@ export type {BaftTreeNode} from '../shared/tree-view';
     </ng-template>
   </div>`})
 export class BaftTreeViewComponent {
+  private readonly root = viewChild.required<ElementRef<HTMLElement>>('root');
+  private stopObserving?: () => void;
+  ngAfterViewInit() {this.stopObserving = observeTreeFocus(this.root().nativeElement);}
+  ngOnDestroy() {this.stopObserving?.();}
   readonly label = input.required<string>();
   readonly nodes = input.required<readonly BaftTreeNode[]>();
   readonly selectedId = input<string>();
