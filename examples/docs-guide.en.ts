@@ -1,6 +1,8 @@
 import type {CatalogComponent} from './component-catalog';
 
 export const englishGuides = {
+  'page-outline': {usage: 'Link to headings on the current page. Supply the current section ID from the host application.', accessibility: 'Native links support keyboard navigation. The current section uses aria-current and nested lists preserve heading depth.'},
+  'range-band-chart': {usage: 'Show lower and upper bounds and an optional value for each period. Set both bounds to null for missing periods.', accessibility: 'An expandable table provides exact values. Missing periods are never connected.'},
   'dumbbell-chart': {usage: 'Compare two values per category on a shared scale. Missing values remain visible in the text.', accessibility: 'Each value has a text label. The two markers have different shapes.'},
   'notification-inbox': {usage: 'Show a persistent notification list. Handle read changes in the host and supply the updated items.', accessibility: 'Filter buttons expose their pressed state. Removing a read item from the unread view returns focus to the filter.'},
   'slope-chart': {usage: 'Compare two periods on a shared scale. Missing observations are never connected.', accessibility: 'A readable table provides each value. Line patterns and colors distinguish the series.'},

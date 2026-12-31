@@ -12,6 +12,7 @@ import {comparisonChartDemos} from './comparison-charts';
 import {contrastLollipopDemos} from './contrast-lollipop';
 import {slopeChartDemo} from './sync-slope';
 import {dumbbellChartDemo} from './inbox-dumbbell';
+import {rangeBandChartDemo} from './outline-band';
 import {distributionDemos} from './distribution';
 import {discoveryDemos} from './discovery';
 import {scheduleChartDemos} from './schedule-charts';
@@ -205,6 +206,7 @@ import '../baft-ui/styles/vue.css';${script ? `\n\n${script}` : ''}
     ...contrastLollipopDemos(english),
     'slope-chart': slopeChartDemo(english),
     'dumbbell-chart': dumbbellChartDemo(english),
+    'range-band-chart': rangeBandChartDemo(english),
     avatar: {
       component: defineComponent({
         name: 'AvatarDemo',

@@ -1,5 +1,6 @@
 import {useLayoutEffect, useState, type ComponentType} from 'react';
 import {newNavigationGuides} from './docs-new-components';
+import {pageOutlineGuide} from './docs-outline-band';
 import {commandGuide} from './docs-schedule-command';
 import {treeSelectGuide} from './docs-filter-tree';
 import {actionMenuGuide} from './docs-action-inline';
@@ -174,6 +175,7 @@ const guides = {
     ],
     accessibility: <>مراحل دکمه‌اند: با <Key>Tab</Key> بین مرحله‌های قابل انتخاب حرکت کنید و با <Key>Enter</Key> یا <Key>Space</Key> یکی را انتخاب کنید. مرحله‌های غیرفعال از ترتیب فوکوس رد می‌شوند و مرحلهٔ جاری با <code dir="ltr">aria-current="step"</code> مشخص است.</>,
   },
+  'page-outline': pageOutlineGuide,
   breadcrumb: {
     usage: 'مسیر صفحه به کاربر می‌گوید کجاست و از کدام پیوند می‌تواند به سطح بالاتر برگردد. در نمونه، انتخاب پیوند فقط نام مقصد را نشان می‌دهد.',
     example: example(BreadcrumbDemo, BreadcrumbReact, BreadcrumbAngular,

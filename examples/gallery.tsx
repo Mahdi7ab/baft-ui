@@ -204,6 +204,10 @@ function createSamples(language: PreviewLanguage) {
         {label: t('North', 'شمال'), from: 32, to: 48}, {label: t('South', 'جنوب'), from: 42, to: 35},
         {label: t('West', 'غرب'), from: 25, to: 37},
       ]}/>,
+    BaftRangeBandChart: <C.BaftRangeBandChart label={t('Demand forecast', 'پیش‌بینی تقاضا')} locale={language} points={[
+      {label: t('Mon', 'شنبه'), low: 20, high: 30, value: 25}, {label: t('Tue', 'یکشنبه'), low: 24, high: 38, value: 31},
+      {label: t('Wed', 'دوشنبه'), low: 28, high: 42, value: 35}, {label: t('Thu', 'سه‌شنبه'), low: 32, high: 46, value: 40},
+    ]}/>,
     BaftChart: <C.BaftChart label={t('Orders placed', 'سفارش‌های ثبت‌شده')} locale={language}
       categories={english ? ['Jan', 'Feb', 'Mar'] : ['فروردین', 'اردیبهشت', 'خرداد']}
       series={[{label: t('Order count', 'تعداد سفارش'), values: [24, 32, 28]}]}/>,
@@ -350,6 +354,14 @@ function createSamples(language: PreviewLanguage) {
     BaftStepbar: <Value initial={0} render={(v, set) => <C.BaftStepbar label={english ? 'Steps' : undefined}
       steps={[{label: t('Submit', 'ثبت')}, {label: t('Confirm', 'تأیید')}]} selectedIndex={v} linear={false} onSelectedIndexChange={set}/>}/>,
     BaftBreadcrumb: <C.BaftBreadcrumb label={english ? 'Breadcrumb' : undefined} items={[{label: t('Home', 'خانه'), link: '#/overview'}, {label: order}]}/>,
+    BaftPageOutline: <Value initial="gallery-outline-overview" render={(activeId, set) => {
+      const items = [{id: 'gallery-outline-overview', label: t('Overview', 'نمای کلی')},
+        {id: 'gallery-outline-setup', label: t('Setup', 'راه‌اندازی')},
+        {id: 'gallery-outline-config', label: t('Configuration', 'پیکربندی'), depth: 1}];
+      return <><C.BaftPageOutline label={t('On this page', 'در این صفحه')} locale={language} items={items} activeId={activeId}
+        onNavigate={({id, event}) => {event.preventDefault(); set(id); document.getElementById(id)?.focus();}}/>
+        {items.map(item => <h4 key={item.id} id={item.id} tabIndex={-1}>{item.label}</h4>)}</>;
+    }}/>,
     BaftMenu: <C.BaftMenu label={t('Sample navigation menu', 'نمونهٔ منوی ناوبری')} currentHref="#/docs"
       groups={[{label: t('Guides', 'راهنماها'), icon: C.baftMenuIcons.folder, links: [
         {label: t('Documentation', 'مستندات'), href: '#/docs', icon: C.baftMenuIcons.book},

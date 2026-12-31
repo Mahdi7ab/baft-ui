@@ -6,6 +6,7 @@ import {durationDisplayGuide, metricChangeGuide} from './docs-metric-duration';
 import {colorContrastGuide, lollipopChartGuide} from './docs-contrast-lollipop';
 import {slopeChartGuide} from './docs-sync-slope';
 import {dumbbellChartGuide} from './docs-inbox-dumbbell';
+import {rangeBandChartGuide} from './docs-outline-band';
 import {relativeTimeGuide, expandableTextGuide} from './docs-text-display';
 import {waterfallChartGuide} from './docs-range-waterfall';
 import {funnelChartGuide, bulletChartGuide} from './docs-comparison-charts';
@@ -140,6 +141,7 @@ const guides = {
   'color-contrast': colorContrastGuide, 'lollipop-chart': lollipopChartGuide,
   'slope-chart': slopeChartGuide,
   'dumbbell-chart': dumbbellChartGuide,
+  'range-band-chart': rangeBandChartGuide,
   'image-gallery': imageGalleryGuide,
   'image-compare': imageCompareGuide,
   'text-highlight': textHighlightGuide,

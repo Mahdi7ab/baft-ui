@@ -20,6 +20,7 @@ test('Vue navigation exports every catalog component and renders without a brows
     BaftTabs: () => h(nav.BaftTabs, {tabs: [{label: 'Active', content: 'Tab body'}, {label: 'Other', disabled: true}]}),
     BaftStepbar: () => h(nav.BaftStepbar, {steps: [{label: 'First'}, {label: 'Second'}], selectedIndex: 0}),
     BaftBreadcrumb: () => h(nav.BaftBreadcrumb, {items: [{label: 'Root', link: '/root'}, {label: 'Page'}]}),
+    BaftPageOutline: () => h(nav.BaftPageOutline, {label: 'On this page', items: [{id: 'root', label: 'Root'}]}),
     BaftMenu: () => h(nav.BaftMenu, {label: 'Docs', mode: 'icons', links: [{label: 'Root', href: '/root'}, {label: 'Page', href: '/root/page'}],
       sectionHref: '/root', currentHref: '/root/page'}),
     BaftActionMenu: () => h(nav.BaftActionMenu, {label: 'Actions', actions: [{id: 'view', label: 'View'}]}),

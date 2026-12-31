@@ -50,6 +50,8 @@ export * from './lollipop-chart';
 export * from './slope-chart';
 export * from './sync-status';
 export * from './dumbbell-chart';
+export * from './range-band-chart';
+export * from './page-outline';
 export * from './notification-inbox';
 export * from './duration-display';
 export * from './bulk-action-bar';

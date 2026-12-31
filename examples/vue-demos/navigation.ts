@@ -4,6 +4,7 @@ import {extraDemo} from './controls-extra';
 import {actionMenuDemo} from './action-inline';
 import {commandPaletteDemo} from './schedule-command';
 import {treeSelectDemo} from './filter-tree';
+import {pageOutlineDemo} from './outline-band';
 import {computed, defineComponent, h, onMounted, onUnmounted, ref, type VNodeChild} from 'vue';
 import type {CatalogComponent} from '../component-catalog';
 import {
@@ -159,6 +160,7 @@ ${labelSetup(stepbarLabels)}</script>
   <button v-if="selected === 1 && !reviewed" type="button" class="bf-button" data-variant="secondary" @click="reviewed = true">تأیید بازبینی</button>
 </template>`),
 
+    'page-outline': pageOutlineDemo(english),
     breadcrumb: demo('VueBreadcrumbDemo', () => {
       const location = ref(t('پروندهٔ ۱۰۲۴'));
       const items = [{label: t('انبار'), link: '#vue-warehouse'}, {label: t('سفارش‌ها'), link: '#vue-order-list'}, {label: t('پروندهٔ ۱۰۲۴')}];

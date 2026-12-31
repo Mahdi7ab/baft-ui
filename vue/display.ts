@@ -71,5 +71,6 @@ export * from './color-contrast';
 export * from './lollipop-chart';
 export * from './slope-chart';
 export * from './dumbbell-chart';
+export * from './range-band-chart';
 export * from './duration-display';
 export type {BaftGalleryImage} from '../shared/image-gallery';

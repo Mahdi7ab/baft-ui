@@ -275,6 +275,10 @@ test('built component guides at 320px: language, layout and automated accessibil
           'figcaption, .bf-slope__periods bdi, .bf-slope__scale, .bf-slope__table th, .bf-slope__table td');
         if (id === 'dumbbell-chart') await checkTextContrast(page, '.bf-dumbbell',
           'figcaption, .bf-dumbbell__legend bdi, .bf-dumbbell__label, .bf-dumbbell__values dt, .bf-dumbbell__values dd, .bf-dumbbell__scale');
+        if (id === 'range-band-chart') await checkTextContrast(page, '.bf-range-band',
+          'figcaption, .bf-range-band__legend span, .bf-range-band__scale, .bf-range-band__ends bdi, summary');
+        if (id === 'page-outline') await checkTextContrast(page, '.bf-page-outline',
+          '.bf-page-outline__title, a');
         if (id === 'sync-status') await checkTextContrast(page, '.bf-sync-status',
           '.bf-sync-status__heading strong, .bf-sync-status__badge, .bf-sync-status__time, .bf-sync-status__retry');
         if (id === 'notification-inbox') await checkTextContrast(page, '.bf-inbox',
