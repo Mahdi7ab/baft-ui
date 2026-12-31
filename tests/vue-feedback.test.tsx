@@ -11,9 +11,9 @@ import { browser, pressReferenceKey, waitFor, withChromiumBrowser } from './help
 
 const render = (node: ReturnType<typeof h>) => renderToString(createSSRApp({ render: () => node }));
 
-test('Vue feedback implements all 19 catalog exports with Vue components', () => {
+test('Vue feedback implements every catalog export with a Vue component', () => {
   const rows = componentsInCategory('feedback');
-  assert.equal(rows.length, 19);
+  assert.equal(rows.length, Object.keys(demos).length);
   for (const { reactExport } of rows) {
     const component = feedback[reactExport as keyof typeof feedback];
     assert.equal(component?.name, reactExport);

@@ -2,6 +2,7 @@ import {RefIcon} from './ref-icon';
 import React, {createContext, useContext, useEffect, useState, type ReactNode} from 'react';
 import {createPortal} from 'react-dom';
 import * as C from '../react';
+import {demoGalleryImages} from './gallery-art';
 import {componentCatalog, componentCategories, componentCount, type CatalogReactExport, type ComponentCategory} from './component-catalog';
 import {searchDocs} from './docs-search-index';
 import {englishEditorLabels} from './editor-labels';
@@ -263,6 +264,7 @@ function createSamples(language: PreviewLanguage) {
     BaftAccordion: <C.BaftAccordion items={[{id: 'more', label: t('Delivery details', 'جزئیات تحویل'), content: morning}]}/>,
     BaftRecordDetails: <C.BaftRecordDetails label={english ? 'Record details' : undefined} fields={[{label: t('Recipient', 'گیرنده'), value: t('Aban Store', 'فروشگاه آبان')}]}/>,
     BaftCarousel: <C.BaftCarousel label={t('Shipping updates', 'پیگیری ارسال')} slides={slides} locale={language}/>,
+    BaftImageGallery: <C.BaftImageGallery label={t('Order photos', 'تصاویر سفارش')} images={demoGalleryImages(english)} locale={language}/>,
     BaftTimeline: <C.BaftTimeline label={english ? 'Timeline' : undefined} events={[{title: t('Order placed', 'ثبت سفارش'), dateTime: '2026-01-01', timeLabel: t('8:30', '۸:۳۰')}]}/>,
     BaftAgenda: <Value initial="review" render={(selected, set) => <C.BaftAgenda label={t('Team agenda', 'برنامهٔ تیم')} locale={language}
       selectable selectedId={selected} onEventSelect={set} events={[
@@ -360,6 +362,10 @@ function createSamples(language: PreviewLanguage) {
     BaftSkeleton: <C.BaftSkeleton/>,
     BaftBusyIndicator: <C.BaftBusyIndicator busy label={english ? 'Processing' : undefined}>{t('Request', 'درخواست')}</C.BaftBusyIndicator>,
     DataState: <C.DataState state="empty" stateTitle={english ? 'No data yet' : undefined}/>,
+    BaftEmptyState: <Value initial={false} render={(created, set) => created
+      ? <p role="status">{t('Order created', 'سفارش ساخته شد')}</p>
+      : <C.BaftEmptyState title={t('No orders yet', 'هنوز سفارشی ثبت نشده')} description={t('Create an order to start tracking deliveries.', 'برای پیگیری ارسال، یک سفارش بسازید.')}
+          primary={{label: t('Create order', 'ساخت سفارش')}} onPrimaryAction={() => set(true)}/>}/>,
     BaftErrorSummary: <C.BaftErrorSummary heading={english ? 'Check the following fields' : undefined} errors={[{message: t('Enter the recipient name.', 'نام گیرنده را وارد کنید.')}]}/>,
     BaftNotification: <C.BaftNotification item={{id: 1, message: t('Order placed.', 'سفارش ثبت شد.'), variant: 'success'}} onDismiss={noop} dismissLabel={dismissLabel}/>,
     BaftNotificationOutlet: <Outlet message={t('Changes saved.', 'تغییرات ذخیره شد')} dismissLabel={dismissLabel}/>,

@@ -1,4 +1,5 @@
 import {bilingualDemos, demoLocale} from './bilingual';
+import {emptyStateDemo} from './media';
 import {extraDemo} from './controls-extra';
 import {moreDemo} from './controls-more';
 import {drawerDemo} from './carousel-drawer';
@@ -160,6 +161,7 @@ function finish(message: string) {
 
   return {
     'progress-ring': extraDemo('progress-ring', english),
+    'empty-state': emptyStateDemo(english),
     alert: moreDemo('alert', english),
     'splash': {
       component: demo('SplashDemo', () => () => h(BaftSplash, { style: { minBlockSize: '10rem' } }, {

@@ -76,6 +76,7 @@ export const categoryIcons: Record<ComponentCategory, BaftMenuIcon> = {
   forms: icons.fields, editing: icons.edit, data: icons.table, navigation: icons.panel, display: icons.display, feedback: icons.chat,
 };
 const componentIcons: Partial<Record<CatalogComponent['id'], BaftMenuIcon>> = {
+  'image-gallery': icons.display, 'empty-state': icons.folder,
   'relative-time': icons.clock, 'expandable-text': icons.fields,
   switch: icons.check, slider: icons.input, 'range-slider': icons.input, pagination: icons.trail, 'progress-ring': icons.clock,
   'segmented-control': icons.select, 'tag-input': icons.tag, tooltip: icons.chat, alert: icons.bell,
@@ -137,12 +138,12 @@ const docsTopics = {
   ],
   display: [
     ['نشان‌ها و برچسب‌ها', icons.tag, ['key-hint', 'relative-time', 'expandable-text', 'avatar', 'avatar-group', 'count-badge', 'chip', 'status-badge', 'rating', 'tooltip']],
-    ['کارت‌ها و جزئیات', icons.panel, ['card', 'action-card', 'widget-shell', 'accordion', 'record-details', 'comparison-table', 'carousel', 'split-pane', 'code-block', 'diff-viewer', 'copy-button']],
+    ['کارت‌ها و جزئیات', icons.panel, ['card', 'action-card', 'widget-shell', 'accordion', 'record-details', 'comparison-table', 'carousel', 'image-gallery', 'split-pane', 'code-block', 'diff-viewer', 'copy-button']],
     ['آمار و روند', icons.chart, ['capacity-meter', 'stat-card', 'chart', 'candlestick-chart', 'radar-chart', 'sankey-chart', 'waterfall-chart', 'funnel-chart', 'bullet-chart', 'diverging-bar-chart', 'bump-chart', 'histogram-chart', 'box-plot', 'scatter-plot', 'pareto-chart', 'gantt-chart', 'calendar-heatmap', 'gauge-chart', 'treemap', 'rating-distribution', 'sparkline', 'heatmap']],
     ['رویدادها و ساختار', icons.clock, ['timeline', 'agenda', 'schedule-calendar', 'org-chart']],
   ],
   feedback: [
-    ['بارگذاری و وضعیت', icons.clock, ['splash', 'loading-bar', 'progress-ring', 'alert', 'skeleton', 'busy-indicator', 'data-state', 'error-summary', 'filter-bar']],
+    ['بارگذاری و وضعیت', icons.clock, ['splash', 'loading-bar', 'progress-ring', 'alert', 'skeleton', 'busy-indicator', 'data-state', 'empty-state', 'error-summary', 'filter-bar']],
     ['اعلان‌ها', icons.bell, ['notification', 'notification-outlet', 'notification-details-dialog']],
     ['پنجره‌های گفت‌وگو', icons.chat, ['dialog', 'drawer', 'popover', 'message-box', 'confirm-dialog', 'setup-prerequisite-dialog', 'select-public-product-dialog']],
   ],

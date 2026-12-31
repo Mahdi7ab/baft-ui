@@ -1,6 +1,8 @@
 import type {CatalogComponent} from './component-catalog';
 
 export const englishGuides = {
+  'image-gallery': {usage: 'Browse images using thumbnails or open the selected image in a modal preview.', accessibility: 'Each thumbnail has a descriptive name. Arrow keys follow the reading direction, and Escape closes the preview and restores focus.'},
+  'empty-state': {usage: 'Explain why a section has no content and offer a relevant next action.', accessibility: 'The title is a heading. Actions use native buttons or links, and the decorative icon is hidden from assistive technology.'},
   'relative-time': {usage: 'Show the age of an event alongside its exact timestamp. Supply a shared reference time in milliseconds for consistent rendering.', accessibility: 'The semantic time element includes an ISO timestamp. The absolute date is available to assistive technology.'},
   'expandable-text': {usage: 'Show a short plain-text preview with an option to read the full content. The limit counts whitespace-separated words.', accessibility: 'The native button reports its expanded state and identifies the content it controls.'},
   'weekday-picker': {usage: 'Choose the ISO weekdays for a recurring schedule. Values are emitted in Monday-to-Sunday order.', accessibility: 'Each day has a native checkbox. The optional actions select all days or clear the selection.'},

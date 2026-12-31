@@ -59,6 +59,7 @@ import '../styles/date-range-presets.css';
 import '../styles/time-zone-picker.css';
 import '../styles/scheduling-inputs.css';
 import '../styles/text-display.css';
+import '../styles/media.css';
 import '../styles/diverging-bar-chart.css';
 import '../styles/radar-chart.css';
 import '../styles/sankey-chart.css';

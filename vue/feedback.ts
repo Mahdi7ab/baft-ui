@@ -23,3 +23,5 @@ export type { MessageAction, MessageAction as BaftMessageAction } from '../share
 export {BaftProgressRing} from './controls';
 export {BaftAlert} from './extra';
 export type {BaftAlertTone} from '../shared/alert';
+export {BaftEmptyState} from './media';
+export type {BaftEmptyAction} from '../shared/empty-state';
