@@ -66,6 +66,12 @@ test('controlled tree changes preserve nearby focus and selected styling across 
         assert.notEqual(await row.evaluate(el => getComputedStyle(el).borderInlineStartColor), 'rgba(0, 0, 0, 0)');
         await item('leaf').focus();
         await expect(row).toHaveCSS('outline-style', 'solid');
+        const nativeKeys = await item('leaf').evaluate(el => [
+          {key: 'ArrowDown', shiftKey: true}, {key: 'Home', ctrlKey: true}, {key: 'ArrowLeft', altKey: true},
+          {key: 'Enter', isComposing: true}, {key: ' ', metaKey: true},
+        ].map(options => ({allowed: el.dispatchEvent(new KeyboardEvent('keydown', {...options, bubbles: true, cancelable: true})),
+          focused: document.activeElement === el})));
+        assert.deepEqual(nativeKeys, Array.from({length: 5}, () => ({allowed: true, focused: true})), name + ' modified keys');
         await page.evaluate(name => (window as any).controls[name](['root']), name);
         await expect(item('child')).toBeFocused();
         await expect(item('child')).toHaveAttribute('tabindex', '0');

@@ -23,6 +23,8 @@ for (const framework of ['Angular', 'React', 'Vue']) for (const language of ['en
     const projects = tree.locator('[data-tree-id="projects"]');
     await expect(projects).toHaveAttribute('aria-expanded', 'true');
     await projects.focus();
+    await page.keyboard.press('Shift+ArrowDown');
+    await expect(projects).toBeFocused();
     await page.keyboard.press(language === 'fa' ? 'ArrowRight' : 'ArrowLeft');
     await expect(projects).toHaveAttribute('aria-expanded', 'false');
     await page.keyboard.press(language === 'fa' ? 'ArrowLeft' : 'ArrowRight');
@@ -43,7 +45,10 @@ for (const framework of ['Angular', 'React', 'Vue']) for (const language of ['en
     expect(await page.evaluate(() => (window as unknown as {copied?: string}).copied)).toBe('const shipment = {\n  id: 1042,\n  status: "ready"\n};');
     await page.evaluate(() => { (window as unknown as {rejectCopy: boolean}).rejectCopy = true; });
     await copy.click();
-    await expect(code.getByRole('status')).toHaveText(language === 'fa' ? 'کپی ممکن نشد. متن کد را انتخاب کنید.' : 'Copy failed. Select the code to copy it.');
+    await expect(code.getByRole('status')).toHaveText(language === 'fa' ? 'کپی ممکن نشد. متن زیر را برای کپی دستی انتخاب کنید.' : 'Copy failed. Select the text below to copy it.');
+    const fallback = code.getByRole('textbox', {name: language === 'fa' ? 'متن کد برای کپی دستی' : 'Source code for manual copying'});
+    await expect(fallback).toHaveValue('const shipment = {\n  id: 1042,\n  status: "ready"\n};');
+    await expect(fallback).toHaveAttribute('readonly', '');
 
     const split = await open('split-pane');
     const handle = split.getByRole('separator');

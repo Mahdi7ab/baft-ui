@@ -87,6 +87,9 @@ export function observeTreeFocus(root: HTMLElement) {
 
 export function handleTreeKey(event: KeyboardEvent, root: HTMLElement, entries: readonly TreeEntry[],
   toggle: (id: string) => void, select: (id: string) => void) {
+  // Leave composition and browser or assistive-technology shortcuts untouched.
+  if (event.defaultPrevented || event.isComposing || event.keyCode === 229 ||
+    event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
   const item = (event.target as HTMLElement).closest<HTMLElement>('[role="treeitem"]');
   if (!item || !root.contains(item)) return;
   const action = treeKeyAction(entries, item.dataset.treeId!, event.key, getComputedStyle(root).direction === 'rtl');
