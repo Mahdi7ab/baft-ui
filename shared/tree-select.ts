@@ -1,8 +1,9 @@
 import {searchMatcher} from './search-text';
+import {isEnglishLocale} from './control-locale';
 import type {BaftTreeNode} from './tree-view';
 
 export function treeSelectModel(nodes: readonly BaftTreeNode[], selectedId?: string, query = '', locale = 'fa') {
-  const fa = locale !== 'en';
+  const fa = !isEnglishLocale(locale);
   const text = fa ? {search: 'جست‌وجوی گزینه‌ها', empty: 'گزینه‌ای پیدا نشد.', placeholder: 'یک گزینه انتخاب کنید',
     invalid: 'داده‌های درخت معتبر نیستند.'} : {search: 'Search options', empty: 'No matching options.',
     placeholder: 'Select an option', invalid: 'The tree data is invalid.'};

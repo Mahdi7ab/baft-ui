@@ -1,4 +1,5 @@
 import {ChangeDetectionStrategy, Component, computed, ElementRef, input, output, viewChild} from '@angular/core';
+import {controlLocale} from '../shared/control-locale';
 import {injectBaftId} from './utilities/id';
 import {addFilterRule, filterBuilderModel, focusFilterRule, updateFilterRule, type BaftFilterExpression,
   type BaftFilterField, type BaftFilterOperator, type BaftFilterRule} from '../shared/filter-builder';
@@ -54,7 +55,8 @@ export class BaftFilterBuilderComponent {
   readonly valueChange = output<BaftFilterExpression>(); readonly apply = output<BaftFilterExpression>();
   private readonly root = viewChild.required<ElementRef<HTMLElement>>('root');
   protected readonly model = computed(() => filterBuilderModel(this.fields(), this.value(), this.locale()));
-  protected number(n: number) {return new Intl.NumberFormat(this.locale()).format(n);}
+  private readonly format = computed(() => controlLocale(this.locale()).format);
+  protected number(n: number) {return this.format().format(n);}
   protected match(match: 'all' | 'any') {this.valueChange.emit({...this.value(), match});}
   protected update(id: string, patch: Partial<Pick<BaftFilterRule, 'field' | 'operator' | 'value'>>) {
     this.valueChange.emit(updateFilterRule(this.value(), this.fields(), id, patch));

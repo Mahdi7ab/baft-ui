@@ -1,3 +1,5 @@
+import {isEnglishLocale} from './control-locale';
+
 export type BaftActionBarTone = 'default' | 'primary' | 'danger';
 export interface BaftActionBarItem {
   id: string;
@@ -19,7 +21,7 @@ export function actionBarItems(items: readonly BaftActionBarItem[]) {
 }
 
 export function actionBarText(locale = 'fa') {
-  return locale === 'en'
+  return isEnglishLocale(locale)
     ? {title: 'Actions', busy: 'Working…'}
     : {title: 'عملیات', busy: 'در حال انجام…'};
 }

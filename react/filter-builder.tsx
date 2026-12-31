@@ -1,4 +1,5 @@
 import React, {useId, useRef} from 'react';
+import {controlLocale} from '../shared/control-locale';
 import {addFilterRule, filterBuilderModel, focusFilterRule, updateFilterRule, type BaftFilterExpression,
   type BaftFilterField, type BaftFilterOperator} from '../shared/filter-builder';
 export type {BaftFilterExpression, BaftFilterField, BaftFilterRule, BaftFilterOperator, BaftFilterFieldType} from '../shared/filter-builder';
@@ -14,7 +15,8 @@ export function BaftFilterBuilder({label, fields, value, locale = 'fa', dir, onC
     focusFilterRule(root.current, next.rules.at(-1)?.id); onChange(next);};
   const remove = (id: string) => {const index = value.rules.findIndex(r => r.id === id), rules = value.rules.filter(r => r.id !== id);
     focusFilterRule(root.current, (rules[index] ?? rules[index - 1])?.id); onChange({...value, rules});};
-  const number = (n: number) => new Intl.NumberFormat(locale).format(n);
+  const {format} = controlLocale(locale);
+  const number = (n: number) => format.format(n);
   return <section ref={root} className="bf-filter-builder" lang={locale} dir={dir} aria-label={label}>
     <strong className="bf-filter-builder__title">{label}</strong>
     {m.error !== null ? <p role="status">{m.error}</p> : <>

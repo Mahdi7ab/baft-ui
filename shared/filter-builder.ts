@@ -1,3 +1,5 @@
+import {isEnglishLocale} from './control-locale';
+
 export type BaftFilterFieldType = 'text' | 'number' | 'date' | 'choice';
 export type BaftFilterOperator = 'contains' | 'eq' | 'neq' | 'gt' | 'lt' | 'empty' | 'not-empty';
 export interface BaftFilterField {
@@ -21,7 +23,7 @@ export function normalizeFilterNumber(value: string) {
 }
 
 export function filterBuilderModel(fields: readonly BaftFilterField[], value: BaftFilterExpression, locale = 'fa') {
-  const fa = locale !== 'en';
+  const fa = !isEnglishLocale(locale);
   const text = fa ? {match: 'تطبیق', condition: 'شرط', all: 'همهٔ شرط‌ها', any: 'هر یک از شرط‌ها', field: 'فیلد', operator: 'عملگر',
     value: 'مقدار', choose: 'انتخاب مقدار', add: 'افزودن شرط', remove: 'حذف شرط', clear: 'پاک کردن',
     apply: 'اعمال فیلتر', empty: 'هنوز شرطی اضافه نشده است.', required: 'مقدار معتبر وارد کنید.',

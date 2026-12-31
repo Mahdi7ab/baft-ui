@@ -1,4 +1,5 @@
 import {defineComponent, h, shallowRef, type PropType} from 'vue';
+import {controlLocale} from '../shared/control-locale';
 import {useBaftId} from './ids';
 import {addFilterRule, filterBuilderModel, focusFilterRule, updateFilterRule, type BaftFilterExpression,
   type BaftFilterField, type BaftFilterOperator, type BaftFilterRule} from '../shared/filter-builder';
@@ -19,7 +20,8 @@ export const BaftFilterBuilder = defineComponent({name: 'BaftFilterBuilder',
       focusFilterRule(root.value, (rules[index] ?? rules[index - 1])?.id); emit('valueChange', {...p.value, rules});};
     const changeValue = (event: Event) => (event.target as HTMLInputElement | HTMLSelectElement).value;
     return () => {
-      const m = filterBuilderModel(p.fields, p.value, p.locale), number = (n: number) => new Intl.NumberFormat(p.locale).format(n);
+      const m = filterBuilderModel(p.fields, p.value, p.locale), {format} = controlLocale(p.locale);
+      const number = (n: number) => format.format(n);
       return h('section', {...anchor, ref: root, class: 'bf-filter-builder', lang: p.locale, dir: p.dir, 'aria-label': p.label}, [
         h('strong', {class: 'bf-filter-builder__title'}, p.label), m.error !== null ? h('p', {role: 'status'}, m.error) : [
           h('label', {class: 'bf-filter-builder__match'}, [m.text.match, h('select', {value: p.value.match,

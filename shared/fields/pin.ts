@@ -1,3 +1,5 @@
+import {isEnglishLocale} from '../control-locale';
+
 /** The code remains a string so leading zeroes survive. */
 export function pinLength(length = 6) {
   return Number.isFinite(length) ? Math.min(8, Math.max(4, Math.trunc(length))) : 6;
@@ -10,6 +12,7 @@ export function pinDigits(raw: string, length = 6, caret = raw.length) {
 }
 
 export function pinHint(length: number, locale = 'fa') {
-  const count = pinLength(length).toLocaleString(locale === 'en' ? 'en-US' : 'fa-IR');
-  return locale === 'en' ? `Enter the ${count}-digit code.` : `کد ${count} رقمی را وارد کنید.`;
+  const english = isEnglishLocale(locale);
+  const count = pinLength(length).toLocaleString(english ? 'en-US' : 'fa-IR');
+  return english ? `Enter the ${count}-digit code.` : `کد ${count} رقمی را وارد کنید.`;
 }
