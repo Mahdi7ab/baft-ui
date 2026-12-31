@@ -35,11 +35,14 @@ export const BaftPagination = defineComponent({name: 'BaftPagination',
   emits: {pageChange: (_page: number) => true},
   setup: (p, {emit}) => () => {
     const m = paginationModel(p.page, p.totalPages, p.siblings), t = paginationLabels(p.locale);
-    const arrow = (previous: boolean) => h('button', {type: 'button', disabled: p.disabled || !(previous ? m.previous : m.next),
-      'aria-label': previous ? t.previous : t.next, onClick: () => emit('pageChange', m.current + (previous ? -1 : 1))},
+    const arrow = (previous: boolean) => {
+      const available = previous ? m.previous : m.next;
+      return h('button', {type: 'button', disabled: p.disabled, 'aria-disabled': !available || undefined, tabindex: available ? undefined : -1,
+        'aria-label': previous ? t.previous : t.next, onClick: () => {if (available && !p.disabled) emit('pageChange', m.current + (previous ? -1 : 1));}},
     (previous ? [true, false] : [false, true]).map(icon => icon
       ? h('svg', {class: 'bf-page-arrow', viewBox: '0 0 24 24', 'aria-hidden': 'true'}, [h('path', {d: previous ? 'M15 5l-7 7 7 7' : 'M9 5l7 7-7 7'})])
       : h('span', {class: 'bf-page-label'}, previous ? t.previous : t.next)));
+    };
     return h('nav', {class: 'bf-pagination', 'aria-label': p.label || t.navigation}, [arrow(true),
       ...m.layoutItems.map(({item, key, layout, edge}) => typeof item === 'number' ? h('button', {key, type: 'button', disabled: p.disabled,
         'data-page-layout': layout, 'data-page-edge': edge || undefined, 'data-page-total': item === m.current ? t.format.format(m.total) : undefined,

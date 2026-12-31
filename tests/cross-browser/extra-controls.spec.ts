@@ -24,6 +24,19 @@ for (const framework of ['Angular', 'React', 'Vue']) for (const language of ['en
     const next = pages.getByRole('button', {name: language === 'en' ? 'Next page' : 'صفحهٔ بعد'});
     await next.press('Enter');
     await expect(pages.locator('[aria-current="page"]')).toHaveText(language === 'en' ? '6' : '۶');
+    await pages.getByRole('button', {name: language === 'en' ? 'Page 20' : 'صفحهٔ ۲۰', exact: true}).click();
+    await expect(pages.locator('[aria-current="page"]')).toHaveText(language === 'en' ? '20' : '۲۰');
+    const previous = pages.getByRole('button', {name: language === 'en' ? 'Previous page' : 'صفحهٔ قبل'});
+    await previous.press('Enter');
+    await expect(pages.locator('[aria-current="page"]')).toHaveText(language === 'en' ? '19' : '۱۹');
+    await next.press('Enter');
+    await expect(next).toBeFocused(); await expect(next).toBeDisabled();
+    await pages.getByRole('button', {name: language === 'en' ? 'Page 1' : 'صفحهٔ ۱', exact: true}).click();
+    await expect(pages.locator('[aria-current="page"]')).toHaveText(language === 'en' ? '1' : '۱');
+    await next.press('Enter');
+    await expect(pages.locator('[aria-current="page"]')).toHaveText(language === 'en' ? '2' : '۲');
+    await previous.press('Enter');
+    await expect(previous).toBeFocused(); await expect(previous).toBeDisabled();
 
     const ring = await open('progress-ring');
     await expect(ring.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '65');

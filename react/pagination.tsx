@@ -18,7 +18,8 @@ function PageArrow({next = false}: {next?: boolean}) {
 export function BaftPagination({page, totalPages, siblings, locale, label, disabled, onPageChange}: BaftPaginationProps) {
   const m = paginationModel(page, totalPages, siblings), t = paginationLabels(locale);
   return <nav className="bf-pagination" aria-label={label ?? t.navigation}>
-    <button type="button" disabled={disabled || !m.previous} aria-label={t.previous} onClick={() => onPageChange?.(m.current - 1)}>
+    <button type="button" disabled={disabled} aria-disabled={!m.previous || undefined} tabIndex={m.previous ? undefined : -1}
+      aria-label={t.previous} onClick={() => {if (m.previous && !disabled) onPageChange?.(m.current - 1);}}>
       <PageArrow/><span className="bf-page-label">{t.previous}</span>
     </button>
     {m.layoutItems.map(({item, key, layout, edge}) => typeof item === 'number'
@@ -27,7 +28,8 @@ export function BaftPagination({page, totalPages, siblings, locale, label, disab
           aria-current={item === m.current ? 'page' : undefined}
           onClick={() => { if (item !== m.current) onPageChange?.(item); }}>{t.format.format(item)}</button>
       : <span className="bf-page-gap" aria-hidden="true" data-page-layout={layout} key={key}>…</span>)}
-    <button type="button" disabled={disabled || !m.next} aria-label={t.next} onClick={() => onPageChange?.(m.current + 1)}>
+    <button type="button" disabled={disabled} aria-disabled={!m.next || undefined} tabIndex={m.next ? undefined : -1}
+      aria-label={t.next} onClick={() => {if (m.next && !disabled) onPageChange?.(m.current + 1);}}>
       <span className="bf-page-label">{t.next}</span><PageArrow next/>
     </button>
     {m.total > 0 && <span className="bf-page-position" aria-hidden="true">{t.current(m.current, m.total)}</span>}
