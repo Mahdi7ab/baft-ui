@@ -60,6 +60,8 @@ import '../styles/time-zone-picker.css';
 import '../styles/scheduling-inputs.css';
 import '../styles/text-display.css';
 import '../styles/media.css';
+import '../styles/image-compare.css';
+import '../styles/copy-field.css';
 import '../styles/diverging-bar-chart.css';
 import '../styles/radar-chart.css';
 import '../styles/sankey-chart.css';
@@ -247,7 +249,7 @@ function ReferenceApp() {
         skipLabel={english ? 'Skip to content' : undefined} themeLabel={english ? 'Display mode' : undefined}
         themeModeLabels={english ? {light: 'Light', dark: 'Dark', system: 'System'} : undefined}
         navigationModeLabels={english ? {open: 'Open navigation', icons: 'Show navigation icons', closed: 'Close navigation'} : undefined}
-        theme={theme} onThemeChange={value => updateAppearance('theme', value)}
+        theme={poster ? 'light' : theme} onThemeChange={value => updateAppearance('theme', value)}
         sidebarTop={route.page === 'drive' && (route.view === 'home' || route.view === 'my-drive') && !driveQuery.trim() &&
           <button type="button" className="ref-drive-new" aria-label={t('New folder', 'پوشهٔ جدید')} onClick={() => requestDriveCreate(n => n + 1)}>
             <span aria-hidden="true">+</span><span>{t('New', 'جدید')}</span>
@@ -315,7 +317,7 @@ function ReferenceApp() {
             {page === 'docs/layout' && <div lang="fa" dir="rtl"><DocsLayout /></div>}
             {route.page === 'baft-admin' && <AdminWorkspace view={route.view} english={english} />}
             {route.page === 'drive' && <DriveWorkspace view={route.view} folder={route.folder} english={english} search={driveQuery} createRequest={driveCreateRequest} onReset={() => setDriveQuery('')} />}
-            {page === 'gallery' && <Gallery english={english} theme={theme} search={showWorkspaceSearch ? {query: componentQuery, setQuery: setComponentQuery, focus: () => workspaceSearch.current?.focus()} : undefined} />}
+            {page === 'gallery' && <Gallery english={english} theme={poster ? 'light' : theme} search={showWorkspaceSearch ? {query: componentQuery, setQuery: setComponentQuery, focus: () => workspaceSearch.current?.focus()} : undefined} />}
             {page === 'editor' && <TextEditor label={t('Order note', 'یادداشت سفارش')} labels={english ? englishEditorLabels : undefined} value={note ?? defaultNote(english)} onChange={setNote} showCharacterCount />}
           </Suspense>
           {isOrderDemo && <p className="ref-demo-announcement bf-visually-hidden" role="status" aria-atomic="true">{english ? scenario.englishAnnouncement : scenario.announcement}</p>}

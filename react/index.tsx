@@ -41,6 +41,8 @@ export * from './time-zone-picker';
 export * from './scheduling-inputs';
 export * from './text-display';
 export * from './media';
+export * from './image-compare';
+export * from './copy-field';
 export * from './diff-viewer';
 export * from './file-list';
 export * from './avatar-group';

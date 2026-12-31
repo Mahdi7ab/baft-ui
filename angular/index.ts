@@ -35,6 +35,8 @@ export * from './time-zone-picker';
 export * from './scheduling-inputs';
 export * from './text-display';
 export * from './media';
+export * from './image-compare';
+export * from './copy-field';
 export type {BaftEmptyAction} from '../shared/empty-state';
 export type {BaftGalleryImage} from '../shared/image-gallery';
 export type {BaftTimeValue} from '../shared/text-display';

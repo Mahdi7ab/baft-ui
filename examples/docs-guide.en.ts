@@ -1,6 +1,8 @@
 import type {CatalogComponent} from './component-catalog';
 
 export const englishGuides = {
+  'copy-field': {usage: 'Display a read-only value with a copy action. If clipboard access fails, the value is selected for manual copying.', accessibility: 'The input has a visible label. Copy results are announced in a status region, and manual copying remains available.'},
+  'image-compare': {usage: 'Compare two aligned images with a draggable divider or the position slider.', accessibility: 'Both images have alternative text. The labeled native slider supports keyboard controls and announces the percentage of the first image.'},
   'image-gallery': {usage: 'Browse images using thumbnails or open the selected image in a modal preview.', accessibility: 'Each thumbnail has a descriptive name. Arrow keys follow the reading direction, and Escape closes the preview and restores focus.'},
   'empty-state': {usage: 'Explain why a section has no content and offer a relevant next action.', accessibility: 'The title is a heading. Actions use native buttons or links, and the decorative icon is hidden from assistive technology.'},
   'relative-time': {usage: 'Show the age of an event alongside its exact timestamp. Supply a shared reference time in milliseconds for consistent rendering.', accessibility: 'The semantic time element includes an ISO timestamp. The absolute date is available to assistive technology.'},

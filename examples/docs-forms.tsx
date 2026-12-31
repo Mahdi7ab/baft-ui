@@ -13,6 +13,7 @@ import {moreGuides} from './docs-more';
 import {compactFormGuides} from './docs-compact-components';
 import {entryFormGuides} from './docs-entry-controls';
 import {searchInputGuide} from './docs-search-ratings';
+import {copyFieldGuide} from './docs-interaction-fields';
 import type {CatalogComponent} from './component-catalog';
 import {DocsComponentGuide, type ComponentGuide} from './docs-component-guide';
 
@@ -101,6 +102,7 @@ function example(persian: Example, english: Example): ComponentGuide['example'] 
 // Keep the catalog and the available examples in sync at compile time.
 const guides = {
   'search-input': searchInputGuide,
+  'copy-field': copyFieldGuide,
   'action-bar': actionBarGuide,
   'file-list': fileListGuide,
   'password-input': passwordInputGuide,

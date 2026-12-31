@@ -300,6 +300,14 @@ test('built component guides at 320px: language, layout and automated accessibil
           'figcaption strong, .bf-flow__total, .bf-flow__label span, .bf-flow__hint, summary');
         if (id === 'color-picker') await checkTextContrast(page, '.bf-color-picker', '.bf-color-picker__hint');
         if (id === 'search-input') await checkTextContrast(page, '.bf-search-input', 'label, small');
+        if (id === 'copy-field') await checkTextContrast(page, '.bf-copy-field', 'label, button');
+        if (id === 'image-compare') {
+          await checkTextContrast(page, '.bf-image-compare', 'figcaption, .bf-image-compare__labels span, .bf-image-compare__range');
+          const layers = await page.locator(panel).locator('.bf-image-compare__stage').evaluate(stage => [
+            getComputedStyle(stage).position, getComputedStyle(stage.querySelector('.bf-image-compare__before')!).position,
+          ]);
+          assert.deepEqual(layers, ['relative', 'absolute'], 'Comparison images must share one positioned stage');
+        }
         if (id === 'password-requirements') await checkTextContrast(page, '.bf-password-requirements',
           'p, .bf-password-requirements__summary, li span, li small');
         if (id === 'availability-picker') await checkTextContrast(page, '.bf-availability',

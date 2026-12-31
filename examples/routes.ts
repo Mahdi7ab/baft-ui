@@ -119,7 +119,7 @@ type DocsTopic = readonly [label: string, icon: BaftMenuIcon, members: readonly 
 // Keep taxonomy here, without changing the catalog's order or any existing permalinks.
 const docsTopics = {
   forms: [
-    ['ورودی‌ها و فیلدها', icons.input, ['button', 'action-bar', 'input', 'textarea', 'form-field', 'masked-input', 'pin-input', 'password-input', 'password-requirements', 'color-picker', 'search-input', 'combobox', 'inline-edit']],
+    ['ورودی‌ها و فیلدها', icons.input, ['button', 'action-bar', 'input', 'textarea', 'form-field', 'masked-input', 'pin-input', 'password-input', 'password-requirements', 'color-picker', 'search-input', 'copy-field', 'combobox', 'inline-edit']],
     ['انتخاب و فایل', icons.select, ['select', 'choice', 'switch', 'segmented-control', 'tag-input', 'file-upload', 'file-list', 'multi-select', 'checklist', 'lookup', 'transfer-list']],
     ['عدد و مبلغ', icons.numbers, ['slider', 'range-slider', 'number-stepper', 'price-input', 'grouped-number-input']],
   ],
@@ -138,7 +138,7 @@ const docsTopics = {
   ],
   display: [
     ['نشان‌ها و برچسب‌ها', icons.tag, ['key-hint', 'relative-time', 'expandable-text', 'avatar', 'avatar-group', 'count-badge', 'chip', 'status-badge', 'rating', 'tooltip']],
-    ['کارت‌ها و جزئیات', icons.panel, ['card', 'action-card', 'widget-shell', 'accordion', 'record-details', 'comparison-table', 'carousel', 'image-gallery', 'split-pane', 'code-block', 'diff-viewer', 'copy-button']],
+    ['کارت‌ها و جزئیات', icons.panel, ['card', 'action-card', 'widget-shell', 'accordion', 'record-details', 'comparison-table', 'carousel', 'image-gallery', 'image-compare', 'split-pane', 'code-block', 'diff-viewer', 'copy-button']],
     ['آمار و روند', icons.chart, ['capacity-meter', 'stat-card', 'chart', 'candlestick-chart', 'radar-chart', 'sankey-chart', 'waterfall-chart', 'funnel-chart', 'bullet-chart', 'diverging-bar-chart', 'bump-chart', 'histogram-chart', 'box-plot', 'scatter-plot', 'pareto-chart', 'gantt-chart', 'calendar-heatmap', 'gauge-chart', 'treemap', 'rating-distribution', 'sparkline', 'heatmap']],
     ['رویدادها و ساختار', icons.clock, ['timeline', 'agenda', 'schedule-calendar', 'org-chart']],
   ],

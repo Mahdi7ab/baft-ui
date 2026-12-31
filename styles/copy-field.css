@@ -1,0 +1,23 @@
+baft-copy-field { display: block; min-inline-size: 0; }
+.bf-copy-field { display: grid; gap: var(--ui-space-1, .25rem); min-inline-size: 0; max-inline-size: 100%; color: var(--ui-text); }
+.bf-copy-field > label { font-weight: 600; overflow-wrap: anywhere; }
+.bf-copy-field__control {
+  display: flex; flex-wrap: wrap; align-items: stretch; gap: var(--ui-space-2, .5rem); min-inline-size: 0;
+}
+.bf-copy-field__control input, .bf-copy-field__control button {
+  box-sizing: border-box; min-block-size: var(--ui-control-main, 2.5rem); max-inline-size: 100%;
+  border: 1px solid var(--ui-control-border, var(--ui-border-strong)); border-radius: var(--ui-radius-sm, .5rem);
+  color: var(--ui-text); background: var(--ui-surface); font: inherit;
+}
+.bf-copy-field__control input { flex: 1 1 10rem; min-inline-size: 0; padding: .4em .65em; }
+.bf-copy-field__control button { padding: .4em .85em; cursor: pointer; font-weight: 600; overflow-wrap: anywhere; }
+.bf-copy-field__control button[aria-disabled=true] { cursor: default; color: var(--ui-text-muted); }
+.bf-copy-field__control :focus-visible { outline: var(--ui-focus-width, 2px) solid var(--ui-primary); outline-offset: var(--ui-focus-offset, 2px); }
+.bf-copy-field__status { color: var(--ui-text-muted); font-size: var(--ui-font-sm, .875rem); overflow-wrap: anywhere; }
+.bf-copy-field__status:empty { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); }
+@media (hover: hover) { .bf-copy-field__control button:not([aria-disabled=true]):hover { background: var(--ui-surface-muted); border-color: var(--ui-primary); } }
+@media (pointer: coarse) { .bf-copy-field__control :is(input, button) { min-block-size: var(--ui-control-touch, 44px); } }
+@media (forced-colors: active) {
+  .bf-copy-field__control :is(input, button) { border-color: ButtonText; }
+  .bf-copy-field__control :focus-visible { outline-color: Highlight; }
+}

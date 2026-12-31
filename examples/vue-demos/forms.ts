@@ -12,6 +12,7 @@ import {fileListAvatarDemos} from './file-list-avatar-group';
 import {dateCalendarActionDemos} from './date-calendar-action-bar';
 import {rangeWaterfallDemos} from './range-waterfall';
 import {searchRatingDemos} from './search-ratings';
+import {copyFieldDemo} from './interaction-fields';
 import {checklistGaugeDemos} from './checklist-gauge';
 import {defineComponent, h, shallowRef, type Component} from 'vue';
 import {BaftFileUpload, BaftLookup, BaftMaskedInput, BaftMultiSelect, Button, Choice, FormField, GroupedNumberInput, Input, PriceInput, Select, Textarea} from '../../vue/forms';
@@ -101,6 +102,7 @@ export const demos = bilingualDemos(english => {
     'form-field': {component: field, code: t(wrapCode('FormField, Input', "const value = ref('')", '<FormField v-slot="field" label="شماره سفارش" hint="مثلاً ۱۰۲۴" required>\n    <Input v-bind="field" v-model="value" />\n  </FormField>'))},
     'masked-input': modelDemo('BaftMaskedInput', BaftMaskedInput, '09121234567', {mask: 'mobile', 'aria-label': t('شماره همراه')}, '<BaftMaskedInput v-model="value" mask="mobile" aria-label="شماره همراه" />'),
     'search-input': searchRatingDemos(english)['search-input'],
+    'copy-field': copyFieldDemo(english),
     'price-input': modelDemo('PriceInput', PriceInput, 12000, {'aria-label': t('قیمت')}, '<PriceInput v-model="value" aria-label="قیمت" />', undefined, 'const value = ref<number | null>(12000)'),
     'grouped-number-input': modelDemo('GroupedNumberInput', GroupedNumberInput, -4500, {'aria-label': t('مبلغ')}, '<GroupedNumberInput v-model="value" aria-label="مبلغ" />', undefined, 'const value = ref<number | null>(-4500)'),
     'file-upload': modelDemo('BaftFileUpload', BaftFileUpload, [] as File[], {locale, label: t('پیوست'), maxFiles: 2}, `<BaftFileUpload v-model="value"${localeAttr} label="پیوست" :max-files="2" />`, undefined, 'const value = ref<File[]>([])',

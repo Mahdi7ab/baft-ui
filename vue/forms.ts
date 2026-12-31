@@ -280,3 +280,4 @@ export const BaftLookup = defineComponent({
   },
 });
 export {BaftLookup as BaftEntityPicker};
+export * from './copy-field';

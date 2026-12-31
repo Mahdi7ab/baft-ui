@@ -33,6 +33,8 @@
 @import './scheduling-inputs.css';
 @import './text-display.css';
 @import './media.css';
+@import './image-compare.css';
+@import './copy-field.css';
 @import './diverging-bar-chart.css';
 @import './radar-chart.css';
 @import './sankey-chart.css';

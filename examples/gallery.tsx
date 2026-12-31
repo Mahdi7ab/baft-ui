@@ -122,6 +122,7 @@ function createSamples(language: PreviewLanguage) {
     BaftColorPicker: <Value initial="#2563EB" render={(v, set) => <C.BaftColorPicker label={t('Brand color', 'رنگ برند')} locale={language} value={v} onValueChange={set}/>}/>,
     BaftSearchInput: <Value initial="" render={(v, set) => <C.BaftSearchInput label={t('Search orders', 'جست‌وجوی سفارش')}
       placeholder={t('Order number', 'شماره سفارش')} value={v} onValueChange={set} locale={language}/>}/>,
+    BaftCopyField: <C.BaftCopyField label={t('Order ID', 'شناسهٔ سفارش')} value="ORD-1042" locale={language}/>,
     BaftCombobox: <Value initial="" render={(v, set) => <C.BaftCombobox label={t('Destination', 'مقصد')} placeholder={t('Enter a destination', 'نام مقصد را وارد کنید')} locale={language}
       options={options.map(o => ({id: String(o.key), label: o.label}))} value={v} onValueChange={set}/>}/>,
     BaftTransferList: <Value initial={['1']} render={(v, set) => <C.BaftTransferList label={t('Warehouses', 'انبارها')} locale={language}
@@ -265,6 +266,9 @@ function createSamples(language: PreviewLanguage) {
     BaftRecordDetails: <C.BaftRecordDetails label={english ? 'Record details' : undefined} fields={[{label: t('Recipient', 'گیرنده'), value: t('Aban Store', 'فروشگاه آبان')}]}/>,
     BaftCarousel: <C.BaftCarousel label={t('Shipping updates', 'پیگیری ارسال')} slides={slides} locale={language}/>,
     BaftImageGallery: <C.BaftImageGallery label={t('Order photos', 'تصاویر سفارش')} images={demoGalleryImages(english)} locale={language}/>,
+    BaftImageCompare: <C.BaftImageCompare label={t('Packaging comparison', 'مقایسهٔ بسته‌بندی')} locale={language}
+      before={{src: './assets/gallery-art/parcel-before.svg', alt: t('Open parcel', 'بستهٔ باز'), label: t('Before', 'قبل')}}
+      after={{src: './assets/gallery-art/parcel.svg', alt: t('Sealed parcel', 'بستهٔ مهروموم‌شده'), label: t('After', 'بعد')}}/>,
     BaftTimeline: <C.BaftTimeline label={english ? 'Timeline' : undefined} events={[{title: t('Order placed', 'ثبت سفارش'), dateTime: '2026-01-01', timeLabel: t('8:30', '۸:۳۰')}]}/>,
     BaftAgenda: <Value initial="review" render={(selected, set) => <C.BaftAgenda label={t('Team agenda', 'برنامهٔ تیم')} locale={language}
       selectable selectedId={selected} onEventSelect={set} events={[

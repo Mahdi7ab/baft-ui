@@ -84,6 +84,7 @@ try {
 
   const ready = await wait(`the complete gallery at ${target.href}`, () => evaluate(`(() => {
     const catalog = document.querySelector('.catalog[data-poster]');
+    if (catalog?.closest('.bf-shell')?.dataset.theme !== 'light') return null;
     const header = catalog?.querySelector(':scope > header > p');
     const frames = [...(catalog?.querySelectorAll('iframe') ?? [])];
     if (location.hash !== '#/gallery' || !header || !catalog.querySelector('.bf-editor-content') ||
@@ -93,6 +94,13 @@ try {
   })()`));
   assert.equal(ready.count, countLabel, 'Gallery heading must show the local catalog count');
   assert.deepEqual(ready.specimens, expectedSpecimens, 'Gallery specimens must match the local catalog in order');
+  assert.deepEqual(await evaluate(`(() => {
+    const compare = document.querySelector('.bf-image-compare__stage');
+    const before = compare?.querySelector('.bf-image-compare__before');
+    const copy = document.querySelector('.bf-copy-field__control');
+    return [compare && getComputedStyle(compare).position, before && getComputedStyle(before).position,
+      copy && getComputedStyle(copy).display];
+  })()`), ['relative', 'absolute', 'flex'], 'Gallery specimens must load their component styles');
 
   const clip = await evaluate(`(async () => {
     const catalog = document.querySelector('.catalog[data-poster]');

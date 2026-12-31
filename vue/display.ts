@@ -64,4 +64,5 @@ export {BaftRatingDistribution} from './rating-distribution';
 export {BaftRelativeTime, BaftExpandableText} from './text-display';
 export type {BaftTimeValue} from '../shared/text-display';
 export {BaftImageGallery} from './media';
+export * from './image-compare';
 export type {BaftGalleryImage} from '../shared/image-gallery';

@@ -22,6 +22,7 @@ import {searchRatingDemos} from './search-ratings';
 import {defineComponent, h, ref, type VNode} from 'vue';
 import {textDisplayDemos} from './text-display';
 import {imageGalleryDemo} from './media';
+import {imageCompareDemo} from './interaction-fields';
 import {
   ActionCard, BaftAccordion, BaftAvatar, BaftCapacityMeter, BaftCard, BaftChart, BaftChip, BaftCountBadge, BaftKeyHint,
   BaftRecordDetails, BaftTimeline, BaftHeatmap, BaftRating, StatCard, StatusBadge, WidgetShell,
@@ -178,6 +179,7 @@ import '../baft-ui/styles/vue.css';${script ? `\n\n${script}` : ''}
   return {
     ...textDisplayDemos(english),
     'image-gallery': imageGalleryDemo(english),
+    'image-compare': imageCompareDemo(english),
     'diff-viewer': passwordDiffDemos(english)['diff-viewer'],
     'avatar-group': fileListAvatarDemos(english)['avatar-group'],
     ...newDisplayDemos(english),
