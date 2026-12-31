@@ -14,7 +14,7 @@ export type {BaftChartOptions, BaftChartPoint, BaftChartSeries, BaftChartType} f
     @let data = chart();
     @let view = interaction();
     @let tooltip = view.tooltip;
-    <figure class="bf-chart" [attr.data-type]="data.type" [attr.data-animated]="animated() || null" [attr.dir]="dir()">
+    <figure class="bf-chart" [attr.data-type]="data.type" [attr.data-animated]="animated() || null" [attr.lang]="locale()" [attr.dir]="dir()">
       <figcaption class="bf-chart-caption">
         <strong>{{label()}}</strong>
         @if (description()) { <span>{{description()}}</span> }

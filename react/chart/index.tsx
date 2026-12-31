@@ -30,7 +30,7 @@ export function BaftChart({dir, showTooltip = false, interactive = false, animat
     setState(next.state);
     if (next.point) onPointClick?.(next.point);
   }
-  return <figure className="bf-chart" data-type={chart.type} data-animated={animated || undefined} dir={dir}>
+  return <figure className="bf-chart" data-type={chart.type} data-animated={animated || undefined} lang={locale ?? 'fa'} dir={dir}>
     <figcaption className="bf-chart-caption">
       <strong>{label}</strong>
       {description && <span>{description}</span>}

@@ -43,7 +43,7 @@ export const BaftChart = defineComponent({
       const enabled = showTooltip || interactive;
       const {active, selected, tabStop, tooltip} = chartInteraction(model.value, state.value, !!interactive, !!showTooltip);
       const lineStyle = (p: number) => horizontal ? {insetInlineStart: chartPosition(p)} : {insetBlockEnd: chartPosition(p)};
-      return h('figure', {class: 'bf-chart', 'data-type': type, 'data-animated': props.animated || undefined, dir: props.dir}, [
+      return h('figure', {class: 'bf-chart', 'data-type': type, 'data-animated': props.animated || undefined, lang: props.locale, dir: props.dir}, [
         h('figcaption', {class: 'bf-chart-caption'}, [h('strong', props.label), props.description ? h('span', props.description) : null]),
         empty !== null ? h('p', {class: 'bf-chart-empty'}, empty) : [
           scrollable.value ? h('p', {class: 'bf-chart-scroll-hint'}, text.scroll) : null,
