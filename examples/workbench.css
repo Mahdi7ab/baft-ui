@@ -36,6 +36,12 @@ body { margin: 0; font-size: 1rem; line-height: 1.65; }
 }
 .ref-content[data-page="gallery"] { max-inline-size: 64rem; margin-inline: auto; }
 .ref-content h1 { font-size: var(--ui-font-2xl); margin: 0 0 var(--ui-space-4); }
+/* Route changes focus the heading. Keep its indicator close to the title. */
+.ref-content > h1[tabindex='-1'] { inline-size: fit-content; max-inline-size: 100%; overflow-wrap: anywhere; border-radius: var(--ui-radius-sm); }
+.ref-content > h1[tabindex='-1']:focus-visible { outline: var(--ui-focus-width, 2px) solid var(--ui-primary); outline-offset: var(--ui-focus-offset, 2px); }
+@media (forced-colors: active) {
+  .ref-content > h1[tabindex='-1']:focus-visible { outline-color: Highlight; }
+}
 .ref-lead { color: var(--ui-text-muted); }
 /* The layout can mirror without changing the reading order of its Persian prose.
    Keep its alignment at the layout start, not the detected paragraph start. */
@@ -615,6 +621,7 @@ body { margin: 0; font-size: 1rem; line-height: 1.65; }
 .ref-library-search .bf-input { inline-size: 100%; padding-inline-start: 2.75rem; border-radius: 2rem; background: var(--ui-surface-muted); }
 .ref-library-view { display: inline-flex; flex-wrap: wrap; gap: var(--ui-space-1); }
 .ref-library-filters { margin-block: var(--ui-space-4); }
+.ref-library-category { display: none; }
 .ref-library-filters .bf-button { border-color: var(--ui-control-border); border-radius: 2rem; }
 .ref-library :is(.ref-library-view, .ref-library-filters) button[aria-pressed='true'] {
   background: var(--ui-info-surface);
@@ -678,6 +685,11 @@ body { margin: 0; font-size: 1rem; line-height: 1.65; }
 @media (width <= 32rem) {
   .ref-app:not([data-poster]) > .bf-shell > .bf-shell-layout > .bf-shell-main > .ref-content { padding: var(--ui-space-3); }
   .ref-library-search .bf-input { font-size: max(1rem, var(--ui-font-md)); }
+}
+@media (width <= 36rem) {
+  .ref-library-filters { display: none; }
+  .ref-library-category { display: grid; gap: var(--ui-space-1); margin-block: var(--ui-space-4); min-inline-size: 0; }
+  .ref-library-category > span { color: var(--ui-text-muted); font-size: var(--ui-font-sm); font-weight: 600; }
 }
 
 /* The workbench uses quiet Drive-style navigation; adapter menu defaults are unchanged. */

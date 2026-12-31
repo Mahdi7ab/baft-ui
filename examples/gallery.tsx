@@ -471,7 +471,9 @@ function GalleryContent({english = false, search}: {english?: boolean; search?: 
       if (search) search.focus();
       else library?.querySelector<HTMLInputElement>('.ref-library-search input')?.focus();
     } else {
-      library?.querySelector<HTMLButtonElement>('[data-library-category="all"]')?.focus();
+      const select = library?.querySelector<HTMLSelectElement>('[data-library-category-select]');
+      if (select?.getClientRects().length) select.focus();
+      else library?.querySelector<HTMLButtonElement>('[data-library-category="all"]')?.focus();
     }
     setQuery(''); setCategory('all');
   }
@@ -499,6 +501,13 @@ function GalleryContent({english = false, search}: {english?: boolean; search?: 
       {categories.map(([id, label]) => <C.Button key={id} type="button" variant="ghost" aria-pressed={category === id}
         onClick={() => setCategory(id)}><RefIcon path={categoryIcons[id]} />{english ? workspaceCategories[id] : label}</C.Button>)}
     </div>
+    <label className="ref-library-category">
+      <span>{t('Category', 'دسته‌بندی')}</span>
+      <C.Select data-library-category-select value={category} onChange={event => setCategory(event.target.value as ComponentCategory | 'all')}>
+        <option value="all">{t('All categories', 'همهٔ دسته‌بندی‌ها')}</option>
+        {categories.map(([id, label]) => <option key={id} value={id}>{english ? workspaceCategories[id] : label}</option>)}
+      </C.Select>
+    </label>
     <div className="ref-library-countbar">
       <p className="ref-library-count" role="status">{english ? `${matches.length} ${matches.length === 1 ? 'component' : 'components'}` : `${number.format(matches.length)} کامپوننت`}</p>
       {hasFilters && matches.length > 0 && <C.Button variant="ghost" size="sm" onClick={event => clearFilters(event.currentTarget)}>{t('Clear filters', 'پاک کردن فیلترها')}</C.Button>}

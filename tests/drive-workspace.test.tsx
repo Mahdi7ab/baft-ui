@@ -31,7 +31,8 @@ test('Drive palette and the browsable library work on a narrow RTL viewport', {
   await until('list view with collapsed preview', `!!document.querySelector('.ref-library-items[data-view="list"] details:not([open])')`);
   await evaluate(`document.querySelector('.ref-library-view button:last-child').click()`);
   await until('grid and live preview', `!!document.querySelector('.ref-library-items[data-view="grid"] details[open] button')`);
-  await evaluate(`document.querySelector('.ref-library-filters button:last-child').click()`);
+  await evaluate(`(() => {const select = document.querySelector('[data-library-category-select]');
+    select.value = 'feedback'; select.dispatchEvent(new Event('change', {bubbles: true}));})()`);
   await until('combined filter empty state', `!!document.querySelector('.ref-library-empty')`);
   await evaluate(`document.querySelector('.ref-library-empty button').click()`);
   await until('reset filters and focus search', `document.querySelectorAll('.ref-library-items > li').length > 1 && document.activeElement.matches('.ref-library-search input')`);

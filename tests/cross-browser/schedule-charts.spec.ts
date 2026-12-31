@@ -33,10 +33,10 @@ for (const framework of ['React', 'Angular', 'Vue']) for (const lang of ['en', '
 test('gallery filters can be cleared without losing keyboard focus', async ({page, pagesBase}) => {
   await page.goto(`${pagesBase}?lang=en#/gallery`);
   const library = page.locator('.ref-library');
-  const category = library.getByRole('group', {name: 'Component categories'});
-  await category.getByRole('button', {name: 'Forms'}).press('Enter');
-  await expect(category.getByRole('button', {name: 'Forms'})).toHaveAttribute('aria-pressed', 'true');
+  const category = library.getByRole('combobox', {name: 'Category'});
+  await category.selectOption('forms');
+  await expect(category).toHaveValue('forms');
   await library.getByRole('button', {name: 'Clear filters'}).press('Enter');
-  await expect(category.getByRole('button', {name: 'All'})).toBeFocused();
-  await expect(category.getByRole('button', {name: 'All'})).toHaveAttribute('aria-pressed', 'true');
+  await expect(category).toBeFocused();
+  await expect(category).toHaveValue('all');
 });
