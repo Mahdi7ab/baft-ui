@@ -32,6 +32,8 @@
 @import './command-palette.css';
 @import './tree-select.css';
 @import './filter-builder.css';
+@import './pivot-table.css';
+@import './diverging-bar-chart.css';
 @import './radar-chart.css';
 @import './sankey-chart.css';
 @import './comparison-table.css';

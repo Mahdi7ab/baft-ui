@@ -190,6 +190,8 @@ function createSamples(language: PreviewLanguage) {
     BaftBulletChart: <C.BaftBulletChart label={t('Delivery performance', 'عملکرد تحویل')} value={72} target={80} locale={language} bands={[
       {label: t('Low', 'ضعیف'), end: 40, tone: 'low'}, {label: t('Fair', 'متوسط'), end: 70, tone: 'medium'}, {label: t('Good', 'خوب'), end: 100, tone: 'high'},
     ]}/>,
+    BaftDivergingBarChart: <C.BaftDivergingBarChart label={t('Change in orders', 'تغییر سفارش‌ها')} locale={language} dir={dir}
+      values={[{label: t('Web', 'وب'), value: 24}, {label: t('Store', 'فروشگاه'), value: -12}, {label: t('Phone', 'تلفن'), value: 0}]}/>,
     BaftHistogramChart: <C.BaftHistogramChart label={t('Delivery time distribution', 'توزیع زمان تحویل')} locale={language} binCount={5}
       values={[8, 9, 10, 10, 11, 12, 13, 14, 14, 15, 17, 18, 21, 23, 26]}/>,
     BaftBoxPlot: <C.BaftBoxPlot label={t('Delivery time summary', 'خلاصهٔ زمان تحویل')} locale={language}
@@ -275,6 +277,10 @@ function createSamples(language: PreviewLanguage) {
         onApply={() => set({...value, applied: true})} fields={[{id: 'city', label: t('City', 'شهر'), type: 'text'},
           {id: 'count', label: t('Count', 'تعداد'), type: 'number'}]}/>
       {value.applied && <p role="status">{t('Filters applied.', 'فیلتر اعمال شد.')}</p>}</>}/>,
+    BaftPivotTable: <C.BaftPivotTable label={t('Orders by channel', 'سفارش‌ها بر اساس کانال')} locale={language} dir={dir} records={[
+      {row: t('North', 'شمال'), column: t('Web', 'وب'), value: 24}, {row: t('North', 'شمال'), column: t('Store', 'فروشگاه'), value: 12},
+      {row: t('South', 'جنوب'), column: t('Web', 'وب'), value: 18},
+    ]}/>,
     BaftTabs: <C.BaftTabs idPrefix="gallery" label={english ? 'Tabs' : undefined} tabs={[
       {label: order, content: t('Order information', 'اطلاعات سفارش')}, {label: t('Shipping', 'ارسال'), content: t('Shipping information', 'اطلاعات ارسال')},
     ]}/>,

@@ -5,6 +5,7 @@ import {histogramGuide, boxPlotGuide} from './docs-distribution';
 import {scatterPlotGuide, comparisonTableGuide} from './docs-discovery';
 import {paretoGuide, ganttGuide} from './docs-schedule-charts';
 import {calendarHeatmapGuide} from './docs-board-calendar';
+import {divergingGuide} from './docs-pivot-diverging';
 import {gaugeGuide} from './docs-checklist-gauge';
 import {agendaGuide, treemapGuide} from './docs-agenda-treemap';
 import {candlestickGuide, orgChartGuide} from './docs-candle-org';
@@ -128,6 +129,7 @@ function example(Preview: ComponentType, react: string, angular: string): Compon
 const guides = {
   'rating-distribution': ratingDistributionGuide,
   'funnel-chart': funnelChartGuide, 'bullet-chart': bulletChartGuide,
+  'diverging-bar-chart': divergingGuide,
   'histogram-chart': histogramGuide, 'box-plot': boxPlotGuide,
   'scatter-plot': scatterPlotGuide, 'comparison-table': comparisonTableGuide,
   'pareto-chart': paretoGuide, 'gantt-chart': ganttGuide,

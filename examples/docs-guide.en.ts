@@ -1,6 +1,8 @@
 import type {CatalogComponent} from './component-catalog';
 
 export const englishGuides = {
+  'pivot-table': {usage: 'Group long-form records by row and column. Totals use the original records.', accessibility: 'The table has row and column headers. A wide table can be scrolled with the keyboard.'},
+  'diverging-bar-chart': {usage: 'Compare positive and negative values around zero on a symmetric scale.', accessibility: 'Every bar has a text label and signed value. The scale and sign legend are also provided as text.'},
   'tree-select': {usage: 'Select a leaf from a searchable hierarchy. The selected path appears in the summary.', accessibility: 'Use Tab and Enter to open the disclosure. Arrow keys navigate the tree and Escape returns focus to the summary.'},
   'filter-builder': {usage: 'Build conditions using fields and their supported operators. Handle the expression when it is applied.', accessibility: 'Each condition has labeled native controls. Adding or removing a condition moves focus to the next condition or the Add button.'},
   'schedule-calendar': {usage: 'Browse a calendar month and view the selected day’s events.', accessibility: 'Use arrow keys to move between days. Month and date changes are controlled by the host.'},

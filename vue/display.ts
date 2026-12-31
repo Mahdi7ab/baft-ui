@@ -27,6 +27,8 @@ export type {BaftWaterfallItem} from './waterfall-chart';
 export {BaftFunnelChart} from './funnel-chart';
 export type {BaftFunnelStage} from './funnel-chart';
 export {BaftBulletChart} from './bullet-chart';
+export {BaftDivergingBarChart} from './diverging-bar-chart';
+export type {BaftDivergingBar} from './diverging-bar-chart';
 export type {BaftBulletBand, BaftBulletOptions} from './bullet-chart';
 export {BaftHistogramChart} from './histogram-chart';
 export {BaftBoxPlot} from './box-plot';

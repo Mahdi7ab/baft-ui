@@ -6,6 +6,8 @@ export type {CrudAction, CrudColumn, CrudField, CrudFormProps, CrudSort, CrudTab
 export {AuditLogTable, PriceTierDisplay} from './data/patterns';
 export {BaftKanbanBoard} from './kanban-board';
 export {BaftFilterBuilder} from './filter-builder';
+export {BaftPivotTable} from './pivot-table';
+export type {BaftPivotAggregation, BaftPivotRecord} from './pivot-table';
 export type {BaftFilterExpression, BaftFilterField, BaftFilterRule, BaftFilterOperator, BaftFilterFieldType} from '../shared/filter-builder';
 export type {BaftBoardCard, BaftBoardColumn, BaftBoardMove} from '../shared/kanban-board';
 export type {AuditLogEntry, AuditLogTableProps, PriceTier, PriceTierDisplayProps} from './data/patterns';

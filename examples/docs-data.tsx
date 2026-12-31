@@ -4,6 +4,7 @@ import {DocsComponentGuide, type ComponentGuide} from './docs-component-guide';
 import {crudFormApi} from './docs-workflow-api';
 import {kanbanGuide} from './docs-board-calendar';
 import {filterBuilderGuide} from './docs-filter-tree';
+import {pivotGuide} from './docs-pivot-diverging';
 import AuditLog from './docs-data/audit-log-table';
 import AuditLogReact from './docs-data/audit-log-table.tsx?raw';
 import AuditLogAngular from './docs-data/audit-log-table.component.ts?raw';
@@ -57,6 +58,7 @@ function example(Preview: ComponentType, react: string, angular: string,
 
 const guides = {
   'filter-builder': filterBuilderGuide,
+  'pivot-table': pivotGuide,
   'kanban-board': kanbanGuide,
   'data-grid': {
     usage: <>از گرید برای نمایش ردیف‌هایی استفاده کنید که کاربر می‌تواند آن‌ها را فیلتر یا مرتب کند. خالی بودن منبع با خالی بودن نتیجهٔ فیلتر فرق دارد:

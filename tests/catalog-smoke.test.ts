@@ -177,6 +177,16 @@ async function checkScheduleGraphics(page: Page, id: 'pareto-chart' | 'gantt-cha
   }
 }
 
+async function checkDivergingGraphics(page: Page) {
+  const tracks = await page.locator(panel).locator('.bf-diverging__track').evaluateAll(nodes => nodes
+    .map(track => ({background: getComputedStyle(track).backgroundColor,
+      tone: track.querySelector('i')?.getAttribute('data-tone'), bar: getComputedStyle(track.querySelector('i')!).backgroundColor})));
+  for (const {background, tone, bar} of tracks.filter(track => track.tone === 'positive' || track.tone === 'negative')) {
+    const [low, high] = [background, bar].map(luminance).sort((a, b) => a - b);
+    assert.ok((high + .05) / (low + .05) >= 3, `${tone} bar contrast: ${bar} on ${background}`);
+  }
+}
+
 test('built component guides at 320px: language, layout and automated accessibility checks', {timeout: 300_000}, async t => {
   assert.ok(browser, 'Set CHROME_BIN to an installed Chrome or Chromium executable');
   const pages = await startPagesServer();
@@ -218,6 +228,11 @@ test('built component guides at 320px: language, layout and automated accessibil
           'figcaption strong, figcaption span, .bf-funnel__heading, .bf-funnel__details');
         if (id === 'bullet-chart') await checkTextContrast(page, '.bf-bullet',
           'figcaption strong, figcaption span, .bf-bullet__values dt, .bf-bullet__values dd, .bf-bullet__legend span');
+        if (id === 'diverging-bar-chart') {
+          await checkTextContrast(page, '.bf-diverging', 'figcaption strong, .bf-diverging__heading bdi, .bf-diverging__scale bdi, .bf-diverging__legend span');
+          await checkDivergingGraphics(page);
+        }
+        if (id === 'pivot-table') await checkTextContrast(page, '.bf-pivot', 'figcaption strong, figcaption span, th bdi, td bdi');
         if (id === 'histogram-chart') await checkTextContrast(page, '.bf-histogram',
           'figcaption strong, figcaption span, .bf-histogram__axis bdi, summary');
         if (id === 'box-plot') await checkTextContrast(page, '.bf-box-plot',

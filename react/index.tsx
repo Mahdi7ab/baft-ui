@@ -59,6 +59,8 @@ export * from './schedule-calendar';
 export * from './command-palette';
 export * from './tree-select';
 export * from './filter-builder';
+export * from './pivot-table';
+export * from './diverging-bar-chart';
 export * from './radar-chart';
 export * from './sankey-chart';
 export * from './comparison-table';

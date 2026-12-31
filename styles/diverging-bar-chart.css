@@ -1,0 +1,27 @@
+@import './accessibility.css';
+
+baft-diverging-bar-chart { display: block; min-inline-size: 0; }
+.bf-diverging { display: grid; gap: .75rem; margin: 0; min-inline-size: 0; max-inline-size: 100%; color: var(--ui-text); }
+.bf-diverging figcaption { display: grid; gap: .2rem; }
+.bf-diverging figcaption strong { font-size: var(--ui-font-lg, 1.125rem); }
+.bf-diverging figcaption span, .bf-diverging__scale, .bf-diverging__legend { color: var(--ui-text-muted); font-size: var(--ui-font-sm, .875rem); }
+.bf-diverging__rows { display: grid; gap: .75rem; list-style: none; margin: 0; padding: 0; }
+.bf-diverging__rows li { display: grid; gap: .3rem; min-inline-size: 0; }
+.bf-diverging__heading { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .25rem .75rem; overflow-wrap: anywhere; }
+.bf-diverging__heading bdi:last-child { font-weight: 600; font-variant-numeric: tabular-nums; }
+.bf-diverging__track { position: relative; block-size: 1rem; border: 1px solid var(--ui-border-strong); border-radius: .25rem; background: var(--ui-surface-muted); overflow: hidden; }
+.bf-diverging__track::after { content: ''; position: absolute; inset-block: 0; inset-inline-start: 50%; border-inline-start: 2px solid var(--ui-text); }
+.bf-diverging__track i { position: absolute; inset-block: 0; }
+.bf-diverging [data-tone='negative'] { --bf-bar-color: var(--ui-danger); }
+.bf-diverging [data-tone='positive'] { --bf-bar-color: var(--ui-primary); }
+.bf-diverging__track i, .bf-diverging__legend span::before { background: var(--bf-bar-color); }
+.bf-diverging__scale { display: flex; justify-content: space-between; gap: .25rem; font-variant-numeric: tabular-nums; }
+.bf-diverging__scale:has(> :only-child) { justify-content: center; }
+.bf-diverging__legend { display: flex; flex-wrap: wrap; gap: .75rem; }
+.bf-diverging__legend span { display: inline-flex; align-items: center; gap: .3rem; }
+.bf-diverging__legend span::before { content: ''; inline-size: .75rem; block-size: .75rem; border: 1px solid var(--ui-border-strong); border-radius: .15rem; }
+@media (forced-colors: active) {
+  .bf-diverging__track { border-color: CanvasText; }
+  .bf-diverging__track i, .bf-diverging__legend span::before { background: Highlight; forced-color-adjust: none; border: 1px solid CanvasText; }
+  .bf-diverging [data-tone='negative'] { background-image: repeating-linear-gradient(135deg, CanvasText 0 2px, Highlight 2px 4px); }
+}
