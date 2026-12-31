@@ -8,7 +8,7 @@ export const BaftAvailabilityPicker = defineComponent({name: 'BaftAvailabilityPi
   props: {label: {type: String, required: true}, slots: {type: Array as PropType<readonly BaftAvailabilitySlot[]>, required: true},
     modelValue: {type: String as PropType<string | null>, default: null}, name: String, locale: {type: String, default: 'fa'},
     calendar: String as PropType<BaftCalendar>, dir: String as PropType<'rtl' | 'ltr'>, timeZoneLabel: String, disabled: Boolean, required: Boolean},
-  emits: {'update:modelValue': (_id: string) => true},
+  emits: ['update:modelValue'],
   setup(p, {emit}) {
     const {id, anchor} = useBaftId();
     return () => {
