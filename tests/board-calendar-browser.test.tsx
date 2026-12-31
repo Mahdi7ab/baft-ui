@@ -116,7 +116,8 @@ test('board moves and calendar disclosures work in all three adapters',
           assert.deepEqual(calendarState, [366, '2024-02-29', true]);
           await evaluate(`document.querySelector('${host} .bf-calendar-heatmap summary').focus()`);
           await pressReferenceKey(send, 'Enter');
-          assert.equal(await evaluate(`document.querySelector('${host} .bf-calendar-heatmap details').open`), true);
+          await waitFor(name + ' calendar disclosure', async () => await evaluate(
+            `document.querySelector('${host} .bf-calendar-heatmap details').open`) || undefined);
           const fitsLongLabels = await evaluate(`(() => {
             return ['.bf-kanban', '.bf-calendar-heatmap'].every(selector => {
               const root = document.querySelector('${host} ' + selector);
@@ -127,6 +128,17 @@ test('board moves and calendar disclosures work in all three adapters',
             });
           })()`);
           assert.equal(fitsLongLabels, true, name + ' wraps long titles');
+          // A later focus choice must survive the deferred card focus restoration.
+          await evaluate(`(() => {
+            const select = document.querySelector('${host} [data-board-card="b"] select');
+            select.focus(); select.value = 'todo'; select.dispatchEvent(new Event('change', {bubbles: true}));
+            document.querySelector('${host} .bf-calendar-heatmap summary').focus();
+            window.boardFrameDone = false;
+            requestAnimationFrame(() => requestAnimationFrame(() => window.boardFrameDone = true));
+          })()`);
+          await waitFor(name + ' focus restoration frame', async () => await evaluate('window.boardFrameDone') || undefined);
+          assert.equal(await evaluate(`document.activeElement === document.querySelector('${host} .bf-calendar-heatmap summary')`),
+            true, name + ' preserves the later focus choice');
         }
       });
     } finally {await rm(dir, {recursive: true, force: true});}

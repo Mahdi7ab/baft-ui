@@ -40,9 +40,16 @@ export function boardMove(columns: readonly BaftBoardColumn[], cards: readonly B
 
 /** Restore focus after a controlled move has re-rendered the card in its new column. */
 export function focusBoardCard(root: HTMLElement | null | undefined, move: BaftBoardMove) {
-  const view = root?.ownerDocument.defaultView;
-  if (!root || !view) return;
+  const document = root?.ownerDocument, view = document?.defaultView;
+  if (!root || !document || !view) return;
+  const active = document.activeElement;
+  const isDocumentFocus = (element: Element | null) => !element || element === document.body || element === document.documentElement;
+  // A controlled update may already have removed the original select.
+  if (!isDocumentFocus(active) && !(active?.matches('select') &&
+    active.closest('[data-board-card]')?.getAttribute('data-board-card') === move.cardId && root.contains(active))) return;
   view.requestAnimationFrame(() => {
+    // The user or host may have moved focus while the card was rendering.
+    if (!root.isConnected || (document.activeElement !== active && !isDocumentFocus(document.activeElement))) return;
     const column = Array.from(root.querySelectorAll<HTMLElement>('[data-board-column]'))
       .find(node => node.dataset.boardColumn === move.toColumnId);
     const card = Array.from(column?.querySelectorAll<HTMLElement>('[data-board-card]') ?? [])
